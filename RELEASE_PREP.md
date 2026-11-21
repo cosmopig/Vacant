@@ -1,6 +1,6 @@
 # Vacant 0.9.2 Release Prep (`release/0.9.2-prep`)
 
-Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`). Not pushed, not published, `README*.md` untouched.
+Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run). Not pushed, not published, `README*.md` untouched.
 
 ## 1. Test Verification
 
@@ -22,12 +22,15 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 
 ## 2. Wheel Build & Fresh-Venv Smoke Check
 
-- Built via `/home/user1/dev/Vacant/.venv/bin/python -m build --wheel --outdir /tmp/vacant_092_dist .`
-- Artifact: `vacant_network-0.9.2-py3-none-any.whl` (125 entries; verified 0 `reqloop` entries, 0 `ops/` entries)
-- SHA256: `e9daa4ee160b8d3ab2f038414d5b2587abd4b208037d31e91c77e1e01b3d0e22`
-- Installed into fresh `/tmp/vacant_092_venv`:
-  - `vacant --version` → `vacant 0.9.2`
-  - `vacant do --help` → exit 0, displays contractless 0.9.2 options (`--attempt-timeout`, `--check`, `--protect`, `--hooks`).
+- **The artifact to be reviewed and (after approval) published:** `~/dev/ops/release_0.9.2/2c9791759/vacant_network-0.9.2-py3-none-any.whl`
+  - SHA256: `37005ec2aa91af874f6697d7ea55434ba6889c5e116ad9de05eb06aca7d4ac2c` (also in `SHA256SUMS` next to it)
+  - Built from `release/0.9.2-prep` at `2c9791759`; later commits on the branch change only this file.
+  - 125 entries; 0 `reqloop`, 0 `ops/`.
+  - Each candidate has its own directory and is never overwritten (rc3: `~/dev/ops/rc3_dist`, rc4: `~/dev/ops/rc4_dist`, read-only).
+- Fresh venv install of that file: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
+- Smoke with that file — the rc3.1 review reproduction (agent rewrites `node_modules/helper` through the copy's symlink,
+  first plainly, then after chmod-ing it writable): exit 43, message lists `helper/index.js`, `m.js` unchanged, nothing written back.
+- (The earlier `e9daa4ee…` wheel in /tmp predates rc3.1/rc4 and is superseded.)
 
 ## 3. Diff Summary vs `origin/main` (`c097899e7`)
 
@@ -60,10 +63,10 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 ## 4. Parity with `redo/rc2` (`vacant_network` excl. `reqloop`)
 
 ```bash
-git diff 5d8892020 HEAD -- vacant_network ':!vacant_network/reqloop'
+git diff 652c50d36 HEAD -- vacant_network ':!vacant_network/reqloop'
 ```
 
-**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc2` (`5d8892020`, rc3.1).
+**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc2` (`652c50d36`, rc4).
 
 ## 5. Proposed (Not Applied) README / Doc Edits
 
