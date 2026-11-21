@@ -25,17 +25,30 @@ cd your-project && vacant do pi --prompt "修好 calc.add"     # 也支援 claud
 
 1003、1004 是兩台各一張 RTX 3090、用 LM Studio 跑本機模型（gemma-4-12b-it QAT）的機器；推論引擎版本如表。
 
-預註冊允許的說法（逐字）：
+預註冊允許的說法（兩批合寫成一句、其餘一字不動；兩批各自的逐字句見結論檔 [`CONCLUSION_20261120_CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md)、[`CONCLUSION_20261121_CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md)）：
 
-> 在這 34 題、pi、gemma-4-12b（1003，llama.cpp 2.73.0）、同樣 1800 秒上限下，用產品指令 `vacant do pi`（零設定重開模式，本機已安裝 Vacant 的 pi 擴充）交出通過的成果，比原生 pi 一次跑到底多（數字、P 的內層平均嘗試數一起講）
-
-> 在這 34 題、pi、gemma-4-12b（1004，llama.cpp 2.46.0）、同樣 1800 秒上限下，用產品指令 `vacant do pi`（零設定重開模式，本機已安裝 Vacant 的 pi 擴充）交出通過的成果，比原生 pi 一次跑到底多（數字、P 的內層平均嘗試數一起講）
+> 在這 34 題、pi、gemma-4-12b（1003，llama.cpp 2.73.0；1004，llama.cpp 2.46.0，各一批）、同樣 1800 秒上限下，用產品指令 `vacant do pi`（零設定重開模式，本機已安裝 Vacant 的 pi 擴充）交出通過的成果，比原生 pi 一次跑到底多（數字、P 的內層平均嘗試數一起講）
 
 - P 的內層平均嘗試數：2.006（confirm1）、1.941（confirm1c）。模型呼叫比原生多（平均 65.9／62.0 對 48.2／38.3）：換到的是交付率，不是省算力。
 - 這是 **0.9.2 之前的重開模式程式碼、在 unittest 路徑上**量的；P 臂同時裝了 Vacant 的 pi 擴充，增益不能單獨歸給重開。
 - 產品指令的真模型數字**只有 pi**。OpenCode 正在量的是實驗 harness 裡的重開機制，不是 `vacant do opencode`；claude、codex 沒有真模型數字。
-- **pytest、npm、`--check` 路徑目前沒有任何真模型數字。** 沒用過且有難度的題（Python、JavaScript）正在量，結果出來前不寫。
-- 不可以讀成「Vacant 讓 agent 更好」，也不能外推到別的模型、題庫或沒有可執行測試的工作。
+- **pytest、npm、`--check` 路徑目前沒有任何真模型數字。** JavaScript（npm）正在量，結果出來前不寫。
+- 要發布的 0.9.2 wheel 本身的真模型數字正在量（同樣 34 題，1004 與 Colab 各一批），結果出來前不寫。
+
+### 之後的三批（2026-11-21 結案；各自判定，不合併、不能只挑一批講）
+
+三批的 P 臂都**不載入** Vacant 的 pi 擴充，量的只有重開模式；題、後端、產品版本各不相同。
+
+| 批 | 題 | 後端 | 原生 pi | `vacant do pi` | 只有原生過／只有 Vacant 過 | p | 判定 |
+|---|---|---|---|---|---|---|---|
+| unused40 | 沒用過的 exercism Python 40 題 × 5（偏簡單） | 1004，llama.cpp 2.46.0 | 184/200（92%） | 192/200（rc1） | 1／9 | 0.0215 | 有差別 |
+| hardpy26 | 沒用過、難度 ≥4 的 26 題 × 5 | Colab L4，vLLM 0.30.0 | 114/130 | 116/130（rc3.1） | 3／5 | 0.73 | 沒有量到差別（原生 88%，接近天花板） |
+| W3-5 Python | 106 題先篩、原生不穩的 9 題 × 5 | Colab L4，vLLM 0.30.0 | 27/45 | 25/45（rc4） | 6／4 | 0.75 | 沒有量到差別（方向是原生略多；只有 9 題，檢定力不足） |
+
+- unused40 的差別要帶條件讀：原生本來就過 92%，差 4 個百分點，淨增益來自 5 題；P 是 rc1，不是要發布的 wheel。P 的內層平均嘗試 1.125 次、模型呼叫與原生相當（13.3 對 12.7）。
+- 在比較難的兩批，`vacant do pi` 沒有量到比原生好。查日誌看到：需要單次跑超過 600 秒的題，重開模式的每次嘗試被預設的 600 秒上限切斷（日誌上的觀察，沒有對照實驗；見下面「它不做什麼」）。
+- 結論檔：[`CONCLUSION_20261121_UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md)、[`CONCLUSION_20261121_HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md)、[`CONCLUSION_20261121_W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md)。
+- 以上所有批次都不可以讀成「Vacant 讓 agent 更好」，也不能外推到別的模型、題庫或沒有可執行測試的工作。
 
 ## 它不做什麼
 
