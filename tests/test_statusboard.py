@@ -6,6 +6,7 @@ import hashlib
 import http.client
 import json
 import threading
+import time
 
 import pytest
 
@@ -27,6 +28,12 @@ def env(tmp_path, monkeypatch):
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("VACANT_HOME", str(tmp_path / "vh"))
+    # 背景 auto-gc 子程（stop/session_end 掛鉤派生、start_new_session、繼承本環境的 VACANT_HOME）
+    # 會在快照視窗內寫 gc.lock/auto_gc.log/state.json，使「讀端 byte-identical」變成競態 flake
+    # （round 897 全量實測命中：CI 綠、本機偶紅、單跑綠）。用 hook 文件化的測試開關關掉
+    # （hook.py:225「可關：VACANT_HOOK_NO_GC=1（測試／特殊環境）」；同 test_trace_recorder.py:233、
+    # test_xpath_sources.py:52 先例）——本檔無任何測試依賴 auto-gc 觸發（grep 零引用）。
+    monkeypatch.setenv("VACANT_HOOK_NO_GC", "1")
     for k in ("VACANT_TRACE", "VACANT_MODE", "VACANT_HOOK_NO_STOP", "VACANT_FEEDBACK_MODE",
               "CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_CONFIG_HOME", "PI_CODING_AGENT_DIR"):
         monkeypatch.delenv(k, raising=False)
@@ -127,6 +134,72 @@ def test_a_sent_back_then_fixed_task_shows_up_with_its_checks(env):
     assert stops[0]["zero"]["round"] == 1
 
 
+def test_task_table_shows_decisions(env, server):
+    # round 66 dogfood（本輪焦點：trace/dashboard 找摩擦）：任務帳本 JSON 有
+    # decisions（裁決數——「拒絕算失敗」的分母核心），但 UI 表格只印
+    # 嘗試／作廢，最關鍵的裁決數被藏掉。頁面是 JS 從 /api 渲染，這裡驗模板
+    # （同 test_page_shows_scan_disabled_with_reason_and_rescue 的做法）。
+    from vacant_network.intake.ledger import Ledger
+    led = Ledger("t_demo")
+    led.append("task_opened", {"contract_sha256": "c" * 64})
+    led.append("attempt_started", {"adapter": "test"})
+    led.append("decision", {"outcome": "reject", "artifact_sha256": "a" * 64})
+    t = SB.tasks()
+    assert t["n_tasks"] == 1
+    [row] = t["tasks"]
+    assert row["state"] == "rejected" and row["attempts"] == 1 and row["decisions"] == 1
+    st, _ct, body = _get(server, "/")
+    assert st == 200
+    html = body.decode()
+    assert "r.decisions" in html, "任務表沒讀 decisions 欄位"
+    assert "決策".encode() in body, "表頭沒有「決策」欄"
+
+
+# ── 任務帳本的鏈驗證 ──────────────────────────────────────────────
+# round 112 dogfood（本輪焦點：trace/dashboard 找摩擦）：CLI `vacant task report`
+# 每則任務都驗鏈並印 `ledger=ok/BROKEN`，但儀表板 tasks() 叫 report() 時不傳
+# trust——任務表把鏈上讀出的狀態（state/嘗試/決策）照樣顯示，鏈本身有沒有驗過
+# 完全看不出來：一則被動過的帳本在面板上還是「open、一切正常」。讀端修：
+# report(trust=…) 驗過後把 ledger_ok/ledger_note 帶進 JSON，模板加「鏈」欄。
+
+def test_tasks_json_carries_the_ledger_chain_verdict(env):
+    from vacant_network.intake.ledger import Ledger
+    led = Ledger("t_chain")
+    led.append("task_opened", {"contract_sha256": "c" * 64})
+    row = [x for x in SB.tasks()["tasks"] if x["task_id"] == "t_chain"][0]
+    assert row["ledger_ok"] is True, row
+    # 動過鏈上某筆（payload 改一個位元、簽章必不符）：面板必須說 BROKEN
+    lines = led.path.read_text(encoding="utf-8").splitlines()
+    last = json.loads(lines[-1])
+    last["payload"]["contract_sha256"] = "d" * 64
+    lines[-1] = json.dumps(last)
+    led.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    row2 = [x for x in SB.tasks()["tasks"] if x["task_id"] == "t_chain"][0]
+    assert row2["ledger_ok"] is False, row2
+    assert row2["ledger_note"], "BROKEN 要帶得出為什麼"
+
+
+def test_page_renders_the_ledger_chain_verdict(env, server):
+    st, _ct, body = _get(server, "/")
+    assert st == 200
+    html = body.decode()
+    assert "ledger_ok" in html, "任務表沒讀 ledger_ok 欄位"
+    assert "鏈".encode() in body, "表頭沒有「鏈」欄"
+
+
+def test_task_table_shows_the_denominator_note(env, server):
+    # round 66 dogfood（同一區）：tasks() 的 JSON 有 note（分母定義：作廢與未決
+    # 都算在分母裡——「拒絕算失敗」的紀律），但 renderTasks 沒印它——看表的人
+    # 不知道分母含什麼。這裡驗兩層：JSON 帶了 note；模板讀它並印出來。
+    from vacant_network.intake.ledger import Ledger
+    Ledger("t_demo2").append("task_opened", {"contract_sha256": "c" * 64})
+    assert SB.tasks()["note"], "ledger.report() 的分母說明應該進 JSON"
+    st, _ct, body = _get(server, "/")
+    assert st == 200
+    html = body.decode()
+    assert "t.note" in html, "任務區塊沒讀 note 欄位"
+
+
 def test_project_detail_has_the_history_the_note_and_a_verified_chain(env):
     p = _sent_back_then_fixed(env)
     det = SB.project_detail(project_key(p))
@@ -178,6 +251,78 @@ def test_project_keys_are_not_paths(env):
         assert SB.project_detail(bad) is None
 
 
+# ── stale open sessions ────────────────────────────────────────────────
+# round 97 dogfood（本輪焦點：trace/dashboard 找摩擦）：本專案的 live 資料裡，
+# `pi:01a16db8-…` 在 state.json 仍 `closed: false`，鏈上它的最後一步是 64 小時前
+# 一個沒有 post_index 的 step（當輪被 60 分鐘預算殺掉，close 事件沒發出），
+# 但儀表板把它算進「進行中 2」——看的人以為還在跑。誠實說法是 UNKNOWN：
+# 「state 說 open、鏈上看不到結束、也超過 24h 沒有活動」，不該跟剛活動過的
+# 進行中混在一起。讀端修：不寫 state.json、不改寫鏈，只把「open 但沉默」
+# 單獨標出來（fail-open：判斷不了就不標）。
+
+def _open_session(env, name="proj"):
+    _install()
+    p = _proj(env, name)
+    a = Agent(p)
+    a.ask(ASK)
+    a.write("report.md", "# Sales\n\nTotal amount: 4,812\n")
+    # 刻意不 stop()——agent 行程被殺、session 沒被關（live 資料裡的真實形狀）
+    return p
+
+
+def test_fresh_open_session_is_not_stale(env):
+    p = _open_session(env)
+    proj = SB.overview()["projects"][0]
+    assert proj["n_open_sessions"] == 1
+    assert proj["n_open_stale"] == 0, "剛活動過的 open session 不該被當 stale"
+    assert proj["stale_sessions"] == []
+
+
+def test_open_session_quiet_for_48h_is_stale_under_default_threshold(env):
+    p = _open_session(env)
+    st_path = Recorder(p).state_path
+    st = json.loads(st_path.read_text())
+    st["sessions"]["claude:GHOST"] = {"first_seen": time.time() - 48 * 3600, "closed": False}
+    st_path.write_text(json.dumps(st))
+    proj = SB.overview()["projects"][0]
+    assert proj["n_open_sessions"] == 2              # 相容：state 說 open 就還算 open
+    assert proj["n_open_stale"] == 1
+    row = proj["stale_sessions"][0]
+    assert row["session"] == "claude:GHOST" and row["age_hours"] >= 47
+
+
+def test_stale_threshold_is_the_module_constant(env, monkeypatch):
+    p = _open_session(env)
+    monkeypatch.setattr(SB, "STALE_SESSION_MS", -1)          # 閾值歸零：有過活動就算 stale
+    assert SB.overview()["projects"][0]["n_open_stale"] == 1
+    monkeypatch.setattr(SB, "STALE_SESSION_MS", 10 ** 15)    # 閾值極大：什麼都不 stale
+    assert SB.overview()["projects"][0]["n_open_stale"] == 0
+
+
+def test_detail_marks_stale_session_instead_of_green_active(env):
+    p = _open_session(env)
+    st_path = Recorder(p).state_path
+    st = json.loads(st_path.read_text())
+    st["sessions"]["claude:GHOST"] = {"first_seen": time.time() - 48 * 3600, "closed": False}
+    st["sessions"]["claude:DEAD"] = {"first_seen": time.time() - 72 * 3600, "closed": True}
+    st_path.write_text(json.dumps(st))
+    det = SB.project_detail(project_key(p))
+    rows = {s["session"]: s for s in det["sessions"]}
+    assert rows["claude:GHOST"]["stale"] is True
+    assert rows["claude:S"]["stale"] is False
+    assert rows["claude:DEAD"]["stale"] is False            # closed 的不參與 stale 判定
+    assert rows["claude:S"]["last_ms"] is not None
+
+
+def test_page_shows_stale_open_sessions(env, server):
+    p = _open_session(env)
+    st, _ct, body = _get(server, "/")
+    assert st == 200
+    html = body.decode()
+    assert "n_open_stale" in html, "專案表沒讀 stale 欄位"
+    assert "stale" in html
+
+
 # ── HTTP ────────────────────────────────────────────────────────────────
 @pytest.fixture
 def server(env):
@@ -212,6 +357,31 @@ def test_http_serves_the_page_and_the_api(env, server):
     assert _get(server, "/nope")[0] == 404
 
 
+def test_api_index_lists_only_real_endpoints(env, server):
+    # dogfood（2026-10-24 round 17）：`GET /api` 以前回裸 {"error":"not found"}，
+    # 舊 backlog 指的 `/api/snapshot` 是舊 dashboard.py 的端點、本面板沒有——不指向不存在的端點。
+    st, ct, body = _get(server, "/api")
+    assert st == 200 and ct.startswith("application/json")
+    eps = json.loads(body)["endpoints"]
+    assert set(eps) == {"/", "/api/overview", "/api/project/<key>"}
+    st, _, body = _get(server, "/api/")
+    assert st == 200  # 尾斜線同一索引
+    assert set(json.loads(body)["endpoints"]) == set(eps)
+    # 未知 /api/*：仍是 404，但指出哪些端點真的存在
+    st, _, body = _get(server, "/api/snapshot")
+    assert st == 404 and json.loads(body)["endpoints"] == eps
+    # 非 /api 路徑維持裸 404
+    st, _, body = _get(server, "/nope")
+    assert st == 404 and json.loads(body) == {"error": "not found"}
+
+
+def test_page_states_numbers_are_read_time_snapshot(env, server):
+    # round 17 #5：HTML 頁應說明「數字是讀取時刻的快照」（/api 索引已有、HTML 頁沒有）。
+    st, ct, body = _get(server, "/")
+    assert st == 200 and ct.startswith("text/html")
+    assert "數字是讀取時刻的快照".encode() in body
+
+
 def test_http_is_read_only_and_local_only(env, server):
     assert _get(server, "/api/overview", method="POST")[0] == 405
     assert _get(server, "/api/overview", method="DELETE")[0] == 405
@@ -241,3 +411,48 @@ def test_install_points_at_the_dashboard(env, capsys, monkeypatch):
     monkeypatch.setattr(A, "detect", lambda: {n: None for n in A.AGENTS})
     acli.main(["install", "--agents", "claude", "--force"])
     assert "vacant dashboard" in capsys.readouterr().out
+
+
+# ── scan_disabled 可發現性 ──────────────────────────────────────────────
+def _disable_scan(p, why="an incremental scan passed 8s"):
+    """同一個寫法、同一個來源：recorder._disable_scan（recorder.py:420-422）
+    把原因字串寫進 state.json["scan_disabled"]；救回（rescan 成功）會把它 pop 掉。"""
+    sp = SB._projects_dir() / project_key(p) / "state.json"
+    st = json.loads(sp.read_text(encoding="utf-8"))
+    st["scan_disabled"] = why
+    sp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+    SB._EVENTS._c.clear()
+
+
+def test_project_summary_carries_the_disable_reason(env):
+    # round 27 backlog 項：JSON 端有原因欄位（round 29 補的），這裡釘住它；
+    # detail 也必須帶（明細頁要印出來用）。
+    p = _sent_back_then_fixed(env)
+    _disable_scan(p)
+    s = SB.project_summary(project_key(p))
+    assert s["scan_disabled"] is True
+    assert s["scan_disabled_reason"] == "an incremental scan passed 8s"
+    d = SB.project_detail(project_key(p))
+    assert d["scan_disabled"] is True and d["scan_disabled_reason"]
+    # 健康時：兩個欄位都在、都是假值（前端靠 scan_disabled 判要不要顯示）
+    p2 = _proj(env, "healthy")
+    a = Agent(p2)
+    a.ask(ASK)
+    a.write("r.md", "x")
+    s2 = SB.project_summary(project_key(p2))
+    assert s2["scan_disabled"] is False and not s2["scan_disabled_reason"]
+
+
+def test_page_shows_scan_disabled_with_reason_and_rescue(env, server):
+    # round 27 backlog 項：`scan_disabled: true` 時專案區塊看不到**為什麼**、
+    # 怎麼救回——CLI 端（trace show 標頭）round 27 已修，UI 端一直沒有。
+    # 頁面是 JS 從 /api 渲染的，所以這裡驗模板（同 test_page_states_numbers…）：
+    # 模板必須讀 scan_disabled、印出原因、並給出救回指令。
+    _sent_back_then_fixed(env)
+    st, ct, body = _get(server, "/")
+    assert st == 200 and ct.startswith("text/html")
+    html = body.decode()
+    assert "p.scan_disabled" in html, "專案表沒讀 scan_disabled 欄位"
+    assert "scan_disabled_reason" in html, "原因（為什麼被關）沒被印出來"
+    assert "檔案改動觀察已停用" in html, "停用狀態沒有可讀的中文說明"
+    assert "vacant trace rescan" in html, "沒有給救回指令"
