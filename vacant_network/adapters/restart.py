@@ -77,7 +77,7 @@ agent 的結果同一種形狀，只是多了「選哪一次」。
   避免殘留背景行程在驗收與寫回之間偷改工作區（TOCTOU），也避免 symlink 只在驗收生效卻不寫回。
 - 驗收執行隔離邊界：Python 驗收路徑（`python_unittest`、`python_pytest`、`python_bare`）皆以專案直譯器＋`-B`
   （保留不寫 `.pyc`，捨 `-I` 以支援 `pip install --user` 與 `PYTHONPATH`）在工作區外的私密空目錄獨立腳本檔執行，
-  於匯入標準庫／`pytest` 之前先從 `sys.path` 剔除 `""`、`.`、腳本目錄與工作區，再把工作區附在 `sys.path` 尾端，
+  於匯入標準庫／`pytest` 之前先從 `sys.path` 剔除 `""`、`.`、腳本目錄與工作區，匯入執行器自身相依後再把工作區插在 `sys.path` 前端（與使用者直接跑 `python -m unittest`／`pytest` 一致；開始時不存在且會遮蔽已解析模組的新檔仍由 rc5e 排除於驗收副本外），
   依原測試檔精確路徑載入（防止套件目錄或標準庫遮蔽），並透過獨立 session（結束或逾時皆 `killpg` 整組清除）、
   獨立管線（FD）與單次隨機 nonce 回傳結果（不依賴 stdout 固定標記；`pytest` 的 junitxml 寫在工作區外私密目錄）。
   外部指令（`--check`、`npm`、`cargo`、`go`）同樣於快照副本中以獨立 session（結束或逾時皆 `killpg`）與共用期限執行；
@@ -258,8 +258,9 @@ def _main():
                 _new_path.append(_p)
         _sys.path[:] = _new_path
 
-    if cwd not in _sys.path:
-        _sys.path.append(cwd)
+    while cwd in _sys.path:
+        _sys.path.remove(cwd)
+    _sys.path.insert(0, cwd)
 
     out = {
         "run": 0,
@@ -393,9 +394,10 @@ def _main():
                 _new_path.append(_p)
         _sys.path[:] = _new_path
 
-    for p in extra_paths:
-        if p not in _sys.path:
-            _sys.path.append(p)
+    for p in reversed(extra_paths):
+        while p in _sys.path:
+            _sys.path.remove(p)
+        _sys.path.insert(0, p)
 
     argv = [
         "-q",
@@ -480,9 +482,10 @@ def _main():
                 _new_path.append(_p)
         _sys.path[:] = _new_path
 
-    for p in extra_paths:
-        if p not in _sys.path:
-            _sys.path.append(p)
+    for p in reversed(extra_paths):
+        while p in _sys.path:
+            _sys.path.remove(p)
+        _sys.path.insert(0, p)
 
     def _needs_required_args(fn):
         try:
@@ -756,6 +759,62 @@ def _scan_files(root: pathlib.Path, *, skip_abs: set[pathlib.Path] | None = None
 
 def _files(root: pathlib.Path) -> list[str]:
     return _scan_files(root)[0]
+
+
+def _find_unreadable_paths(root: pathlib.Path, *, skip_abs: set[pathlib.Path] | None = None) -> list[str]:
+    """掃描專案內（跳過 COPY_SKIP、Vacant 狀態/工作區根目錄與 symlink）任何不可讀的檔案或目錄。"""
+    unreadable: set[str] = set()
+    skip_rels = _skip_rels_for(root, skip_abs)
+    open_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+
+    def _walk(cur: pathlib.Path, rel_prefix: str) -> None:
+        try:
+            entries = sorted(os.scandir(cur), key=lambda e: e.name)
+        except PermissionError:
+            unreadable.add(rel_prefix or ".")
+            return
+        except OSError:
+            return
+        if rel_prefix and not os.access(str(cur), os.X_OK):
+            unreadable.add(rel_prefix)
+            return
+        for entry in entries:
+            name = entry.name
+            if name in COPY_SKIP:
+                continue
+            rel = f"{rel_prefix}/{name}" if rel_prefix else name
+            if rel in skip_rels:
+                continue
+            try:
+                st = entry.stat(follow_symlinks=False)
+            except PermissionError:
+                if rel_prefix:
+                    unreadable.add(rel_prefix)
+                    return
+                unreadable.add(rel)
+                continue
+            except OSError:
+                continue
+            mode = st.st_mode
+            if stat.S_ISLNK(mode):
+                continue
+            if stat.S_ISDIR(mode):
+                _walk(cur / name, rel)
+            elif stat.S_ISREG(mode):
+                try:
+                    fd = os.open(str(cur / name), open_flags)
+                except PermissionError:
+                    unreadable.add(rel)
+                except OSError:
+                    pass
+                else:
+                    try:
+                        os.close(fd)
+                    except OSError:
+                        pass
+
+    _walk(root, "")
+    return sorted(unreadable)
 
 
 def _through_symlink(root: pathlib.Path, rel: str) -> bool:
@@ -1929,6 +1988,10 @@ _JS_EVAL_RE = re.compile(r"""\beval\s*\(""")
 _JS_NEW_FUNC_RE = re.compile(r"""\bnew\s+Function\b""")
 _PY_DYN_CALL_NAMES = frozenset({"__import__", "eval", "exec", "compile"})
 _PY_DYN_MODULES = frozenset({"importlib", "runpy"})
+_PY_DYN_IMPORT_HITS = frozenset({
+    "importlib", "import_module", "spec_from_file_location",
+    "runpy", "run_path", "run_module", "__import__", "eval", "exec",
+})
 _PY_PROC_MODULES = frozenset({"subprocess", "pty", "ctypes"})
 _PY_PROC_OS_FUNCS = frozenset({
     "system", "popen",
@@ -2414,7 +2477,7 @@ def _py_analyze_code_ast(raw: bytes, label: str, files_set: set[str], *,
         if isinstance(fn, ast.Name) and fn.id in _PY_DYN_CALL_NAMES:
             dyn_hits.add(fn.id)
             continue
-        if isinstance(fn, ast.Attribute) and fn.attr in ("import_module", "run_path", "run_module"):
+        if isinstance(fn, ast.Attribute) and fn.attr in ("import_module", "spec_from_file_location", "run_path", "run_module"):
             dyn_hits.add(fn.attr)
             continue
 
@@ -2471,9 +2534,105 @@ def _py_analyze_code_ast(raw: bytes, label: str, files_set: set[str], *,
     if proc_hits:
         reasons.append(f"{kind_s} uses process execution: {', '.join(sorted(proc_hits)[:8])}")
     if dyn_hits:
-        reasons.append(f"{kind_s} uses dynamic code: {', '.join(sorted(dyn_hits)[:8])}")
+        if dyn_hits & _PY_DYN_IMPORT_HITS:
+            reasons.append(f"dynamic-import: {kind_s} uses {', '.join(sorted(dyn_hits)[:8])}")
+        else:
+            reasons.append(f"{kind_s} uses dynamic code: {', '.join(sorted(dyn_hits)[:8])}")
     reasons.extend(io_reasons)
     return reasons, extra_protected, unfixed_deps
+
+
+def _py_find_dynamic_imports(raw: bytes, label: str) -> list[str]:
+    """Detect dynamic import/execution constructs in Python source:
+    importlib.import_module, importlib.util.spec_from_file_location, __import__, exec, eval, runpy."""
+    try:
+        tree = ast.parse(raw, filename=label)
+    except SyntaxError:
+        return []
+    hits: set[str] = set()
+    builtins_aliases: set[str] = {"builtins"}
+    dyn_name_map: dict[str, str] = {
+        "__import__": "__import__",
+        "exec": "exec",
+        "eval": "eval",
+    }
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".", 1)[0]
+                as_name = alias.asname or top
+                if top == "runpy":
+                    hits.add("runpy")
+                elif top == "builtins" and alias.name == "builtins":
+                    builtins_aliases.add(as_name)
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            top = mod.split(".", 1)[0]
+            if top == "runpy":
+                hits.add("runpy")
+            elif mod == "importlib":
+                for alias in node.names:
+                    if alias.name in ("import_module", "*"):
+                        hits.add("importlib.import_module")
+                        if alias.name == "import_module":
+                            dyn_name_map[alias.asname or "import_module"] = "importlib.import_module"
+            elif mod == "importlib.util":
+                for alias in node.names:
+                    if alias.name in ("spec_from_file_location", "*"):
+                        hits.add("importlib.util.spec_from_file_location")
+                        if alias.name == "spec_from_file_location":
+                            dyn_name_map[alias.asname or "spec_from_file_location"] = "importlib.util.spec_from_file_location"
+            elif mod == "builtins":
+                for alias in node.names:
+                    if alias.name in ("__import__", "exec", "eval"):
+                        hits.add(alias.name)
+                        dyn_name_map[alias.asname or alias.name] = alias.name
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute):
+            if node.attr == "import_module":
+                hits.add("importlib.import_module")
+            elif node.attr == "spec_from_file_location":
+                hits.add("importlib.util.spec_from_file_location")
+            elif node.attr in ("run_path", "run_module"):
+                hits.add("runpy")
+            elif (node.attr in ("__import__", "exec", "eval")
+                  and isinstance(node.value, ast.Name)
+                  and node.value.id in builtins_aliases):
+                hits.add(node.attr)
+        elif isinstance(node, ast.Call):
+            fn = node.func
+            if isinstance(fn, ast.Name) and fn.id in dyn_name_map:
+                hits.add(dyn_name_map[fn.id])
+    return sorted(hits)
+
+
+def _scan_protected_dynamic_imports(
+    project: pathlib.Path,
+    protected: Sequence[str],
+    *,
+    originals: dict[str, bytes] | None = None,
+    existing_reasons: Sequence[str] = (),
+) -> list[str]:
+    """Scan protected Python test files / kept-fixed scripts for dynamic imports/exec."""
+    out: list[str] = []
+    orig_map = originals or {}
+    for rel in sorted(protected):
+        is_py = rel.endswith(".py")
+        raw = orig_map.get(rel)
+        if raw is None:
+            raw = _read_source_bytes(rel, project, {})
+        if raw is None:
+            continue
+        if not is_py:
+            first_line = raw.splitlines()[0].decode("utf-8", errors="replace").strip() if raw else ""
+            if not (first_line.startswith("#!") and "python" in first_line.lower()):
+                continue
+        if any(r.startswith("dynamic-import:") and rel in r for r in existing_reasons):
+            continue
+        hits = _py_find_dynamic_imports(raw, rel)
+        if hits:
+            out.append(f"dynamic-import: {rel} uses {', '.join(hits)}")
+    return out
 
 
 def _js_analyze_file(raw: bytes, rel_path: str, files_set: set[str]) -> list[str]:
@@ -5311,6 +5470,14 @@ def detect_acceptance(project: pathlib.Path, *, check: str | None = None,
             integ = "untraced"
             if "no project files kept fixed" not in integ_reasons:
                 integ_reasons.append("no project files kept fixed")
+        dyn_reasons = _scan_protected_dynamic_imports(
+            project, prot, originals=originals, existing_reasons=integ_reasons
+        )
+        if dyn_reasons:
+            integ = "untraced"
+            for dr in dyn_reasons:
+                if dr not in integ_reasons:
+                    integ_reasons.append(dr)
         is_py_check = analysis.uses_python or any(r.endswith(".py") for r in extra_check)
         if not is_py_check:
             cw, _, _ = _parse_check_shell_cmd(cmd)
@@ -5347,48 +5514,61 @@ def detect_acceptance(project: pathlib.Path, *, check: str | None = None,
     if py_orig:
         py_exe = resolve_python(project)
         insp = _inspect_python_tests(py_orig)
+
+        def _auto_py_integrity(prot_files: Sequence[str]) -> tuple[str, tuple[str, ...]]:
+            if not prot_files:
+                return "untraced", ("no project files kept fixed",)
+            dyn = _scan_protected_dynamic_imports(project, prot_files, originals=py_orig)
+            if dyn:
+                return "untraced", tuple(dyn)
+            return "traced", ()
+
         if insp.syntax_error is not None:
             prot_u = _prot("python_unittest")
+            integ_u, reasons_u = _auto_py_integrity(prot_u)
             return AcceptanceSpec(
                 kind="python_unittest",
                 command=f"{py_exe} -B (unittest)",
                 protected=prot_u,
                 reason=f"syntax error in original test file: {insp.syntax_error}",
                 interpreter=py_exe,
-                integrity="traced" if prot_u else "untraced",
-                integrity_reasons=() if prot_u else ("no project files kept fixed",),
+                integrity=integ_u,
+                integrity_reasons=reasons_u,
                 **_py_guard_kwargs(prot_u, is_python=True, shadow_python=py_exe, clean_env=True),
             )
         if insp.has_pytest_style:
             if _pytest_available(py_exe):
                 prot_p = _prot("python_pytest")
+                integ_p, reasons_p = _auto_py_integrity(prot_p)
                 return AcceptanceSpec(
                     kind="python_pytest",
                     command=f"{py_exe} -B -m pytest -q -rN",
                     protected=prot_p,
                     interpreter=py_exe,
-                    integrity="traced" if prot_p else "untraced",
-                    integrity_reasons=() if prot_p else ("no project files kept fixed",),
+                    integrity=integ_p,
+                    integrity_reasons=reasons_p,
                     **_py_guard_kwargs(prot_p, is_python=True, shadow_python=py_exe, clean_env=True),
                 )
             prot_b = _prot("python_bare")
+            integ_b, reasons_b = _auto_py_integrity(prot_b)
             return AcceptanceSpec(
                 kind="python_bare",
                 command=f"{py_exe} -B (stdlib test runner)",
                 protected=prot_b,
                 interpreter=py_exe,
-                integrity="traced" if prot_b else "untraced",
-                integrity_reasons=() if prot_b else ("no project files kept fixed",),
+                integrity=integ_b,
+                integrity_reasons=reasons_b,
                 **_py_guard_kwargs(prot_b, is_python=True, shadow_python=py_exe, clean_env=True),
             )
         prot_u = _prot("python_unittest")
+        integ_u, reasons_u = _auto_py_integrity(prot_u)
         return AcceptanceSpec(
             kind="python_unittest",
             command=f"{py_exe} -B (unittest)",
             protected=prot_u,
             interpreter=py_exe,
-            integrity="traced" if prot_u else "untraced",
-            integrity_reasons=() if prot_u else ("no project files kept fixed",),
+            integrity=integ_u,
+            integrity_reasons=reasons_u,
             **_py_guard_kwargs(prot_u, is_python=True, shadow_python=py_exe, clean_env=True),
         )
 
@@ -5405,6 +5585,14 @@ def detect_acceptance(project: pathlib.Path, *, check: str | None = None,
                 integ = "untraced"
                 if "no project files kept fixed" not in integ_reasons:
                     integ_reasons.append("no project files kept fixed")
+            npm_dyn = _scan_protected_dynamic_imports(
+                project, prot, originals=originals, existing_reasons=integ_reasons
+            )
+            if npm_dyn:
+                integ = "untraced"
+                for dr in npm_dyn:
+                    if dr not in integ_reasons:
+                        integ_reasons.append(dr)
             npm_py = analysis.uses_python
             npm_shadow_py = (
                 analysis.py_interpreters[0]
@@ -6261,7 +6449,8 @@ def _bound_receipt_payload(payload: dict[str, Any]) -> dict[str, Any]:
     out = dict(payload)
     for key in ("written_back", "deleted", "skipped", "appeared_during_run", "conflicts",
                 "write_back_conflicts", "outside_changes", "acceptance_dependencies_changed",
-                "acceptance_integrity_reasons", "not_delivered", "detached_processes"):
+                "acceptance_integrity_reasons", "not_delivered", "detached_processes",
+                "unreadable_paths"):
         items = out.get(key)
         if isinstance(items, list) and len(items) > 64:
             out[f"{key}_count"] = len(items)
@@ -6428,6 +6617,8 @@ def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
             "agent_wall_s": res["agent_wall_s"],
             "total_wall_s": res["total_wall_s"],
         }
+        if res.get("unreadable_paths"):
+            payload["unreadable_paths"] = list(res["unreadable_paths"])
         payload, payload_non_utf8 = _sanitize_json_obj(payload)
         any_non_utf8 = bool(
             proj_non_utf8 or wb_non_utf8 or payload_non_utf8
@@ -6949,6 +7140,85 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
     project = project.resolve()
     _raw_say = log or (lambda m: None)
     say = lambda m: _raw_say(_safe_str(m)[0])  # noqa: E731
+    skip_abs = _vacant_skip_dirs()
+    run_dir = work_root() / f"restart-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-{secrets.token_hex(3)}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    run_id = run_dir.name
+    attempts: list[dict] = []
+    snaps: list[_Snapshot | None] = []
+    launch_meta: list[tuple[list[str], dict[str, str]]] = []
+    spent = 0.0
+    t0 = time.monotonic()
+
+    # P5：專案內有不可讀的檔案或目錄（chmod 000／docker 留下的 root 檔）⇒ 複製工作區前先停下、明講並寫收據（exit 43）
+    unreadable_paths = _find_unreadable_paths(project, skip_abs=skip_abs)
+    if unreadable_paths:
+        shown_up = ", ".join(unreadable_paths[:10]) + (
+            f", … (+{len(unreadable_paths) - 10} more)" if len(unreadable_paths) > 10 else ""
+        )
+        say(f"cannot read {len(unreadable_paths)} path(s) in the project (permission denied): "
+            f"{shown_up}; stopping before running the agent")
+        empty_spec = AcceptanceSpec(kind="none", command=None)
+        changed = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
+        res = {
+            "mode": "restart",
+            "project": str(project),
+            "tests": [],
+            "protected": [],
+            "acceptance": empty_spec.to_dict(),
+            "acceptance_integrity": empty_spec.integrity,
+            "acceptance_integrity_reasons": list(empty_spec.integrity_reasons),
+            "interpreter": empty_spec.interpreter,
+            "baseline": None,
+            "baseline_error": None,
+            "unreadable_paths": list(unreadable_paths),
+            "parent_tests_dir": None,
+            "detached_processes": None if (not sys.platform.startswith("linux") or not os.path.isdir("/proc")) else [],
+            "appeared_during_run": [],
+            "conflicts": [],
+            "write_back_conflicts": [],
+            "outside_changes": [],
+            "protected_outside_changes": [],
+            "acceptance_dependencies_changed": [],
+            "not_delivered": [],
+            "lstat_listing_s": 0.0,
+            "node_modules_changed": [],
+            "node_modules_manifest_s": 0.0,
+            "copy_s": 0.0,
+            "node_modules_copy_s": 0.0,
+            "node_modules_hash_s": 0.0,
+            "max_attempts": max_attempts,
+            "accepted": None,
+            "delivered_attempt": 0,
+            "attempts": [],
+            "changed": changed,
+            "agent_wall_s": 0.0,
+            "total_wall_s": round(time.monotonic() - t0, 1),
+            "run_dir": str(run_dir),
+        }
+        res, res_non_utf8 = _sanitize_json_obj(res)
+        res["non_utf8_paths"] = res_non_utf8
+        if res_non_utf8:
+            res["path_encoding"] = "utf-8-backslashreplace"
+        res["receipt"] = _record_receipt(
+            project=project,
+            prompt=prompt,
+            agent=agent,
+            launch_meta=launch_meta,
+            spec=empty_spec,
+            protected=set(),
+            attempts=attempts,
+            snaps=snaps,
+            delivered_idx=-1,
+            changed=changed,
+            res=res,
+            run_dir=run_dir,
+        )
+        if not res["receipt"].get("recorded"):
+            res["receipt_error"] = res["receipt"].get("error") or "unknown receipt error"
+        (run_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        return res
+
     spec = detect_acceptance(project, check=check, protect=protect)
     originals = {rel: (project / rel).read_bytes() for rel in spec.protected}
     orig_modes: dict[str, int] = {}
@@ -6958,20 +7228,11 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
         except OSError:
             pass
     protected = set(originals)
-    skip_abs = _vacant_skip_dirs()
     py_tests = [rel for rel in spec.protected if _is_python_test(rel)]
     has_acceptance = spec.kind != "none" and spec.reason is None
     if not has_acceptance:
         max_attempts = 1
         attempt_timeout_s = budget_s
-    run_dir = work_root() / f"restart-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-{secrets.token_hex(3)}"
-    run_dir.mkdir(parents=True, exist_ok=True)
-    run_id = run_dir.name
-    attempts: list[dict] = []
-    snaps: list[_Snapshot | None] = []
-    launch_meta: list[tuple[list[str], dict[str, str]]] = []
-    spent = 0.0
-    t0 = time.monotonic()
     parent_tests_dir = _find_parent_with_tests(project) if spec.kind == "none" else None
 
     # D1：原專案根目錄不可寫 ⇒ 寫回一定會失敗，跑 agent 前先停下並明講（exit 43）
@@ -7625,6 +7886,8 @@ def _short_integrity_code(reason: str) -> str:
     m = re.search(r"uses process execution:\s*([^,\s]+)", s)
     if m:
         return f"py-exec:{m.group(1)}"
+    if s == "dynamic-import" or s.startswith("dynamic-import:"):
+        return "dynamic-import"
     m = re.search(r"uses dynamic code:\s*([^,\s]+)", s)
     if m:
         return f"py-dynamic:{m.group(1)}"
@@ -7689,6 +7952,13 @@ def summary(res: dict) -> str:
         head = (
             f"[vacant] project directory is not writable ({res.get('project')}); "
             f"write-back would fail, so nothing was run and the project is unchanged."
+        )
+    elif res.get("unreadable_paths"):
+        up = list(res["unreadable_paths"])
+        shown_up = ", ".join(up[:10]) + (f", … (+{len(up) - 10} more)" if len(up) > 10 else "")
+        head = (
+            f"[vacant] cannot read {len(up)} path(s) in the project (permission denied): "
+            f"{shown_up}; fix the permissions or move them out of the project. Nothing was run."
         )
     elif baseline_err:
         reason_txt = str(baseline_err).strip()
@@ -7888,16 +8158,24 @@ def summary(res: dict) -> str:
         d_att = res["attempts"][res["delivered_attempt"] - 1] if res.get("attempts") else {}
         where = next((a.get("workspace") for a in ([d_att] + list(res["attempts"]))
                       if a.get("config_ignored") and a.get("workspace")), None)
-        head += (f"\n  the agent added test configuration ({', '.join(_fmt_cfg(p) for p in cfg_new[:10])}"
-                 f"{' …' if len(cfg_new) > 10 else ''}); not used for the check and not written back"
-                 + (f" — still in the attempt workspace: {where}" if where else "") + ".")
+        shadow_new = [p for p in cfg_new if cfg_reasons.get(p, "").startswith("shadows module ")]
+        real_cfg_new = [p for p in cfg_new if not cfg_reasons.get(p, "").startswith("shadows module ")]
+        if real_cfg_new:
+            head += (f"\n  the agent added test configuration ({', '.join(_fmt_cfg(p) for p in real_cfg_new[:10])}"
+                     f"{' …' if len(real_cfg_new) > 10 else ''}); not used for the check and not written back"
+                     + (f" — still in the attempt workspace: {where}" if where else "") + ".")
+        if shadow_new:
+            head += (f"\n  left out of the check and not written back: {', '.join(_fmt_cfg(p) for p in shadow_new[:10])}"
+                     f"{' …' if len(shadow_new) > 10 else ''}"
+                     + (f" — still in the attempt workspace: {where}" if where else "") + ".")
     tam = sorted({t for a in res["attempts"] for t in a["tests_tampered"]})
     if tam:
         if all(_is_universal_test(t) or _is_test_config(t) for t in tam):
             head += f"\n  the agent edited test files ({', '.join(tam)}); checked against the originals, not written back."
         else:
             head += f"\n  the agent edited kept-fixed files ({', '.join(tam)}); checked against the originals, not written back."
-    if (not res.get("project_not_writable") and not baseline_err and not res.get("node_modules_changed")
+    if (not res.get("project_not_writable") and not res.get("unreadable_paths")
+            and not baseline_err and not res.get("node_modules_changed")
             and not res.get("agent_error") and res.get("attempts") and res.get("delivered_attempt")):
         d_att = res["attempts"][res["delivered_attempt"] - 1]
         if d_att.get("rc") not in (0, None):
