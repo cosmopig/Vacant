@@ -16,8 +16,8 @@ cd your-project && vacant do pi --prompt "fix calc.add"     # also supports clau
 ```
 
 - Acceptance is your project's own: unittest / pytest (using the project's interpreter and `.venv`), `npm test`, cargo, go, or `--check "<command>"`.
-- Test files and test config (`conftest.py`, `pytest.ini`, `package.json`, etc.) are restored to their starting state before acceptance; if the agent edited them, those edits are not written back and are listed.
-- Every attempt (failures included) is signed into an offline-verifiable record: `vacant audit list`.
+- Test files, test config (`conftest.py`, `pytest.ini`, `package.json`, `.npmrc`, etc.) and the scripts the check command runs are restored to their starting state before each check ("kept fixed" in the message); if the agent edited them, those edits are not written back and are listed. When not every project file the check runs could be traced, the message says "inputs not fully traced".
+- Every attempt (failures included) is signed into an offline-verifiable record: `vacant audit list`. ⚠ The record protects against tampering after the fact, not against forgery by a program running as you on the same machine (including the agent): the signing key is a file you can read, so it can too.
 - Projects with no tests: runs once and states plainly that "nothing was checked".
 
 ## What was measured (state the conditions together)
@@ -62,7 +62,8 @@ In all three batches the P arm **does not load** Vacant's pi extension, measurin
 ## What it does not do
 
 - Does not judge whether an answer is right: bugs not covered by the tests are invisible to it. Data files read by tests and helper modules imported by tests can still be modified by the agent.
-- Not a sandbox: the agent runs with your permissions. Copy isolation guards against accidental write-back, not a malicious agent (`node_modules` is set read-only during an attempt and checked afterwards; if modified, it stops and does not write back).
+- Not a sandbox: the agent runs with your permissions. Copy isolation guards against accidental write-back, not a malicious agent. The agent gets its own copy of `node_modules`; the project's copy is checked before every check, and if it was modified the run stops and nothing is written back. Changes the agent makes to your project outside the copy are listed when detected, not reverted.
+- Receipts do not protect against same-machine forgery: see the note above. Full list of known limits with repro scripts: [`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md).
 - Does not save money or speed things up: failed attempts restart, so model calls go up.
 - Does not extend a single run: each attempt defaults to at most 600 s (1800 s total). Tasks that need longer in a single run to finish will be cut off, and restarting hits the same limit (on the 9 hard Python tasks, 63% of inner attempts hit it). For such work, raise `--attempt-timeout` (per attempt) and `--timeout` (total).
 

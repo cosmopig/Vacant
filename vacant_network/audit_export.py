@@ -90,6 +90,32 @@ WORDING_BOUNDARY = (
 
 # ── Helpers (type-strict: never confuse bool with int or missing with 0) ──────
 
+def _safe_utf8_str(val: str | os.PathLike[str]) -> str:
+    s = os.fspath(val)
+    if not any(0xD800 <= ord(ch) <= 0xDFFF for ch in s):
+        return s
+    try:
+        raw = os.fsencode(s)
+    except UnicodeEncodeError:
+        raw = s.encode("utf-8", errors="surrogatepass")
+    return raw.decode("utf-8", errors="backslashreplace")
+
+
+def _sanitize_utf8_obj(obj: Any) -> Any:
+    if isinstance(obj, str):
+        return _safe_utf8_str(obj)
+    if isinstance(obj, list):
+        return [_sanitize_utf8_obj(x) for x in obj]
+    if isinstance(obj, tuple):
+        return [_sanitize_utf8_obj(x) for x in obj]
+    if isinstance(obj, dict):
+        return {
+            (_safe_utf8_str(k) if isinstance(k, str) else k): _sanitize_utf8_obj(v)
+            for k, v in obj.items()
+        }
+    return obj
+
+
 def _as_int(v: Any) -> int | None:
     if isinstance(v, bool) or not isinstance(v, int):
         return None
@@ -227,14 +253,14 @@ def _base_record(
 ) -> dict[str, Any]:
     if result not in _RESULT_PASSED:
         result = "unknown"
-    return {
+    return _sanitize_utf8_obj({
         "schema": AUDIT_RECORD_SCHEMA,
         "record_id": record_id,
         "kind": kind,
         "source": {
-            "path": str(source_path),
+            "path": _safe_utf8_str(source_path),
             "kind": kind,
-            "auxiliary_paths": [str(p) for p in auxiliary_paths],
+            "auxiliary_paths": [_safe_utf8_str(p) for p in auxiliary_paths],
         },
         "timestamp_ms": _as_int(timestamp_ms),
         "started_at_ms": _as_int(started_at_ms),
@@ -264,7 +290,7 @@ def _base_record(
         "gaps": gaps,
         "signature": signature,
         "details": details,
-    }
+    })
 
 
 # ── Path Resolution ───────────────────────────────────────────────────────────
@@ -1978,6 +2004,12 @@ def _compare_receipt_and_result_json(
             )
         if _as_str(rcpt_acc.get("command")) != _as_str(rj_acc.get("command")):
             mismatches.append("acceptance.command differs")
+    rcpt_integ = _as_str(payload.get("acceptance_integrity")) or _as_str((rcpt_acc or {}).get("integrity"))
+    rj_integ = _as_str(rj.get("acceptance_integrity")) or _as_str((rj_acc or {}).get("integrity"))
+    if rcpt_integ is not None and rj_integ is not None and rcpt_integ != rj_integ:
+        mismatches.append(
+            f"acceptance_integrity (receipt={rcpt_integ!r}, result.json={rj_integ!r})"
+        )
 
     rcpt_atts = (
         [a for a in payload["attempts"] if isinstance(a, dict)]
@@ -2276,6 +2308,18 @@ def _build_restart_record_from_receipt(
         "agent_wall_s": payload.get("agent_wall_s"),
         "total_wall_s": payload.get("total_wall_s"),
     }
+    acc_integ = _as_str(payload.get("acceptance_integrity")) or _as_str(acc_meta.get("integrity"))
+    raw_ir = payload.get("acceptance_integrity_reasons")
+    if not isinstance(raw_ir, list):
+        raw_ir = acc_meta.get("integrity_reasons") if isinstance(acc_meta.get("integrity_reasons"), list) else []
+    acc_integ_reasons = [str(x) for x in raw_ir if isinstance(x, str) and x]
+    if acc_integ is not None:
+        details["acceptance_integrity"] = acc_integ
+        details["acceptance_integrity_reasons"] = acc_integ_reasons
+    if payload.get("non_utf8_paths"):
+        details["non_utf8_paths"] = True
+        if _as_str(payload.get("path_encoding")):
+            details["path_encoding"] = _as_str(payload.get("path_encoding"))
     if mismatches:
         details["mismatches"] = mismatches
 
@@ -2565,6 +2609,14 @@ def _build_restart_record_from_result_json(
         "total_wall_s": loaded.get("total_wall_s"),
         "first_problem": _as_str((delivered_entry or {}).get("first_problem")),
     }
+    acc_integ = _as_str(loaded.get("acceptance_integrity")) or _as_str(acc_meta.get("integrity"))
+    raw_ir = loaded.get("acceptance_integrity_reasons")
+    if not isinstance(raw_ir, list):
+        raw_ir = acc_meta.get("integrity_reasons") if isinstance(acc_meta.get("integrity_reasons"), list) else []
+    acc_integ_reasons = [str(x) for x in raw_ir if isinstance(x, str) and x]
+    if acc_integ is not None:
+        details["acceptance_integrity"] = acc_integ
+        details["acceptance_integrity_reasons"] = acc_integ_reasons
     if rj_rcpt is not None and rj_rcpt.get("recorded") is False and _as_str(rj_rcpt.get("error")):
         details["receipt_error"] = _as_str(rj_rcpt.get("error"))
 
@@ -3070,7 +3122,10 @@ def filter_records(
 def export_jsonl(records: list[dict[str, Any]]) -> str:
     if not records:
         return ""
-    return "\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in records) + "\n"
+    return "\n".join(
+        json.dumps(_sanitize_utf8_obj(r), ensure_ascii=False, separators=(",", ":"))
+        for r in records
+    ) + "\n"
 
 
 def _fmt_ts(ts_ms: int | None) -> str:
@@ -3101,7 +3156,7 @@ def format_list(records: list[dict[str, Any]]) -> str:
 
     header = (
         f"{'RECORD_ID':<34} {'KIND':<14} {'AGENT':<10} {'TASK':<18} "
-        f"{'ATT':>4} {'RESULT':<12} {'BACK':>4} {'VERIFIED':<9} {'GAPS':>4}  TIMESTAMP"
+        f"{'ATT':>4} {'RESULT':<12} {'BACK':>4} {'VERIFIED':<9} {'INTEGRITY':<10} {'GAPS':>4}  TIMESTAMP"
     )
     lines.append(header)
     lines.append("-" * len(header))
@@ -3112,6 +3167,7 @@ def format_list(records: list[dict[str, Any]]) -> str:
         back_s = str(back_n) if back_n is not None else "-"
         res_s = str((r.get("acceptance") or {}).get("result") or "unknown")
         ver_s = _fmt_verified(r.get("signature") or {})
+        integ_s = str((r.get("details") or {}).get("acceptance_integrity") or "-")
         gaps_n = len(r.get("gaps") or [])
         lines.append(
             f"{str(r['record_id'])[:34]:<34} "
@@ -3122,6 +3178,7 @@ def format_list(records: list[dict[str, Any]]) -> str:
             f"{res_s[:12]:<12} "
             f"{back_s:>4} "
             f"{ver_s:<9} "
+            f"{integ_s[:10]:<10} "
             f"{gaps_n:>4}  "
             f"{_fmt_ts(r.get('timestamp_ms'))}"
         )
@@ -3155,6 +3212,12 @@ def format_show(rec: dict[str, Any]) -> str:
     ]
     if acc.get("checks_total") is not None:
         lines.append(f"checks     : {acc.get('checks_passed')}/{acc.get('checks_total')}")
+    details = rec.get("details") or {}
+    acc_integ = details.get("acceptance_integrity")
+    if acc_integ is not None:
+        ir = details.get("acceptance_integrity_reasons") or []
+        ir_s = f" ({'; '.join(str(x) for x in ir)})" if ir else ""
+        lines.append(f"integrity  : {acc_integ}{ir_s}")
     lines.append(
         f"signature  : verified={sig.get('verified')}  status={sig.get('status')}  "
         f"scheme={sig.get('scheme')}  anchor_checked={sig.get('anchor_checked')}"
@@ -3203,7 +3266,7 @@ def _add_filter_args(p: argparse.ArgumentParser) -> None:
 
 def _add_strict_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--strict", action="store_true",
-                   help="exit 3 if any listed record fails signature verification (for scripts/CI)")
+                   help="exit 3 if any listed record fails signature verification or any restart record has no signed receipt (for scripts/CI)")
     p.add_argument("--require-signed", action="store_true",
                    help="like --strict, and also exit 3 if any listed record is unsigned")
 
@@ -3212,12 +3275,26 @@ def _strict_rc(records: list[dict[str, Any]], args: argparse.Namespace) -> int:
     if not (getattr(args, "strict", False) or getattr(args, "require_signed", False)):
         return 0
     failed = [r for r in records if (r.get("signature") or {}).get("verified") is False]
-    unsigned = [r for r in records if (r.get("signature") or {}).get("verified") is None]
-    bad = failed + (unsigned if getattr(args, "require_signed", False) else [])
+    unsigned_all = [r for r in records if (r.get("signature") or {}).get("verified") is None]
+    unsigned_restart = [
+        r for r in unsigned_all
+        if r.get("kind") == "restart"
+        and any(g.get("code") == "unsigned_source" for g in (r.get("gaps") or []))
+    ]
+    bad_unsigned = unsigned_all if getattr(args, "require_signed", False) else unsigned_restart
+    bad = failed + bad_unsigned
     if bad:
-        print(f"vacant audit: {len(failed)} record(s) failed verification"
-              + (f", {len(unsigned)} unsigned" if getattr(args, "require_signed", False) else "")
-              + f": {', '.join(r['record_id'] for r in bad[:5])}{' …' if len(bad) > 5 else ''}", file=sys.stderr)
+        parts: list[str] = []
+        if failed:
+            parts.append(f"{len(failed)} record(s) failed verification")
+        if bad_unsigned:
+            label = "unsigned" if getattr(args, "require_signed", False) else "unsigned restart record(s)"
+            parts.append(f"{len(bad_unsigned)} {label}")
+        print(
+            f"vacant audit: {', '.join(parts)}"
+            f": {', '.join(r['record_id'] for r in bad[:5])}{' …' if len(bad) > 5 else ''}",
+            file=sys.stderr,
+        )
         return 3
     return 0
 

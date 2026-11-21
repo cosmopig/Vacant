@@ -27,8 +27,10 @@ R3 是這個 repo 裡第一個在**原生 agent**上量到交付變好的設定�
       （`no_tests_collected`），仍照舊跑一次並明講未檢查。
 2. Python 驗收優先使用專案直譯器（`$VIRTUAL_ENV/bin/python` ＞ `<project>/.venv` ＞ `<project>/venv` ＞ `PATH`
    ＞ `sys.executable`），保留 `-B`、捨 `-I` 改以工作區外私密腳本＋匯入前清 `sys.path` 維持 C3 防護，並把實際直譯器
-   記在結果、簽章收據與訊息中。`node_modules` 不複製；agent 工作區與外部驗收都以指向原專案的 symlink 取用（驗收時另以
-   symlink＋`NODE_PATH` 提供並在驗收結束立刻移除。
+   記在結果、簽章收據與訊息中。`node_modules` 給 agent 獨立副本（優先 `cp --reflink=auto -a`，失敗退回一般複製，
+   絕不給 agent 指向原專案 `node_modules` 的可寫路徑，且絕不寫回）；外部驗收對未動過的原專案 `node_modules`
+   以唯讀＋symlink／`NODE_PATH` 執行並在結束後立刻移除，且於開始、每次驗收前／後與結束時以內容清單（sha256＋mode＋
+   型別＋symlink 目標）重驗原專案 `node_modules`。
 3. 每一次嘗試：全新的暫存副本＋全新的 agent 行程。嘗試之間不留東西、不給失敗原文。
 4. 驗收通過就停、交那一次；最多 `max_attempts` 次、每次 `attempt_timeout_s`、合計 `budget_s`。
    都沒過就交原件測試過最多的那一次（同分取後面那次；僅看退出碼的種類 `passed` 為 `None`，
@@ -42,9 +44,29 @@ agent 的結果同一種形狀，只是多了「選哪一次」。
   其餘新增的驗收種類（`check`、`python_pytest`、`python_bare`、`npm`、`cargo`、`go`）皆未經過對照實驗量測。
 - 驗收＝「擋得住專案自己的測試會抓到的錯」，**不等於需求被滿足**。測試寫得弱，這一層就弱。
 - 暫存副本**不是沙箱**：agent 與外部驗收指令（`--check`、`npm`、`cargo`、`go`）皆以使用者的帳號權限與環境變數執行，
-  讀寫得到磁碟上你讀寫得到的一切；這層只保護「交回寫回」與「驗收流程」本身，擋不住執行期間直接讀寫專案外或其他路徑的檔案，
-  也殺不到自己 `setsid()` 脫離行程群組的背景子行程。另 `COPY_SKIP` 名稱（如 `.git`、`node_modules`、`.venv`）
-  不會複製進暫存工作區或快照副本。
+  讀寫得到磁碟上你讀寫得到的一切；這層只保護「交回寫回」與「驗收流程」本身，擋不住執行期間直接讀寫專案外或其他路徑的檔案。
+  Linux 上於執行期間啟用 `prctl(PR_SET_CHILD_SUBREAPER, 1)`，於每次 agent 嘗試後（驗收前）、每次驗收／基線後與結束前，
+  透過 `/proc/*/stat`（`ppid == vacant_pid`）與 `VACANT_RUN_ID` 雙訊號抓出並 `SIGKILL` 脫離子孫行程（即使 `setsid`＋`env -i`），
+  記於 `detached_processes`；**非 Linux 平台沒有此防護層**（記 `null` 並在交付訊息明講）。**A write by a detached process after delivery is not recorded.**
+  另開始與結束時會對原專案做純 `lstat` 清單比對（含整棵 `.git`——包括 `.git/objects/info/**` 與 `.git/objects/pack/**` 的完整 `lstat`，
+  以及 `.git/objects/??/` 鬆散物件的純檔名集合比對（不讀物件內容、不對鬆散物件逐檔 `lstat`）——以及任意深度的 `node_modules`／`.venv`／
+  `__pycache__`／`.pytest_cache` 與任意處 symlink，並排除 Vacant 自己的 `VACANT_HOME`／`VACANT_WORK`），偵測並回報計畫寫回以外的異動。
+  `COPY_SKIP` 名稱（如 `.git`、`node_modules`、`.venv`、`__pycache__`、`.pytest_cache`）不會寫回原專案（agent 在其下新建的檔案會列在 `not_delivered`）。
+- 驗收追蹤狀態（`acceptance_integrity: "traced" | "untraced"`）：指令分析器採保守二分法——唯有完全追蹤每個執行的簡單指令、
+  其直接執行的專案檔案、npm/yarn/pnpm 腳本與設定、make 目標（含 `.PHONY` 與 `.DEFAULT_GOAL`）、`unittest discover` 匹配檔、
+  與 runner 設定（`package.json`／`jest.config.*`／`vitest.config.*`／`.mocharc.*`），且**固定不變清單非空**時才記為 `traced`；
+  只要有任何無法追蹤到底的語法／指令／腳本逃逸（Python `os.system`/`subprocess`/`ctypes`/動態匯入/非固定 `open`/`pathlib`、
+  Node `fs`/`child_process`/`vm`/動態 `require`/`import`/`eval`/`process.binding`、或直接執行腳本匯入專案模組），一律標為 `untraced`。
+  多數實務上的檢查腳本會是 `untraced`；`traced` 只代表分析器追蹤了每個執行的檔案並將它們固定為開始時內容，**不代表檢查本身正確，也不代表沒有其他檔案影響結果**。
+  交付訊息只陳述事實（`kept fixed (restored to their start content before each check):`、變更檔列表、`untraced` 短標籤），
+  僅當具體偵測到交件嘗試改動了檢查會讀取或執行且未固定的檔案時，才印出 `NOTE:` 提醒。
+- **同帳號簽署金鑰結構邊界（0.9.2 未修正）**：簽章私鑰（`$VACANT_HOME/intake/keys/verifier/identity.key`）是同帳號所有行程都讀得到的檔案，
+  包含 agent 本身。兩面如實陳述：
+  - 收據**能防事後竄改**（改動或刪除任一筆紀錄，其後所有雜湊與簽章都會驗證失敗）；
+  - 收據**不能防同一 OS 使用者底下的行程偽造**，因為同使用者行程（包括 agent 自己）讀得到私鑰並能簽出可通過驗證的紀錄。
+- 驗收依賴標記（`acceptance_dependencies_changed`）涵蓋測試檔字串常值、Python／JS 最深 2 層遞移匯入（含 `jest.mock`）與
+  `fixtures/`／`testdata/`／`test_data/`／`__fixtures__/`／`__mocks__/`／`mocks/`／`golden/`／`data/`／測試目錄，且排除受測模組本身（單一直接匯入）。
+  **Dynamic imports and paths computed at runtime are not traced.**
 - 等預算是牆鐘的；重開通常讓 agent 用掉更多模型呼叫（redo1 約兩倍），這一層不省算力。
 - `budget_s` 是**整個指令**的牆鐘上限：agent、驗收（所有測試目錄與外部指令共用同一條期限，不設超額下限）、複製都算在內，
   每次嘗試前預留一次驗收的時間（2026-11-19：只算 agent 時間時，confirm1／confirm1c 各有 1 格第三次嘗試跑到
@@ -62,12 +84,16 @@ agent 的結果同一種形狀，只是多了「選哪一次」。
   若原專案有 `node_modules`，僅於外部驗收當下以 acceptance-only symlink（＋`NODE_PATH`）掛進驗收副本並於結束後立即移除
   （不放進 agent 的 `ws` 也不寫回；但驗收期間執行的候選碼仍以使用者權限執行，理論上仍可透過 symlink 寫入 `node_modules`）。
   ⚠ 另 Python 路徑的**候選程式碼與測試框架仍在同一個 Python 行程內執行**，故無法防禦惡意候選碼在行程內 monkey-patch
-  測試框架或執行期狀態（若需要雙行程隔離，請用 `vacant_network.checks.run_python_check`）；另除跨生態系測試檔、
-  manifest（`package.json`／`Cargo.toml`／`go.mod`）與 `--protect` 指定檔外，未涵蓋之設定檔（如根目錄 `conftest.py`、
-  `pyproject.toml`、`jest.config.*`）與 agent 新建檔案皆不受保護。
-- 寫回安全邊界：寫回前先規劃與驗證所有增／改／刪操作再套用，先刪後增、透過同目錄暫存檔＋`os.replace` 原子置換
-  （不原地覆寫硬連結 inode、不把檔案寫進既有目錄）；符號連結、無法讀取的目錄／檔案、或與非空／受保護目錄衝突的路徑
-  一律跳過並記於 `changed["skipped"]`，不會寫到專案外面也不會誤刪原檔；若套用途中遇非預期錯誤會回滾，維持原專案不變。
+  測試框架或執行期狀態（若需要雙行程隔離，請用 `vacant_network.checks.run_python_check`）；跨生態系測試檔、測試設定檔
+  （含 `conftest.py`、`pytest.ini`、`pyproject.toml`、`jest.config.*`、`playwright.config.*`、`cypress.config.*`、
+  `wdio.conf.*`、`ava.config.*`、`.nycrc*`、`noxfile.py` 等）、manifest（`package.json`／`Cargo.toml`／`go.mod`／
+  `Makefile`）、`--check` 指令列點名的專案既有檔案與 `--protect` 指定檔受保護；測試所匯入的輔助模組與 `fixtures/`／
+  `testdata/`／`test_data/`／`__fixtures__/` 下被改動的檔案不阻擋，改以 `acceptance_dependencies_changed` 標記提醒審閱。
+- 寫回安全邊界：寫回前先相對「開始時的原專案快照」規劃與驗證所有增／改／刪操作再套用——只刪除開始時存在且交件嘗試刪除的檔，
+  執行期間新出現在原專案的檔絕不刪除（記於 `appeared_during_run`），開始後在原專案已被改動且交件嘗試亦欲改／刪的檔標為 `conflict`
+  並保留原專案版本；先刪後增、透過同目錄暫存檔＋`os.replace` 原子置換（不原地覆寫硬連結 inode、不把檔案寫進既有目錄）；
+  符號連結、無法讀取的目錄／檔案、或與非空／受保護目錄衝突的路徑一律跳過並記於 `changed["skipped"]`，不會寫到專案外面也不會誤刪原檔；
+  若套用途中遇非預期錯誤會回滾，維持原專案不變。
 - 容錯邊界：單次嘗試在快照或驗收時發生任何非預期錯誤，該次嘗試一律記為未通過（例如 `acceptance_error`），不中斷整個
   `run()`、也不遺失前面嘗試的成果。
 - 僅看退出碼的種類（`--check`、`npm`、`cargo`、`go`）沒有逐測試計數（`passed`／`run` 皆為 `None`）；若所有嘗試皆未通過，
@@ -86,6 +112,7 @@ import os
 import pathlib
 import re
 import secrets
+import shlex
 import shutil
 import signal
 import stat
@@ -101,15 +128,50 @@ from .run import COPY_SKIP, Launch, run_agent, work_root
 PATTERNS = ("*_test.py", "test_*.py")
 _UNIVERSAL_TEST_NAME_PATTERNS = ("*_test.py", "test_*.py", "*.test.*", "*.spec.*", "*_test.go")
 _UNIVERSAL_TEST_DIRS = frozenset({"__tests__", "tests", "test"})
+_FIXTURE_DIRS = frozenset({
+    "fixtures", "testdata", "test_data", "__fixtures__",
+    "__mocks__", "mocks", "golden", "data",
+})
+_DETACHED_MARKER_ENV = "VACANT_RUN_ID"
+_JS_EXTS = (".js", ".cjs", ".mjs", ".ts", ".cts", ".mts", ".jsx", ".tsx")
+_JS_REL_IMPORT_RES = (
+    re.compile(r"""\brequire\s*\(\s*['"`](\.\.?/[^'"`$]+)['"`]\s*\)"""),
+    re.compile(r"""\bimport\s+(?:[^'"]+?\s+from\s+)?['"](\.\.?/[^'"]+)['"]"""),
+    re.compile(r"""\bexport\s+[^'"]+?\s+from\s+['"](\.\.?/[^'"]+)['"]"""),
+    re.compile(r"""\bimport\s*\(\s*['"`](\.\.?/[^'"`$]+)['"`]\s*\)"""),
+    re.compile(r"""\b(?:jest|vi)\.(?:do)?[Mm]ock\s*\(\s*['"`](\.\.?/[^'"`$]+)['"`]"""),
+)
+_QUOTED_LIT_RE = re.compile(r"""'([^'\n\\]{2,240})'|"([^"\n\\]{2,240})"|`([^`\n\\$]{2,240})`""")
 #: 測試設定檔：能改變「測試怎麼跑、算不算過」的檔（pytest 的 conftest 掛鉤、ini 選項；jest／vitest／mocha／babel 設定）。
 #: 開始時就有的：和測試檔一樣受保護（驗收前還原、不寫回）。agent 新增的：驗收副本裡不放、不寫回、交件訊息列出。
-_TEST_CONFIG_NAMES = frozenset({"conftest.py", "pytest.ini", ".pytest.ini", "tox.ini", "setup.cfg", "pyproject.toml"})
-_TEST_CONFIG_PATTERNS = ("jest.config.*", "jest.setup.*", "vitest.config.*", "vitest.workspace.*", "vite.config.*",
-                         ".mocharc*", "babel.config.*", ".babelrc*", "karma.conf.*")
+_TEST_CONFIG_NAMES = frozenset({
+    "conftest.py", "pytest.ini", ".pytest.ini", "tox.ini", "setup.cfg", "pyproject.toml",
+    "cypress.json", ".nycrc", "noxfile.py",
+    ".npmrc", ".yarnrc", ".yarnrc.yml", ".pnpmrc", "pnpm-workspace.yaml",
+    ".babelrc", ".swcrc", "tsconfig.json",
+})
+_TEST_CONFIG_PATTERNS = (
+    "jest.config.*", "jest.setup.*", "vitest.config.*", "vitest.workspace.*", "vite.config.*",
+    ".mocharc*", ".mocharc.*", "babel.config.*", ".babelrc*", ".babelrc.*", "karma.conf.*",
+    "playwright.config.*", "cypress.config.*", "wdio.conf.*", "ava.config.*", ".nycrc.*",
+    "tsconfig*.json",
+)
+_TEST_CONFIG_REL_SUFFIXES = (".cargo/config.toml", ".cargo/config")
 _MANIFEST_BY_KIND: dict[str, tuple[str, ...]] = {
     "npm": ("package.json",),
     "cargo": ("Cargo.toml",),
     "go": ("go.mod",),
+}
+_NPM_LIKE_CMDS = frozenset({"npm", "npx", "yarn", "pnpm"})
+_CHECK_MANIFEST_BY_CMD: dict[str, tuple[str, ...]] = {
+    "npm": ("package.json",),
+    "npx": ("package.json",),
+    "yarn": ("package.json",),
+    "pnpm": ("package.json",),
+    "cargo": ("Cargo.toml",),
+    "go": ("go.mod",),
+    "make": ("Makefile", "makefile", "GNUmakefile"),
+    "gmake": ("Makefile", "makefile", "GNUmakefile"),
 }
 ACC_TIMEOUT_S = 120.0
 _CHUNK_SIZE = 65536
@@ -598,11 +660,70 @@ def _matches_prefix(rel: str, prefixes: set[str]) -> bool:
     return False
 
 
-def _scan_files(root: pathlib.Path) -> tuple[list[str], set[str]]:
-    """掃描 root 底下的所有一般檔案（跳過 COPY_SKIP 的目錄與檔案、symlink 與特殊檔）。
+def _vacant_skip_dirs() -> set[pathlib.Path]:
+    """Vacant 自己的狀態與工作區根目錄：若落在專案裡面，不可複製進 agent 工作區，
+    也不可列入掃描、快照、B1 清單或寫回計畫（同契約路徑 `_skip_dirs`）。"""
+    from ..intake.statepaths import state_dir
+    out: set[pathlib.Path] = set()
+    for p in (state_dir(), work_root()):
+        try:
+            out.add(p.resolve())
+        except OSError:
+            out.add(pathlib.Path(os.path.abspath(str(p))))
+    return out
+
+
+def _skip_rels_for(root: pathlib.Path, skip_abs: set[pathlib.Path] | None = None) -> set[str]:
+    """計算 `skip_abs` 中嚴格位於 `root` 底下的相對 POSIX 路徑集合。"""
+    sabs = _vacant_skip_dirs() if skip_abs is None else skip_abs
+    if not sabs:
+        return set()
+    try:
+        root_res = root.resolve()
+    except OSError:
+        root_res = pathlib.Path(os.path.abspath(str(root)))
+    rels: set[str] = set()
+    for sd in sabs:
+        if sd == root_res:
+            continue
+        try:
+            rel = sd.relative_to(root_res).as_posix()
+        except ValueError:
+            continue
+        if rel and rel != ".":
+            rels.add(rel)
+    return rels
+
+
+def _copytree_ignore(skip_abs: set[pathlib.Path]) -> Callable[[str, list[str]], set[str]]:
+    def _ignore(d: str, names: list[str]) -> set[str]:
+        ignored = {n for n in names if n in COPY_SKIP}
+        try:
+            d_res = pathlib.Path(d).resolve()
+        except OSError:
+            d_res = pathlib.Path(os.path.abspath(d))
+        for n in names:
+            if n in ignored:
+                continue
+            cand = d_res / n
+            if cand in skip_abs:
+                ignored.add(n)
+                continue
+            try:
+                if (pathlib.Path(d) / n).resolve() in skip_abs:
+                    ignored.add(n)
+            except OSError:
+                pass
+        return ignored
+    return _ignore
+
+
+def _scan_files(root: pathlib.Path, *, skip_abs: set[pathlib.Path] | None = None) -> tuple[list[str], set[str]]:
+    """掃描 root 底下的所有一般檔案（跳過 COPY_SKIP 的目錄與檔案、Vacant 狀態/工作區根目錄、symlink 與特殊檔）。
     同時回傳無法列出內容的目錄相對路徑集合。"""
     out: list[str] = []
     unreadable_dirs: set[str] = set()
+    skip_rels = _skip_rels_for(root, skip_abs)
 
     def _walk(cur: pathlib.Path, rel_prefix: str) -> None:
         try:
@@ -615,6 +736,8 @@ def _scan_files(root: pathlib.Path) -> tuple[list[str], set[str]]:
             if name in COPY_SKIP:
                 continue
             rel = f"{rel_prefix}/{name}" if rel_prefix else name
+            if rel in skip_rels:
+                continue
             try:
                 st = entry.stat(follow_symlinks=False)
             except OSError:
@@ -716,6 +839,630 @@ def _copy_reg_file(src: pathlib.Path, dst: pathlib.Path, mode: int = 0o600, *,
         return False
 
 
+def _make_tree_writable(root: pathlib.Path) -> None:
+    """讓 agent 的工作區副本可寫（對所有非 symlink 目錄與檔案加上 u+w，不跟隨 symlink）。"""
+    if root.is_symlink() or not root.exists():
+        return
+    try:
+        st = root.lstat()
+        os.chmod(root, stat.S_IMODE(st.st_mode) | stat.S_IWUSR)
+    except OSError:
+        pass
+    for dp, dns, fns in os.walk(root, topdown=True, followlinks=False):
+        try:
+            st = os.lstat(dp)
+            if not stat.S_ISLNK(st.st_mode):
+                os.chmod(dp, stat.S_IMODE(st.st_mode) | stat.S_IWUSR)
+        except OSError:
+            pass
+        for name in list(dns) + list(fns):
+            p = os.path.join(dp, name)
+            try:
+                st = os.lstat(p)
+                if not stat.S_ISLNK(st.st_mode):
+                    os.chmod(p, stat.S_IMODE(st.st_mode) | stat.S_IWUSR)
+            except OSError:
+                pass
+
+
+_PR_SET_CHILD_SUBREAPER = 36
+_PR_GET_CHILD_SUBREAPER = 37
+
+
+def _linux_proc_available() -> bool:
+    return sys.platform.startswith("linux") and os.path.isdir("/proc")
+
+
+def _set_child_subreaper(enable: bool) -> int | None:
+    """在 Linux 上透過 ctypes 呼叫 prctl(PR_SET_CHILD_SUBREAPER, 1/0)，回傳原值；非 Linux 或失敗回傳 None。"""
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        import ctypes
+        libc = ctypes.CDLL(None, use_errno=True)
+        prev = ctypes.c_int(0)
+        if libc.prctl(_PR_GET_CHILD_SUBREAPER, ctypes.byref(prev), 0, 0, 0) != 0:
+            prev_val = 0
+        else:
+            prev_val = int(prev.value)
+        if libc.prctl(_PR_SET_CHILD_SUBREAPER, 1 if enable else 0, 0, 0, 0) != 0:
+            return None
+        return prev_val
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _read_proc_stat(pid: int) -> tuple[str, str, int, int] | None:
+    """讀取 /proc/<pid>/stat，回傳 `(comm, state, ppid, pgrp)`；讀不到回傳 None。"""
+    try:
+        raw = pathlib.Path("/proc", str(pid), "stat").read_bytes()
+    except OSError:
+        return None
+    txt = raw.decode("utf-8", errors="backslashreplace")
+    lp = txt.find("(")
+    rp = txt.rfind(")")
+    if lp < 0 or rp <= lp:
+        return None
+    comm = txt[lp + 1:rp]
+    fields = txt[rp + 2:].split()
+    if len(fields) < 3:
+        return None
+    try:
+        return comm, fields[0], int(fields[1]), int(fields[2])
+    except ValueError:
+        return None
+
+
+def _read_proc_cmdline(pid: int, fallback_comm: str = "") -> str:
+    """讀取 /proc/<pid>/cmdline 並轉為 byte-safe UTF-8 字串（空時退回 comm）。"""
+    try:
+        raw = pathlib.Path("/proc", str(pid), "cmdline").read_bytes()
+    except OSError:
+        raw = b""
+    parts = [p for p in raw.split(b"\x00") if p]
+    if parts:
+        txt = " ".join(p.decode("utf-8", errors="backslashreplace") for p in parts)
+    else:
+        txt = fallback_comm
+    return _safe_str(txt)[0][:512]
+
+
+def _direct_children_pids() -> set[int]:
+    """列出目前 /proc 中 ppid == os.getpid() 且非僵屍的子行程 PID 集合。"""
+    if not _linux_proc_available():
+        return set()
+    me = os.getpid()
+    out: set[int] = set()
+    try:
+        entries = list(os.scandir("/proc"))
+    except OSError:
+        return out
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        if pid == me:
+            continue
+        info = _read_proc_stat(pid)
+        if info is None:
+            continue
+        _, state, ppid, _ = info
+        if ppid == me and state != "Z":
+            out.add(pid)
+    return out
+
+
+def _find_detached_processes(marker_val: str, *, known_pids: set[int] | None = None) -> list[int] | None:
+    """在 Linux 上以 child subreaper（/proc/*/stat ppid==self）＋環境變數標記（/proc/*/environ）
+    找出仍存活的脫離子孫行程（排除自身、既知子行程與僵屍）。非 Linux 或無 /proc 回傳 None。"""
+    if not _linux_proc_available():
+        return None
+    needle = f"{_DETACHED_MARKER_ENV}={marker_val}".encode("utf-8")
+    me = os.getpid()
+    known = known_pids or set()
+    found: set[int] = set()
+    try:
+        entries = list(os.scandir("/proc"))
+    except OSError:
+        return None
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        if pid == me or pid in known:
+            continue
+        info = _read_proc_stat(pid)
+        if info is None:
+            continue
+        _, state, ppid, _ = info
+        if state == "Z":
+            continue
+        if ppid == me:
+            found.add(pid)
+            continue
+        try:
+            raw = pathlib.Path(entry.path, "environ").read_bytes()
+        except OSError:
+            continue
+        if needle in raw.split(b"\x00"):
+            found.add(pid)
+    return sorted(found)
+
+
+def _kill_and_reap_detached(pid: int, pgrp: int, my_pgrp: int) -> bool:
+    """以 SIGKILL 結束脫離子孫（安全時殺其行程群組）並短暫等待／reap，回傳是否成功結束。"""
+    if pgrp > 1 and pgrp != my_pgrp:
+        try:
+            os.killpg(pgrp, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except (PermissionError, OSError):
+        pass
+
+    deadline = time.monotonic() + 0.4
+    while time.monotonic() < deadline:
+        try:
+            wpid, _ = os.waitpid(pid, os.WNOHANG)
+            if wpid == pid:
+                return True
+        except ChildProcessError:
+            pass
+        except OSError:
+            pass
+        info = _read_proc_stat(pid)
+        if info is None or info[1] == "Z":
+            try:
+                os.waitpid(pid, os.WNOHANG)
+            except OSError:
+                pass
+            return True
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        except OSError:
+            pass
+        time.sleep(0.015)
+
+    info = _read_proc_stat(pid)
+    return info is None or info[1] == "Z"
+
+
+def _reap_detached_processes(phase: str, marker_val: str, *,
+                             known_pids: set[int]) -> list[dict[str, Any]] | None:
+    """在 Linux 上掃描並 SIGKILL 脫離子孫（subreaper ppid 為主、VACANT_RUN_ID 環境變數為輔），
+    回傳 `[{"phase", "pid", "cmdline", "killed"}, ...]`；非 Linux 回傳 None。"""
+    if not _linux_proc_available():
+        return None
+    me = os.getpid()
+    my_pgrp = os.getpgrp()
+    needle = f"{_DETACHED_MARKER_ENV}={marker_val}".encode("utf-8")
+    recorded: dict[int, dict[str, Any]] = {}
+
+    for _pass in range(5):
+        targets: list[tuple[int, str, int]] = []
+        try:
+            entries = list(os.scandir("/proc"))
+        except OSError:
+            return None
+        for entry in entries:
+            if not entry.name.isdigit():
+                continue
+            pid = int(entry.name)
+            if pid == me or pid in known_pids or pid in recorded:
+                continue
+            info = _read_proc_stat(pid)
+            if info is None:
+                continue
+            comm, state, ppid, pgrp = info
+            if state == "Z":
+                if ppid == me:
+                    try:
+                        os.waitpid(pid, os.WNOHANG)
+                    except OSError:
+                        pass
+                continue
+            matched = (ppid == me)
+            if not matched:
+                try:
+                    raw = pathlib.Path(entry.path, "environ").read_bytes()
+                    matched = needle in raw.split(b"\x00")
+                except OSError:
+                    matched = False
+            if matched:
+                targets.append((pid, comm, pgrp))
+        if not targets:
+            break
+        for pid, comm, pgrp in sorted(targets):
+            cmdline = _read_proc_cmdline(pid, comm)
+            killed = _kill_and_reap_detached(pid, pgrp, my_pgrp)
+            recorded[pid] = {
+                "phase": phase,
+                "pid": pid,
+                "cmdline": cmdline,
+                "killed": killed,
+            }
+        # 短暫讓新被 reparent 到 subreaper 的孫行程浮現
+        time.sleep(0.03)
+
+    return [recorded[pid] for pid in sorted(recorded)]
+
+
+def _dir_has_detectable_tests(d: pathlib.Path) -> bool:
+    """快速淺層檢查目錄 d 是否有會被偵測到的測試檔、測試設定檔或測試目錄（不遞迴整棵樹）。"""
+    skip_abs = _vacant_skip_dirs()
+    try:
+        entries = list(os.scandir(d))
+    except OSError:
+        return False
+    for e in entries:
+        name = e.name
+        if name in COPY_SKIP:
+            continue
+        try:
+            if pathlib.Path(e.path).resolve() in skip_abs:
+                continue
+        except OSError:
+            pass
+        try:
+            st = e.stat(follow_symlinks=False)
+        except OSError:
+            continue
+        if stat.S_ISLNK(st.st_mode):
+            continue
+        if stat.S_ISREG(st.st_mode):
+            if (_is_python_test(name) or _is_universal_test(name) or _is_test_config(name)
+                    or name in ("Cargo.toml", "go.mod")):
+                return True
+            if name == "package.json" and _npm_test_script(d) is not None:
+                return True
+        elif stat.S_ISDIR(st.st_mode) and name in _UNIVERSAL_TEST_DIRS:
+            # 確認測試目錄內至少有檔案（淺層、上限 200 項）
+            seen = 0
+            stack = [pathlib.Path(e.path)]
+            while stack and seen < 200:
+                cur = stack.pop()
+                try:
+                    sub_entries = list(os.scandir(cur))
+                except OSError:
+                    continue
+                for se in sub_entries:
+                    seen += 1
+                    if se.name in COPY_SKIP:
+                        continue
+                    try:
+                        sst = se.stat(follow_symlinks=False)
+                    except OSError:
+                        continue
+                    if stat.S_ISREG(sst.st_mode):
+                        return True
+                    if stat.S_ISDIR(sst.st_mode) and not stat.S_ISLNK(sst.st_mode):
+                        stack.append(pathlib.Path(se.path))
+    return False
+
+
+def _find_parent_with_tests(project: pathlib.Path, max_levels: int = 5) -> pathlib.Path | None:
+    """向上檢查父目錄（最多 max_levels 層、遇 git 根即止，且不掃 $HOME 與 /）是否含有可偵測的測試。"""
+    cur = project.resolve()
+    try:
+        home = pathlib.Path.home().resolve()
+    except (RuntimeError, OSError):
+        home = None
+    for _ in range(max_levels):
+        parent = cur.parent
+        if parent == cur or parent == pathlib.Path("/") or (home is not None and parent == home):
+            break
+        is_git_root = (parent / ".git").exists()
+        if _dir_has_detectable_tests(parent):
+            return parent
+        if is_git_root:
+            break
+        cur = parent
+    return None
+
+
+def _norm_posix_join(base_parts: tuple[str, ...], rel_spec: str) -> str | None:
+    parts = list(base_parts)
+    for seg in rel_spec.replace("\\", "/").split("/"):
+        if not seg or seg == ".":
+            continue
+        if seg == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(seg)
+    return "/".join(parts) if parts else None
+
+
+def _extract_py_imports_and_inits(raw: bytes, rel_path: str, known_files: set[str], *,
+                                  start_files: set[str] | frozenset[str] | None = None) -> tuple[set[str], set[str]]:
+    """Extract Python imports from `raw` and package `__init__.py` chains.
+    Returns `(direct_modules, package_inits)`:
+    - `direct_modules`: resolved target `.py` / `/__init__.py` files.
+    - `package_inits`: parent package `__init__.py` files along dotted import chains `a.b.c`
+      (`a/__init__.py`, `a/b/__init__.py`, plus `src/`-layout and relative equivalents), and
+      pre-existing directly imported package `__init__.py` files (never exempted as MUT)."""
+    try:
+        tree = ast.parse(raw, filename=rel_path)
+    except SyntaxError:
+        return set(), set()
+    parent = pathlib.PurePosixPath(rel_path).parent
+    parent_parts = () if parent == pathlib.PurePosixPath(".") else parent.parts
+    search_prefixes: list[tuple[str, ...]] = [()]
+    if parent_parts and parent_parts not in search_prefixes:
+        search_prefixes.append(parent_parts)
+    if ("src",) not in search_prefixes:
+        search_prefixes.append(("src",))
+
+    out: set[str] = set()
+    pkg_inits: set[str] = set()
+
+    def _add_parent_inits(base_prefixes: list[tuple[str, ...]], mod_parts: list[str]) -> None:
+        if len(mod_parts) < 2:
+            return
+        for k in range(1, len(mod_parts)):
+            for pref in base_prefixes:
+                cand = "/".join((*pref, *mod_parts[:k], "__init__.py"))
+                if cand in known_files:
+                    pkg_inits.add(cand)
+
+    def _resolve(base_prefixes: list[tuple[str, ...]], mod_parts: list[str], *,
+                 is_dotted: bool = False) -> bool:
+        if not mod_parts:
+            return False
+        found = False
+        for pref in base_prefixes:
+            cand_base = "/".join((*pref, *mod_parts))
+            cand_py = cand_base + ".py"
+            cand_init = cand_base + "/__init__.py"
+            if cand_py in known_files:
+                out.add(cand_py)
+                found = True
+            if cand_init in known_files:
+                out.add(cand_init)
+                found = True
+                if (is_dotted or start_files is None
+                        or cand_init in start_files
+                        or any(f.startswith(cand_base + "/") for f in start_files)):
+                    pkg_inits.add(cand_init)
+        return found
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                mod_parts = [p for p in alias.name.split(".") if p]
+                _add_parent_inits(search_prefixes, mod_parts)
+                _resolve(search_prefixes, mod_parts, is_dotted=(len(mod_parts) >= 2))
+        elif isinstance(node, ast.ImportFrom):
+            if node.level and node.level > 0:
+                up = node.level - 1
+                if up <= len(parent_parts):
+                    rel_pref = [parent_parts[:len(parent_parts) - up]]
+                else:
+                    rel_pref = []
+            else:
+                rel_pref = search_prefixes
+            mod_parts = [p for p in (node.module or "").split(".") if p]
+            submod_resolved = False
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                sub_parts = [*mod_parts, alias.name]
+                if _resolve(rel_pref, sub_parts, is_dotted=(len(sub_parts) >= 2)):
+                    submod_resolved = True
+                    _add_parent_inits(rel_pref, sub_parts)
+            if mod_parts:
+                _add_parent_inits(rel_pref, mod_parts)
+                _resolve(rel_pref, mod_parts, is_dotted=(len(mod_parts) >= 2 or submod_resolved))
+    out.discard(rel_path)
+    pkg_inits.discard(rel_path)
+    return out, pkg_inits
+
+
+def _extract_py_imports(raw: bytes, rel_path: str, known_files: set[str]) -> set[str]:
+    direct, _ = _extract_py_imports_and_inits(raw, rel_path, known_files)
+    return direct
+
+
+def _extract_js_imports(raw: bytes, rel_path: str, known_files: set[str]) -> set[str]:
+    parent = pathlib.PurePosixPath(rel_path).parent
+    parent_parts = () if parent == pathlib.PurePosixPath(".") else parent.parts
+    txt = raw.decode("utf-8", errors="replace")
+    specs: set[str] = set()
+    for rx in _JS_REL_IMPORT_RES:
+        for m in rx.finditer(txt):
+            specs.add(m.group(1))
+    out: set[str] = set()
+    for sp in specs:
+        norm = _norm_posix_join(parent_parts, sp)
+        if not norm:
+            continue
+        if norm in known_files:
+            out.add(norm)
+            continue
+        for ext in (*_JS_EXTS, ".json"):
+            if norm + ext in known_files:
+                out.add(norm + ext)
+            if f"{norm}/index{ext}" in known_files:
+                out.add(f"{norm}/index{ext}")
+    out.discard(rel_path)
+    return out
+
+
+def _extract_string_literals(raw: bytes, rel_path: str) -> set[str]:
+    lits: set[str] = set()
+    if rel_path.endswith(".py"):
+        try:
+            tree = ast.parse(raw, filename=rel_path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    val = node.value.strip().replace("\\", "/")
+                    while val.startswith("./"):
+                        val = val[2:]
+                    if 2 <= len(val) <= 240:
+                        lits.add(val)
+            return lits
+        except SyntaxError:
+            pass
+    txt = raw.decode("utf-8", errors="replace")
+    for m in _QUOTED_LIT_RE.finditer(txt):
+        raw_s = m.group(1) or m.group(2) or m.group(3) or ""
+        val = raw_s.strip().replace("\\", "/")
+        while val.startswith("./"):
+            val = val[2:]
+        if 2 <= len(val) <= 240:
+            lits.add(val)
+    return lits
+
+
+def _read_source_bytes(rel: str, source_root: pathlib.Path | None, originals: dict[str, bytes]) -> bytes | None:
+    if source_root is not None:
+        p = source_root / rel
+        try:
+            if p.is_file() and not p.is_symlink():
+                return p.read_bytes()
+        except OSError:
+            pass
+    return originals.get(rel)
+
+
+def _find_acceptance_dependencies(originals: dict[str, bytes], known_files: set[str],
+                                  delivered_changed: set[str], *,
+                                  source_root: pathlib.Path | None = None,
+                                  extra_unfixed: dict[str, tuple[str, ...]] | None = None,
+                                  start_files: set[str] | frozenset[str] | None = None) -> list[dict[str, Any]]:
+    """找出交件嘗試所改動、且驗收依賴的檔案（僅標記提醒人審閱，不阻擋交件）：
+    (a) 受保護測試檔中以字串常值出現其檔名或相對路徑的已變更檔（reason: literal）；
+    (b) 受保護 Python 測試檔與固定腳本遞移匯入（最深 2 層 AST）的專案模組（reason: import），
+        以及點狀匯入鏈與既有套件的 `__init__.py`（reason: package-init，不適用單一受測模組豁免）；
+    (c) 受保護 JS/TS 測試檔遞移 require/import/jest.mock（最深 2 層）的專案模組（reason: import）；
+    (d) 位於 fixtures/、testdata/、test_data/、__fixtures__/、__mocks__/、mocks/、golden/、data/
+        或測試目錄下的檔案（reason: dir）。
+    若某非測試模組是單一測試檔唯一直接匯入的非測試原始碼（即受測模組本身），不因該直接匯入將其標記。
+    註：動態匯入（importlib/__import__）與執行期組合之路徑不追蹤。"""
+    if not delivered_changed:
+        return []
+    protected_set = set(originals)
+    dir_roots = _FIXTURE_DIRS | _UNIVERSAL_TEST_DIRS
+    reasons: dict[str, set[str]] = {}
+
+    def _add_reason(rel: str, why: str) -> None:
+        if rel in delivered_changed:
+            reasons.setdefault(rel, set()).add(why)
+
+    def _in_special_dir(rel: str) -> bool:
+        parts = pathlib.PurePosixPath(rel).parts
+        return any(d in dir_roots for d in parts[:-1])
+
+    # (d) fixture / mock / golden / data / test 目錄
+    for rel in delivered_changed:
+        if _in_special_dir(rel):
+            _add_reason(rel, "dir")
+
+    # 收集每個測試檔的字串常值與深度 1/2 匯入
+    all_literals: set[str] = set()
+    for test_rel, raw in originals.items():
+        if not (_is_universal_test(test_rel) or _is_python_test(test_rel) or test_rel.endswith((".sh", ".bash"))):
+            # 仍對非純設定檔（排除 package.json/Cargo.toml/go.mod）抽出字面路徑
+            bn = pathlib.PurePosixPath(test_rel).name
+            if bn in ("package.json", "Cargo.toml", "go.mod") or _is_test_config(test_rel):
+                continue
+        all_literals |= _extract_string_literals(raw, test_rel)
+
+        if test_rel.endswith(".py"):
+            d1, d1_inits = _extract_py_imports_and_inits(raw, test_rel, known_files, start_files=start_files)
+            for init_rel in d1_inits:
+                if init_rel not in protected_set:
+                    _add_reason(init_rel, "package-init")
+            non_test_d1 = {
+                m for m in d1
+                if m not in protected_set and not _in_special_dir(m) and m not in d1_inits
+            }
+            # 單一直接匯入非測試源檔（受測模組）不以直接匯入標記
+            if len(non_test_d1) > 1:
+                for m in non_test_d1:
+                    _add_reason(m, "import")
+            # 深度 2（遞移匯入，包含從受測模組出發的第 2 層）
+            for m1 in d1:
+                if not m1.endswith(".py"):
+                    continue
+                m1_raw = _read_source_bytes(m1, source_root, originals)
+                if m1_raw is None:
+                    continue
+                is_brand_new_sole_mut = (
+                    start_files is not None
+                    and len(non_test_d1) == 1
+                    and m1 in non_test_d1
+                    and m1 not in start_files
+                )
+                m2_direct, m2_inits = _extract_py_imports_and_inits(
+                    m1_raw, m1, known_files, start_files=start_files
+                )
+                for m2 in m2_direct:
+                    if m2 in protected_set or m2 in m2_inits:
+                        continue
+                    if is_brand_new_sole_mut and m2 not in start_files:
+                        continue
+                    _add_reason(m2, "import")
+                for m2_init in m2_inits:
+                    if m2_init in protected_set:
+                        continue
+                    if is_brand_new_sole_mut and m2_init not in start_files:
+                        continue
+                    _add_reason(m2_init, "package-init")
+        elif test_rel.endswith(_JS_EXTS):
+            d1 = _extract_js_imports(raw, test_rel, known_files)
+            non_test_d1 = {m for m in d1 if m not in protected_set and not _in_special_dir(m)}
+            if len(non_test_d1) > 1:
+                for m in non_test_d1:
+                    _add_reason(m, "import")
+            for m1 in d1:
+                if not m1.endswith(_JS_EXTS):
+                    continue
+                m1_raw = _read_source_bytes(m1, source_root, originals)
+                if m1_raw is None:
+                    continue
+                for m2 in _extract_js_imports(m1_raw, m1, known_files):
+                    if m2 not in protected_set:
+                        _add_reason(m2, "import")
+
+    # (a) 受保護測試檔中的字串常值比對已變更檔的相對路徑或檔名
+    if all_literals:
+        for rel in delivered_changed:
+            if rel in protected_set:
+                continue
+            bn = pathlib.PurePosixPath(rel).name
+            if len(bn) < 2:
+                continue
+            for lit in all_literals:
+                if lit == rel or lit == bn or lit.endswith("/" + rel) or lit.endswith("/" + bn):
+                    _add_reason(rel, "literal")
+                    break
+
+    # (e) files found by the acceptance command analyzer that could not be kept fixed
+    if extra_unfixed:
+        for rel, rs in extra_unfixed.items():
+            if rel not in protected_set and rel in delivered_changed:
+                for why in rs:
+                    _add_reason(rel, why)
+
+    # 排序：先列 literal/dir/analyzer（直接驗收資料/常值/未固定腳本目標），再列 import（匯入輔助模組），同層按路徑字母排序
+    def _sort_key(item: tuple[str, set[str]]) -> tuple[int, str]:
+        rel, rs = item
+        prio = 0 if (rs - {"import"}) else 1
+        return (prio, rel)
+
+    return [
+        {"path": rel, "reasons": sorted(rs)}
+        for rel, rs in sorted(reasons.items(), key=_sort_key)
+    ]
+
+
 def _rmtree_force(path: pathlib.Path) -> None:
     """清理暫存目錄：先恢復目錄權限（不跟隨 symlink），避免 0o555／0o000 目錄殘留。"""
     if not path.exists() and not path.is_symlink():
@@ -784,7 +1531,10 @@ def _is_python_test(rel: str) -> bool:
 
 
 def _is_test_config(rel: str) -> bool:
-    name = pathlib.PurePosixPath(rel).name
+    norm = rel.replace("\\", "/")
+    if norm in _TEST_CONFIG_REL_SUFFIXES or any(norm.endswith("/" + s) for s in _TEST_CONFIG_REL_SUFFIXES):
+        return True
+    name = pathlib.PurePosixPath(norm).name
     return name in _TEST_CONFIG_NAMES or any(fnmatch.fnmatchcase(name, p) for p in _TEST_CONFIG_PATTERNS)
 
 
@@ -880,8 +1630,2291 @@ def _match_protect_pattern(rel: str, norm_pat: str) -> bool:
     return bool(rx.match(rel))
 
 
+_SHELL_OPS = frozenset({";", "&&", "||", "|", "&", "|&", "\n"})
+_SHELL_WRAPPER_CMDS = frozenset({"sh", "bash", "dash", "zsh", "ash", "ksh"})
+
+
+def _has_shell_expansion(cmd: str) -> bool:
+    """偵測命令字串是否含單引號外的 $VAR / ${...} / $(...) 或反引號展開。"""
+    in_single = False
+    escaped = False
+    i = 0
+    n = len(cmd)
+    while i < n:
+        ch = cmd[i]
+        if escaped:
+            escaped = False
+            i += 1
+            continue
+        if in_single:
+            if ch == "'":
+                in_single = False
+            i += 1
+            continue
+        if ch == "\\":
+            escaped = True
+            i += 1
+            continue
+        if ch == "'":
+            in_single = True
+            i += 1
+            continue
+        if ch == "`":
+            return True
+        if ch == "$" and i + 1 < n:
+            nxt = cmd[i + 1]
+            if nxt.isalpha() or nxt in ("_", "{", "(", "*", "@", "?", "#", "$", "!") or nxt.isdigit():
+                return True
+        i += 1
+    return False
+
+
+def _split_shell_segments(cmd: str) -> list[list[str]]:
+    """將 shell 指令字串依 `;`, `&&`, `||`, `|` 等運算子拆成多個指令段（保留引號語義）。"""
+    try:
+        lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|")
+        lex.whitespace_split = True
+        raw_tokens = list(lex)
+    except ValueError:
+        raw_tokens = []
+        for part in re.split(r"(?:&&|\|\||[;|])", cmd):
+            toks = part.split()
+            if toks:
+                raw_tokens.extend(toks)
+                raw_tokens.append(";")
+    segments: list[list[str]] = []
+    cur: list[str] = []
+    for tok in raw_tokens:
+        if tok in _SHELL_OPS:
+            if cur:
+                segments.append(cur)
+                cur = []
+        else:
+            cur.append(tok)
+    if cur:
+        segments.append(cur)
+    return segments
+
+
+def _is_env_assign(tok: str) -> bool:
+    return "=" in tok and not tok.startswith("=") and tok.split("=", 1)[0].replace("_", "").isalnum()
+
+
+def _parse_check_shell_cmd(cmd: str, *, _cur_dir: tuple[str, ...] = (),
+                           _depth: int = 0) -> tuple[set[str], list[tuple[str, tuple[str, ...]]], bool]:
+    """遞迴解析 `--check` 指令：拆開 `;`/`&&`/`||`/`|`，遞迴展開 `sh -c`/`bash -c`/`env`/`timeout`/`nice`/`cd`，
+    回傳 `(cmd_words, [(token, cur_dir_parts), ...], uses_shell_expansion)`。"""
+    if _depth > 8:
+        return set(), [], False
+    uses_exp = _has_shell_expansion(cmd)
+    cmd_words: set[str] = set()
+    all_tokens: list[tuple[str, tuple[str, ...]]] = []
+    cur_dir = _cur_dir
+
+    def _consume_segment(tokens: list[str], seg_dir: tuple[str, ...], depth: int) -> tuple[str, ...]:
+        nonlocal uses_exp
+        if not tokens or depth > 8:
+            return seg_dir
+        for t in tokens:
+            all_tokens.append((t, seg_dir))
+        i = 0
+        n = len(tokens)
+        while i < n and _is_env_assign(tokens[i]):
+            i += 1
+        if i >= n:
+            return seg_dir
+        base = pathlib.PurePosixPath(tokens[i]).name
+        cmd_words.add(base)
+        rest = tokens[i + 1:]
+
+        if base == "cd":
+            for t in rest:
+                if t == "--" or t.startswith("-"):
+                    continue
+                if t.startswith("/"):
+                    return ()
+                joined = _norm_posix_join(seg_dir, t)
+                return tuple(joined.split("/")) if joined else ()
+            return seg_dir
+
+        if base == "env":
+            j = 0
+            new_dir = seg_dir
+            while j < len(rest):
+                t = rest[j]
+                if t == "--":
+                    j += 1
+                    break
+                if t == "-C" and j + 1 < len(rest):
+                    d_arg = rest[j + 1]
+                    joined = _norm_posix_join(new_dir, d_arg) if not d_arg.startswith("/") else None
+                    new_dir = tuple(joined.split("/")) if joined else ()
+                    j += 2
+                    continue
+                if t == "-S" and j + 1 < len(rest):
+                    cw, at, ex = _parse_check_shell_cmd(rest[j + 1], _cur_dir=new_dir, _depth=depth + 1)
+                    cmd_words.update(cw)
+                    all_tokens.extend(at)
+                    uses_exp = uses_exp or ex
+                    j += 2
+                    continue
+                if t in ("-u", "-P") and j + 1 < len(rest):
+                    j += 2
+                    continue
+                if t.startswith("-") or _is_env_assign(t):
+                    j += 1
+                    continue
+                break
+            if j < len(rest):
+                return _consume_segment(rest[j:], new_dir, depth + 1)
+            return new_dir
+
+        if base == "timeout":
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t == "--":
+                    j += 1
+                    break
+                if t in ("-k", "-s", "--kill-after", "--signal") and j + 1 < len(rest):
+                    j += 2
+                    continue
+                if t.startswith("-"):
+                    j += 1
+                    continue
+                break
+            if j < len(rest):
+                j += 1  # skip DURATION
+            if j < len(rest):
+                return _consume_segment(rest[j:], seg_dir, depth + 1)
+            return seg_dir
+
+        if base == "nice":
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t == "--":
+                    j += 1
+                    break
+                if t == "-n" and j + 1 < len(rest):
+                    j += 2
+                    continue
+                if t.startswith("-"):
+                    j += 1
+                    continue
+                break
+            if j < len(rest):
+                return _consume_segment(rest[j:], seg_dir, depth + 1)
+            return seg_dir
+
+        if base in ("sudo", "nohup", "time", "exec", "command", "setsid"):
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t == "--":
+                    j += 1
+                    break
+                if base == "sudo" and t in ("-u", "-g", "-C", "-D", "-p", "-r", "-t") and j + 1 < len(rest):
+                    j += 2
+                    continue
+                if t.startswith("-"):
+                    j += 1
+                    continue
+                break
+            if j < len(rest):
+                return _consume_segment(rest[j:], seg_dir, depth + 1)
+            return seg_dir
+
+        if base in _SHELL_WRAPPER_CMDS:
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t == "--":
+                    break
+                if t == "-c" or (t.startswith("-") and not t.startswith("--") and "c" in t[1:]):
+                    if j + 1 < len(rest):
+                        cw, at, ex = _parse_check_shell_cmd(rest[j + 1], _cur_dir=seg_dir, _depth=depth + 1)
+                        cmd_words.update(cw)
+                        all_tokens.extend(at)
+                        uses_exp = uses_exp or ex
+                    break
+                if t in ("-o", "+o") and j + 1 < len(rest):
+                    j += 2
+                    continue
+                if t.startswith("-") or t.startswith("+"):
+                    j += 1
+                    continue
+                break
+            return seg_dir
+
+        if base == "eval" and rest:
+            cw, at, ex = _parse_check_shell_cmd(" ".join(rest), _cur_dir=seg_dir, _depth=depth + 1)
+            cmd_words.update(cw)
+            all_tokens.extend(at)
+            uses_exp = uses_exp or ex
+            return seg_dir
+
+        return seg_dir
+
+    for seg in _split_shell_segments(cmd):
+        cur_dir = _consume_segment(seg, cur_dir, _depth)
+    return cmd_words, all_tokens, uses_exp
+
+
+def _npm_script_at(pkg_json: pathlib.Path, script_name: str = "test") -> str | None:
+    opened = _open_reg_readonly(pkg_json)
+    if opened is None:
+        return None
+    fd, _ = opened
+    try:
+        with os.fdopen(fd, "rb") as f:
+            raw = f.read(1 << 20)
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    scripts = data.get("scripts")
+    if not isinstance(scripts, dict):
+        return None
+    sc = scripts.get(script_name)
+    if not isinstance(sc, str) or not sc.strip():
+        return None
+    if script_name == "test" and _NPM_DEFAULT_TEST_MARKER in sc:
+        return None
+    return sc.strip()
+
+
+def _npm_test_script_at(pkg_json: pathlib.Path) -> str | None:
+    return _npm_script_at(pkg_json, "test")
+
+
+_SHELL_RESERVED_WORDS = frozenset({
+    "if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done",
+    "case", "esac", "select", "function", "{", "}", "[[", "]]", "!", "coproc",
+})
+_UNSAFE_ENV_ASSIGN_KEYS = frozenset({
+    "PATH", "PYTHONPATH", "NODE_PATH", "NODE_OPTIONS", "PYTHONSTARTUP",
+    "LD_PRELOAD", "LD_LIBRARY_PATH", "BASH_ENV", "ENV", "PERL5LIB",
+    "RUBYLIB", "PYTHONHOME", "PYTHONUSERBASE",
+})
+_KNOWN_JS_RUNNERS = frozenset({"jest", "vitest", "mocha", "ava"})
+_PKG_RUNNER_CONFIG_KEYS = ("jest", "mocha", "ava", "vitest", "nyc", "c8", "babel", "eslintConfig")
+_JS_RUNNER_DEFAULT_CONFIG_PATTERNS: dict[str, tuple[str, ...]] = {
+    "jest": ("jest.config.*",),
+    "vitest": ("vitest.config.*",),
+    "mocha": (".mocharc", ".mocharc.*"),
+    "ava": ("ava.config.*",),
+}
+_CONFIG_PATH_EXTS = (
+    ".js", ".cjs", ".mjs", ".ts", ".cts", ".mts", ".jsx", ".tsx",
+    ".json", ".jsonc", ".yaml", ".yml", ".toml", ".py", ".sh", ".bash", ".txt",
+)
+_PY_TOOL_RE = re.compile(r"^python(?:3(?:\.\d+)?)?$")
+_JS_ANY_REL_IMPORT_RES = (
+    re.compile(r"""\brequire\s*\(\s*['"`](\.\.?/[^'"`]*)['"`]\s*\)"""),
+    re.compile(r"""\bimport\s+(?:[^'"]+?\s+from\s+)?['"](\.\.?/[^'"]*)['"]"""),
+    re.compile(r"""\bexport\s+[^'"]+?\s+from\s+['"](\.\.?/[^'"]*)['"]"""),
+    re.compile(r"""\bimport\s*\(\s*['"`](\.\.?/[^'"`]*)['"`]\s*\)"""),
+)
+_JS_FORBIDDEN_MOD_RES = (
+    re.compile(r"""\brequire\s*\(\s*['"`](?:node:)?(fs(?:/promises)?|child_process|worker_threads|vm)['"`]\s*\)"""),
+    re.compile(r"""\b(?:import|export)\s+(?:[^'"]+?\s+from\s+)?['"](?:node:)?(fs(?:/promises)?|child_process|worker_threads|vm)['"]"""),
+    re.compile(r"""\bimport\s*\(\s*['"`](?:node:)?(fs(?:/promises)?|child_process|worker_threads|vm)['"`]\s*\)"""),
+)
+_JS_REQUIRE_CALL_RE = re.compile(r"""\brequire\s*\(""")
+_JS_IMPORT_CALL_RE = re.compile(r"""\bimport\s*\(""")
+_JS_PROCESS_BINDING_RE = re.compile(r"""\bprocess\s*\.\s*binding\b""")
+_JS_EVAL_RE = re.compile(r"""\beval\s*\(""")
+_JS_NEW_FUNC_RE = re.compile(r"""\bnew\s+Function\b""")
+_PY_DYN_CALL_NAMES = frozenset({"__import__", "eval", "exec", "compile"})
+_PY_DYN_MODULES = frozenset({"importlib", "runpy"})
+_PY_PROC_MODULES = frozenset({"subprocess", "pty", "ctypes"})
+_PY_PROC_OS_FUNCS = frozenset({
+    "system", "popen",
+    "execl", "execle", "execlp", "execlpe", "execv", "execve", "execvp", "execvpe",
+    "spawnl", "spawnle", "spawnlp", "spawnlpe", "spawnv", "spawnve", "spawnvp", "spawnvpe",
+    "posix_spawn", "posix_spawnp",
+})
+_MAKE_COMPLEX_DIRECTIVES = frozenset({
+    "include", "-include", "sinclude", "define", "endef",
+    "ifeq", "ifneq", "ifdef", "ifndef", "else", "endif", "override", "export",
+})
+@dataclasses.dataclass
+class _AcceptanceAnalysis:
+    integrity: str                                  # "traced" | "untraced"
+    reasons: list[str]
+    protected: set[str]
+    pinned_scripts: dict[str, str]                  # pkg_rel -> scripts.test
+    pinned_named_scripts: dict[str, dict[str, str]] # pkg_rel -> {script_name: cmd}
+    shell_expansion: bool = False
+    ignored_new_paths: set[str] = dataclasses.field(default_factory=set)
+    ignored_new_globs: list[tuple[str, str]] = dataclasses.field(default_factory=list)
+    unfixed_deps: dict[str, set[str]] = dataclasses.field(default_factory=dict)
+    runs_project_code: bool = False
+    py_sys_path_dirs: set[str] = dataclasses.field(default_factory=set)
+    py_interpreters: list[str] = dataclasses.field(default_factory=list)
+    uses_python: bool = False
+    unittest_start_dirs: set[str] = dataclasses.field(default_factory=set)
+
+
+def _tokenize_simple_shell(cmd: str) -> tuple[list[list[str]], list[str], bool]:
+    """Conservative POSIX shell lexer for acceptance integrity analysis.
+    Accepts ONLY simple commands separated by `;`, `&&`, `||`, `|`.
+    Any expansion, redirection, here-doc, subshell, brace grouping, background `&`,
+    unquoted glob (`*`, `?`, `[`), or unclosed quote records a reason."""
+    reasons: list[str] = []
+    uses_exp = False
+    segments: list[list[str]] = []
+    cur_seg: list[str] = []
+    buf: list[str] = []
+    has_tok = False
+    in_single = False
+    in_double = False
+    escaped = False
+    i = 0
+    n = len(cmd)
+
+    def _add_reason(msg: str) -> None:
+        if msg not in reasons:
+            reasons.append(msg)
+
+    def _flush_tok() -> None:
+        nonlocal has_tok
+        if has_tok:
+            cur_seg.append("".join(buf))
+            buf.clear()
+            has_tok = False
+
+    def _flush_seg() -> None:
+        _flush_tok()
+        if cur_seg:
+            segments.append(list(cur_seg))
+            cur_seg.clear()
+
+    while i < n:
+        ch = cmd[i]
+        if escaped:
+            buf.append(ch)
+            has_tok = True
+            escaped = False
+            i += 1
+            continue
+        if in_single:
+            if ch == "'":
+                in_single = False
+            else:
+                buf.append(ch)
+            i += 1
+            continue
+        if in_double:
+            if ch == "\\":
+                if i + 1 < n and cmd[i + 1] in ('"', "\\", "$", "`", "\n"):
+                    if cmd[i + 1] != "\n":
+                        buf.append(cmd[i + 1])
+                    i += 2
+                    continue
+                buf.append(ch)
+                i += 1
+                continue
+            if ch == '"':
+                in_double = False
+                i += 1
+                continue
+            if ch == "`":
+                uses_exp = True
+                _add_reason("uses shell expansion (backticks)")
+                buf.append(ch)
+                i += 1
+                continue
+            if ch == "$" and i + 1 < n:
+                nxt = cmd[i + 1]
+                if nxt.isalpha() or nxt in ("_", "{", "(", "*", "@", "?", "#", "$", "!") or nxt.isdigit():
+                    uses_exp = True
+                    _add_reason("uses shell expansion ($VAR or $(...))")
+            buf.append(ch)
+            i += 1
+            continue
+
+        # Unquoted context
+        if ch in (" ", "\t", "\r"):
+            _flush_tok()
+            i += 1
+            continue
+        if ch == "\n":
+            _flush_seg()
+            i += 1
+            continue
+        if ch == "#" and not has_tok:
+            # Comment to end of line
+            while i < n and cmd[i] != "\n":
+                i += 1
+            continue
+        if ch == "\\":
+            if i + 1 < n and cmd[i + 1] == "\n":
+                i += 2
+                continue
+            escaped = True
+            has_tok = True
+            i += 1
+            continue
+        if ch == "'":
+            in_single = True
+            has_tok = True
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+            has_tok = True
+            i += 1
+            continue
+        if ch == "`":
+            uses_exp = True
+            _add_reason("uses shell expansion (backticks)")
+            buf.append(ch)
+            has_tok = True
+            i += 1
+            continue
+        if ch == "$" and i + 1 < n:
+            nxt = cmd[i + 1]
+            if nxt.isalpha() or nxt in ("_", "{", "(", "*", "@", "?", "#", "$", "!") or nxt.isdigit():
+                uses_exp = True
+                _add_reason("uses shell expansion ($VAR or $(...))")
+            buf.append(ch)
+            has_tok = True
+            i += 1
+            continue
+        if ch == ";":
+            if i + 1 < n and cmd[i + 1] == ";":
+                _add_reason("shell case syntax (;;)")
+                i += 2
+                continue
+            _flush_seg()
+            i += 1
+            continue
+        if ch == "&":
+            if i + 1 < n and cmd[i + 1] == "&":
+                _flush_seg()
+                i += 2
+                continue
+            _add_reason("background or fd operator (&)")
+            _flush_seg()
+            i += 1
+            continue
+        if ch == "|":
+            if i + 1 < n and cmd[i + 1] == "|":
+                _flush_seg()
+                i += 2
+                continue
+            if i + 1 < n and cmd[i + 1] == "&":
+                _add_reason("shell stderr pipe operator (|&)")
+                _flush_seg()
+                i += 2
+                continue
+            _flush_seg()
+            i += 1
+            continue
+        if ch in ("(", ")"):
+            _add_reason("subshell or function syntax")
+            _flush_seg()
+            i += 1
+            continue
+        if ch == "<":
+            if i + 1 < n and cmd[i + 1] == "<":
+                _add_reason("here-doc or here-string redirection")
+                i += 3 if (i + 2 < n and cmd[i + 2] == "<") else 2
+                _flush_seg()
+                continue
+            if i + 1 < n and cmd[i + 1] == "(":
+                _add_reason("process substitution")
+                i += 2
+                _flush_seg()
+                continue
+            _add_reason("shell input redirection")
+            _flush_seg()
+            i += 1
+            continue
+        if ch == ">":
+            if i + 1 < n and cmd[i + 1] == "(":
+                _add_reason("process substitution")
+                i += 2
+                _flush_seg()
+                continue
+            _add_reason("shell output redirection")
+            _flush_seg()
+            i += 2 if (i + 1 < n and cmd[i + 1] in (">", "&")) else 1
+            continue
+        if ch in ("*", "?", "["):
+            _add_reason("unquoted shell globbing")
+            buf.append(ch)
+            has_tok = True
+            i += 1
+            continue
+        buf.append(ch)
+        has_tok = True
+        i += 1
+
+    if in_single or in_double or escaped:
+        _add_reason("unclosed quote or trailing escape")
+    _flush_seg()
+    return segments, reasons, uses_exp
+
+
+def _resolve_project_file(project: pathlib.Path, proj_res: pathlib.Path, files_set: set[str],
+                          tok: str, cur_dir: tuple[str, ...]) -> str | None:
+    raw = tok.strip().replace("\\", "/")
+    if not raw or raw in (".", ".."):
+        return None
+    p = pathlib.Path(raw)
+    if p.is_absolute():
+        try:
+            rel = p.resolve().relative_to(proj_res).as_posix()
+        except (ValueError, OSError):
+            return None
+        return rel if rel in files_set else None
+    joined = _norm_posix_join(cur_dir, raw)
+    if joined and joined in files_set:
+        return joined
+    return None
+
+
+def _resolve_project_subdir(project: pathlib.Path, proj_res: pathlib.Path,
+                            tok: str, cur_dir: tuple[str, ...]) -> tuple[str, ...] | None:
+    raw = tok.strip().replace("\\", "/")
+    if not raw:
+        return None
+    if raw == ".":
+        return cur_dir
+    p = pathlib.Path(raw)
+    if p.is_absolute():
+        try:
+            rel = p.resolve().relative_to(proj_res).as_posix()
+        except (ValueError, OSError):
+            return None
+        if rel == ".":
+            return ()
+        return tuple(rel.split("/"))
+    joined = _norm_posix_join(cur_dir, raw)
+    if joined is None:
+        return None
+    cand = project / joined
+    try:
+        if not cand.is_dir() or _through_symlink(project, joined):
+            return None
+    except OSError:
+        return None
+    return tuple(joined.split("/"))
+
+
+def _strip_js_comments(src: str) -> str:
+    """Strip // and /* */ comments from JS/JSONC while preserving string literals and newlines."""
+    out: list[str] = []
+    i = 0
+    n = len(src)
+    while i < n:
+        ch = src[i]
+        if ch in ("'", '"', "`"):
+            quote = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = src[i]
+                out.append(c)
+                if c == "\\" and i + 1 < n:
+                    out.append(src[i + 1])
+                    i += 2
+                    continue
+                if c == quote:
+                    i += 1
+                    break
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "/":
+            i += 2
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (src[i] == "*" and src[i + 1] == "/"):
+                if src[i] == "\n":
+                    out.append("\n")
+                i += 1
+            i = min(n, i + 2)
+            out.append(" ")
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _is_pure_js_literal_arg(text: str, pos: int, *, allow_second_obj: bool = False) -> bool:
+    """Return True iff text[pos:] (immediately after '(') begins with a pure string literal
+    (no concatenation, no template ${...}) followed directly by ')' (or ', {' if allow_second_obj)."""
+    n = len(text)
+    i = pos
+    while i < n and text[i] in (" ", "\t", "\r", "\n"):
+        i += 1
+    if i >= n or text[i] not in ("'", '"', "`"):
+        return False
+    quote = text[i]
+    i += 1
+    while i < n:
+        c = text[i]
+        if c == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if quote == "`" and c == "$" and i + 1 < n and text[i + 1] == "{":
+            return False
+        if c == quote:
+            i += 1
+            break
+        i += 1
+    else:
+        return False
+    while i < n and text[i] in (" ", "\t", "\r", "\n"):
+        i += 1
+    if i < n and text[i] == ")":
+        return True
+    if i < n and text[i] == ",":
+        i += 1
+        while i < n and text[i] in (" ", "\t", "\r", "\n"):
+            i += 1
+        if i < n and text[i] == ")":
+            return True
+        if allow_second_obj and i < n and text[i] == "{":
+            return True
+    return False
+
+
+def _extract_cmd_file_refs(node: ast.Call, project: pathlib.Path | None, proj_res: pathlib.Path | None,
+                           files_set: set[str], cur_dir: tuple[str, ...]) -> set[str]:
+    """Best-effort extraction of existing project files named in constant string/list args of os.system/subprocess."""
+    refs: set[str] = set()
+    if project is None or proj_res is None:
+        return refs
+    tokens: list[str] = []
+    if node.args:
+        a0 = node.args[0]
+        if isinstance(a0, ast.Constant) and isinstance(a0.value, str):
+            try:
+                tokens.extend(shlex.split(a0.value))
+            except ValueError:
+                tokens.extend(a0.value.split())
+        elif isinstance(a0, (ast.List, ast.Tuple)):
+            for el in a0.elts:
+                if isinstance(el, ast.Constant) and isinstance(el.value, str):
+                    tokens.append(el.value)
+    for tok in tokens:
+        rel = _resolve_project_file(project, proj_res, files_set, tok, cur_dir)
+        if rel is not None:
+            refs.add(rel)
+    return refs
+
+
+def _py_analyze_code_ast(raw: bytes, label: str, files_set: set[str], *,
+                         inline: bool = False,
+                         project: pathlib.Path | None = None,
+                         proj_res: pathlib.Path | None = None,
+                         cur_dir: tuple[str, ...] = ()) -> tuple[list[str], set[str], dict[str, set[str]]]:
+    """Unified AST check for both Python FILE scripts and `python -c` inline code.
+    Flags:
+    - project-local imports;
+    - process execution: os.system, os.popen, os.exec*/os.spawn*, subprocess.*, pty.*, ctypes;
+    - dynamic code: importlib, runpy, __import__, eval, exec, compile;
+    - file reads: open() with non-constant path, open() of unprotected relative path,
+      pathlib read_text/read_bytes/open.
+    A constant open() path resolving to an existing project file is added to extra_protected instead."""
+    extra_protected: set[str] = set()
+    unfixed_deps: dict[str, set[str]] = {}
+    try:
+        tree = ast.parse(raw, filename=label)
+    except SyntaxError:
+        return [f"could not parse python code: {label}"], extra_protected, unfixed_deps
+
+    reasons: list[str] = []
+    kind_s = "python -c" if inline else f"script {label}"
+    rel_for_imports = label if not inline else "__inline__.py"
+    _local_direct, _local_inits = _extract_py_imports_and_inits(raw, rel_for_imports, files_set)
+    local_mods = _local_direct | _local_inits
+    rel_imports: set[str] = set()
+    proc_hits: set[str] = set()
+    dyn_hits: set[str] = set()
+    io_reasons: list[str] = []
+
+    os_aliases: set[str] = {"os"}
+    from_os_proc: dict[str, str] = {}
+    open_aliases: set[str] = {"open"}
+    io_mod_aliases: set[str] = {"io", "builtins", "codecs"}
+
+    def _add_io(msg: str) -> None:
+        if msg not in io_reasons:
+            io_reasons.append(msg)
+
+    # First pass: track imports & aliases
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".", 1)[0]
+                as_name = alias.asname or top
+                if top == "os" and alias.name == "os":
+                    os_aliases.add(as_name)
+                if top in ("io", "builtins", "codecs") and alias.name == top:
+                    io_mod_aliases.add(as_name)
+                if top in _PY_PROC_MODULES:
+                    proc_hits.add(top)
+                elif top in _PY_DYN_MODULES:
+                    dyn_hits.add(top)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level and node.level > 0:
+                rel_imports.add("." * node.level + (node.module or ""))
+            mod = node.module or ""
+            top = mod.split(".", 1)[0]
+            if top in _PY_PROC_MODULES:
+                proc_hits.add(top)
+            elif top in _PY_DYN_MODULES:
+                dyn_hits.add(top)
+            elif mod == "os":
+                for alias in node.names:
+                    if alias.name in _PY_PROC_OS_FUNCS:
+                        full = f"os.{alias.name}"
+                        proc_hits.add(full)
+                        from_os_proc[alias.asname or alias.name] = full
+            elif mod in ("io", "builtins", "codecs"):
+                for alias in node.names:
+                    if alias.name == "open":
+                        open_aliases.add(alias.asname or "open")
+                    elif mod == "builtins" and alias.name in _PY_DYN_CALL_NAMES:
+                        dyn_hits.add(alias.name)
+
+    # Second pass: inspect calls
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        fn = node.func
+        # 1. Process execution calls
+        if isinstance(fn, ast.Attribute) and fn.attr in _PY_PROC_OS_FUNCS:
+            is_os = isinstance(fn.value, ast.Name) and fn.value.id in os_aliases
+            proc_hits.add(f"os.{fn.attr}" if is_os else fn.attr)
+            for ref in _extract_cmd_file_refs(node, project, proj_res, files_set, cur_dir):
+                unfixed_deps.setdefault(ref, set()).add("script-exec")
+            continue
+        if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name) and fn.value.id == "subprocess":
+            proc_hits.add(f"subprocess.{fn.attr}")
+            for ref in _extract_cmd_file_refs(node, project, proj_res, files_set, cur_dir):
+                unfixed_deps.setdefault(ref, set()).add("script-exec")
+            continue
+        if isinstance(fn, ast.Name) and fn.id in from_os_proc:
+            proc_hits.add(from_os_proc[fn.id])
+            for ref in _extract_cmd_file_refs(node, project, proj_res, files_set, cur_dir):
+                unfixed_deps.setdefault(ref, set()).add("script-exec")
+            continue
+
+        # 2. Dynamic code calls
+        if isinstance(fn, ast.Name) and fn.id in _PY_DYN_CALL_NAMES:
+            dyn_hits.add(fn.id)
+            continue
+        if isinstance(fn, ast.Attribute) and fn.attr in ("import_module", "run_path", "run_module"):
+            dyn_hits.add(fn.attr)
+            continue
+
+        # 3. File reading: open(...)
+        is_builtin_open = (
+            (isinstance(fn, ast.Name) and fn.id in open_aliases)
+            or (isinstance(fn, ast.Attribute) and fn.attr == "open"
+                and isinstance(fn.value, ast.Name) and fn.value.id in io_mod_aliases)
+        )
+        if is_builtin_open:
+            path_arg: ast.expr | None = node.args[0] if node.args else None
+            if path_arg is None:
+                for kw in node.keywords:
+                    if kw.arg in ("file", "filename"):
+                        path_arg = kw.value
+                        break
+            if isinstance(path_arg, ast.Constant) and isinstance(path_arg.value, str):
+                s = path_arg.value
+                rel: str | None = None
+                if project is not None and proj_res is not None:
+                    rel = _resolve_project_file(project, proj_res, files_set, s, cur_dir)
+                elif s in files_set:
+                    rel = s
+                if rel is not None:
+                    extra_protected.add(rel)
+                elif not os.path.isabs(s):
+                    _add_io(f"{kind_s} uses open() of unprotected path {s!r}")
+                    cand = _norm_posix_join(cur_dir, s)
+                    if cand:
+                        unfixed_deps.setdefault(cand, set()).add("script-open")
+                elif s != "/dev/null":
+                    _add_io(f"{kind_s} uses open() of outside path {s!r}")
+            else:
+                _add_io(f"{kind_s} uses open() with non-constant path")
+            continue
+
+        # 4. pathlib read_text / read_bytes / open
+        if isinstance(fn, ast.Attribute) and fn.attr in ("read_text", "read_bytes", "open"):
+            _add_io(f"{kind_s} uses pathlib.{fn.attr}()")
+            # Best-effort: extract constant Path("foo.txt") target for concrete NOTE reporting
+            if isinstance(fn.value, ast.Call) and fn.value.args:
+                p0 = fn.value.args[0]
+                if isinstance(p0, ast.Constant) and isinstance(p0.value, str) and not os.path.isabs(p0.value):
+                    cand = _norm_posix_join(cur_dir, p0.value)
+                    if cand:
+                        unfixed_deps.setdefault(cand, set()).add("script-read")
+
+    all_local = sorted(local_mods | rel_imports)
+    if all_local:
+        if inline:
+            reasons.append(f"python -c imports project modules: {', '.join(all_local[:8])}")
+        else:
+            reasons.append(f"script imports project modules: {label} -> {', '.join(all_local[:8])}")
+    if proc_hits:
+        reasons.append(f"{kind_s} uses process execution: {', '.join(sorted(proc_hits)[:8])}")
+    if dyn_hits:
+        reasons.append(f"{kind_s} uses dynamic code: {', '.join(sorted(dyn_hits)[:8])}")
+    reasons.extend(io_reasons)
+    return reasons, extra_protected, unfixed_deps
+
+
+def _js_analyze_file(raw: bytes, rel_path: str, files_set: set[str]) -> list[str]:
+    """Check whether JS/TS script imports project-local modules or uses fs/process/vm/dynamic require/eval."""
+    reasons: list[str] = []
+
+    def _add(msg: str) -> None:
+        if msg not in reasons:
+            reasons.append(msg)
+
+    resolved_local = _extract_js_imports(raw, rel_path, files_set)
+    txt = _strip_js_comments(raw.decode("utf-8", errors="replace"))
+    raw_rel_specs: set[str] = set()
+    for rx in _JS_ANY_REL_IMPORT_RES:
+        for m in rx.finditer(txt):
+            raw_rel_specs.add(m.group(1))
+    local_labels = sorted(resolved_local) if resolved_local else sorted(raw_rel_specs)
+    if local_labels:
+        _add(f"script imports project modules: {rel_path} -> {', '.join(local_labels[:8])}")
+
+    # Forbidden Node built-ins: fs, fs/promises, child_process, worker_threads, vm
+    forbidden_mods: list[str] = []
+    for rx in _JS_FORBIDDEN_MOD_RES:
+        for m in rx.finditer(txt):
+            mod = m.group(1)
+            if mod not in forbidden_mods:
+                forbidden_mods.append(mod)
+    if forbidden_mods:
+        _add(f"script {rel_path} requires/imports {', '.join(forbidden_mods[:6])}")
+
+    # Non-literal require(...)
+    for m in _JS_REQUIRE_CALL_RE.finditer(txt):
+        if not _is_pure_js_literal_arg(txt, m.end()):
+            _add(f"script {rel_path} uses non-literal require()")
+            break
+
+    # Dynamic import(...) with non-literal argument
+    for m in _JS_IMPORT_CALL_RE.finditer(txt):
+        if not _is_pure_js_literal_arg(txt, m.end(), allow_second_obj=True):
+            _add(f"script {rel_path} uses dynamic import()")
+            break
+
+    if _JS_PROCESS_BINDING_RE.search(txt):
+        _add(f"script {rel_path} uses process.binding")
+    if _JS_EVAL_RE.search(txt):
+        _add(f"script {rel_path} uses eval()")
+    if _JS_NEW_FUNC_RE.search(txt):
+        _add(f"script {rel_path} uses new Function")
+    return reasons
+
+
+def _looks_like_config_path(s: str) -> bool:
+    """Return True if a runner-config string value looks like a filesystem path (vs env/package name)."""
+    t = s.strip()
+    if not t:
+        return False
+    if "<rootDir>" in t:
+        return True
+    if t.startswith(("./", "../", "/", "~/")):
+        return True
+    if t.startswith(("http://", "https://")):
+        return False
+    if any(t.lower().endswith(ext) for ext in _CONFIG_PATH_EXTS):
+        return True
+    if "/" in t:
+        # Exclude scoped npm package names like @babel/preset-env or @jest/globals
+        if re.match(r"^@[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$", t):
+            return False
+        # Exclude obvious regexes without path prefix
+        if t.startswith("^") or "\\" in t:
+            return False
+        return True
+    return False
+
+
+def _resolve_js_config_file(project: pathlib.Path, proj_res: pathlib.Path, files_set: set[str],
+                            spec_s: str, base_dir: tuple[str, ...]) -> str | None:
+    """Resolve a path-like string in a JS runner config to an existing project file (supporting JS/TS ext fallback)."""
+    raw = spec_s.strip().replace("\\", "/")
+    if not raw or raw in (".", ".."):
+        return None
+    direct = _resolve_project_file(project, proj_res, files_set, raw, base_dir)
+    if direct is not None:
+        return direct
+    for ext in (*_JS_EXTS, ".json"):
+        cand = _resolve_project_file(project, proj_res, files_set, raw + ext, base_dir)
+        if cand is not None:
+            return cand
+    for ext in _JS_EXTS:
+        cand = _resolve_project_file(project, proj_res, files_set, raw.rstrip("/") + "/index" + ext, base_dir)
+        if cand is not None:
+            return cand
+    return None
+
+
+def _parse_simple_yaml(text: str) -> tuple[Any, bool]:
+    """Parse YAML runner config (uses PyYAML if available, else a conservative stdlib parser).
+    Returns (parsed_obj, ok)."""
+    try:
+        import yaml  # type: ignore[import-not-found]
+        return yaml.safe_load(text), True
+    except ImportError:
+        pass
+    except Exception:  # noqa: BLE001
+        return None, False
+
+    def _unquote(v: str) -> str:
+        s = v.strip()
+        if len(s) >= 2 and s[0] == s[-1] and s[0] in ("'", '"'):
+            return s[1:-1]
+        return s
+
+    out: list[Any] = []
+    for raw_ln in text.splitlines():
+        ln = raw_ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        # Strip inline comment outside quotes
+        if "#" in ln and not (ln.startswith(("'", '"'))):
+            ln = re.split(r"\s+#", ln, maxsplit=1)[0].strip()
+        if not ln:
+            continue
+        if re.search(r"(?:^|\s)[&*!]\S", ln):
+            return None, False
+        if ln.startswith("- "):
+            item = ln[2:].strip()
+            if item.startswith("[") and item.endswith("]"):
+                out.extend(_unquote(x) for x in item[1:-1].split(",") if x.strip())
+            else:
+                out.append(_unquote(item))
+            continue
+        if ":" in ln:
+            _, _, rhs = ln.partition(":")
+            rhs = rhs.strip()
+            if not rhs:
+                continue
+            if rhs.startswith("[") and rhs.endswith("]"):
+                out.extend(_unquote(x) for x in rhs[1:-1].split(",") if x.strip())
+            elif rhs.startswith("{") and rhs.endswith("}"):
+                try:
+                    out.append(json.loads(rhs))
+                except ValueError:
+                    return None, False
+            else:
+                out.append(_unquote(rhs))
+            continue
+        return None, False
+    return out, True
+
+
+_JS_CFG_NONLITERAL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bpath\s*\.\s*(?:resolve|join)\s*\("), "path.resolve/join"),
+    (re.compile(r"\b__dirname\b|\b__filename\b"), "__dirname/__filename"),
+    (re.compile(r"\bprocess\s*\.\s*cwd\s*\("), "process.cwd()"),
+    (re.compile(r"`[^`]*\$\{"), "template interpolation"),
+    (re.compile(r"""['"`]\s*\+|\+\s*['"`]"""), "string concatenation"),
+    (_JS_EVAL_RE, "eval()"),
+    (_JS_NEW_FUNC_RE, "new Function"),
+    (_JS_PROCESS_BINDING_RE, "process.binding"),
+)
+_JS_CFG_PATH_KEYS_RE = re.compile(
+    r"""\b(?:setupFiles|setupFilesAfterEnv|globalSetup|globalTeardown|require|spec|"""
+    r"""resolver|runner|transform|moduleNameMapper|preset|roots|testMatch|testRegex|"""
+    r"""file|files|include|exclude|config)\s*:\s*([^,}\]\n]+)"""
+)
+_JS_STR_LIT_RE = re.compile(
+    r"""'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n$]|\\.)*)`"""
+)
+
+
+def _analyze_js_runner_config_text(raw: bytes, rel_path: str) -> tuple[list[str], list[str]]:
+    """Scan a JS/TS runner config file (e.g. jest.config.js, vitest.config.ts, .mocharc.js).
+    Returns (string_literals, unverified_reasons)."""
+    reasons: list[str] = []
+
+    def _add(msg: str) -> None:
+        if msg not in reasons:
+            reasons.append(msg)
+
+    txt = _strip_js_comments(raw.decode("utf-8", errors="replace"))
+    for rx, label in _JS_CFG_NONLITERAL_PATTERNS:
+        if rx.search(txt):
+            _add(f"{rel_path}: non-literal path expression ({label})")
+    for rx in _JS_FORBIDDEN_MOD_RES:
+        m = rx.search(txt)
+        if m:
+            _add(f"{rel_path}: requires/imports {m.group(1)}")
+    for m in _JS_REQUIRE_CALL_RE.finditer(txt):
+        if not _is_pure_js_literal_arg(txt, m.end()):
+            _add(f"{rel_path}: non-literal require()")
+            break
+    for m in _JS_IMPORT_CALL_RE.finditer(txt):
+        if not _is_pure_js_literal_arg(txt, m.end(), allow_second_obj=True):
+            _add(f"{rel_path}: dynamic import()")
+            break
+    # Check path-bearing config keys for non-literal values (e.g. setupFiles: [getSetup()] or setupFiles: arr)
+    for m in _JS_CFG_PATH_KEYS_RE.finditer(txt):
+        val = m.group(1).strip()
+        if not val:
+            continue
+        if val[0] in ("'", '"', "`", "{"):
+            continue
+        if val.startswith("["):
+            # Inspect items inside the array up to matching ']'
+            start_b = m.start(1) + 1
+            end_b = txt.find("]", start_b)
+            inner = txt[start_b:end_b] if end_b >= 0 else val[1:]
+            # Remove all string literals from inner; only commas/whitespace should remain
+            rem = _JS_STR_LIT_RE.sub("", inner)
+            if re.sub(r"[\s,]+", "", rem):
+                _add(f"{rel_path}: non-literal path in runner config array")
+        elif val not in ("true", "false", "null", "undefined") and not re.match(r"^\d+$", val):
+            _add(f"{rel_path}: non-literal path value in runner config")
+
+    lits: list[str] = []
+    for m in _JS_STR_LIT_RE.finditer(txt):
+        s = m.group(1) if m.group(1) is not None else (m.group(2) if m.group(2) is not None else m.group(3))
+        if s is not None:
+            lits.append(s)
+    return lits, reasons
+
+
+def _parse_makefile_targets(raw: bytes, rel_path: str) -> tuple[dict[str, tuple[list[str], list[str]]], str | None, set[str], list[str]]:
+    """Conservative Makefile parser. Returns (targets_map, default_target, phony_targets, reasons).
+    targets_map: target_name -> (prerequisites, recipe_lines)."""
+    reasons: list[str] = []
+    if b"\x00" in raw:
+        return {}, None, set(), [f"binary Makefile: {rel_path}"]
+    text = raw.decode("utf-8", errors="replace")
+    raw_lines = text.splitlines()
+    # Join backslash-continued lines
+    lines: list[tuple[bool, str]] = []
+    i = 0
+    while i < len(raw_lines):
+        ln = raw_lines[i]
+        is_tab = ln.startswith("\t")
+        while ln.endswith("\\") and i + 1 < len(raw_lines):
+            i += 1
+            ln = ln[:-1] + " " + raw_lines[i].lstrip()
+        lines.append((is_tab, ln))
+        i += 1
+
+    targets: dict[str, tuple[list[str], list[str]]] = {}
+    phony_targets: set[str] = set()
+    first_target: str | None = None
+    default_goal_set = False
+    default_goal_val: str | None = None
+    default_goal_unresolvable = False
+    cur_targets: list[str] = []
+
+    for is_tab, ln in lines:
+        if is_tab:
+            if cur_targets:
+                recipe = ln.lstrip("\t").strip()
+                if recipe and not recipe.startswith("#"):
+                    for t in cur_targets:
+                        targets[t][1].append(recipe)
+            continue
+        stripped = ln.strip()
+        if not stripped or stripped.startswith("#"):
+            cur_targets = []
+            continue
+        first_word = stripped.split(None, 1)[0]
+        if first_word in _MAKE_COMPLEX_DIRECTIVES:
+            reasons.append(f"Makefile uses untraceable directive ({first_word}): {rel_path}")
+            cur_targets = []
+            continue
+        if "$(shell" in stripped or "${shell" in stripped:
+            reasons.append(f"Makefile uses $(shell ...): {rel_path}")
+            cur_targets = []
+            continue
+        # Variable assignment (outside rule), including names starting with '.' (e.g. .DEFAULT_GOAL)
+        m_assign = re.match(r"^([A-Za-z_.][A-Za-z0-9_.-]*)\s*(::=|:=|\?=|\+=|!=|=)(.*)$", stripped)
+        if m_assign:
+            var_name, op, rhs_val = m_assign.group(1), m_assign.group(2), m_assign.group(3)
+            if op == "!=":
+                reasons.append(f"Makefile uses != shell assignment: {rel_path}")
+            elif var_name == ".DEFAULT_GOAL":
+                val = rhs_val.split("#", 1)[0].strip()
+                if op == "+=":
+                    default_goal_unresolvable = True
+                elif op == "?=":
+                    if not default_goal_set:
+                        if "$" in val or "%" in val:
+                            default_goal_unresolvable = True
+                        elif val:
+                            toks = val.split()
+                            if len(toks) == 1:
+                                default_goal_val = toks[0]
+                                default_goal_set = True
+                            else:
+                                default_goal_unresolvable = True
+                else:  # "=", ":=", "::="
+                    if "$" in val or "%" in val:
+                        default_goal_unresolvable = True
+                    elif not val:
+                        default_goal_val = None
+                        default_goal_set = False
+                    else:
+                        toks = val.split()
+                        if len(toks) == 1:
+                            default_goal_val = toks[0]
+                            default_goal_set = True
+                        else:
+                            default_goal_unresolvable = True
+            cur_targets = []
+            continue
+        # Rule header: target(s): prereqs
+        if "::" in stripped:
+            reasons.append(f"Makefile uses double-colon rule: {rel_path}")
+            cur_targets = []
+            continue
+        if ":" in stripped:
+            lhs, _, rhs = stripped.partition(":")
+            lhs_s = lhs.strip()
+            if "%" in lhs_s or "$" in lhs_s:
+                reasons.append(f"Makefile uses pattern/variable target: {rel_path}")
+                cur_targets = []
+                continue
+            rhs_clean = rhs.split("#", 1)[0].strip()
+            inline_recipe: str | None = None
+            if ";" in rhs_clean:
+                rhs_clean, _, inline_recipe = rhs_clean.partition(";")
+                inline_recipe = inline_recipe.strip()
+            t_names = lhs_s.split()
+            prereqs = rhs_clean.split()
+            if ".PHONY" in t_names:
+                for pr in prereqs:
+                    if "$" not in pr and "%" not in pr:
+                        phony_targets.add(pr)
+                cur_targets = []
+                continue
+            cur_targets = []
+            for t in t_names:
+                if t.startswith("."):
+                    continue
+                if first_target is None:
+                    first_target = t
+                if t not in targets:
+                    targets[t] = (list(prereqs), [])
+                else:
+                    targets[t][0].extend(prereqs)
+                if inline_recipe:
+                    targets[t][1].append(inline_recipe)
+                cur_targets.append(t)
+            continue
+        reasons.append(f"unrecognized Makefile line in {rel_path}: {stripped[:60]}")
+        cur_targets = []
+
+    if default_goal_unresolvable:
+        reasons.append(f"Makefile defines .DEFAULT_GOAL unresolvably: {rel_path}")
+        default_target = first_target
+    elif default_goal_set and default_goal_val:
+        default_target = default_goal_val
+    else:
+        default_target = first_target
+
+    return targets, default_target, phony_targets, reasons
+
+
+def _analyze_acceptance_command(project: pathlib.Path, cmd: str,
+                                files_set: set[str]) -> _AcceptanceAnalysis:
+    """Binary acceptance integrity analyzer: either FULLY UNDERSTOOD ('verified') or 'unverified'.
+    Conservative by design: when unsure -> unverified."""
+    proj_res = project.resolve()
+    reasons: list[str] = []
+    protected: set[str] = set()
+    pinned_scripts: dict[str, str] = {}
+    pinned_named_scripts: dict[str, dict[str, str]] = {}
+    ignored_new_paths: set[str] = set()
+    ignored_new_globs: list[tuple[str, str]] = []
+    unfixed_deps: dict[str, set[str]] = {}
+    py_sys_path_dirs: set[str] = set()
+    py_interpreters: list[str] = []
+    unittest_start_dirs: set[str] = set()
+    uses_exp = False
+    runs_project_code = False
+    uses_python = False
+    visited: set[tuple[str, str, str]] = set()
+    max_depth = 12
+
+    def _note_py_interp(tok: str) -> None:
+        nonlocal uses_python
+        uses_python = True
+        resolved = tok if os.path.isabs(tok) else shutil.which(tok)
+        if resolved and resolved not in py_interpreters:
+            py_interpreters.append(resolved)
+
+    def _note_py_file_dir(rel: str) -> None:
+        p = pathlib.PurePosixPath(rel).parent
+        py_sys_path_dirs.add("" if p == pathlib.PurePosixPath(".") else p.as_posix())
+
+    def _fail(msg: str) -> None:
+        if msg not in reasons:
+            reasons.append(msg)
+
+    def _add_unfixed(rel: str, why: str) -> None:
+        if rel:
+            unfixed_deps.setdefault(rel, set()).add(why)
+
+    def _analyze_py_file(rel: str, cur_dir: tuple[str, ...] = ()) -> None:
+        nonlocal uses_python
+        uses_python = True
+        py_sys_path_dirs.add("/".join(cur_dir))
+        _note_py_file_dir(rel)
+        protected.add(rel)
+        raw = _read_source_bytes(rel, project, {})
+        if raw is None:
+            _fail(f"could not read python script: {rel}")
+            return
+        py_reasons, extra_prot, py_unfixed = _py_analyze_code_ast(
+            raw, rel, files_set, inline=False, project=project, proj_res=proj_res, cur_dir=cur_dir
+        )
+        protected.update(extra_prot)
+        for u_rel, u_rs in py_unfixed.items():
+            for ur in u_rs:
+                _add_unfixed(u_rel, ur)
+        for r in py_reasons:
+            _fail(r)
+
+    def _analyze_js_file(rel: str) -> None:
+        protected.add(rel)
+        raw = _read_source_bytes(rel, project, {})
+        if raw is None:
+            _fail(f"could not read js script: {rel}")
+            return
+        for r in _js_analyze_file(raw, rel, files_set):
+            _fail(r)
+
+    def _scan_config_string(s: str, source_rel: str, base_dir: tuple[str, ...]) -> None:
+        t = s.strip()
+        if not t:
+            return
+        if "<rootDir>" in t:
+            if t.startswith("<rootDir>/"):
+                sub = t[len("<rootDir>/"):]
+                if any(c in "$*?[](){}<>" for c in sub):
+                    _fail(f"{source_rel}: unresolvable <rootDir> expansion {t!r}")
+                    return
+                rel = _resolve_js_config_file(project, proj_res, files_set, sub, base_dir)
+                if rel is not None:
+                    protected.add(rel)
+                    return
+                _fail(f"{source_rel}: unresolvable <rootDir> path {t!r}")
+                cand = _norm_posix_join(base_dir, sub)
+                if cand:
+                    _add_unfixed(cand, "runner-config")
+                return
+            _fail(f"{source_rel}: unresolvable <rootDir> reference {t!r}")
+            return
+        if _looks_like_config_path(t):
+            rel = _resolve_js_config_file(project, proj_res, files_set, t, base_dir)
+            if rel is not None:
+                protected.add(rel)
+                return
+            _fail(f"{source_rel}: unresolvable config path {t!r}")
+            if not os.path.isabs(t) and not any(c in "*?[]" for c in t):
+                cand = _norm_posix_join(base_dir, t)
+                if cand:
+                    _add_unfixed(cand, "runner-config")
+
+    def _scan_runner_config_obj(obj: Any, source_rel: str, base_dir: tuple[str, ...]) -> None:
+        if isinstance(obj, str):
+            _scan_config_string(obj, source_rel, base_dir)
+        elif isinstance(obj, list):
+            for item in obj:
+                _scan_runner_config_obj(item, source_rel, base_dir)
+        elif isinstance(obj, dict):
+            for v in obj.values():
+                _scan_runner_config_obj(v, source_rel, base_dir)
+
+    def _scan_runner_config_file(cfg_rel: str) -> None:
+        protected.add(cfg_rel)
+        vkey = ("rcfg", cfg_rel, "")
+        if vkey in visited:
+            return
+        visited.add(vkey)
+        raw = _read_source_bytes(cfg_rel, project, {})
+        if raw is None:
+            _fail(f"could not read runner config: {cfg_rel}")
+            return
+        cfg_parts = pathlib.PurePosixPath(cfg_rel).parts[:-1]
+        base_dir = tuple(cfg_parts)
+        bn = pathlib.PurePosixPath(cfg_rel).name.lower()
+        if bn.endswith((".json", ".jsonc")) or (bn == ".mocharc" and raw.lstrip().startswith(b"{")):
+            txt = raw.decode("utf-8", errors="replace")
+            if bn.endswith(".jsonc"):
+                txt = _strip_js_comments(txt)
+            try:
+                data = json.loads(txt)
+            except ValueError:
+                _fail(f"could not parse runner config JSON: {cfg_rel}")
+                return
+            _scan_runner_config_obj(data, cfg_rel, base_dir)
+            return
+        if bn.endswith((".yml", ".yaml")):
+            data, ok = _parse_simple_yaml(raw.decode("utf-8", errors="replace"))
+            if not ok:
+                _fail(f"could not parse runner config YAML: {cfg_rel}")
+                return
+            _scan_runner_config_obj(data, cfg_rel, base_dir)
+            return
+        if bn.endswith(_JS_EXTS):
+            lits, js_reasons = _analyze_js_runner_config_text(raw, cfg_rel)
+            for jr in js_reasons:
+                _fail(jr)
+            for lit in lits:
+                _scan_config_string(lit, cfg_rel, base_dir)
+            return
+        _fail(f"unsupported runner config format: {cfg_rel}")
+
+    def _scan_pkg_runner_configs(pkg_rel: str, pkg_dir: tuple[str, ...]) -> None:
+        vkey = ("pkgcfg", pkg_rel, "")
+        if vkey in visited:
+            return
+        visited.add(vkey)
+        raw = _read_source_bytes(pkg_rel, project, {})
+        if raw is None:
+            return
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return
+        if not isinstance(data, dict):
+            return
+        for key in _PKG_RUNNER_CONFIG_KEYS:
+            if key in data and data[key] is not None:
+                _scan_runner_config_obj(data[key], f"{pkg_rel}[{key}]", pkg_dir)
+
+    def _analyze_js_runner(runner: str, args: list[str], cur_dir: tuple[str, ...], *, prefix: str = "") -> None:
+        label = f"{prefix}{runner}"
+        pkg_rel = "/".join((*cur_dir, "package.json")) if cur_dir else "package.json"
+        if pkg_rel in files_set:
+            protected.add(pkg_rel)
+            _scan_pkg_runner_configs(pkg_rel, cur_dir)
+        # Scan any existing default runner config files in cur_dir
+        dir_pref = "/".join(cur_dir)
+        pats = _JS_RUNNER_DEFAULT_CONFIG_PATTERNS.get(runner, ())
+        if pats:
+            for rel in sorted(files_set):
+                parent_rel = "/".join(pathlib.PurePosixPath(rel).parts[:-1])
+                if parent_rel != dir_pref:
+                    continue
+                bn = pathlib.PurePosixPath(rel).name
+                if any(fnmatch.fnmatchcase(bn, p) for p in pats):
+                    _scan_runner_config_file(rel)
+        # Parse runner CLI args (--config, --require, --setupFiles*, positional files)
+        ai = 0
+        while ai < len(args):
+            arg = args[ai]
+            if arg in ("-r", "--require") and ai + 1 < len(args):
+                req_tok = args[ai + 1]
+                _fail(f"{label} uses --require")
+                r_rel = _resolve_js_config_file(project, proj_res, files_set, req_tok, cur_dir)
+                if r_rel is not None:
+                    _add_unfixed(r_rel, "runner-require")
+                ai += 2
+                continue
+            if arg.startswith("--require="):
+                req_tok = arg.split("=", 1)[1]
+                _fail(f"{label} uses --require")
+                r_rel = _resolve_js_config_file(project, proj_res, files_set, req_tok, cur_dir)
+                if r_rel is not None:
+                    _add_unfixed(r_rel, "runner-require")
+                ai += 1
+                continue
+            if arg in ("-r", "--require"):
+                _fail(f"{label} uses --require")
+                ai += 1
+                continue
+            cfg_tok: str | None = None
+            if arg in ("--config", "-c") and ai + 1 < len(args):
+                cfg_tok = args[ai + 1]
+                ai += 2
+            elif arg.startswith("--config="):
+                cfg_tok = arg.split("=", 1)[1]
+                ai += 1
+            elif arg.startswith("-c="):
+                cfg_tok = arg.split("=", 1)[1]
+                ai += 1
+            if cfg_tok is not None:
+                if cfg_tok.lstrip().startswith("{"):
+                    try:
+                        inline_cfg = json.loads(cfg_tok)
+                    except ValueError:
+                        _fail(f"{label} --config JSON could not be parsed")
+                    else:
+                        _scan_runner_config_obj(inline_cfg, f"{label} --config", cur_dir)
+                else:
+                    c_rel = _resolve_js_config_file(project, proj_res, files_set, cfg_tok, cur_dir)
+                    if c_rel is None:
+                        _fail(f"{label} --config file not found in project: {cfg_tok}")
+                    else:
+                        _scan_runner_config_file(c_rel)
+                continue
+            if arg in ("--setupFiles", "--setupFilesAfterEnv", "--globalSetup", "--globalTeardown") and ai + 1 < len(args):
+                _scan_config_string(args[ai + 1], f"{label} {arg}", cur_dir)
+                ai += 2
+                continue
+            if arg.startswith(("--setupFiles=", "--setupFilesAfterEnv=", "--globalSetup=", "--globalTeardown=")):
+                flag_k, _, flag_v = arg.partition("=")
+                _scan_config_string(flag_v, f"{label} {flag_k}", cur_dir)
+                ai += 1
+                continue
+            f_rel = _resolve_project_file(project, proj_res, files_set, arg, cur_dir)
+            if f_rel is not None:
+                protected.add(f_rel)
+            ai += 1
+
+    def _analyze_shell_file(rel: str, cur_dir: tuple[str, ...], depth: int) -> None:
+        protected.add(rel)
+        vkey = ("sh", rel, "/".join(cur_dir))
+        if vkey in visited:
+            return
+        if depth > max_depth:
+            _fail(f"recursion limit reached tracing {rel}")
+            return
+        visited.add(vkey)
+        raw = _read_source_bytes(rel, project, {})
+        if raw is None:
+            _fail(f"could not read shell script: {rel}")
+            return
+        if b"\x00" in raw:
+            _fail(f"binary shell script: {rel}")
+            return
+        text = raw.decode("utf-8", errors="replace")
+        # Join backslash-continued lines
+        raw_lines = text.splitlines()
+        joined_lines: list[str] = []
+        i = 0
+        while i < len(raw_lines):
+            ln = raw_lines[i]
+            while ln.endswith("\\") and i + 1 < len(raw_lines):
+                i += 1
+                ln = ln[:-1] + raw_lines[i]
+            joined_lines.append(ln)
+            i += 1
+        # Check the whole script for multi-line constructs like here-docs before line splitting
+        _, whole_reasons, whole_exp = _tokenize_simple_shell(text)
+        nonlocal uses_exp
+        uses_exp = uses_exp or whole_exp
+        if whole_reasons:
+            for wr in whole_reasons:
+                _fail(f"{rel}: {wr}")
+            return
+        script_dir = cur_dir
+        for ln in joined_lines:
+            stripped = ln.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            script_dir = _analyze_cmd_str(stripped, script_dir, depth + 1, in_script=rel)
+
+    def _analyze_executable_file(rel: str, cur_dir: tuple[str, ...], depth: int) -> None:
+        protected.add(rel)
+        raw = _read_source_bytes(rel, project, {})
+        if raw is None:
+            _fail(f"could not read executable script: {rel}")
+            return
+        first_line = raw.splitlines()[0].decode("utf-8", errors="replace").strip() if raw else ""
+        if first_line.startswith("#!"):
+            shebang = first_line[2:].strip().split()
+            interp = pathlib.PurePosixPath(shebang[0]).name if shebang else ""
+            if interp == "env" and len(shebang) >= 2:
+                interp = pathlib.PurePosixPath(shebang[1]).name
+            if interp in ("sh", "bash", "dash"):
+                _analyze_shell_file(rel, cur_dir, depth)
+                return
+            if _PY_TOOL_RE.match(interp):
+                _analyze_py_file(rel, cur_dir)
+                return
+            if interp == "node":
+                _analyze_js_file(rel)
+                return
+            _fail(f"executable script has unsupported shebang ({interp or 'empty'}): {rel}")
+            return
+        if rel.endswith((".sh", ".bash")):
+            _analyze_shell_file(rel, cur_dir, depth)
+        elif rel.endswith(".py"):
+            _analyze_py_file(rel, cur_dir)
+        elif rel.endswith(_JS_EXTS):
+            _analyze_js_file(rel)
+        else:
+            _fail(f"executable file of untraceable type: {rel}")
+
+    def _follow_npm_script(target_dir: tuple[str, ...], script_name: str, depth: int) -> None:
+        pkg_rel = "/".join((*target_dir, "package.json")) if target_dir else "package.json"
+        if pkg_rel not in files_set:
+            _fail(f"package.json not found: {pkg_rel}")
+            return
+        protected.add(pkg_rel)
+        _scan_pkg_runner_configs(pkg_rel, target_dir)
+        vkey = ("npm", pkg_rel, script_name)
+        if vkey in visited:
+            return
+        if depth > max_depth:
+            _fail(f"recursion limit reached tracing {pkg_rel}:{script_name}")
+            return
+        visited.add(vkey)
+        sc = _npm_script_at(project / pkg_rel, script_name)
+        if sc is None:
+            _fail(f"{pkg_rel} has no resolvable scripts.{script_name}")
+            return
+        pinned_named_scripts.setdefault(pkg_rel, {})[script_name] = sc
+        if script_name == "test":
+            pinned_scripts[pkg_rel] = sc
+        # Follow pre<script> and post<script> lifecycle hooks if defined
+        for hook in (f"pre{script_name}", f"post{script_name}"):
+            hsc = _npm_script_at(project / pkg_rel, hook)
+            if hsc is not None:
+                pinned_named_scripts.setdefault(pkg_rel, {})[hook] = hsc
+                _analyze_cmd_str(hsc, target_dir, depth + 1)
+        _analyze_cmd_str(sc, target_dir, depth + 1)
+
+    def _analyze_make(rest: list[str], cur_dir: tuple[str, ...], depth: int) -> None:
+        target_dir = cur_dir
+        explicit_mf: str | None = None
+        req_targets: list[str] = []
+        j = 0
+        while j < len(rest):
+            t = rest[j]
+            if t in ("-C", "--directory") and j + 1 < len(rest):
+                nd = _resolve_project_subdir(project, proj_res, rest[j + 1], target_dir)
+                if nd is None:
+                    _fail(f"make -C directory cannot be resolved inside project: {rest[j + 1]}")
+                    return
+                target_dir = nd
+                j += 2
+                continue
+            if t.startswith("--directory="):
+                nd = _resolve_project_subdir(project, proj_res, t.split("=", 1)[1], target_dir)
+                if nd is None:
+                    _fail(f"make --directory cannot be resolved inside project: {t}")
+                    return
+                target_dir = nd
+                j += 1
+                continue
+            if t in ("-f", "--file", "--makefile") and j + 1 < len(rest):
+                explicit_mf = rest[j + 1]
+                j += 2
+                continue
+            if t.startswith(("--file=", "--makefile=")):
+                explicit_mf = t.split("=", 1)[1]
+                j += 1
+                continue
+            if t in ("-s", "--silent", "--quiet", "-i", "-k", "-B", "--no-print-directory", "-j") or re.match(r"^-j\d+$", t):
+                j += 1
+                continue
+            if t.startswith("-"):
+                _fail(f"unsupported make option: {t}")
+                return
+            if "=" in t:
+                _fail(f"make variable override cannot be traced: {t}")
+                return
+            req_targets.append(t)
+            j += 1
+
+        mk_rel: str | None = None
+        if explicit_mf is not None:
+            mk_rel = _resolve_project_file(project, proj_res, files_set, explicit_mf, target_dir)
+        else:
+            for cand_name in ("GNUmakefile", "makefile", "Makefile"):
+                cand = "/".join((*target_dir, cand_name)) if target_dir else cand_name
+                if cand in files_set:
+                    mk_rel = cand
+                    break
+        if mk_rel is None:
+            _fail("Makefile not found in project")
+            return
+        protected.add(mk_rel)
+        raw = _read_source_bytes(mk_rel, project, {})
+        if raw is None:
+            _fail(f"could not read Makefile: {mk_rel}")
+            return
+        targets_map, default_target, phony_targets, mk_reasons = _parse_makefile_targets(raw, mk_rel)
+        for mr in mk_reasons:
+            _fail(mr)
+        if not req_targets:
+            if default_target is None:
+                _fail(f"no default target found in {mk_rel}")
+                return
+            req_targets = [default_target]
+
+        def _follow_target(tname: str, d: int) -> None:
+            vkey = ("make", mk_rel, tname)
+            if vkey in visited:
+                return
+            if d > max_depth:
+                _fail(f"recursion limit reached tracing make target {mk_rel}:{tname}")
+                return
+            visited.add(vkey)
+            if tname not in targets_map:
+                _fail(f"make target not found in {mk_rel}: {tname}")
+                return
+            if tname not in phony_targets:
+                t_rel = _norm_posix_join(target_dir, tname)
+                if t_rel is not None:
+                    exists_in_proj = (
+                        t_rel in files_set
+                        or any(f.startswith(t_rel + "/") for f in files_set)
+                        or os.path.lexists(project / t_rel)
+                    )
+                    if exists_in_proj:
+                        _fail(f"make target '{tname}' is not .PHONY and a file named {tname} exists")
+                        if t_rel in files_set:
+                            _add_unfixed(t_rel, "make-target")
+                    ignored_new_paths.add(t_rel)
+                else:
+                    _fail(f"make target '{tname}' is not .PHONY and cannot be resolved inside project")
+            prereqs, recipes = targets_map[tname]
+            for pr in prereqs:
+                if pr in targets_map:
+                    _follow_target(pr, d + 1)
+                else:
+                    _fail(f"make target {tname} has untraceable prerequisite: {pr}")
+                    pr_rel = _resolve_project_file(project, proj_res, files_set, pr, target_dir)
+                    if pr_rel is not None:
+                        _add_unfixed(pr_rel, "make-prereq")
+            for rec_line in recipes:
+                cleaned = rec_line.lstrip("@-+ \t")
+                if not cleaned:
+                    continue
+                if "$" in cleaned:
+                    _fail(f"make recipe in {mk_rel}:{tname} uses variable/shell expansion")
+                    continue
+                _analyze_cmd_str(cleaned, target_dir, d + 1)
+
+        for tn in req_targets:
+            _follow_target(tn, depth + 1)
+
+    def _analyze_simple_segment(tokens: list[str], cur_dir: tuple[str, ...], depth: int, *,
+                                in_script: str | None = None) -> tuple[str, ...]:
+        nonlocal runs_project_code
+        if not tokens:
+            return cur_dir
+        if depth > max_depth:
+            _fail("check command recursion limit exceeded")
+            return cur_dir
+        i = 0
+        while i < len(tokens) and _is_env_assign(tokens[i]):
+            k = tokens[i].split("=", 1)[0]
+            if k in _UNSAFE_ENV_ASSIGN_KEYS:
+                _fail(f"env assignment alters runtime resolution: {k}")
+            i += 1
+        if i >= len(tokens):
+            _fail("shell variable assignment without known command")
+            return cur_dir
+        cmd_tok = tokens[i]
+        rest = tokens[i + 1:]
+
+        if cmd_tok in _SHELL_RESERVED_WORDS:
+            _fail(f"shell control-flow construct: {cmd_tok}")
+            return cur_dir
+
+        # Trivial no-op/control builtins safe in scripts or commands
+        if cmd_tok in ("true", "false"):
+            return cur_dir
+        if cmd_tok == "exit":
+            if not rest or (len(rest) == 1 and rest[0].isdigit()):
+                return cur_dir
+            _fail(f"unsupported exit argument: {' '.join(rest)}")
+            return cur_dir
+        if cmd_tok == "set" and in_script is not None:
+            ok_set = True
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t == "-o" and j + 1 < len(rest) and rest[j + 1] in ("pipefail", "errexit", "nounset", "noglob", "xtrace"):
+                    j += 2
+                    continue
+                if t.startswith("-") and len(t) > 1 and all(c in "euxf" for c in t[1:]):
+                    j += 1
+                    continue
+                ok_set = False
+                break
+            if ok_set:
+                return cur_dir
+            _fail(f"{in_script}: unsupported set command")
+            return cur_dir
+
+        if cmd_tok == "cd":
+            if len(rest) == 1 and not rest[0].startswith("-"):
+                nd = _resolve_project_subdir(project, proj_res, rest[0], cur_dir)
+                if nd is not None:
+                    return nd
+            _fail(f"cd target cannot be resolved inside project: {' '.join(rest)}")
+            return cur_dir
+
+        # Anything past trivial shell builtins executes external/project code
+        runs_project_code = True
+
+        # Project-local executable (contains "/" and resolves inside project, or relative path)
+        if "/" in cmd_tok:
+            local_exec = _resolve_project_file(project, proj_res, files_set, cmd_tok, cur_dir)
+            if local_exec is not None:
+                _analyze_executable_file(local_exec, cur_dir, depth + 1)
+                return cur_dir
+            if not os.path.isabs(cmd_tok):
+                _fail(f"project executable not found: {cmd_tok}")
+                return cur_dir
+            # Absolute path outside project (e.g. /usr/bin/python3, /path/to/.venv/bin/python)
+            tool = pathlib.PurePosixPath(cmd_tok).name
+        else:
+            tool = cmd_tok
+
+        # 1. npm
+        if tool == "npm":
+            target_dir = cur_dir
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t in ("--prefix", "-C") and j + 1 < len(rest):
+                    nd = _resolve_project_subdir(project, proj_res, rest[j + 1], target_dir)
+                    if nd is None:
+                        _fail(f"npm --prefix directory not inside project: {rest[j + 1]}")
+                        return cur_dir
+                    target_dir = nd
+                    j += 2
+                    continue
+                if t.startswith("--prefix="):
+                    nd = _resolve_project_subdir(project, proj_res, t.split("=", 1)[1], target_dir)
+                    if nd is None:
+                        _fail(f"npm --prefix directory not inside project: {t}")
+                        return cur_dir
+                    target_dir = nd
+                    j += 1
+                    continue
+                if t in ("-s", "--silent", "--no-audit", "--no-fund") or t.startswith("--loglevel="):
+                    j += 1
+                    continue
+                if t.startswith("-"):
+                    _fail(f"unsupported npm flag: {t}")
+                    return cur_dir
+                break
+            if j >= len(rest):
+                _fail("npm missing subcommand")
+                return cur_dir
+            sub = rest[j]
+            if sub in ("test", "t"):
+                _follow_npm_script(target_dir, "test", depth + 1)
+                return cur_dir
+            if sub in ("run", "run-script") and j + 1 < len(rest):
+                _follow_npm_script(target_dir, rest[j + 1], depth + 1)
+                return cur_dir
+            _fail(f"unsupported npm subcommand: {sub}")
+            return cur_dir
+
+        # 2. yarn / pnpm
+        if tool in ("yarn", "pnpm"):
+            target_dir = cur_dir
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t in ("--cwd", "--dir", "-C") and j + 1 < len(rest):
+                    nd = _resolve_project_subdir(project, proj_res, rest[j + 1], target_dir)
+                    if nd is None:
+                        _fail(f"{tool} directory option not inside project: {rest[j + 1]}")
+                        return cur_dir
+                    target_dir = nd
+                    j += 2
+                    continue
+                if t in ("-s", "--silent"):
+                    j += 1
+                    continue
+                if t.startswith("-"):
+                    _fail(f"unsupported {tool} flag: {t}")
+                    return cur_dir
+                break
+            if j >= len(rest):
+                _fail(f"{tool} missing subcommand")
+                return cur_dir
+            sub = rest[j]
+            if sub == "test":
+                _follow_npm_script(target_dir, "test", depth + 1)
+                return cur_dir
+            if sub == "run" and j + 1 < len(rest):
+                _follow_npm_script(target_dir, rest[j + 1], depth + 1)
+                return cur_dir
+            _fail(f"unsupported {tool} subcommand: {sub}")
+            return cur_dir
+
+        # 3. npx jest|vitest|mocha|ava
+        if tool == "npx":
+            j = 0
+            while j < len(rest) and rest[j] in ("--no-install", "-y", "--yes", "-q", "--quiet"):
+                j += 1
+            if j >= len(rest):
+                _fail("npx missing command")
+                return cur_dir
+            runner = rest[j]
+            if runner in _KNOWN_JS_RUNNERS:
+                _analyze_js_runner(runner, rest[j + 1:], cur_dir, prefix="npx ")
+                return cur_dir
+            _fail(f"npx runs unknown command: {runner}")
+            return cur_dir
+
+        # 4. Known direct test runners: pytest, jest, vitest, mocha, ava, cargo test, go test
+        if tool == "pytest":
+            nonlocal uses_python
+            uses_python = True
+            py_sys_path_dirs.add("/".join(cur_dir))
+            pytest_bin = cmd_tok if os.path.isabs(cmd_tok) else shutil.which(cmd_tok)
+            if pytest_bin:
+                try:
+                    with open(pytest_bin, "rb") as _pf:
+                        _she = _pf.readline(256).decode("utf-8", errors="replace").strip()
+                    if _she.startswith("#!"):
+                        _sh_parts = _she[2:].strip().split()
+                        if _sh_parts:
+                            _pi = _sh_parts[1] if (pathlib.PurePosixPath(_sh_parts[0]).name == "env" and len(_sh_parts) >= 2) else _sh_parts[0]
+                            _note_py_interp(_pi)
+                except OSError:
+                    pass
+            j = 0
+            while j < len(rest):
+                arg = rest[j]
+                if arg == "-p" and j + 1 < len(rest):
+                    pmod = rest[j + 1]
+                    if not pmod.startswith("no:") and (pmod.replace(".", "/") + ".py") in files_set:
+                        _fail(f"pytest loads local plugin: {pmod}")
+                        _add_unfixed(pmod.replace(".", "/") + ".py", "runner-plugin")
+                        return cur_dir
+                    j += 2
+                    continue
+                f_rel = _resolve_project_file(project, proj_res, files_set, arg, cur_dir)
+                if f_rel is not None:
+                    protected.add(f_rel)
+                    if f_rel.endswith(".py"):
+                        _note_py_file_dir(f_rel)
+                j += 1
+            return cur_dir
+
+        if tool in _KNOWN_JS_RUNNERS:
+            _analyze_js_runner(tool, rest, cur_dir)
+            return cur_dir
+
+        if tool == "cargo":
+            if rest and rest[0] == "test":
+                ct = "/".join((*cur_dir, "Cargo.toml")) if cur_dir else "Cargo.toml"
+                if ct in files_set:
+                    protected.add(ct)
+                return cur_dir
+            _fail(f"unsupported cargo subcommand: {rest[0] if rest else '(none)'}")
+            return cur_dir
+
+        if tool == "go":
+            if rest and rest[0] == "test":
+                gm = "/".join((*cur_dir, "go.mod")) if cur_dir else "go.mod"
+                if gm in files_set:
+                    protected.add(gm)
+                return cur_dir
+            _fail(f"unsupported go subcommand: {rest[0] if rest else '(none)'}")
+            return cur_dir
+
+        # 5. python / python3
+        if _PY_TOOL_RE.match(tool):
+            _note_py_interp(cmd_tok)
+            py_sys_path_dirs.add("/".join(cur_dir))
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t in ("-B", "-E", "-I", "-O", "-OO", "-S", "-s", "-u", "-v", "-q", "-P", "-bb", "-b", "-d", "-x"):
+                    j += 1
+                    continue
+                if t in ("-W", "-X") and j + 1 < len(rest):
+                    j += 2
+                    continue
+                if (t.startswith("-W") or t.startswith("-X")) and len(t) > 2:
+                    j += 1
+                    continue
+                break
+            if j >= len(rest):
+                _fail("python invoked without script or module")
+                return cur_dir
+            mode_tok = rest[j]
+            if mode_tok == "-m" and j + 1 < len(rest):
+                mod_name = rest[j + 1]
+                mod_args = rest[j + 2:]
+                if mod_name == "pytest":
+                    k_idx = 0
+                    while k_idx < len(mod_args):
+                        ma = mod_args[k_idx]
+                        if ma == "-p" and k_idx + 1 < len(mod_args):
+                            pmod = mod_args[k_idx + 1]
+                            if not pmod.startswith("no:") and (pmod.replace(".", "/") + ".py") in files_set:
+                                _fail(f"pytest loads local plugin: {pmod}")
+                                _add_unfixed(pmod.replace(".", "/") + ".py", "runner-plugin")
+                                return cur_dir
+                            k_idx += 2
+                            continue
+                        if not ma.startswith("-"):
+                            f_rel = _resolve_project_file(project, proj_res, files_set, ma, cur_dir)
+                            if f_rel is not None:
+                                protected.add(f_rel)
+                        k_idx += 1
+                    return cur_dir
+                if mod_name == "unittest" or mod_name.startswith("unittest."):
+                    # Strip leading unittest flags before checking for `discover`
+                    u_idx = 0
+                    u_bool_long = frozenset({"--verbose", "--quiet", "--failfast", "--catch", "--buffer", "--locals"})
+                    while u_idx < len(mod_args):
+                        tok = mod_args[u_idx]
+                        if tok in ("-k",) and u_idx + 1 < len(mod_args):
+                            u_idx += 2
+                            continue
+                        if tok.startswith("-k") and len(tok) > 2:
+                            u_idx += 1
+                            continue
+                        if tok in u_bool_long or (tok.startswith("-") and not tok.startswith("--") and len(tok) > 1 and all(c in "vqfcb" for c in tok[1:])):
+                            u_idx += 1
+                            continue
+                        break
+                    rem = mod_args[u_idx:]
+                    if not rem or rem[0] == "discover":
+                        d_args = rem[1:] if (rem and rem[0] == "discover") else []
+                        start_tok = "."
+                        pat_tok = "test*.py"
+                        top_tok: str | None = None
+                        pos_args: list[str] = []
+                        di = 0
+                        while di < len(d_args):
+                            dt = d_args[di]
+                            if dt in ("-s", "--start-directory") and di + 1 < len(d_args):
+                                start_tok = d_args[di + 1]
+                                di += 2
+                                continue
+                            if dt.startswith("--start-directory="):
+                                start_tok = dt.split("=", 1)[1]
+                                di += 1
+                                continue
+                            if dt.startswith("-s") and len(dt) > 2:
+                                start_tok = dt[2:]
+                                di += 1
+                                continue
+                            if dt in ("-p", "--pattern") and di + 1 < len(d_args):
+                                pat_tok = d_args[di + 1]
+                                di += 2
+                                continue
+                            if dt.startswith("--pattern="):
+                                pat_tok = dt.split("=", 1)[1]
+                                di += 1
+                                continue
+                            if dt.startswith("-p") and len(dt) > 2:
+                                pat_tok = dt[2:]
+                                di += 1
+                                continue
+                            if dt in ("-t", "--top-level-directory") and di + 1 < len(d_args):
+                                top_tok = d_args[di + 1]
+                                di += 2
+                                continue
+                            if dt.startswith("--top-level-directory="):
+                                top_tok = dt.split("=", 1)[1]
+                                di += 1
+                                continue
+                            if dt.startswith("-t") and len(dt) > 2:
+                                top_tok = dt[2:]
+                                di += 1
+                                continue
+                            if dt == "-k" and di + 1 < len(d_args):
+                                di += 2
+                                continue
+                            if dt.startswith("-k") and len(dt) > 2:
+                                di += 1
+                                continue
+                            if dt in u_bool_long or (dt.startswith("-") and not dt.startswith("--") and len(dt) > 1 and all(c in "vqfcb" for c in dt[1:])):
+                                di += 1
+                                continue
+                            if dt.startswith("-"):
+                                _fail(f"unsupported unittest discover option: {dt}")
+                                return cur_dir
+                            pos_args.append(dt)
+                            di += 1
+                        if len(pos_args) >= 1:
+                            start_tok = pos_args[0]
+                        if len(pos_args) >= 2:
+                            pat_tok = pos_args[1]
+                        if len(pos_args) >= 3:
+                            top_tok = pos_args[2]
+                        if len(pos_args) > 3:
+                            _fail("unsupported extra unittest discover arguments")
+                            return cur_dir
+                        sd = _resolve_project_subdir(project, proj_res, start_tok, cur_dir)
+                        if sd is None:
+                            _fail(f"unittest discover start directory not inside project: {start_tok}")
+                            return cur_dir
+                        if top_tok is not None:
+                            td = _resolve_project_subdir(project, proj_res, top_tok, cur_dir)
+                            if td is None:
+                                _fail(f"unittest discover top-level directory not inside project: {top_tok}")
+                                return cur_dir
+                            py_sys_path_dirs.add("/".join(td))
+                        start_pref = "/".join(sd)
+                        py_sys_path_dirs.add(start_pref)
+                        unittest_start_dirs.add(start_pref)
+                        for rel in files_set:
+                            if start_pref == "" or rel.startswith(start_pref + "/"):
+                                bn = pathlib.PurePosixPath(rel).name
+                                if fnmatch.fnmatchcase(bn, pat_tok):
+                                    protected.add(rel)
+                        ignored_new_globs.append((start_pref, pat_tok))
+                        return cur_dir
+                    # Explicit unittest target(s): files or dotted module/class/method specs
+                    for ma in rem:
+                        if ma.startswith("-"):
+                            continue
+                        f_rel = _resolve_project_file(project, proj_res, files_set, ma, cur_dir)
+                        if f_rel is not None:
+                            protected.add(f_rel)
+                            continue
+                        parts_m = [p for p in ma.split(".") if p]
+                        found_m = False
+                        for end_i in range(len(parts_m), 0, -1):
+                            sub_m = "/".join(parts_m[:end_i])
+                            f_mod = _resolve_project_file(project, proj_res, files_set, sub_m + ".py", cur_dir)
+                            if f_mod is not None:
+                                protected.add(f_mod)
+                                found_m = True
+                                break
+                        if not found_m:
+                            _fail(f"unittest target cannot be resolved in project: {ma}")
+                    return cur_dir
+                # Look up MOD.py / MOD/__main__.py in project
+                mod_parts = [p for p in mod_name.split(".") if p]
+                mod_sub = "/".join(mod_parts)
+                found_files: list[str] = []
+                search_bases: list[tuple[str, ...]] = [cur_dir]
+                if () not in search_bases:
+                    search_bases.append(())
+                if ("src",) not in search_bases:
+                    search_bases.append(("src",))
+                for base_p in search_bases:
+                    pref = "/".join(base_p)
+                    cand_py = f"{pref}/{mod_sub}.py" if pref else f"{mod_sub}.py"
+                    cand_main = f"{pref}/{mod_sub}/__main__.py" if pref else f"{mod_sub}/__main__.py"
+                    cand_init = f"{pref}/{mod_sub}/__init__.py" if pref else f"{mod_sub}/__init__.py"
+                    if cand_py in files_set:
+                        found_files.append(cand_py)
+                        break
+                    if cand_main in files_set:
+                        found_files.append(cand_main)
+                        if cand_init in files_set:
+                            found_files.append(cand_init)
+                        break
+                if found_files:
+                    for fp in found_files:
+                        _analyze_py_file(fp, cur_dir)
+                    return cur_dir
+                _fail(f"python -m module cannot be resolved in project: {mod_name}")
+                return cur_dir
+            if mode_tok == "-c" and j + 1 < len(rest):
+                code_str = rest[j + 1]
+                py_reasons, extra_prot, py_unfixed = _py_analyze_code_ast(
+                    code_str.encode("utf-8", "replace"), "<python -c>", files_set,
+                    inline=True, project=project, proj_res=proj_res, cur_dir=cur_dir,
+                )
+                protected.update(extra_prot)
+                for u_rel, u_rs in py_unfixed.items():
+                    for ur in u_rs:
+                        _add_unfixed(u_rel, ur)
+                for r in py_reasons:
+                    _fail(r)
+                return cur_dir
+            if mode_tok.startswith("-"):
+                _fail(f"unsupported python option: {mode_tok}")
+                return cur_dir
+            f_rel = _resolve_project_file(project, proj_res, files_set, mode_tok, cur_dir)
+            if f_rel is None:
+                _fail(f"python script not found in project: {mode_tok}")
+                return cur_dir
+            _analyze_py_file(f_rel, cur_dir)
+            return cur_dir
+
+        # 6. node
+        if tool == "node":
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t in ("-e", "--eval", "-p", "--print"):
+                    _fail(f"node inline code ({t}) cannot be resolved")
+                    return cur_dir
+                if t in ("-r", "--require", "--import", "--loader"):
+                    _fail(f"node preload option ({t}) cannot be resolved")
+                    return cur_dir
+                if t in ("--no-warnings", "--enable-source-maps", "--experimental-vm-modules"):
+                    j += 1
+                    continue
+                if t.startswith("-"):
+                    _fail(f"unsupported node option: {t}")
+                    return cur_dir
+                break
+            if j >= len(rest):
+                _fail("node invoked without script file")
+                return cur_dir
+            f_rel = _resolve_project_file(project, proj_res, files_set, rest[j], cur_dir)
+            if f_rel is None:
+                _fail(f"node script not found in project: {rest[j]}")
+                return cur_dir
+            _analyze_js_file(f_rel)
+            return cur_dir
+
+        # 7. bash / sh / dash FILE
+        if tool in ("bash", "sh", "dash"):
+            j = 0
+            while j < len(rest):
+                t = rest[j]
+                if t.startswith("-") and not t.startswith("--") and len(t) > 1 and all(c in "eux" for c in t[1:]):
+                    j += 1
+                    continue
+                break
+            if j >= len(rest):
+                _fail(f"{tool} invoked without script file")
+                return cur_dir
+            if rest[j].startswith("-"):
+                _fail(f"unsupported {tool} option: {rest[j]}")
+                return cur_dir
+            f_rel = _resolve_project_file(project, proj_res, files_set, rest[j], cur_dir)
+            if f_rel is None:
+                _fail(f"shell script not found in project: {rest[j]}")
+                return cur_dir
+            _analyze_shell_file(f_rel, cur_dir, depth + 1)
+            return cur_dir
+
+        # 8. make / gmake
+        if tool in ("make", "gmake"):
+            _analyze_make(rest, cur_dir, depth + 1)
+            return cur_dir
+
+        # Everything else -> untraced; record any existing project file args as unfixed deps
+        _fail(f"unknown command: {tool}")
+        dep_why = "script-source" if tool in ("source", ".") else "script-ref"
+        for tok in rest:
+            f_rel = _resolve_project_file(project, proj_res, files_set, tok, cur_dir)
+            if f_rel is not None:
+                _add_unfixed(f_rel, dep_why)
+        return cur_dir
+
+    def _analyze_cmd_str(cmd_str: str, cur_dir: tuple[str, ...], depth: int, *,
+                         in_script: str | None = None) -> tuple[str, ...]:
+        nonlocal uses_exp
+        segs, tok_reasons, exp = _tokenize_simple_shell(cmd_str)
+        uses_exp = uses_exp or exp
+        for tr in tok_reasons:
+            _fail(f"{in_script}: {tr}" if in_script else tr)
+        if not segs and not tok_reasons:
+            _fail("empty acceptance command")
+            return cur_dir
+        d = cur_dir
+        for seg in segs:
+            d = _analyze_simple_segment(seg, d, depth, in_script=in_script)
+        return d
+
+    _analyze_cmd_str(cmd, (), 0)
+    integrity = "traced" if not reasons else "untraced"
+    return _AcceptanceAnalysis(
+        integrity=integrity,
+        reasons=reasons,
+        protected=protected,
+        pinned_scripts=pinned_scripts,
+        pinned_named_scripts=pinned_named_scripts,
+        shell_expansion=uses_exp,
+        ignored_new_paths=ignored_new_paths,
+        ignored_new_globs=ignored_new_globs,
+        unfixed_deps=unfixed_deps,
+        runs_project_code=runs_project_code,
+        py_sys_path_dirs=py_sys_path_dirs,
+        py_interpreters=py_interpreters,
+        uses_python=uses_python,
+        unittest_start_dirs=unittest_start_dirs,
+    )
+
+
+def _check_command_protections(project: pathlib.Path, cmd: str,
+                               files_set: set[str]) -> tuple[set[str], str | None, dict[str, str], bool]:
+    """解析 `--check "<cmd>"` 自動應受保護的專案檔案、鎖定的 scripts.test 與是否含 shell 展開：
+    1. 拆開 `;`/`&&`/`||`/`|` 並遞迴展開 `sh -c`/`bash -c`/`env`/`timeout`/`nice`/`cd`，收集所有指令詞。
+    2. 若含 npm/npx/yarn/pnpm ⇒ 保護專案內所有 `package.json`（不含 node_modules）並鎖定各自的 `scripts.test`；
+       make/gmake ⇒ 所有 Makefile/makefile/GNUmakefile 與 `*.mk`；
+       cargo ⇒ 所有 `Cargo.toml`；go ⇒ 所有 `go.mod`。
+    3. 任一深度的 token 若對應專案內既有一般檔案（相對、`./x` 或專案內絕對路徑），納入保護。"""
+    cmd_words, all_tokens, uses_expansion = _parse_check_shell_cmd(cmd)
+    out: set[str] = set()
+    pinned_scripts: dict[str, str] = {}
+
+    if cmd_words & _NPM_LIKE_CMDS:
+        for rel in sorted(files_set):
+            if pathlib.PurePosixPath(rel).name == "package.json":
+                out.add(rel)
+                sc = _npm_test_script_at(project / rel)
+                if sc is not None:
+                    pinned_scripts[rel] = sc
+    if cmd_words & {"make", "gmake"}:
+        for rel in files_set:
+            bn = pathlib.PurePosixPath(rel).name
+            if bn in ("Makefile", "makefile", "GNUmakefile") or bn.endswith(".mk"):
+                out.add(rel)
+    if "cargo" in cmd_words:
+        for rel in files_set:
+            if pathlib.PurePosixPath(rel).name == "Cargo.toml":
+                out.add(rel)
+    if "go" in cmd_words:
+        for rel in files_set:
+            if pathlib.PurePosixPath(rel).name == "go.mod":
+                out.add(rel)
+
+    pinned_script = pinned_scripts.get("package.json")
+    proj_res = project.resolve()
+    for tok, tok_dir in all_tokens:
+        candidates = [tok]
+        if "=" in tok and not tok.startswith("="):
+            candidates.append(tok.split("=", 1)[1])
+        for cand in candidates:
+            raw = cand.strip().replace("\\", "/")
+            if not raw or raw in (".", ".."):
+                continue
+            while raw.startswith("./"):
+                raw = raw[2:]
+            if not raw:
+                continue
+            p = pathlib.Path(raw)
+            if p.is_absolute():
+                try:
+                    rel = p.resolve().relative_to(proj_res).as_posix()
+                except (ValueError, OSError):
+                    continue
+                if rel in files_set:
+                    out.add(rel)
+            else:
+                parts = pathlib.PurePosixPath(raw).parts
+                if ".." not in parts:
+                    rel = "/".join(parts)
+                    if rel in files_set:
+                        out.add(rel)
+                if tok_dir:
+                    joined = _norm_posix_join(tok_dir, raw)
+                    if joined and joined in files_set:
+                        out.add(joined)
+    return out, pinned_script, pinned_scripts, uses_expansion
+
+
 def find_protected(root: pathlib.Path, *, kind: str = "none",
                    protect: Sequence[str] | None = None,
+                   check: str | None = None,
                    _all_files: list[str] | None = None) -> list[str]:
     """列出開始時應受保護（驗收前還原原位元組、不寫回 agent 改動）的相對路徑。"""
     root = root.resolve()
@@ -891,6 +3924,9 @@ def find_protected(root: pathlib.Path, *, kind: str = "none",
     for mf in _MANIFEST_BY_KIND.get(kind, ()):
         if mf in files_set:
             out.add(mf)
+    if check:
+        extra_check, _, _, _ = _check_command_protections(root, check, files_set)
+        out |= extra_check
     if protect:
         norm_pats = [_normalize_protect_pattern(p, root) for p in protect]
         for r in files:
@@ -953,7 +3989,8 @@ def _venv_root_for(python_exe: str | None) -> str | None:
 
 
 def _clean_env(home: pathlib.Path, *, python_exe: str | None = None,
-               work_root: pathlib.Path | None = None) -> dict[str, str]:
+               work_root: pathlib.Path | None = None,
+               run_id: str | None = None) -> dict[str, str]:
     path_val = os.environ.get("PATH", "/usr/bin:/bin")
     if python_exe:
         py_bin = os.path.dirname(os.path.abspath(python_exe))
@@ -967,6 +4004,8 @@ def _clean_env(home: pathlib.Path, *, python_exe: str | None = None,
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONHASHSEED": "0",
     }
+    if run_id:
+        env[_DETACHED_MARKER_ENV] = run_id
     vroot = _venv_root_for(python_exe)
     if vroot:
         env["VIRTUAL_ENV"] = vroot
@@ -995,10 +4034,42 @@ class _Snapshot:
     unreadable_dirs: set[str]         # rel dirs in ws that could not be listed
     unreadable_files: set[str]        # rel files in ws that could not be read
     special_files: set[str]           # rel non-reg, non-dir, non-symlink paths (FIFO/socket/dev)
+    copy_skip_created: list[dict[str, str]] = dataclasses.field(default_factory=list)
 
 
-def _snapshot_workspace(ws: pathlib.Path, dest: pathlib.Path) -> _Snapshot:
-    """將工作區拍成只含一般檔案的私密快照（不跟隨 symlink、跳過特殊檔與 COPY_SKIP）。"""
+_COPY_SKIP_RECORD_LIMIT = 500
+
+
+def _collect_copy_skip_files(cur_dir: pathlib.Path, rel_prefix: str, skip_name: str,
+                             out: list[dict[str, str]]) -> None:
+    """收集 agent 在 COPY_SKIP 同名目錄下建立的檔案，供 not_delivered 回報（不跟隨 symlink，設上限）。"""
+    stack = [(cur_dir, rel_prefix)]
+    reason = f"under skipped directory ({skip_name})"
+    while stack and len(out) < _COPY_SKIP_RECORD_LIMIT:
+        d, pref = stack.pop()
+        try:
+            entries = sorted(os.scandir(d), key=lambda e: e.name)
+        except OSError:
+            continue
+        for e in entries:
+            if len(out) >= _COPY_SKIP_RECORD_LIMIT:
+                break
+            rel = f"{pref}/{e.name}" if pref else e.name
+            try:
+                st = e.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
+                stack.append((pathlib.Path(e.path), rel))
+            else:
+                out.append({"path": rel, "reason": reason})
+
+
+def _snapshot_workspace(ws: pathlib.Path, dest: pathlib.Path, *,
+                        skip_abs: set[pathlib.Path] | None = None,
+                        record_copy_skip: bool = False,
+                        had_root_nm: bool = False) -> _Snapshot:
+    """將工作區拍成只含一般檔案的私密快照（不跟隨 symlink、跳過特殊檔、Vacant 狀態/工作區根與 COPY_SKIP）。"""
     dest.mkdir(parents=True, exist_ok=True)
     os.chmod(dest, 0o700)
     files: dict[str, str] = {}
@@ -1007,6 +4078,8 @@ def _snapshot_workspace(ws: pathlib.Path, dest: pathlib.Path) -> _Snapshot:
     unreadable_dirs: set[str] = set()
     unreadable_files: set[str] = set()
     special_files: set[str] = set()
+    copy_skip_created: list[dict[str, str]] = []
+    skip_rels = _skip_rels_for(ws, skip_abs)
 
     def _walk(cur: pathlib.Path, rel_prefix: str) -> None:
         try:
@@ -1016,9 +4089,20 @@ def _snapshot_workspace(ws: pathlib.Path, dest: pathlib.Path) -> _Snapshot:
             return
         for entry in entries:
             name = entry.name
-            if name in COPY_SKIP:
-                continue
             rel = f"{rel_prefix}/{name}" if rel_prefix else name
+            if name in COPY_SKIP:
+                if record_copy_skip and not (rel_prefix == "" and name == "node_modules" and had_root_nm):
+                    try:
+                        st_cs = entry.stat(follow_symlinks=False)
+                    except OSError:
+                        st_cs = None
+                    if st_cs is not None and stat.S_ISDIR(st_cs.st_mode) and not stat.S_ISLNK(st_cs.st_mode):
+                        _collect_copy_skip_files(cur / name, rel, name, copy_skip_created)
+                    elif st_cs is not None:
+                        copy_skip_created.append({"path": rel, "reason": f"skipped name ({name})"})
+                continue
+            if rel in skip_rels:
+                continue
             try:
                 st = entry.stat(follow_symlinks=False)
             except OSError:
@@ -1068,6 +4152,7 @@ def _snapshot_workspace(ws: pathlib.Path, dest: pathlib.Path) -> _Snapshot:
                 unreadable_files.add(rel)
 
     _walk(ws, "")
+    copy_skip_created.sort(key=lambda d: d["path"])
     return _Snapshot(
         root=dest,
         files=files,
@@ -1076,6 +4161,7 @@ def _snapshot_workspace(ws: pathlib.Path, dest: pathlib.Path) -> _Snapshot:
         unreadable_dirs=unreadable_dirs,
         unreadable_files=unreadable_files,
         special_files=special_files,
+        copy_skip_created=copy_skip_created,
     )
 
 
@@ -1099,14 +4185,151 @@ class _WritePlan:
     dirs_to_remove: list[str]         # deepest-first relative dir paths safe to rmdir
     before_files: set[str]
     config_ignored: list[str] = dataclasses.field(default_factory=list)  # agent 新增的測試設定檔：不驗、不寫回
+    config_ignored_reasons: dict[str, str] = dataclasses.field(default_factory=dict)  # rel -> reason (e.g. shadows module)
+    appeared: list[str] = dataclasses.field(default_factory=list)        # 執行期間出現在原專案的檔案：絕不刪除
+    conflicts: list[str] = dataclasses.field(default_factory=list)       # 開始後原專案與交件嘗試皆改動：保留原專案版本
 
 
-def _can_remove_dir(project: pathlib.Path, rel: str, deletes: set[str]) -> list[str] | None:
-    """檢查 project/rel 目錄底下是否只包含即將刪除的一般檔案（無 symlink、COPY_SKIP、保護檔、特殊檔或不可讀目錄）。
+def _scan_file_hashes(root: pathlib.Path) -> dict[str, str | None]:
+    """掃描 root 下所有一般檔案並計算 SHA-256（供 D3 寫回比對開始狀態）。"""
+    files, _ = _scan_files(root)
+    return {rel: _sha256_file(root / rel) for rel in files}
+
+
+def _project_lstat_listing(project: pathlib.Path, *,
+                           skip_abs: set[pathlib.Path] | None = None,
+                           skip_root_nm: bool = False) -> dict[str, tuple]:
+    """對原專案做純 lstat 清單（不讀檔內容、不跟隨 symlink）：
+    涵蓋整棵 `.git`（含 `.git/objects/info/**` 與 `.git/objects/pack/**` 的完整 lstat，以及
+    `.git/objects/??/` 下鬆散物件的純檔名集合 scandir 不做每檔 lstat、不讀內容）、以及任意深度的
+    `node_modules`、`.venv`、`__pycache__`、`.pytest_cache` 與任意處的 symlink。
+    若根目錄 `node_modules` 已由 B3 清單追蹤（`skip_root_nm=True`），則僅跳過根層 `node_modules` 避免重複走訪。
+    永遠排除 Vacant 狀態與工作區根目錄。"""
+    out: dict[str, tuple] = {}
+    skip_rels = _skip_rels_for(project, skip_abs)
+
+    def _walk_git_full(cur: pathlib.Path, rel_prefix: str) -> None:
+        try:
+            entries = sorted(os.scandir(cur), key=lambda e: e.name)
+        except OSError:
+            out[rel_prefix + "/"] = ("unreadable",)
+            return
+        for entry in entries:
+            name = entry.name
+            rel = f"{rel_prefix}/{name}"
+            if rel in skip_rels:
+                continue
+            full = cur / name
+            try:
+                st = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
+                _walk_git_full(full, rel)
+            else:
+                out[rel] = _lstat_tuple(full, st)
+
+    def _walk_git_objects(cur: pathlib.Path, rel_prefix: str) -> None:
+        try:
+            entries = sorted(os.scandir(cur), key=lambda e: e.name)
+        except OSError:
+            out[rel_prefix + "/"] = ("unreadable",)
+            return
+        for entry in entries:
+            name = entry.name
+            rel = f"{rel_prefix}/{name}"
+            if rel in skip_rels:
+                continue
+            full = cur / name
+            # Fanout loose-object dirs (.git/objects/??/): scandir names only, no per-file lstat, no content reads
+            if len(name) == 2 and all(c in "0123456789abcdefABCDEF" for c in name):
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        try:
+                            for sub in os.scandir(full):
+                                sub_rel = f"{rel}/{sub.name}"
+                                if sub_rel not in skip_rels:
+                                    out[sub_rel] = ("git_loose",)
+                        except OSError:
+                            out[rel + "/"] = ("unreadable",)
+                        continue
+                except OSError:
+                    continue
+            try:
+                st = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
+                # info/**, pack/**, or any unexpected subdir under .git/objects/ -> full lstat
+                _walk_git_full(full, rel)
+            else:
+                out[rel] = _lstat_tuple(full, st)
+
+    def _walk_git(cur: pathlib.Path, rel_prefix: str) -> None:
+        try:
+            entries = sorted(os.scandir(cur), key=lambda e: e.name)
+        except OSError:
+            out[rel_prefix + "/"] = ("unreadable",)
+            return
+        for entry in entries:
+            name = entry.name
+            rel = f"{rel_prefix}/{name}"
+            if rel in skip_rels:
+                continue
+            full = cur / name
+            try:
+                st = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if name == "objects" and stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
+                _walk_git_objects(full, rel)
+                continue
+            if stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
+                _walk_git(full, rel)
+            else:
+                out[rel] = _lstat_tuple(full, st)
+
+    def _walk(cur: pathlib.Path, rel_prefix: str) -> None:
+        try:
+            entries = sorted(os.scandir(cur), key=lambda e: e.name)
+        except OSError:
+            out[(rel_prefix or ".") + "/"] = ("unreadable",)
+            return
+        for entry in entries:
+            name = entry.name
+            rel = f"{rel_prefix}/{name}" if rel_prefix else name
+            if rel in skip_rels:
+                continue
+            full = cur / name
+            try:
+                st = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            is_real_dir = stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode)
+            if skip_root_nm and rel == "node_modules" and is_real_dir:
+                continue
+            if name == ".git" and is_real_dir:
+                _walk_git(full, rel)
+                continue
+            if is_real_dir:
+                _walk(full, rel)
+            else:
+                out[rel] = _lstat_tuple(full, st)
+
+    _walk(project, "")
+    return out
+
+
+def _can_remove_dir(project: pathlib.Path, rel: str, deletes: set[str], *,
+                    skip_rels: set[str] | None = None) -> list[str] | None:
+    """檢查 project/rel 目錄底下是否只包含即將刪除的一般檔案（無 symlink、COPY_SKIP、Vacant 狀態根、保護檔、特殊檔或不可讀目錄）。
     安全時回傳由深到淺的相對目錄清單（含 rel 本身），否則回傳 None。"""
     dirs_out: list[str] = []
+    srels = _skip_rels_for(project) if skip_rels is None else skip_rels
 
     def _check(cur: pathlib.Path, cur_rel: str) -> bool:
+        if cur_rel in srels:
+            return False
         try:
             entries = sorted(os.scandir(cur), key=lambda e: e.name)
         except OSError:
@@ -1116,6 +4339,8 @@ def _can_remove_dir(project: pathlib.Path, rel: str, deletes: set[str]) -> list[
             if name in COPY_SKIP:
                 return False
             child_rel = f"{cur_rel}/{name}"
+            if child_rel in srels:
+                return False
             try:
                 st = entry.stat(follow_symlinks=False)
             except OSError:
@@ -1139,23 +4364,52 @@ def _can_remove_dir(project: pathlib.Path, rel: str, deletes: set[str]) -> list[
     return dirs_out
 
 
-def _plan_write_back(project: pathlib.Path, snap: _Snapshot, protected: set[str]) -> _WritePlan:
-    """規劃寫回專案的所有操作（唯讀掃描 project，不做任何變更）。"""
+def _plan_write_back(project: pathlib.Path, snap: _Snapshot, protected: set[str], *,
+                     start_hashes: dict[str, str | None] | None = None,
+                     ignore_new: Callable[[str], bool] | None = None,
+                     ignore_new_reason: Callable[[str, set[str] | None, set[str] | frozenset[str] | None], str | None] | None = None) -> _WritePlan:
+    """規劃寫回專案的所有操作（唯讀掃描 project，不做任何變更）。
+    當提供 `start_hashes`（任務開始時的原專案快照）時：
+    - 僅刪除「開始時存在且交件嘗試刪掉」的檔案；執行期間新出現在原專案的檔案絕不刪除，改記 `appeared`。
+    - 交件嘗試欲修改或刪除的路徑若在開始後已被原專案改動（雜湊異於開始時或已刪），保留原專案版本並記 `conflicts`。"""
     before_list, proj_unreadable = _scan_files(project)
     before = set(before_list)
     after = set(snap.files)
     ws_unsafe = snap.symlinks | snap.unreadable_dirs | snap.unreadable_files | snap.special_files
+    proj_skip_rels = _skip_rels_for(project)
+
+    start_set = set(start_hashes) if start_hashes is not None else before
+    appeared = (
+        sorted(
+            rel for rel in (before - start_set - protected)
+            if not _has_copy_skip(rel) and not _matches_prefix(rel, proj_skip_rels)
+        )
+        if start_hashes is not None
+        else []
+    )
+    conflicts: set[str] = set()
 
     deletes: list[str] = []
     delete_skips: set[str] = set()
-    for rel in sorted(before - after - protected):
-        if _has_copy_skip(rel):
+    for rel in sorted(start_set - after - protected):
+        if _has_copy_skip(rel) or _matches_prefix(rel, proj_skip_rels):
             continue
+        if start_hashes is not None and rel not in before:
+            continue  # 原專案自己已經刪掉，不需再刪
         if (_matches_prefix(rel, ws_unsafe)
                 or _matches_prefix(rel, proj_unreadable)
                 or _through_symlink(project, rel)):
             delete_skips.add(rel)
             continue
+        if start_hashes is not None:
+            live_sha = _sha256_file(project / rel)
+            if live_sha is None:
+                delete_skips.add(rel)
+                continue
+            start_sha = start_hashes.get(rel)
+            if start_sha is not None and live_sha != start_sha:
+                conflicts.add(rel)
+                continue
         deletes.append(rel)
     delete_set = set(deletes)
 
@@ -1166,12 +4420,29 @@ def _plan_write_back(project: pathlib.Path, snap: _Snapshot, protected: set[str]
     dirs_seen: set[str] = set()
 
     config_ignored: list[str] = []
+    config_ignored_reasons: dict[str, str] = {}
     for rel in sorted(after - protected):
-        if _has_copy_skip(rel):
+        if _has_copy_skip(rel) or _matches_prefix(rel, proj_skip_rels):
             continue
-        if rel not in before and _is_test_config(rel):
-            config_ignored.append(rel)
-            continue
+        if rel not in start_set:
+            if _is_test_config(rel):
+                config_ignored.append(rel)
+                continue
+            if ignore_new_reason is not None:
+                ig_why = ignore_new_reason(rel, after, start_set)
+                if ig_why is not None:
+                    config_ignored.append(rel)
+                    if ig_why:
+                        config_ignored_reasons[rel] = ig_why
+                    continue
+            elif ignore_new is not None and ignore_new(rel):
+                config_ignored.append(rel)
+                continue
+        # 交件嘗試相對於開始時並未改動此檔 ⇒ 絕不覆寫原專案（即使原專案有並發編輯）
+        if start_hashes is not None and rel in start_set:
+            start_sha = start_hashes.get(rel)
+            if start_sha is not None and snap.files[rel] == start_sha:
+                continue
         if _through_symlink(project, rel) or _matches_prefix(rel, proj_unreadable):
             write_skips.add(rel)
             continue
@@ -1232,10 +4503,24 @@ def _plan_write_back(project: pathlib.Path, snap: _Snapshot, protected: set[str]
             if dst_sha is None:
                 write_skips.add(rel)
                 continue
+            if start_hashes is not None:
+                if rel not in start_set:
+                    if dst_sha == snap.files[rel]:
+                        continue
+                    conflicts.add(rel)
+                    continue
+                start_sha = start_hashes.get(rel)
+                if start_sha is not None and dst_sha != start_sha:
+                    conflicts.add(rel)
+                    continue
             if dst_sha == snap.files[rel]:
                 continue
             modified.append(rel)
         else:
+            if start_hashes is not None and rel in start_set:
+                # 開始時存在、執行期間被使用者刪掉、而 agent 改動過 ⇒ conflict，保留使用者版本
+                conflicts.add(rel)
+                continue
             added.append(rel)
 
     dirs_to_remove.sort(key=lambda r: (-len(pathlib.PurePosixPath(r).parts), r))
@@ -1247,6 +4532,9 @@ def _plan_write_back(project: pathlib.Path, snap: _Snapshot, protected: set[str]
         dirs_to_remove=dirs_to_remove,
         before_files=before,
         config_ignored=config_ignored,
+        config_ignored_reasons=config_ignored_reasons,
+        appeared=appeared,
+        conflicts=sorted(conflicts),
     )
 
 
@@ -1282,18 +4570,26 @@ def _atomic_write_from_file(src: pathlib.Path, dst: pathlib.Path, mode: int | No
 
 
 def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
-                      backup_dir: pathlib.Path) -> dict[str, list[str]]:
-    """套用已驗證的寫回計畫；任何非預期錯誤都會回滾，維持專案不變。"""
+                      backup_dir: pathlib.Path, *,
+                      start_hashes: dict[str, str | None] | None = None) -> dict[str, list[str]]:
+    """套用已驗證的寫回計畫；任何非預期錯誤都會回滾，維持專案不變。
+    若提供 `start_hashes`，在每個 unlink／os.replace 之前再次確認原專案檔案仍符合開始快照，
+    不符時跳過該檔並標記為 conflict（防 plan→apply TOCTOU）。"""
     # 套用前驗證所有待寫檔案的快照雜湊仍完整無誤
     for rel in plan.added + plan.modified:
         if _sha256_file(snap.root / rel) != snap.files.get(rel):
             all_planned = sorted(set(plan.skipped) | set(plan.added) | set(plan.modified) | set(plan.deleted))
-            return {"added": [], "modified": [], "deleted": [], "skipped": all_planned}
+            return {"added": [], "modified": [], "deleted": [], "skipped": all_planned, "conflict": list(plan.conflicts)}
 
     backup_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(backup_dir, 0o700)
     undo: list[Callable[[], None]] = []
     bkp_seq = 0
+    applied_deleted: list[str] = []
+    applied_added: list[str] = []
+    applied_modified: list[str] = []
+    runtime_conflicts: set[str] = set()
+    removed_dirs: set[str] = set()
 
     def _backup_existing(target: pathlib.Path) -> tuple[pathlib.Path, int]:
         nonlocal bkp_seq
@@ -1309,15 +4605,35 @@ def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
         # 1. 先刪除（避免檔案變目錄時的 FileExistsError，也先清空可移除的目錄）
         for rel in plan.deleted:
             target = project / rel
+            if start_hashes is not None:
+                try:
+                    st_live = target.lstat()
+                except OSError:
+                    runtime_conflicts.add(rel)
+                    continue
+                if stat.S_ISLNK(st_live.st_mode) or not stat.S_ISREG(st_live.st_mode):
+                    runtime_conflicts.add(rel)
+                    continue
+                live_sha = _sha256_file(target)
+                start_sha = start_hashes.get(rel)
+                if live_sha is None or (start_sha is not None and live_sha != start_sha):
+                    runtime_conflicts.add(rel)
+                    continue
             bkp, old_mode = _backup_existing(target)
             target.unlink()
+            applied_deleted.append(rel)
             undo.append(lambda t=target, b=bkp, m=old_mode: _atomic_write_from_file(b, t, m))
 
         # 2. 移除即將改為一般檔案的空目錄（由深到淺）
         for rel_dir in plan.dirs_to_remove:
             d = project / rel_dir
-            old_mode = stat.S_IMODE(d.lstat().st_mode) & 0o777
-            d.rmdir()
+            try:
+                old_mode = stat.S_IMODE(d.lstat().st_mode) & 0o777
+                d.rmdir()
+            except OSError:
+                runtime_conflicts.add(rel_dir)
+                continue
+            removed_dirs.add(rel_dir)
 
             def _restore_dir(p: pathlib.Path = d, m: int = old_mode) -> None:
                 p.mkdir(exist_ok=True)
@@ -1330,6 +4646,33 @@ def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
         for rel in sorted(plan.added + plan.modified):
             dst = project / rel
             src = snap.root / rel
+            if start_hashes is not None:
+                if rel in modified_set:
+                    try:
+                        st_live = dst.lstat()
+                    except OSError:
+                        runtime_conflicts.add(rel)
+                        continue
+                    if stat.S_ISLNK(st_live.st_mode) or not stat.S_ISREG(st_live.st_mode):
+                        runtime_conflicts.add(rel)
+                        continue
+                    live_sha = _sha256_file(dst)
+                    start_sha = start_hashes.get(rel)
+                    if live_sha is None or (start_sha is not None and live_sha != start_sha):
+                        runtime_conflicts.add(rel)
+                        continue
+                else:
+                    if rel not in removed_dirs:
+                        try:
+                            dst.lstat()
+                            # 開始時不存在、現在卻冒出來了 ⇒ TOCTOU conflict，跳過不覆寫
+                            runtime_conflicts.add(rel)
+                            continue
+                        except FileNotFoundError:
+                            pass
+                        except OSError:
+                            runtime_conflicts.add(rel)
+                            continue
             missing_dirs: list[pathlib.Path] = []
             cur = dst.parent
             while cur != project:
@@ -1346,16 +4689,19 @@ def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
             if rel in modified_set:
                 bkp, old_mode = _backup_existing(dst)
                 _atomic_write_from_file(src, dst, snap.modes.get(rel))
+                applied_modified.append(rel)
                 undo.append(lambda t=dst, b=bkp, m=old_mode: _atomic_write_from_file(b, t, m))
             else:
                 _atomic_write_from_file(src, dst, snap.modes.get(rel))
+                applied_added.append(rel)
                 undo.append(lambda t=dst: t.unlink(missing_ok=True))
 
         return {
-            "added": list(plan.added),
-            "modified": list(plan.modified),
-            "deleted": list(plan.deleted),
+            "added": applied_added,
+            "modified": applied_modified,
+            "deleted": applied_deleted,
             "skipped": list(plan.skipped),
+            "conflict": sorted(set(plan.conflicts) | runtime_conflicts),
         }
     except Exception:  # noqa: BLE001
         for fn in reversed(undo):
@@ -1364,14 +4710,15 @@ def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
             except Exception:  # noqa: BLE001
                 pass
         all_planned = sorted(set(plan.skipped) | set(plan.added) | set(plan.modified) | set(plan.deleted))
-        return {"added": [], "modified": [], "deleted": [], "skipped": all_planned}
+        return {"added": [], "modified": [], "deleted": [], "skipped": all_planned, "conflict": list(plan.conflicts)}
     finally:
         _rmtree_force(backup_dir)
 
 
 def _write_back(project: pathlib.Path, ws: pathlib.Path | _Snapshot, protected: set[str], *,
                 _plan: _WritePlan | None = None,
-                _backup_root: pathlib.Path | None = None) -> dict[str, list[str]]:
+                _backup_root: pathlib.Path | None = None,
+                start_hashes: dict[str, str | None] | None = None) -> dict[str, list[str]]:
     tmp_dir: pathlib.Path | None = None
     try:
         if isinstance(ws, _Snapshot):
@@ -1379,22 +4726,26 @@ def _write_back(project: pathlib.Path, ws: pathlib.Path | _Snapshot, protected: 
         else:
             tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="vsnap-"))
             snap = _snapshot_workspace(ws, tmp_dir / "s")
-        plan = _plan if _plan is not None else _plan_write_back(project, snap, protected)
+        plan = _plan if _plan is not None else _plan_write_back(project, snap, protected, start_hashes=start_hashes)
         bkp_base = _backup_root if _backup_root is not None else pathlib.Path(tempfile.mkdtemp(prefix="vbkp-"))
         try:
-            return _apply_write_plan(project, snap, plan, bkp_base / f"bkp-{secrets.token_hex(6)}")
+            return _apply_write_plan(
+                project, snap, plan, bkp_base / f"bkp-{secrets.token_hex(6)}",
+                start_hashes=start_hashes,
+            )
         finally:
             if _backup_root is None:
                 _rmtree_force(bkp_base)
     except Exception:  # noqa: BLE001
-        return {"added": [], "modified": [], "deleted": [], "skipped": []}
+        return {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
     finally:
         if tmp_dir is not None:
             _rmtree_force(tmp_dir)
 
 
-def _restore_test_file(work: pathlib.Path, rel: str, want: bytes) -> None:
-    """在驗收副本 work 裡強制還原單一原測試檔（處理路徑上被換成檔案、目錄、symlink 或唯讀權限的情況）。"""
+def _restore_test_file(work: pathlib.Path, rel: str, want: bytes, *, mode: int | None = None) -> None:
+    """在驗收副本 work 裡強制還原單一原測試檔（處理路徑上被換成檔案、目錄、symlink 或唯讀權限的情況；
+    保留原檔案的權限位元含執行權限）。"""
     p = work
     for part in pathlib.PurePosixPath(rel).parts[:-1]:
         p = p / part
@@ -1422,33 +4773,187 @@ def _restore_test_file(work: pathlib.Path, rel: str, want: bytes) -> None:
         else:
             f.unlink()
     f.write_bytes(want)
-    os.chmod(f, 0o600)
+    final_mode = (mode & 0o777) if mode is not None else 0o600
+    os.chmod(f, final_mode)
 
 
 def _populate_acceptance_work(work: pathlib.Path, originals: dict[str, bytes], snap: _Snapshot,
-                              project: pathlib.Path | None, plan: _WritePlan | None) -> None:
-    """組裝驗收目錄 work：完全不含 symlink，且與實際會寫回專案的檔案集合一致，最後覆寫原測試檔。"""
+                              project: pathlib.Path | None, plan: _WritePlan | None, *,
+                              orig_modes: dict[str, int] | None = None,
+                              start_snap: _Snapshot | None = None,
+                              ignore_new: Callable[[str], bool] | None = None,
+                              ignore_new_reason: Callable[[str, set[str] | None, set[str] | frozenset[str] | None], str | None] | None = None,
+                              start_files: set[str] | frozenset[str] | None = None) -> None:
+    """組裝驗收目錄 work：完全不含 symlink，以「開始快照＋本輪嘗試改動」組裝（絕不讀 live 專案的未改動檔），
+    最後覆寫原測試檔（保留原始 mode 位元）。"""
     work.mkdir(parents=True, exist_ok=True)
     os.chmod(work, 0o700)
     protected = set(originals)
-    if project is not None and plan is not None:
+    if start_snap is not None and plan is not None:
         deleted_set = set(plan.deleted)
         written_set = set(plan.added) | set(plan.modified)
-        # 1. 保留專案中未被刪除、未被改寫、且非測試檔的一般檔案（包含因安全原因跳過刪除者）
-        for rel in sorted(plan.before_files - deleted_set - written_set - protected):
+        # 1. 未被本輪刪除、未被本輪改寫的非受保護檔案一律取自 START 快照（不讀 live 專案）
+        for rel in sorted(set(start_snap.files) - deleted_set - written_set - protected):
+            m = 0o700 if (start_snap.modes.get(rel, 0) & 0o100) else 0o600
+            _copy_reg_file(start_snap.root / rel, work / rel, mode=m)
+        # 2. 放入本輪嘗試真正要寫回的新增／修改檔案
+        for rel in sorted(written_set):
+            m = 0o700 if (snap.modes.get(rel, 0) & 0o100) else 0o600
+            _copy_reg_file(snap.root / rel, work / rel, mode=m)
+    elif project is not None and plan is not None:
+        deleted_set = set(plan.deleted)
+        written_set = set(plan.added) | set(plan.modified)
+        # 1. 保留專案中未被刪除、未被改寫、且非測試檔的一般檔案（包含因安全原因跳過刪除者；跳過執行期間新出現的並發檔）
+        for rel in sorted(plan.before_files - deleted_set - written_set - protected - set(plan.appeared)):
             _copy_reg_file(project / rel, work / rel, mode=0o600, preserve_exec=True)
         # 2. 放入計畫中真正會寫回的新增／修改檔案（跳過不安全而不會寫回的檔案）
         for rel in sorted(written_set):
             m = 0o700 if (snap.modes.get(rel, 0) & 0o100) else 0o600
             _copy_reg_file(snap.root / rel, work / rel, mode=m)
     else:
+        after_set = set(snap.files)
         for rel in sorted(snap.files):
-            if rel not in protected and not _is_test_config(rel):
-                m = 0o700 if (snap.modes.get(rel, 0) & 0o100) else 0o600
-                _copy_reg_file(snap.root / rel, work / rel, mode=m)
-    # 3. 最後以開始時的原始測試檔覆寫
+            if rel in protected:
+                continue
+            is_new = start_files is None or rel not in start_files
+            if is_new:
+                if _is_test_config(rel):
+                    continue
+                if ignore_new_reason is not None:
+                    if ignore_new_reason(rel, after_set, start_files) is not None:
+                        continue
+                elif ignore_new is not None and ignore_new(rel):
+                    continue
+            m = 0o700 if (snap.modes.get(rel, 0) & 0o100) else 0o600
+            _copy_reg_file(snap.root / rel, work / rel, mode=m)
+    # 3. 最後以開始時的原始測試檔覆寫（保留原始 mode 位元含執行權限）
+    modes_map = orig_modes or {}
     for rel, want in sorted(originals.items()):
-        _restore_test_file(work, rel, want)
+        _restore_test_file(work, rel, want, mode=modes_map.get(rel))
+
+
+_SHADOW_PROBE = (
+    "import importlib.metadata, importlib.util, json, os, sys\n"
+    "proj_roots = [os.path.realpath(p) for p in json.loads(sys.argv[1])]\n"
+    "drop = {os.path.abspath(p) for p in json.loads(sys.argv[1])} | {'', '.', os.path.abspath(os.getcwd())}\n"
+    "drop_real = {os.path.realpath(p) for p in drop} | set(proj_roots)\n"
+    "sys.path[:] = [\n"
+    "    p for p in sys.path\n"
+    "    if p not in ('', '.') and os.path.abspath(p) not in drop and os.path.realpath(p) not in drop_real\n"
+    "]\n"
+    "name = sys.argv[2]\n"
+    "if name in getattr(sys, 'stdlib_module_names', ()):\n"
+    "    sys.exit(0)\n"
+    "try:\n"
+    "    dists = importlib.metadata.packages_distributions()\n"
+    "    if name in dists:\n"
+    "        sys.exit(0)\n"
+    "except Exception:\n"
+    "    pass\n"
+    "try:\n"
+    "    spec = importlib.util.find_spec(name)\n"
+    "    if spec is not None:\n"
+    "        orig = getattr(spec, 'origin', None)\n"
+    "        locs = list(getattr(spec, 'submodule_search_locations', None) or ())\n"
+    "        def _in_proj(path):\n"
+    "            if not path or path in ('built-in', 'frozen'):\n"
+    "                return False\n"
+    "            rp = os.path.realpath(path)\n"
+    "            return any(rp == r or rp.startswith(r + os.sep) for r in proj_roots)\n"
+    "        if (orig and _in_proj(orig)) or (locs and all(_in_proj(l) for l in locs)):\n"
+    "            sys.exit(1)\n"
+    "        sys.exit(0)\n"
+    "except Exception:\n"
+    "    pass\n"
+    "sys.exit(1)\n"
+)
+
+
+def _python_module_resolves_in_interpreter(
+    python_exe: str,
+    mod_name: str,
+    project_dirs: Sequence[str],
+    *,
+    clean_env: bool = False,
+    cache: dict[str, bool] | None = None,
+) -> bool:
+    """Check whether top-level module `mod_name` already resolves in `python_exe`
+    (stdlib, installed distribution, or find_spec) with project directories removed from sys.path."""
+    if not mod_name or mod_name == "__pycache__" or not mod_name.isidentifier():
+        return False
+    if cache is not None and mod_name in cache:
+        return cache[mod_name]
+    try:
+        same_interp = os.path.realpath(python_exe) == os.path.realpath(sys.executable)
+    except OSError:
+        same_interp = False
+    if same_interp and mod_name in sys.stdlib_module_names:
+        if cache is not None:
+            cache[mod_name] = True
+        return True
+    drop_dirs = sorted({os.path.abspath(d) for d in project_dirs if d})
+    if clean_env:
+        env = _clean_env(pathlib.Path(tempfile.gettempdir()), python_exe=python_exe)
+    else:
+        env = dict(os.environ)
+        # Strip PYTHONPATH entries pointing inside project directories
+        if "PYTHONPATH" in env:
+            drop_reals = {os.path.realpath(d) for d in drop_dirs}
+            kept: list[str] = []
+            for entry in env["PYTHONPATH"].split(os.pathsep):
+                if not entry or entry == ".":
+                    continue
+                re_p = os.path.realpath(entry)
+                if any(re_p == dr or re_p.startswith(dr + os.sep) for dr in drop_reals):
+                    continue
+                kept.append(entry)
+            if kept:
+                env["PYTHONPATH"] = os.pathsep.join(kept)
+            else:
+                env.pop("PYTHONPATH", None)
+    try:
+        cp = subprocess.run(
+            [python_exe, "-B", "-c", _SHADOW_PROBE, json.dumps(drop_dirs), mod_name],
+            cwd=tempfile.gettempdir(),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10.0,
+        )
+        res = cp.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        res = mod_name in sys.stdlib_module_names
+    if cache is not None:
+        cache[mod_name] = res
+    return res
+
+
+def _collect_start_project_modules(all_files: Sequence[str], py_dirs: set[str]) -> dict[str, tuple[str, ...]]:
+    """Map top-level Python module names existing at start in `py_dirs` -> their start rel paths."""
+    if not py_dirs:
+        return {}
+    mods: dict[str, set[str]] = {}
+    for rel in all_files:
+        if not rel.endswith(".py"):
+            continue
+        for d in py_dirs:
+            if d == "":
+                sub = rel
+            elif rel.startswith(d + "/"):
+                sub = rel[len(d) + 1:]
+            else:
+                continue
+            parts = sub.split("/")
+            if len(parts) == 1 and parts[0].endswith(".py"):
+                stem = parts[0][:-3]
+                if stem and stem != "__init__" and stem != "__pycache__" and stem.isidentifier():
+                    mods.setdefault(stem, set()).add(rel)
+            elif len(parts) == 2 and parts[1] == "__init__.py":
+                pkg = parts[0]
+                if pkg and pkg != "__pycache__" and pkg.isidentifier():
+                    mods.setdefault(pkg, set()).add(rel)
+    return {k: tuple(sorted(v)) for k, v in mods.items()}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1460,6 +4965,102 @@ class AcceptanceSpec:
     reason: str | None = None
     interpreter: str | None = None
     pinned_script: str | None = None
+    pinned_scripts: dict[str, str] = dataclasses.field(default_factory=dict)
+    pinned_named_scripts: dict[str, dict[str, str]] = dataclasses.field(default_factory=dict)
+    shell_expansion: bool = False
+    integrity: str | None = None       # "traced" | "untraced" | None (for kind == "none")
+    integrity_reasons: tuple[str, ...] = ()
+    ignored_new_paths: tuple[str, ...] = ()
+    ignored_new_globs: tuple[tuple[str, str], ...] = ()
+    unfixed_deps: dict[str, tuple[str, ...]] = dataclasses.field(default_factory=dict)
+    py_sys_path_dirs: tuple[str, ...] = ()
+    protected_test_dirs: tuple[str, ...] = ()
+    start_files: frozenset[str] = dataclasses.field(default_factory=frozenset)
+    start_project_modules: dict[str, tuple[str, ...]] = dataclasses.field(default_factory=dict)
+    shadow_check_python: str | None = None
+    shadow_check_clean_env: bool = False
+    project_root: str | None = None
+    _shadow_cache: dict[str, bool] = dataclasses.field(default_factory=dict, repr=False, compare=False)
+
+    def ignored_new_file_reason(
+        self,
+        rel: str,
+        all_files: set[str] | None = None,
+        start_files: set[str] | frozenset[str] | None = None,
+    ) -> str | None:
+        """Return None if `rel` is a normal new file; return '' if it is ignored as
+        test-config / make-target / unittest-discover-glob / test-dir __init__.py;
+        return `\"shadows module 'X'\"` if it shadows a module that already resolved at start."""
+        for p in self.ignored_new_paths:
+            if rel == p or rel.startswith(p + "/"):
+                return ""
+        if self.ignored_new_globs:
+            bn = pathlib.PurePosixPath(rel).name
+            for pref, pat in self.ignored_new_globs:
+                if (pref == "" or rel.startswith(pref + "/")) and fnmatch.fnmatchcase(bn, pat):
+                    return ""
+        # New __init__.py under a test directory (tests/, test/, __tests__) or next to a protected test file
+        parts = pathlib.PurePosixPath(rel).parts
+        if parts and parts[-1] == "__init__.py":
+            parent_parts = parts[:-1]
+            parent_dir = "/".join(parent_parts)
+            if any(d in _UNIVERSAL_TEST_DIRS for d in parent_parts) or parent_dir in self.protected_test_dirs:
+                return ""
+        # Python module shadowing: new X.py or new dir X/ containing __init__.py on check's sys.path
+        if self.py_sys_path_dirs:
+            eff_start = start_files if start_files is not None else self.start_files
+            for d in self.py_sys_path_dirs:
+                if d == "":
+                    sub = rel
+                elif rel.startswith(d + "/"):
+                    sub = rel[len(d) + 1:]
+                else:
+                    continue
+                sub_parts = sub.split("/")
+                cand_mod: str | None = None
+                if len(sub_parts) == 1 and sub_parts[0].endswith(".py"):
+                    stem = sub_parts[0][:-3]
+                    if stem and stem != "__init__" and stem != "__pycache__" and stem.isidentifier():
+                        cand_mod = stem
+                elif len(sub_parts) == 2 and sub_parts[1] == "__init__.py":
+                    pkg = sub_parts[0]
+                    if pkg and pkg != "__pycache__" and pkg.isidentifier():
+                        cand_mod = pkg
+                elif len(sub_parts) >= 2 and all_files is not None:
+                    pkg = sub_parts[0]
+                    pkg_prefix = f"{d}/{pkg}" if d else pkg
+                    pkg_init = f"{pkg_prefix}/__init__.py"
+                    if (pkg and pkg != "__pycache__" and pkg.isidentifier()
+                            and pkg_init in all_files
+                            and pkg_init not in eff_start
+                            and not any(f.startswith(pkg_prefix + "/") for f in eff_start)):
+                        cand_mod = pkg
+                if cand_mod is None:
+                    continue
+                resolved_at_start = False
+                if cand_mod in self.start_project_modules:
+                    resolved_at_start = True
+                elif self.shadow_check_python:
+                    drop_dirs: list[str] = []
+                    if self.project_root:
+                        drop_dirs.append(self.project_root)
+                        for pd in self.py_sys_path_dirs:
+                            drop_dirs.append(os.path.join(self.project_root, pd) if pd else self.project_root)
+                    resolved_at_start = _python_module_resolves_in_interpreter(
+                        self.shadow_check_python,
+                        cand_mod,
+                        drop_dirs,
+                        clean_env=self.shadow_check_clean_env,
+                        cache=self._shadow_cache,
+                    )
+                else:
+                    resolved_at_start = cand_mod in sys.stdlib_module_names
+                if resolved_at_start:
+                    return f"shadows module '{cand_mod}'"
+        return None
+
+    def should_ignore_new_file(self, rel: str) -> bool:
+        return self.ignored_new_file_reason(rel) is not None
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -1472,6 +5073,15 @@ class AcceptanceSpec:
             d["interpreter"] = self.interpreter
         if self.pinned_script is not None:
             d["pinned_script"] = self.pinned_script
+        if self.pinned_scripts:
+            d["pinned_scripts"] = dict(self.pinned_scripts)
+        if self.pinned_named_scripts:
+            d["pinned_named_scripts"] = {k: dict(v) for k, v in self.pinned_named_scripts.items()}
+        if self.shell_expansion:
+            d["shell_expansion"] = True
+        if self.integrity is not None:
+            d["integrity"] = self.integrity
+            d["integrity_reasons"] = list(self.integrity_reasons)
         return d
 
 
@@ -1647,73 +5257,218 @@ def detect_acceptance(project: pathlib.Path, *, check: str | None = None,
         base |= extra_orig
         return tuple(sorted(base))
 
+    start_files_fs = frozenset(all_files)
+    has_src_dir = (project / "src").is_dir() or any(f.startswith("src/") for f in all_files)
+
+    def _py_guard_kwargs(
+        prot: Sequence[str],
+        *,
+        is_python: bool,
+        extra_py_dirs: set[str] | None = None,
+        extra_test_dirs: set[str] | None = None,
+        shadow_python: str | None = None,
+        clean_env: bool = False,
+    ) -> dict[str, Any]:
+        prot_test_dirs: set[str] = set(extra_test_dirs or ())
+        for rel in prot:
+            if _is_python_test(rel) or _is_universal_test(rel) or (is_python and rel.endswith(".py")):
+                p = pathlib.PurePosixPath(rel).parent
+                prot_test_dirs.add("" if p == pathlib.PurePosixPath(".") else p.as_posix())
+        py_dirs: set[str] = set()
+        if is_python:
+            py_dirs.add("")
+            if has_src_dir:
+                py_dirs.add("src")
+            if extra_py_dirs:
+                py_dirs |= extra_py_dirs
+            py_dirs |= prot_test_dirs
+        start_mods = _collect_start_project_modules(all_files, py_dirs) if py_dirs else {}
+        return {
+            "py_sys_path_dirs": tuple(sorted(py_dirs)),
+            "protected_test_dirs": tuple(sorted(prot_test_dirs)),
+            "start_files": start_files_fs,
+            "start_project_modules": start_mods,
+            "shadow_check_python": shadow_python if is_python else None,
+            "shadow_check_clean_env": clean_env,
+            "project_root": str(project),
+        }
+
     if check is not None:
         cmd = check.strip()
         if not cmd:
             raise ValueError("--check command must not be empty")
-        return AcceptanceSpec(kind="check", command=cmd, argv=None, protected=_prot("check"))
+        files_set = set(all_files)
+        extra_check, pinned_script_r2, pinned_scripts_r2, uses_exp = _check_command_protections(
+            project, cmd, files_set
+        )
+        analysis = _analyze_acceptance_command(project, cmd, files_set)
+        merged_pinned = {**pinned_scripts_r2, **analysis.pinned_scripts}
+        pinned_script = merged_pinned.get("package.json") or pinned_script_r2
+        prot = tuple(sorted(set(_prot("check")) | extra_check | analysis.protected))
+        integ = analysis.integrity
+        integ_reasons = list(analysis.reasons)
+        if not prot and analysis.runs_project_code:
+            integ = "untraced"
+            if "no project files kept fixed" not in integ_reasons:
+                integ_reasons.append("no project files kept fixed")
+        is_py_check = analysis.uses_python or any(r.endswith(".py") for r in extra_check)
+        if not is_py_check:
+            cw, _, _ = _parse_check_shell_cmd(cmd)
+            is_py_check = any(_PY_TOOL_RE.match(w) or w == "pytest" for w in cw)
+        shadow_py = (
+            analysis.py_interpreters[0]
+            if analysis.py_interpreters
+            else (resolve_python(project) if is_py_check else None)
+        )
+        return AcceptanceSpec(
+            kind="check",
+            command=cmd,
+            argv=None,
+            protected=prot,
+            pinned_script=pinned_script,
+            pinned_scripts=merged_pinned,
+            pinned_named_scripts=analysis.pinned_named_scripts,
+            shell_expansion=bool(uses_exp or analysis.shell_expansion),
+            integrity=integ,
+            integrity_reasons=tuple(integ_reasons),
+            ignored_new_paths=tuple(sorted(analysis.ignored_new_paths)),
+            ignored_new_globs=tuple(analysis.ignored_new_globs),
+            unfixed_deps={k: tuple(sorted(v)) for k, v in analysis.unfixed_deps.items()},
+            **_py_guard_kwargs(
+                prot,
+                is_python=is_py_check,
+                extra_py_dirs=analysis.py_sys_path_dirs,
+                extra_test_dirs=analysis.unittest_start_dirs,
+                shadow_python=shadow_py,
+                clean_env=False,
+            ),
+        )
 
     if py_orig:
         py_exe = resolve_python(project)
         insp = _inspect_python_tests(py_orig)
         if insp.syntax_error is not None:
+            prot_u = _prot("python_unittest")
             return AcceptanceSpec(
                 kind="python_unittest",
                 command=f"{py_exe} -B (unittest)",
-                protected=_prot("python_unittest"),
+                protected=prot_u,
                 reason=f"syntax error in original test file: {insp.syntax_error}",
                 interpreter=py_exe,
+                integrity="traced" if prot_u else "untraced",
+                integrity_reasons=() if prot_u else ("no project files kept fixed",),
+                **_py_guard_kwargs(prot_u, is_python=True, shadow_python=py_exe, clean_env=True),
             )
         if insp.has_pytest_style:
             if _pytest_available(py_exe):
+                prot_p = _prot("python_pytest")
                 return AcceptanceSpec(
                     kind="python_pytest",
                     command=f"{py_exe} -B -m pytest -q -rN",
-                    protected=_prot("python_pytest"),
+                    protected=prot_p,
                     interpreter=py_exe,
+                    integrity="traced" if prot_p else "untraced",
+                    integrity_reasons=() if prot_p else ("no project files kept fixed",),
+                    **_py_guard_kwargs(prot_p, is_python=True, shadow_python=py_exe, clean_env=True),
                 )
+            prot_b = _prot("python_bare")
             return AcceptanceSpec(
                 kind="python_bare",
                 command=f"{py_exe} -B (stdlib test runner)",
-                protected=_prot("python_bare"),
+                protected=prot_b,
                 interpreter=py_exe,
+                integrity="traced" if prot_b else "untraced",
+                integrity_reasons=() if prot_b else ("no project files kept fixed",),
+                **_py_guard_kwargs(prot_b, is_python=True, shadow_python=py_exe, clean_env=True),
             )
+        prot_u = _prot("python_unittest")
         return AcceptanceSpec(
             kind="python_unittest",
             command=f"{py_exe} -B (unittest)",
-            protected=_prot("python_unittest"),
+            protected=prot_u,
             interpreter=py_exe,
+            integrity="traced" if prot_u else "untraced",
+            integrity_reasons=() if prot_u else ("no project files kept fixed",),
+            **_py_guard_kwargs(prot_u, is_python=True, shadow_python=py_exe, clean_env=True),
         )
 
     missing: list[str] = []
     npm_script = _npm_test_script(project)
     if npm_script is not None:
         if shutil.which("npm"):
+            analysis = _analyze_acceptance_command(project, "npm test", set(all_files))
+            merged_pinned = {"package.json": npm_script, **analysis.pinned_scripts}
+            prot = tuple(sorted(set(_prot("npm")) | analysis.protected))
+            integ = analysis.integrity
+            integ_reasons = list(analysis.reasons)
+            if not prot:
+                integ = "untraced"
+                if "no project files kept fixed" not in integ_reasons:
+                    integ_reasons.append("no project files kept fixed")
+            npm_py = analysis.uses_python
+            npm_shadow_py = (
+                analysis.py_interpreters[0]
+                if analysis.py_interpreters
+                else (resolve_python(project) if npm_py else None)
+            )
             return AcceptanceSpec(
                 kind="npm",
                 command="npm test",
                 argv=("npm", "test"),
-                protected=_prot("npm"),
+                protected=prot,
                 pinned_script=npm_script,
+                pinned_scripts=merged_pinned,
+                pinned_named_scripts=analysis.pinned_named_scripts,
+                shell_expansion=analysis.shell_expansion,
+                integrity=integ,
+                integrity_reasons=tuple(integ_reasons),
+                ignored_new_paths=tuple(sorted(analysis.ignored_new_paths)),
+                ignored_new_globs=tuple(analysis.ignored_new_globs),
+                unfixed_deps={k: tuple(sorted(v)) for k, v in analysis.unfixed_deps.items()},
+                **_py_guard_kwargs(
+                    prot,
+                    is_python=npm_py,
+                    extra_py_dirs=analysis.py_sys_path_dirs,
+                    extra_test_dirs=analysis.unittest_start_dirs,
+                    shadow_python=npm_shadow_py,
+                    clean_env=False,
+                ),
             )
         missing.append("package.json has a \"test\" script, but 'npm' was not found on PATH")
 
     if _has_reg_file(project / "Cargo.toml"):
         if shutil.which("cargo"):
-            return AcceptanceSpec(kind="cargo", command="cargo test", argv=("cargo", "test"), protected=_prot("cargo"))
+            prot_c = _prot("cargo")
+            return AcceptanceSpec(
+                kind="cargo", command="cargo test", argv=("cargo", "test"),
+                protected=prot_c,
+                integrity="traced" if prot_c else "untraced",
+                integrity_reasons=() if prot_c else ("no project files kept fixed",),
+                **_py_guard_kwargs(prot_c, is_python=False),
+            )
         missing.append("Cargo.toml found, but 'cargo' was not found on PATH")
 
     if _has_reg_file(project / "go.mod"):
         if shutil.which("go"):
-            return AcceptanceSpec(kind="go", command="go test ./...", argv=("go", "test", "./..."), protected=_prot("go"))
+            prot_g = _prot("go")
+            return AcceptanceSpec(
+                kind="go", command="go test ./...", argv=("go", "test", "./..."),
+                protected=prot_g,
+                integrity="traced" if prot_g else "untraced",
+                integrity_reasons=() if prot_g else ("no project files kept fixed",),
+                **_py_guard_kwargs(prot_g, is_python=False),
+            )
         missing.append("go.mod found, but 'go' was not found on PATH")
 
+    prot_n = _prot("none")
     return AcceptanceSpec(
         kind="none",
         command=None,
         argv=None,
-        protected=_prot("none"),
+        protected=prot_n,
         reason="; ".join(missing) if missing else None,
+        integrity=None,
+        **_py_guard_kwargs(prot_n, is_python=False),
     )
 
 
@@ -1825,7 +5580,8 @@ def _run_isolated_python_script(runner_script: pathlib.Path, cfg_obj: dict[str, 
                                 runner_dir: pathlib.Path, tag: str,
                                 deadline: float, *,
                                 python_exe: str | None = None,
-                                work_root: pathlib.Path | None = None
+                                work_root: pathlib.Path | None = None,
+                                run_id: str | None = None
                                 ) -> tuple[bool, int | None, bytes, pathlib.Path, pathlib.Path, str | None]:
     """以 `<python_exe> -B`、工作區外獨立腳本、獨立 session、共用期限與單次隨機 nonce 管線執行隔離腳本。"""
     exe = python_exe or sys.executable
@@ -1852,7 +5608,7 @@ def _run_isolated_python_script(runner_script: pathlib.Path, cfg_obj: dict[str, 
                 proc = subprocess.Popen(
                     [exe, "-B", str(runner_script)],
                     cwd=str(run_cwd),
-                    env=_clean_env(home, python_exe=exe, work_root=work_root),
+                    env=_clean_env(home, python_exe=exe, work_root=work_root, run_id=run_id),
                     stdin=cfg_in,
                     stdout=out_f,
                     stderr=err_f,
@@ -1900,7 +5656,8 @@ def _tail_logs(out_log: pathlib.Path, err_log: pathlib.Path) -> str | None:
 def _run_python_unittest(base: dict[str, Any], tests: list[str], work: pathlib.Path,
                          home: pathlib.Path, runner_dir: pathlib.Path, deadline: float, *,
                          python_exe: str | None = None,
-                         project_root: pathlib.Path | None = None) -> dict[str, Any]:
+                         project_root: pathlib.Path | None = None,
+                         run_id: str | None = None) -> dict[str, Any]:
     """既有 unittest 驗收路徑（與 confirm1 相同執行器與計數；僅 0 個測試改記 no_tests_collected）。"""
     runner_script = runner_dir / "runner.py"
     runner_script.write_text(_UNITTEST_RUNNER, encoding="utf-8")
@@ -1932,6 +5689,7 @@ def _run_python_unittest(base: dict[str, Any], tests: list[str], work: pathlib.P
             run_cwd, home, runner_dir, f"u_{idx}", deadline,
             python_exe=python_exe,
             work_root=work_res,
+            run_id=run_id,
         )
         if spawn_err is not None:
             return {**base, "status": "runner_unavailable", "accept": None, "first_problem": spawn_err}
@@ -1965,7 +5723,8 @@ def _run_python_unittest(base: dict[str, Any], tests: list[str], work: pathlib.P
 def _run_python_pytest(base: dict[str, Any], tests: list[str], work: pathlib.Path,
                        home: pathlib.Path, runner_dir: pathlib.Path, deadline: float, *,
                        python_exe: str | None = None,
-                       project_root: pathlib.Path | None = None) -> dict[str, Any]:
+                       project_root: pathlib.Path | None = None,
+                       run_id: str | None = None) -> dict[str, Any]:
     """pytest 驗收路徑：隔離腳本載入 pytest、依原測試檔精確路徑執行、junitxml 寫於工作區外。"""
     if deadline - time.monotonic() <= 0:
         return {**base, "status": "timeout"}
@@ -1997,6 +5756,7 @@ def _run_python_pytest(base: dict[str, Any], tests: list[str], work: pathlib.Pat
         work_res, home, runner_dir, "pytest", deadline,
         python_exe=python_exe,
         work_root=work_res,
+        run_id=run_id,
     )
     if spawn_err is not None:
         return {**base, "status": "runner_unavailable", "accept": None, "first_problem": spawn_err}
@@ -2049,7 +5809,8 @@ def _run_python_pytest(base: dict[str, Any], tests: list[str], work: pathlib.Pat
 def _run_python_bare(base: dict[str, Any], tests: list[str], work: pathlib.Path,
                      home: pathlib.Path, runner_dir: pathlib.Path, deadline: float, *,
                      python_exe: str | None = None,
-                     project_root: pathlib.Path | None = None) -> dict[str, Any]:
+                     project_root: pathlib.Path | None = None,
+                     run_id: str | None = None) -> dict[str, Any]:
     """pytest 缺席時的極簡標準庫執行器：同時跑 unittest.TestCase、裸 def test_* 與簡易非 TestCase 測試類別。"""
     runner_script = runner_dir / "runner_bare.py"
     runner_script.write_text(_BARE_RUNNER, encoding="utf-8")
@@ -2084,6 +5845,7 @@ def _run_python_bare(base: dict[str, Any], tests: list[str], work: pathlib.Path,
             run_cwd, home, runner_dir, f"b_{idx}", deadline,
             python_exe=python_exe,
             work_root=work_res,
+            run_id=run_id,
         )
         if spawn_err is not None:
             return {**base, "status": "runner_unavailable", "accept": None, "first_problem": spawn_err}
@@ -2114,22 +5876,37 @@ def _run_python_bare(base: dict[str, Any], tests: list[str], work: pathlib.Path,
 
 def _run_external_command(base: dict[str, Any], spec: AcceptanceSpec, work: pathlib.Path,
                           runner_dir: pathlib.Path, deadline: float, *,
-                          node_modules_dir: pathlib.Path | None = None) -> dict[str, Any]:
+                          node_modules_dir: pathlib.Path | None = None,
+                          run_id: str | None = None) -> dict[str, Any]:
     """在快照副本 work 裡執行外部驗收指令（--check／npm／cargo／go），獨立 session、共用期限、沿用使用者環境。"""
     if deadline - time.monotonic() <= 0:
         return {**base, "status": "timeout"}
     work_res = work.resolve()
-    if spec.kind == "npm" and spec.pinned_script is not None:
-        # 雙重防線：確認驗收副本中的 package.json scripts.test 與開始時鎖定的一致
-        if _npm_test_script(work_res) != spec.pinned_script:
-            return {
-                **base,
-                "status": "acceptance_error",
-                "accept": False,
-                "first_problem": "package.json scripts.test does not match the pinned start definition",
-            }
+    if spec.kind in ("npm", "check"):
+        pinned_map = dict(spec.pinned_scripts)
+        if spec.pinned_script is not None and "package.json" not in pinned_map:
+            pinned_map["package.json"] = spec.pinned_script
+        for pkg_rel, want_script in sorted(pinned_map.items()):
+            if _npm_test_script_at(work_res / pkg_rel) != want_script:
+                return {
+                    **base,
+                    "status": "acceptance_error",
+                    "accept": False,
+                    "first_problem": f"{pkg_rel} scripts.test does not match the pinned start definition",
+                }
+        for pkg_rel, named_map in sorted(spec.pinned_named_scripts.items()):
+            for sc_name, want_script in sorted(named_map.items()):
+                if _npm_script_at(work_res / pkg_rel, sc_name) != want_script:
+                    return {
+                        **base,
+                        "status": "acceptance_error",
+                        "accept": False,
+                        "first_problem": f"{pkg_rel} scripts.{sc_name} does not match the pinned start definition",
+                    }
     env = dict(os.environ)
     env["PWD"] = str(work_res)
+    if run_id:
+        env[_DETACHED_MARKER_ENV] = run_id
     if node_modules_dir is not None and node_modules_dir.is_dir():
         nm_str = str(node_modules_dir)
         old_np = env.get("NODE_PATH", "")
@@ -2198,7 +5975,10 @@ def acceptance(originals: dict[str, bytes], ws: pathlib.Path, timeout_s: float =
                protect: Sequence[str] | None = None,
                _snapshot: _Snapshot | None = None,
                _project: pathlib.Path | None = None,
-               _plan: _WritePlan | None = None) -> dict:
+               _plan: _WritePlan | None = None,
+               _orig_modes: dict[str, int] | None = None,
+               _start_snap: _Snapshot | None = None,
+               _run_id: str | None = None) -> dict:
     """在工作區快照的**潔淨副本**裡、把開始時的受保護檔案還原之後跑驗收。驗收自己壞掉＝沒過（不是通過）。"""
     all_protected = sorted(originals)
     py_tests = [rel for rel in all_protected if _is_python_test(rel)]
@@ -2242,7 +6022,19 @@ def acceptance(originals: dict[str, bytes], ws: pathlib.Path, timeout_s: float =
         if deadline - time.monotonic() <= 0:
             return {**base, "status": "timeout"}
         work = tmp / "w"
-        _populate_acceptance_work(work, originals, snap, _project, _plan)
+        eff_orig_modes = dict(_orig_modes) if _orig_modes is not None else {}
+        if _orig_modes is None and _project is not None:
+            for rel in originals:
+                try:
+                    eff_orig_modes[rel] = stat.S_IMODE((_project / rel).lstat().st_mode) & 0o777
+                except OSError:
+                    pass
+        _populate_acceptance_work(
+            work, originals, snap, _project, _plan, orig_modes=eff_orig_modes, start_snap=_start_snap,
+            ignore_new=(spec.should_ignore_new_file if spec is not None else None),
+            ignore_new_reason=(spec.ignored_new_file_reason if spec is not None else None),
+            start_files=(spec.start_files if (spec is not None and spec.start_files) else None),
+        )
         home = tmp / "h"
         home.mkdir(mode=0o700)
         runner_dir = tmp / "r"
@@ -2251,17 +6043,17 @@ def acceptance(originals: dict[str, bytes], ws: pathlib.Path, timeout_s: float =
         if spec.kind == "python_unittest":
             return _run_python_unittest(
                 base, py_tests, work, home, runner_dir, deadline,
-                python_exe=py_exe, project_root=_project,
+                python_exe=py_exe, project_root=_project, run_id=_run_id,
             )
         if spec.kind == "python_pytest":
             return _run_python_pytest(
                 base, py_tests, work, home, runner_dir, deadline,
-                python_exe=py_exe, project_root=_project,
+                python_exe=py_exe, project_root=_project, run_id=_run_id,
             )
         if spec.kind == "python_bare":
             return _run_python_bare(
                 base, py_tests, work, home, runner_dir, deadline,
-                python_exe=py_exe, project_root=_project,
+                python_exe=py_exe, project_root=_project, run_id=_run_id,
             )
         if spec.kind in _EXIT_CODE_ONLY_KINDS:
             # 僅於驗收階段將原專案的 node_modules 以 symlink（＋NODE_PATH）提供給驗收副本，
@@ -2281,7 +6073,7 @@ def acceptance(originals: dict[str, bytes], ws: pathlib.Path, timeout_s: float =
             try:
                 return _run_external_command(
                     base, spec, work, runner_dir, deadline,
-                    node_modules_dir=nm_target,
+                    node_modules_dir=nm_target, run_id=_run_id,
                 )
             finally:
                 if nm_link is not None and nm_link.is_symlink():
@@ -2308,6 +6100,7 @@ def deliver_index(accs: list[dict]) -> int:
 
 
 def _truncate_str(s: str, limit: int = _MAX_ARG_LEN) -> str:
+    s, _ = _safe_str(s)
     if len(s) <= limit:
         return s
     h = hashlib.sha256(s.encode("utf-8", "replace")).hexdigest()[:12]
@@ -2365,13 +6158,70 @@ def _redact_argv(argv: list[str]) -> list[str]:
     return out
 
 
+def _has_surrogates(s: str) -> bool:
+    return any(0xD800 <= ord(ch) <= 0xDFFF for ch in s)
+
+
+def _to_raw_bytes(s: str) -> bytes:
+    """還原字串的原始位元組：對 surrogateescape 字串用 os.fsencode，其餘孤立 surrogate 退回 surrogatepass。"""
+    try:
+        return os.fsencode(s)
+    except UnicodeEncodeError:
+        return s.encode("utf-8", errors="surrogatepass")
+
+
+def _safe_str(val: str | os.PathLike[str]) -> tuple[str, bool]:
+    """將可能含 surrogateescape（非 UTF-8 位元組）的任意字串或路徑轉為確定性 UTF-8 安全字串。
+    合法 UTF-8 字串原樣回傳 `(s, False)`；含 surrogate 時經 `os.fsencode(s)` 還原原始位元組，
+    再以 UTF-8 `backslashreplace` 解碼（如 0xff → `\\xff`），回傳 `(safe, True)`。"""
+    s = os.fspath(val)
+    if not _has_surrogates(s):
+        return s, False
+    return _to_raw_bytes(s).decode("utf-8", errors="backslashreplace"), True
+
+
+_safe_path_str = _safe_str
+
+
+def _sanitize_json_obj(obj: Any) -> tuple[Any, bool]:
+    """遞迴將結構內所有含 surrogate 的字串轉為 byte-safe UTF-8 字串，回傳 `(new_obj, had_non_utf8)`。"""
+    if isinstance(obj, str):
+        return _safe_str(obj)
+    if isinstance(obj, list):
+        had = False
+        out = []
+        for item in obj:
+            v, f = _sanitize_json_obj(item)
+            had = had or f
+            out.append(v)
+        return out, had
+    if isinstance(obj, tuple):
+        had = False
+        out = []
+        for item in obj:
+            v, f = _sanitize_json_obj(item)
+            had = had or f
+            out.append(v)
+        return out, had
+    if isinstance(obj, dict):
+        had = False
+        out_d: dict[Any, Any] = {}
+        for k, v in obj.items():
+            nk, fk = _sanitize_json_obj(k) if isinstance(k, str) else (k, False)
+            nv, fv = _sanitize_json_obj(v)
+            had = had or fk or fv
+            out_d[nk] = nv
+        return out_d, had
+    return obj, False
+
+
 def _snapshot_tree_sha256(snap: _Snapshot | None) -> str | None:
-    """對快照檔案樹算確定性 SHA-256（按排序相對路徑與檔案 SHA-256 逐筆串接）。"""
+    """對快照檔案樹算確定性 SHA-256（按排序相對路徑原始位元組與檔案 SHA-256 逐筆串接）。"""
     if snap is None:
         return None
     h = hashlib.sha256()
     for rel in sorted(snap.files):
-        h.update(rel.encode("utf-8"))
+        h.update(os.fsencode(rel))
         h.update(b"\x00")
         h.update(snap.files[rel].encode("ascii"))
         h.update(b"\n")
@@ -2379,20 +6229,23 @@ def _snapshot_tree_sha256(snap: _Snapshot | None) -> str | None:
 
 
 def _written_back_entries(project: pathlib.Path, snap: _Snapshot | None,
-                          changed: dict[str, list[str]]) -> list[dict[str, Any]]:
-    """收集實際寫回專案的檔案清單及其 SHA-256（按相對路徑排序）。"""
+                          changed: dict[str, list[str]]) -> tuple[list[dict[str, Any]], bool]:
+    """收集實際寫回專案的檔案清單及其 SHA-256（按相對路徑排序；非 UTF-8 檔名採一致 backslashreplace）。"""
     ops: list[tuple[str, str]] = (
         [(rel, "added") for rel in changed.get("added") or ()]
         + [(rel, "modified") for rel in changed.get("modified") or ()]
     )
     ops.sort(key=lambda t: t[0])
     out: list[dict[str, Any]] = []
+    had_non_utf8 = False
     for rel, op in ops:
         sha = _sha256_file(project / rel)
         if sha is None and snap is not None:
             sha = snap.files.get(rel)
-        out.append({"path": rel, "op": op, "sha256": sha})
-    return out
+        safe_rel, flag = _safe_path_str(rel)
+        had_non_utf8 = had_non_utf8 or flag
+        out.append({"path": safe_rel, "op": op, "sha256": sha})
+    return out, had_non_utf8
 
 
 def _list_sha256(items: Any) -> str:
@@ -2406,7 +6259,9 @@ def _bound_receipt_payload(payload: dict[str, Any]) -> dict[str, Any]:
     if len(canonical_bytes(payload)) <= _RECEIPT_MAX_BYTES:
         return payload
     out = dict(payload)
-    for key in ("written_back", "deleted", "skipped"):
+    for key in ("written_back", "deleted", "skipped", "appeared_during_run", "conflicts",
+                "write_back_conflicts", "outside_changes", "acceptance_dependencies_changed",
+                "acceptance_integrity_reasons", "not_delivered", "detached_processes"):
         items = out.get(key)
         if isinstance(items, list) and len(items) > 64:
             out[f"{key}_count"] = len(items)
@@ -2426,6 +6281,77 @@ def _bound_receipt_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _repair_vacant_state_permissions(project: pathlib.Path) -> None:
+    """Repair user permissions on Vacant's own state paths (u+rwx dirs, u+rw files; never follows symlinks)
+    from $VACANT_HOME down to the trace chain path, key paths, trust.json, and head.json."""
+    from ..intake.statepaths import state_dir
+    from ..trace.recorder import project_key
+
+    def _fix_dir(p: pathlib.Path) -> None:
+        try:
+            st = p.lstat()
+        except OSError:
+            return
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
+            return
+        try:
+            os.chmod(p, stat.S_IMODE(st.st_mode) | stat.S_IRWXU)
+        except OSError:
+            pass
+
+    def _fix_file(p: pathlib.Path) -> None:
+        try:
+            st = p.lstat()
+        except OSError:
+            return
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+            return
+        try:
+            os.chmod(p, stat.S_IMODE(st.st_mode) | stat.S_IRUSR | stat.S_IWUSR)
+        except OSError:
+            pass
+
+    vh = state_dir()
+    pkey = project_key(project)
+    trace_root = vh / "trace"
+    trace_projects = trace_root / "projects"
+    trace_proj = trace_projects / pkey
+    trace_objs = trace_root / "objects"
+    intake_root = vh / "intake"
+    keys_root = intake_root / "keys"
+
+    # Top-down directory repair so parent dirs are traversable/writable before touching children
+    for d in (vh, trace_root, trace_projects, trace_proj, trace_objs, intake_root, keys_root):
+        _fix_dir(d)
+    for role in ("verifier", "approver", "reviewer", "owner"):
+        rdir = keys_root / role
+        _fix_dir(rdir)
+        for fname in ("identity.key", "identity.pub", "identity.json"):
+            _fix_file(rdir / fname)
+        try:
+            for e in os.scandir(rdir):
+                _fix_file(pathlib.Path(e.path))
+        except OSError:
+            pass
+
+    for f in (
+        intake_root / "trust.json",
+        intake_root / "keys.lock",
+        trace_proj / "chain.ndjson",
+        trace_proj / "head.json",
+        trace_proj / "state.json",
+        trace_proj / "lock",
+        trace_proj / ".lock",
+    ):
+        _fix_file(f)
+    try:
+        for e in os.scandir(trace_proj):
+            ep = pathlib.Path(e.path)
+            _fix_file(ep)
+    except OSError:
+        pass
+
+
 def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
                     launch_meta: list[tuple[list[str], dict[str, str]]],
                     spec: AcceptanceSpec, protected: set[str],
@@ -2433,13 +6359,14 @@ def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
                     delivered_idx: int, changed: dict[str, list[str]],
                     res: dict[str, Any], run_dir: pathlib.Path) -> dict[str, Any]:
     """把這次 restart-mode 執行簽進專案既有的 trace 簽章鏈（`$VACANT_HOME/trace/projects/<proj>/chain.ndjson`）。
-    完全事後記錄、fail-open（簽章失敗只記在回傳與 result.json，不影響已完成的交回）。"""
+    寫入前先修復 `$VACANT_HOME` 至簽章鏈／金鑰／`trust.json`／`head.json` 的使用者權限並於失敗時重試一次；
+    仍失敗則 fail-open（不改結束碼、記 `receipt_error` 並於摘要最前一行明講警告）。"""
     try:
         from ..trace.recorder import Recorder, project_key
         first_argv, first_env = launch_meta[0] if launch_meta else ([], {})
         agent_name = agent or (pathlib.Path(first_argv[0]).name if first_argv else "unknown")
-        proj_str = str(project)
-        proj_sha = hashlib.sha256(proj_str.encode("utf-8")).hexdigest()
+        proj_safe, proj_non_utf8 = _safe_path_str(project)
+        proj_sha = hashlib.sha256(proj_safe.encode("utf-8")).hexdigest()
         pkey = project_key(project)
         attempt_recs: list[dict[str, Any]] = []
         for idx, a in enumerate(attempts):
@@ -2449,6 +6376,7 @@ def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
                 "wall_s": a["wall_s"],
                 "rc": a["rc"],
                 "timed_out": a["timed_out"],
+                "time_limit_s": a.get("time_limit_s"),
                 "accept": a["accept"],
                 "passed": a["passed"],
                 "run": a["run"],
@@ -2457,10 +6385,11 @@ def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
                 "snapshot_tree_sha256": _snapshot_tree_sha256(snap),
             })
         delivered_snap = snaps[delivered_idx] if 0 <= delivered_idx < len(snaps) else None
+        wb_entries, wb_non_utf8 = _written_back_entries(project, delivered_snap, changed)
         payload: dict[str, Any] = {
             "receipt_schema": RECEIPT_SCHEMA,
             "run_id": run_dir.name,
-            "request_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "request_sha256": hashlib.sha256(_to_raw_bytes(prompt)).hexdigest(),
             "agent": agent_name,
             "argv": _redact_argv(first_argv),
             "env": _redact_env(first_env),
@@ -2472,7 +6401,11 @@ def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
                 "interpreter": spec.interpreter,
                 "protected": sorted(protected),
                 "reason": spec.reason,
+                "integrity": spec.integrity,
+                "integrity_reasons": list(spec.integrity_reasons),
             },
+            "acceptance_integrity": spec.integrity,
+            "acceptance_integrity_reasons": list(spec.integrity_reasons),
             "baseline": res.get("baseline"),
             "baseline_error": res.get("baseline_error"),
             "node_modules_changed": res.get("node_modules_changed") or [],
@@ -2480,28 +6413,54 @@ def _record_receipt(*, project: pathlib.Path, prompt: str, agent: str | None,
             "attempts": attempt_recs,
             "delivered_attempt": res["delivered_attempt"],
             "accepted": res["accepted"],
-            "written_back": _written_back_entries(project, delivered_snap, changed),
+            "written_back": wb_entries,
             "deleted": list(changed.get("deleted") or ()),
             "skipped": list(changed.get("skipped") or ()),
+            "appeared_during_run": list(res.get("appeared_during_run") or ()),
+            "conflicts": list(res.get("conflicts") or ()),
+            "write_back_conflicts": list(res.get("write_back_conflicts") or ()),
+            "outside_changes": list(res.get("outside_changes") or ()),
+            "protected_outside_changes": list(res.get("protected_outside_changes") or ()),
+            "lstat_listing_s": res.get("lstat_listing_s"),
+            "detached_processes": res.get("detached_processes"),
+            "acceptance_dependencies_changed": list(res.get("acceptance_dependencies_changed") or ()),
+            "not_delivered": list(res.get("not_delivered") or ()),
             "agent_wall_s": res["agent_wall_s"],
             "total_wall_s": res["total_wall_s"],
         }
+        payload, payload_non_utf8 = _sanitize_json_obj(payload)
+        any_non_utf8 = bool(
+            proj_non_utf8 or wb_non_utf8 or payload_non_utf8
+            or res.get("non_utf8_paths") or _has_surrogates(prompt)
+        )
+        payload["non_utf8_paths"] = any_non_utf8
+        if any_non_utf8:
+            payload["path_encoding"] = "utf-8-backslashreplace"
         payload = _bound_receipt_payload(payload)
-        rec = Recorder(project)
-        ref = rec.append("restart_receipt", payload)
-        return {
-            "recorded": True,
-            "schema": RECEIPT_SCHEMA,
-            "project_key": rec.dir.name,
-            "chain_path": str(rec.chain_path),
-            "seq": ref["seq"],
-            "hash": ref["hash"],
-        }
+        last_exc: Exception | None = None
+        for _attempt in range(2):
+            _repair_vacant_state_permissions(project)
+            try:
+                rec = Recorder(project)
+                ref = rec.append("restart_receipt", payload)
+                return {
+                    "recorded": True,
+                    "schema": RECEIPT_SCHEMA,
+                    "project_key": rec.dir.name,
+                    "chain_path": _safe_str(rec.chain_path)[0],
+                    "seq": ref["seq"],
+                    "hash": ref["hash"],
+                }
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+        assert last_exc is not None
+        raise last_exc
     except Exception as e:  # noqa: BLE001 — fail-open：記錄失敗不影響已交回結果
+        err_safe = _safe_str(f"{type(e).__name__}: {e}")[0]
         return {
             "recorded": False,
             "schema": RECEIPT_SCHEMA,
-            "error": f"{type(e).__name__}: {e}"[:300],
+            "error": err_safe[:300],
         }
 
 
@@ -2607,35 +6566,121 @@ def _nm_root(project: pathlib.Path) -> pathlib.Path | None:
         return None
 
 
-def _nm_manifest(root: pathlib.Path) -> dict[str, tuple]:
-    """node_modules 的清單（不跟隨內部 symlink）：相對路徑 → (型別, 大小, mtime_ns, inode, symlink 目標)。
-    權限位元不算（嘗試期間會被暫時改成唯讀）。"""
-    out: dict[str, tuple] = {}
-    stack = [root]
-    while stack:
-        d = stack.pop()
+_NM_CHEAP_SHA_MAX_FILES = 500
+_NM_CHEAP_SHA_MAX_BYTES = 5 * 1024 * 1024
+
+
+def _is_within_dir(path: pathlib.Path, parent: pathlib.Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def _lstat_tuple(full: str | os.PathLike[str], st: os.stat_result) -> tuple:
+    """lstat 摘要：(type, size, mtime_ns, ctime_ns, ino, mode, symlink_target)。
+    一般使用者無法偽造 ctime_ns，故同長度覆寫並還原 mtime 仍會改變 ctime_ns。"""
+    mode = stat.S_IMODE(st.st_mode)
+    if stat.S_ISLNK(st.st_mode):
         try:
-            it = list(os.scandir(d))
+            tgt = os.readlink(full)
         except OSError:
-            out[str(pathlib.Path(d).relative_to(root)) + "/"] = ("unreadable",)
-            continue
+            tgt = None
+        return ("l", st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino, mode, tgt)
+    if stat.S_ISDIR(st.st_mode):
+        return ("d", st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino, mode, None)
+    if stat.S_ISREG(st.st_mode):
+        return ("f", st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino, mode, None)
+    return ("o", st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino, mode, None)
+
+
+def _nm_manifest(root: pathlib.Path) -> dict[str, tuple]:
+    """node_modules 的 lstat 清單：相對路徑 → (type, size, mtime_ns, ctime_ns, ino, mode, symlink_target)。
+    對於指向 node_modules 外部的 symlink，追蹤並納入其目標檔案（含循環保護），
+    使直接寫入 symlink 目標的逃逸會被偵測為 node_modules_modified。"""
+    out: dict[str, tuple] = {}
+    root_res = root.resolve()
+    visited_dirs: set[tuple[int, int]] = set()
+    try:
+        rst = os.stat(root_res)
+        visited_dirs.add((rst.st_dev, rst.st_ino))
+    except OSError:
+        pass
+
+    def _walk_dir(cur_dir: pathlib.Path, rel_prefix: str) -> None:
+        try:
+            it = list(os.scandir(cur_dir))
+        except OSError:
+            out[(rel_prefix + "/") if rel_prefix else "./"] = ("unreadable",)
+            return
         for e in it:
             try:
                 st = e.stat(follow_symlinks=False)
             except OSError:
                 continue
-            rel = str(pathlib.Path(e.path).relative_to(root))
+            rel = f"{rel_prefix}/{e.name}" if rel_prefix else e.name
             if stat.S_ISLNK(st.st_mode):
+                out[rel] = _lstat_tuple(e.path, st)
                 try:
-                    tgt = os.readlink(e.path)
+                    resolved = pathlib.Path(e.path).resolve()
                 except OSError:
-                    tgt = None
-                out[rel] = ("l", 0, st.st_mtime_ns, st.st_ino, tgt)
+                    continue
+                if not _is_within_dir(resolved, root_res):
+                    try:
+                        tst = resolved.stat()
+                    except OSError:
+                        continue
+                    if stat.S_ISREG(tst.st_mode):
+                        out[f"{rel} -> target"] = _lstat_tuple(resolved, tst)
+                    elif stat.S_ISDIR(tst.st_mode):
+                        dkey = (tst.st_dev, tst.st_ino)
+                        if dkey not in visited_dirs:
+                            visited_dirs.add(dkey)
+                            out[rel + "/"] = _lstat_tuple(resolved, tst)
+                            _walk_dir(resolved, rel)
             elif stat.S_ISDIR(st.st_mode):
-                out[rel + "/"] = ("d", 0, 0, st.st_ino, None)
-                stack.append(e.path)
+                dkey = (st.st_dev, st.st_ino)
+                out[rel + "/"] = _lstat_tuple(e.path, st)
+                if dkey not in visited_dirs:
+                    visited_dirs.add(dkey)
+                    _walk_dir(pathlib.Path(e.path), rel)
             else:
-                out[rel] = ("f", st.st_size, st.st_mtime_ns, st.st_ino, None)
+                out[rel] = _lstat_tuple(e.path, st)
+
+    _walk_dir(root_res, "")
+    return out
+
+
+def _nm_cheap_sha_manifest(root: pathlib.Path, lstat_manifest: dict[str, tuple]) -> dict[str, str | None] | None:
+    """只有在 node_modules 很小（<=500 檔且 <=5MB）時做一次低成本 sha256 校驗，否則回傳 None 略過。"""
+    reg_entries: list[tuple[str, int]] = []
+    total_bytes = 0
+    for rel, tup in lstat_manifest.items():
+        if len(tup) >= 2 and tup[0] == "f" and " -> " not in rel:
+            reg_entries.append((rel, tup[1]))
+            total_bytes += tup[1]
+            if len(reg_entries) > _NM_CHEAP_SHA_MAX_FILES or total_bytes > _NM_CHEAP_SHA_MAX_BYTES:
+                return None
+    root_res = root.resolve()
+    out: dict[str, str | None] = {}
+    for rel, _ in reg_entries:
+        p = root_res / rel
+        try:
+            # 允許透過外部 symlink 走進目標檔
+            if p.is_file():
+                h = hashlib.sha256()
+                with p.open("rb") as f:
+                    while True:
+                        chunk = f.read(_CHUNK_SIZE)
+                        if not chunk:
+                            break
+                        h.update(chunk)
+                out[rel] = h.hexdigest()
+            else:
+                out[rel] = None
+        except OSError:
+            out[rel] = None
     return out
 
 
@@ -2644,61 +6689,217 @@ def _nm_diff(a: dict[str, tuple], b: dict[str, tuple]) -> list[str]:
     return sorted(k for k in keys if a.get(k) != b.get(k))
 
 
-def _nm_make_readonly(root: pathlib.Path) -> list[tuple[str, int]]:
-    """把 node_modules（含根目錄）所有項目的寫入位元拿掉；回傳 (路徑, 原 mode) 供還原。不跟隨 symlink。"""
-    changed: list[tuple[str, int]] = []
-    paths = [str(root)]
-    for dp, dns, fns in os.walk(root, followlinks=False):
-        paths.extend(os.path.join(dp, n) for n in dns + fns)
-    for pth in paths:
+def _nm_sha_diff(a: dict[str, str | None], b: dict[str, str | None]) -> list[str]:
+    keys = set(a) | set(b)
+    return sorted(k for k in keys if a.get(k) != b.get(k))
+
+
+def _copy_deref_tree(src_dir: pathlib.Path, dst_dir: pathlib.Path, visited: set[tuple[int, int]]) -> None:
+    """將外部 symlink 目標目錄複製為真實目錄（展開內部指到外部的 symlink，附循環保護）。"""
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        entries = list(os.scandir(src_dir))
+    except OSError:
+        return
+    for e in entries:
+        src_p = pathlib.Path(e.path)
+        dst_p = dst_dir / e.name
         try:
-            st = os.lstat(pth)
+            lst = e.stat(follow_symlinks=False)
         except OSError:
             continue
-        if stat.S_ISLNK(st.st_mode):
-            continue
-        mode = stat.S_IMODE(st.st_mode)
-        ro = mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH)
-        if ro != mode:
+        if stat.S_ISLNK(lst.st_mode):
             try:
-                os.chmod(pth, ro)
-                changed.append((pth, mode))
+                tgt = src_p.resolve()
+                tst = tgt.stat()
+            except OSError:
+                continue
+            if stat.S_ISDIR(tst.st_mode):
+                dkey = (tst.st_dev, tst.st_ino)
+                if dkey not in visited:
+                    visited.add(dkey)
+                    _copy_deref_tree(tgt, dst_p, visited)
+            elif stat.S_ISREG(tst.st_mode):
+                try:
+                    shutil.copy2(tgt, dst_p)
+                except OSError:
+                    pass
+        elif stat.S_ISDIR(lst.st_mode):
+            dkey = (lst.st_dev, lst.st_ino)
+            if dkey not in visited:
+                visited.add(dkey)
+                _copy_deref_tree(src_p, dst_p, visited)
+        elif stat.S_ISREG(lst.st_mode):
+            try:
+                shutil.copy2(src_p, dst_p)
             except OSError:
                 pass
-    return changed
 
 
-def _nm_restore_modes(changed: list[tuple[str, int]]) -> None:
-    for pth, mode in changed:
+def _dereference_external_symlinks(nm_dst: pathlib.Path, nm_orig: pathlib.Path) -> None:
+    """在 agent 的 node_modules 副本中，把任何解析目標落在副本 node_modules 之外的 symlink
+    換成目標的真實副本（或移除懸空外部 symlink），防止 agent 透過 symlink 寫回原專案。"""
+    dst_res = nm_dst.resolve()
+    orig_res = nm_orig.resolve()
+    stack: list[pathlib.Path] = [dst_res]
+    while stack:
+        cur = stack.pop()
         try:
-            os.chmod(pth, mode)
+            entries = list(os.scandir(cur))
         except OSError:
-            pass
+            continue
+        for e in entries:
+            p = pathlib.Path(e.path)
+            try:
+                st = e.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if stat.S_ISLNK(st.st_mode):
+                try:
+                    raw_tgt = os.readlink(p)
+                except OSError:
+                    continue
+                if os.path.isabs(raw_tgt):
+                    resolved = pathlib.Path(raw_tgt).resolve()
+                else:
+                    resolved = (p.parent / raw_tgt).resolve()
+                if _is_within_dir(resolved, dst_res):
+                    continue
+                # 目標落在副本 node_modules 之外：優先從原專案對應 symlink 解析真實來源
+                rel_from_dst = p.relative_to(dst_res)
+                orig_cand = orig_res / rel_from_dst
+                src_target: pathlib.Path | None = None
+                try:
+                    if orig_cand.is_symlink() or orig_cand.exists():
+                        oc_res = orig_cand.resolve()
+                        if oc_res.exists():
+                            src_target = oc_res
+                except OSError:
+                    pass
+                if src_target is None and resolved.exists():
+                    src_target = resolved
+                try:
+                    p.unlink()
+                except OSError:
+                    continue
+                if src_target is None:
+                    continue
+                try:
+                    tst = src_target.stat()
+                except OSError:
+                    continue
+                if stat.S_ISDIR(tst.st_mode):
+                    visited = {(tst.st_dev, tst.st_ino)}
+                    _copy_deref_tree(src_target, p, visited)
+                    _make_tree_writable(p)
+                elif stat.S_ISREG(tst.st_mode):
+                    try:
+                        shutil.copy2(src_target, p)
+                        os.chmod(p, stat.S_IMODE(p.lstat().st_mode) | stat.S_IWUSR)
+                    except OSError:
+                        pass
+            elif stat.S_ISDIR(st.st_mode):
+                stack.append(p)
 
 
-def _link_node_modules_for_agent(project: pathlib.Path, ws: pathlib.Path) -> None:
-    """agent 的副本不複製 node_modules（太大）；改放一個指向原專案 node_modules 的 symlink，agent 才能自己跑
-    `npm test`（W4／JS 冒煙前重現：沒有它時 agent 在副本裡跑測試只得到 `jest: not found`）。
-    快照與寫回都跳過 node_modules（COPY_SKIP），所以這個連結不會寫回；代價：agent 透過它寫得到使用者的
-    node_modules（與專案外的 .venv 相同），寫在誠實邊界。"""
+def _find_first_reg_file(root: pathlib.Path) -> pathlib.Path | None:
+    stack = [root]
+    while stack:
+        cur = stack.pop()
+        try:
+            entries = list(os.scandir(cur))
+        except OSError:
+            continue
+        for e in entries:
+            try:
+                st = e.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if stat.S_ISREG(st.st_mode):
+                return pathlib.Path(e.path)
+            if stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
+                stack.append(pathlib.Path(e.path))
+    return None
+
+
+def _copy_node_modules_for_agent(project: pathlib.Path, ws: pathlib.Path) -> tuple[float, bool]:
+    """給 agent 工作區一份獨立的 node_modules 副本（絕不提供指向原專案 node_modules 的可寫路徑）。
+    先以單檔探測 `cp --reflink=always` 是否支援 CoW reflink，不支援時退回一般複製並回傳 fallback=True。
+    複製後將任何指向副本 node_modules 外部的 symlink 展開為真實副本。
+    回傳 `(複製耗時秒數, reflink_fallback)`。"""
     orig = project / "node_modules"
-    link = ws / "node_modules"
-    if orig.is_dir() and not link.exists() and not link.is_symlink():
+    dst = ws / "node_modules"
+    if not orig.is_dir() or dst.exists() or dst.is_symlink():
+        return 0.0, False
+    src = orig.resolve()
+    t0 = time.monotonic()
+    copied = False
+    reflink_fallback = False
+    cp_bin = shutil.which("cp")
+    if cp_bin:
+        probe_file = _find_first_reg_file(src)
+        reflink_ok = False
+        if probe_file is not None:
+            probe_dst = ws / f".vacant-reflink-probe-{secrets.token_hex(4)}"
+            try:
+                pr = subprocess.run(
+                    [cp_bin, "--reflink=always", str(probe_file), str(probe_dst)],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=10.0,
+                )
+                reflink_ok = (pr.returncode == 0 and probe_dst.is_file())
+            except (OSError, subprocess.SubprocessError):
+                reflink_ok = False
+            finally:
+                try:
+                    probe_dst.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        else:
+            reflink_ok = True  # 無一般檔案，不需警示 fallback
+
+        if not reflink_ok:
+            reflink_fallback = True
+        cp_args = [cp_bin, "--reflink=always", "-a", str(src), str(dst)] if reflink_ok else [cp_bin, "-a", str(src), str(dst)]
         try:
-            os.symlink(orig.resolve(), link)
-        except OSError:
-            pass
+            cp = subprocess.run(
+                cp_args,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=120.0,
+            )
+            if cp.returncode == 0 and dst.is_dir() and not dst.is_symlink():
+                copied = True
+            else:
+                _rmtree_force(dst)
+                if reflink_ok:
+                    reflink_fallback = True
+        except (OSError, subprocess.SubprocessError):
+            _rmtree_force(dst)
+            if reflink_ok:
+                reflink_fallback = True
+    else:
+        reflink_fallback = True
+    if not copied:
+        shutil.copytree(src, dst, symlinks=True)
+    _dereference_external_symlinks(dst, src)
+    _make_tree_writable(dst)
+    return time.monotonic() - t0, reflink_fallback
 
 
 def _agent_error_tail(log_dir: pathlib.Path, r: dict[str, Any], max_lines: int = 8) -> str:
     """agent 啟動即失敗時，給人看的錯誤摘要：spawn 錯誤，或 stderr（沒有就 stdout）的最後幾行。"""
     if r.get("spawn_error"):
-        return str(r["spawn_error"])[-800:]
+        return _safe_str(str(r["spawn_error"]))[0][-800:]
     for name in ("agent_stderr.log", "agent_stdout.log"):
         try:
-            txt = (log_dir / name).read_text(encoding="utf-8", errors="replace").strip()
+            raw = (log_dir / name).read_bytes()
         except OSError:
             continue
+        txt = raw.decode("utf-8", errors="backslashreplace").strip()
         if txt:
             lines = [ln for ln in txt.splitlines() if ln.strip()]
             return "\n".join(lines[-max_lines:])[-1200:]
@@ -2746,10 +6947,18 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
         agent: str | None = None,
         log: Callable[[str], None] | None = None) -> dict:
     project = project.resolve()
-    say = log or (lambda m: None)
+    _raw_say = log or (lambda m: None)
+    say = lambda m: _raw_say(_safe_str(m)[0])  # noqa: E731
     spec = detect_acceptance(project, check=check, protect=protect)
     originals = {rel: (project / rel).read_bytes() for rel in spec.protected}
+    orig_modes: dict[str, int] = {}
+    for rel in spec.protected:
+        try:
+            orig_modes[rel] = stat.S_IMODE((project / rel).lstat().st_mode) & 0o777
+        except OSError:
+            pass
     protected = set(originals)
+    skip_abs = _vacant_skip_dirs()
     py_tests = [rel for rel in spec.protected if _is_python_test(rel)]
     has_acceptance = spec.kind != "none" and spec.reason is None
     if not has_acceptance:
@@ -2757,62 +6966,45 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
         attempt_timeout_s = budget_s
     run_dir = work_root() / f"restart-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-{secrets.token_hex(3)}"
     run_dir.mkdir(parents=True, exist_ok=True)
+    run_id = run_dir.name
     attempts: list[dict] = []
     snaps: list[_Snapshot | None] = []
     launch_meta: list[tuple[list[str], dict[str, str]]] = []
     spent = 0.0
     t0 = time.monotonic()
+    parent_tests_dir = _find_parent_with_tests(project) if spec.kind == "none" else None
 
-    # 基線驗收：在第一次跑 agent 之前先對未動過的專案副本跑一次，確認驗收在此環境能執行
-    baseline_rec: dict[str, Any] | None = None
-    nm_root = _nm_root(project)
-    nm_start: dict[str, tuple] | None = None
-    nm_changed: list[str] = []
-    baseline_error: str | None = None
-    if spec.reason is not None:
-        baseline_rec = {
-            "accept": None,
-            "passed": None,
-            "run": None,
-            "status": "runner_unavailable",
-            "first_problem": spec.reason,
-            "returncode": None,
-        }
-        baseline_error = _baseline_env_reason(spec, baseline_rec, project)
-    elif has_acceptance:
-        base_t = max(0.0, min(ACC_TIMEOUT_S, budget_s / 2 if budget_s < 10.0 else budget_s))
-        base_acc = acceptance(originals, project, base_t, spec=spec, _project=project)
-        baseline_rec = {
-            "accept": base_acc.get("accept"),
-            "passed": base_acc.get("passed"),
-            "run": base_acc.get("run"),
-            "status": base_acc.get("status"),
-            "first_problem": base_acc.get("first_problem"),
-            "returncode": base_acc.get("returncode"),
-        }
-        baseline_error = _baseline_env_reason(spec, base_acc, project)
-        if baseline_error is None:
-            if baseline_rec["accept"] is None:
-                say(f"baseline: not checked ({baseline_rec['status']})")
-            elif baseline_rec["run"] is not None:
-                say(f"baseline: {spec.kind} {'PASS' if baseline_rec['accept'] else 'FAIL'} "
-                    f"({baseline_rec['passed']}/{baseline_rec['run']})")
-            else:
-                say(f"baseline: {spec.kind} {'PASS' if baseline_rec['accept'] else 'FAIL'} "
-                    f"(status={baseline_rec['status']})")
-
-    if baseline_error is not None:
-        say(f"baseline: acceptance cannot run in this environment: {baseline_error}")
-        changed = {"added": [], "modified": [], "deleted": [], "skipped": []}
+    # D1：原專案根目錄不可寫 ⇒ 寫回一定會失敗，跑 agent 前先停下並明講（exit 43）
+    if not os.access(str(project), os.W_OK):
+        say(f"project directory is not writable ({project}); write-back would fail, stopping before running the agent")
+        changed = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
         res = {
             "mode": "restart",
             "project": str(project),
             "tests": py_tests if spec.kind.startswith("python_") else sorted(originals),
             "protected": sorted(protected),
             "acceptance": spec.to_dict(),
+            "acceptance_integrity": spec.integrity,
+            "acceptance_integrity_reasons": list(spec.integrity_reasons),
             "interpreter": spec.interpreter,
-            "baseline": baseline_rec,
-            "baseline_error": baseline_error,
+            "baseline": None,
+            "baseline_error": None,
+            "project_not_writable": True,
+            "parent_tests_dir": str(parent_tests_dir) if parent_tests_dir is not None else None,
+            "detached_processes": None if (not sys.platform.startswith("linux") or not os.path.isdir("/proc")) else [],
+            "appeared_during_run": [],
+            "conflicts": [],
+            "write_back_conflicts": [],
+            "outside_changes": [],
+            "protected_outside_changes": [],
+            "acceptance_dependencies_changed": [],
+            "not_delivered": [],
+            "lstat_listing_s": 0.0,
+            "node_modules_changed": [],
+            "node_modules_manifest_s": 0.0,
+            "copy_s": 0.0,
+            "node_modules_copy_s": 0.0,
+            "node_modules_hash_s": 0.0,
             "max_attempts": max_attempts,
             "accepted": None,
             "delivered_attempt": 0,
@@ -2822,6 +7014,10 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
             "total_wall_s": round(time.monotonic() - t0, 1),
             "run_dir": str(run_dir),
         }
+        res, res_non_utf8 = _sanitize_json_obj(res)
+        res["non_utf8_paths"] = res_non_utf8
+        if res_non_utf8:
+            res["path_encoding"] = "utf-8-backslashreplace"
         res["receipt"] = _record_receipt(
             project=project,
             prompt=prompt,
@@ -2836,190 +7032,647 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
             res=res,
             run_dir=run_dir,
         )
+        if not res["receipt"].get("recorded"):
+            res["receipt_error"] = res["receipt"].get("error") or "unknown receipt error"
         (run_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
         return res
 
-    reserve = min(ACC_TIMEOUT_S, budget_s / 10) if has_acceptance else 0.0   # 每次嘗試後留給驗收的時間
-    agent_error: str | None = None
-    # 開始時的 node_modules 清單（基線之後拍：專案自己的測試若正當地寫快取，不算 agent 的改動）
-    nm_start = _nm_manifest(nm_root) if nm_root is not None else None
-    while len(attempts) < max_attempts:
-        remaining = budget_s - (time.monotonic() - t0) - reserve
-        if attempts and remaining < min_attempt_s:
-            break
-        remaining = max(remaining, min(0.1, budget_s))
-        k = len(attempts) + 1
-        attempt_dir = run_dir / f"attempt_{k}"
-        ws = attempt_dir / "w"
-        shutil.copytree(project, ws, symlinks=True, ignore=shutil.ignore_patterns(*COPY_SKIP))
-        _link_node_modules_for_agent(project, ws)
-        launch = build(prompt, ws)
-        launch_meta.append((list(launch.argv), dict(launch.env)))
-        say(f"attempt {k} of {max_attempts} (up to {min(attempt_timeout_s, remaining):.0f}s)")
-        # 嘗試期間 node_modules 唯讀（agent 透過副本裡的 symlink 只能讀），結束後還原權限；
-        # 之後比對清單：被改過 ⇒ 這次嘗試不放行、整個執行停下、不寫回（見下方）。
-        nm_modes = _nm_make_readonly(nm_root) if nm_root is not None else []
-        try:
-            r = run_agent(launch, workspace=ws, timeout_s=min(attempt_timeout_s, remaining),
-                          log_dir=attempt_dir / "logs")
-        finally:
-            if launch.cleanup:
-                launch.cleanup()
-            _nm_restore_modes(nm_modes)
-        spent += r["wall_ms"] / 1000.0
-        if nm_start is not None:
-            nm_changed = _nm_diff(nm_start, _nm_manifest(nm_root))
-            if nm_changed:
-                say(f"attempt {k}: the agent changed the project's node_modules ({len(nm_changed)} path(s), e.g. "
-                    f"{', '.join(nm_changed[:3])}); not accepted, stopping, nothing written back")
-                attempts.append({
-                    "attempt": k, "accept": False, "passed": None, "run": None,
-                    "status": "node_modules_modified", "acceptance_kind": spec.kind, "tests_tampered": [],
-                    "config_ignored": [], "first_problem": "node_modules changed: " + ", ".join(nm_changed[:20]),
-                    "rc": r["rc"], "timed_out": r["timed_out"], "wall_s": round(r["wall_ms"] / 1000.0, 1),
-                    "spawn_error": r["spawn_error"], "workspace": str(ws), "node_modules_changed": nm_changed[:200],
-                })
-                snaps.append(None)
-                break
+    # 基線驗收：在第一次跑 agent 之前先對未動過的專案副本跑一次，確認驗收在此環境能執行
+    # R2/R3：在 Linux 上於整個 run() 期間啟用 PR_SET_CHILD_SUBREAPER，使 setsid/env -i 脫離子孫
+    # 全部收歸本行程底下，可列出並 SIGKILL 清理；結束時在 finally 還原。
+    prev_subreaper = _set_child_subreaper(True) if _linux_proc_available() else None
+    known_child_pids = _direct_children_pids() if _linux_proc_available() else set()
+    detached_records: list[dict[str, Any]] | None = [] if _linux_proc_available() else None
+    start_snap: _Snapshot | None = None
+    start_copy: pathlib.Path | None = None
 
-        snap: _Snapshot | None = None
-        plan: _WritePlan | None = None
-        try:
-            snap_dir = attempt_dir / f"snap-{secrets.token_hex(8)}"
-            snap = _snapshot_workspace(ws, snap_dir)
-            plan = _plan_write_back(project, snap, protected)
-            if has_acceptance:
-                acc_t = max(0.0, min(ACC_TIMEOUT_S, budget_s - (time.monotonic() - t0)))
-                # 驗收時跑的是候選碼：node_modules 一樣唯讀，跑完再比對一次
-                nm_modes = _nm_make_readonly(nm_root) if nm_root is not None else []
-                try:
-                    acc = acceptance(originals, ws, acc_t, spec=spec, _snapshot=snap, _project=project, _plan=plan)
-                finally:
-                    _nm_restore_modes(nm_modes)
-                if nm_start is not None:
-                    nm_changed = _nm_diff(nm_start, _nm_manifest(nm_root))
-                    if nm_changed:
-                        acc = {**acc, "accept": False, "status": "node_modules_modified",
-                               "first_problem": "node_modules changed during acceptance: " + ", ".join(nm_changed[:20])}
-            else:
-                tam = _detect_tampered(snap, originals) if originals else []
-                acc = {
-                    "accept": None,
-                    "passed": None,
-                    "run": None,
-                    "status": "runner_unavailable" if spec.reason else "no_tests",
-                    "tests_tampered": tam,
-                    "first_problem": spec.reason,
-                }
-        except Exception as e:  # noqa: BLE001 — 單次評估失敗安全判為未通過，不影響其他嘗試
-            acc = {
-                "accept": False if has_acceptance else None,
+    def _reap_phase(phase: str, label: str = "") -> list[dict[str, Any]] | None:
+        nonlocal detached_records
+        found = _reap_detached_processes(phase, run_id, known_pids=known_child_pids)
+        if found is None:
+            detached_records = None
+            return None
+        if detached_records is not None and found:
+            detached_records.extend(found)
+            n_k = sum(1 for x in found if x.get("killed"))
+            prefix = f"{label}: " if label else ""
+            say(
+                f"{prefix}WARNING: {len(found)} detached descendant process(es) detected in {phase} phase "
+                f"({n_k}/{len(found)} killed; PIDs: {', '.join(str(x['pid']) for x in found)})"
+            )
+        return found
+
+    try:
+        baseline_rec: dict[str, Any] | None = None
+        nm_root = _nm_root(project)
+        nm_start: dict[str, tuple] | None = None
+        nm_sha_start: dict[str, str | None] | None = None
+        nm_changed: list[str] = []
+        nm_copy_s = 0.0
+        copy_s = 0.0
+        nm_manifest_s = 0.0
+        nm_hash_s = 0.0
+        nm_reflink_fallback = False
+        nm_reflink_warned = False
+        baseline_error: str | None = None
+        if spec.reason is not None:
+            baseline_rec = {
+                "accept": None,
                 "passed": None,
                 "run": None,
-                "status": "acceptance_error",
-                "tests_tampered": [],
-                "first_problem": f"{type(e).__name__}: {e}"[-800:],
+                "status": "runner_unavailable",
+                "first_problem": spec.reason,
+                "returncode": None,
             }
+            baseline_error = _baseline_env_reason(spec, baseline_rec, project)
+        elif has_acceptance:
+            base_t = max(0.0, min(ACC_TIMEOUT_S, budget_s / 2 if budget_s < 10.0 else budget_s))
+            base_acc = acceptance(
+                originals, project, base_t, spec=spec, _project=project,
+                _orig_modes=orig_modes, _run_id=run_id,
+            )
+            _reap_phase("acceptance", "baseline")
+            baseline_rec = {
+                "accept": base_acc.get("accept"),
+                "passed": base_acc.get("passed"),
+                "run": base_acc.get("run"),
+                "status": base_acc.get("status"),
+                "first_problem": base_acc.get("first_problem"),
+                "returncode": base_acc.get("returncode"),
+            }
+            baseline_error = _baseline_env_reason(spec, base_acc, project)
+            if baseline_error is None:
+                if baseline_rec["accept"] is None:
+                    say(f"baseline: not checked ({baseline_rec['status']})")
+                elif baseline_rec["run"] is not None:
+                    say(f"baseline: {spec.kind} {'PASS' if baseline_rec['accept'] else 'FAIL'} "
+                        f"({baseline_rec['passed']}/{baseline_rec['run']})")
+                else:
+                    say(f"baseline: {spec.kind} {'PASS' if baseline_rec['accept'] else 'FAIL'} "
+                        f"(status={baseline_rec['status']})")
 
-        uncheckable = acc["status"] in _UNCHECKABLE_STATUSES
-        if uncheckable and not attempts:
-            acc["accept"] = None
-        elif uncheckable and attempts:
-            # 前一次已有可執行的驗收；後續嘗試若突然收集不到測試或壞掉，仍視為該次未通過而非放棄先前的驗收結果
-            acc["accept"] = False
+        if baseline_error is not None:
+            _reap_phase("end")
+            say(f"baseline: acceptance cannot run in this environment: {baseline_error}")
+            changed = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
+            res = {
+                "mode": "restart",
+                "project": str(project),
+                "tests": py_tests if spec.kind.startswith("python_") else sorted(originals),
+                "protected": sorted(protected),
+                "acceptance": spec.to_dict(),
+                "acceptance_integrity": spec.integrity,
+                "acceptance_integrity_reasons": list(spec.integrity_reasons),
+                "interpreter": spec.interpreter,
+                "baseline": baseline_rec,
+                "baseline_error": baseline_error,
+                "parent_tests_dir": str(parent_tests_dir) if parent_tests_dir is not None else None,
+                "node_modules_changed": [],
+                "node_modules_manifest_s": 0.0,
+                "copy_s": 0.0,
+                "node_modules_copy_s": 0.0,
+                "node_modules_hash_s": 0.0,
+                "appeared_during_run": [],
+                "conflicts": [],
+                "write_back_conflicts": [],
+                "outside_changes": [],
+                "protected_outside_changes": [],
+                "detached_processes": detached_records,
+                "acceptance_dependencies_changed": [],
+                "not_delivered": [],
+                "lstat_listing_s": 0.0,
+                "max_attempts": max_attempts,
+                "accepted": None,
+                "delivered_attempt": 0,
+                "attempts": [],
+                "changed": changed,
+                "agent_wall_s": 0.0,
+                "total_wall_s": round(time.monotonic() - t0, 1),
+                "run_dir": str(run_dir),
+            }
+            res, res_non_utf8 = _sanitize_json_obj(res)
+            res["non_utf8_paths"] = res_non_utf8
+            if res_non_utf8:
+                res["path_encoding"] = "utf-8-backslashreplace"
+            res["receipt"] = _record_receipt(
+                project=project,
+                prompt=prompt,
+                agent=agent,
+                launch_meta=launch_meta,
+                spec=spec,
+                protected=protected,
+                attempts=attempts,
+                snaps=snaps,
+                delivered_idx=-1,
+                changed=changed,
+                res=res,
+                run_dir=run_dir,
+            )
+            if not res["receipt"].get("recorded"):
+                res["receipt_error"] = res["receipt"].get("error") or "unknown receipt error"
+            (run_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+            return res
 
-        attempts.append({
-            "attempt": k,
-            "accept": acc["accept"],
-            "passed": acc["passed"],
-            "run": acc["run"],
-            "status": acc["status"],
-            "acceptance_kind": spec.kind,
-            "tests_tampered": acc["tests_tampered"],
-            "config_ignored": list(plan.config_ignored) if plan is not None else [],
-            "first_problem": acc.get("first_problem"),
-            "rc": r["rc"],
-            "timed_out": r["timed_out"],
-            "wall_s": round(r["wall_ms"] / 1000.0, 1),
-            "spawn_error": r["spawn_error"],
-            "workspace": str(ws),
-        })
-        snaps.append(snap)
+        reserve = min(ACC_TIMEOUT_S, budget_s / 10) if has_acceptance else 0.0   # 每次嘗試後留給驗收的時間
+        agent_error: str | None = None
+        # 開始時的原專案快照（R11：驗收與各輪工作區皆從開始狀態出發，不讀 live 專案）與純 lstat 清單（B1）
+        start_snap = _snapshot_workspace(project, run_dir / f"start-snap-{secrets.token_hex(6)}", skip_abs=skip_abs)
+        start_copy = run_dir / f"start-copy-{secrets.token_hex(6)}"
+        shutil.copytree(project, start_copy, symlinks=True, ignore=_copytree_ignore(skip_abs))
+        start_hashes = start_snap.files
+        start_unsafe = (
+            start_snap.symlinks | start_snap.unreadable_dirs | start_snap.unreadable_files | start_snap.special_files
+        )
+        lstat_listing_s = 0.0
+        t_ls = time.monotonic()
+        orig_lstat_start = _project_lstat_listing(project, skip_abs=skip_abs, skip_root_nm=(nm_root is not None))
+        lstat_listing_s += time.monotonic() - t_ls
+        # 開始時的 node_modules lstat 清單（含外部 symlink 目標；很小時另做一次低成本 sha256 校驗）
+        if nm_root is not None:
+            t_nm = time.monotonic()
+            nm_start = _nm_manifest(nm_root)
+            nm_manifest_s += time.monotonic() - t_nm
+            t_sh = time.monotonic()
+            nm_sha_start = _nm_cheap_sha_manifest(nm_root, nm_start)
+            nm_hash_s += time.monotonic() - t_sh
+        while len(attempts) < max_attempts:
+            remaining = budget_s - (time.monotonic() - t0) - reserve
+            if attempts and remaining < min_attempt_s:
+                break
+            remaining = max(remaining, min(0.1, budget_s))
+            k = len(attempts) + 1
+            attempt_dir = run_dir / f"attempt_{k}"
+            ws = attempt_dir / "w"
+            t_cp = time.monotonic()
+            shutil.copytree(start_copy, ws, symlinks=True)
+            _make_tree_writable(ws)
+            nm_c_s, fb = _copy_node_modules_for_agent(project, ws)
+            nm_copy_s += nm_c_s
+            copy_s += time.monotonic() - t_cp
+            if fb:
+                nm_reflink_fallback = True
+                if not nm_reflink_warned:
+                    nm_reflink_warned = True
+                    say("warning: node_modules reflink copy is not supported on this filesystem; fell back to plain copy")
+            launch = build(prompt, ws)
+            launch_meta.append((list(launch.argv), dict(launch.env)))
+            attempt_launch = dataclasses.replace(launch, env={**launch.env, _DETACHED_MARKER_ENV: run_id})
+            attempt_limit_s = min(attempt_timeout_s, remaining)
+            say(f"attempt {k} of {max_attempts} (up to {attempt_limit_s:.0f}s)")
+            # 不再對原專案 node_modules 做 chmod（agent 拿到的是自己的副本，原專案完整性由清單比對保障）。
+            try:
+                r = run_agent(attempt_launch, workspace=ws, timeout_s=min(attempt_timeout_s, remaining),
+                              log_dir=attempt_dir / "logs")
+            finally:
+                if launch.cleanup:
+                    launch.cleanup()
+            spent += r["wall_ms"] / 1000.0
+            # R2：agent 結束後、快照與驗收開始前立刻掃描並 SIGKILL 脫離子孫，避免它們在驗收途中改工作區
+            agent_detached = _reap_phase("agent", f"attempt {k}")
+            stderr_tail = _agent_error_tail(attempt_dir / "logs", r, max_lines=5) if r["rc"] not in (0, None) else None
+            if nm_start is not None:
+                t_nm = time.monotonic()
+                nm_cur = _nm_manifest(nm_root)
+                nm_changed = _nm_diff(nm_start, nm_cur)
+                nm_manifest_s += time.monotonic() - t_nm
+                if not nm_changed and nm_sha_start is not None:
+                    t_sh = time.monotonic()
+                    nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)
+                    if nm_sha_cur is not None:
+                        nm_changed = _nm_sha_diff(nm_sha_start, nm_sha_cur)
+                    nm_hash_s += time.monotonic() - t_sh
+                if nm_changed:
+                    say(f"attempt {k}: the agent changed the project's node_modules ({len(nm_changed)} path(s), e.g. "
+                        f"{', '.join(nm_changed[:3])}); not accepted, stopping, nothing written back")
+                    attempts.append({
+                        "attempt": k, "accept": False, "passed": None, "run": None,
+                        "status": "node_modules_modified", "acceptance_kind": spec.kind, "tests_tampered": [],
+                        "config_ignored": [], "first_problem": "node_modules changed: " + ", ".join(nm_changed[:20]),
+                        "rc": r["rc"], "timed_out": r["timed_out"], "wall_s": round(r["wall_ms"] / 1000.0, 1),
+                        "spawn_error": r["spawn_error"], "workspace": str(ws), "node_modules_changed": nm_changed[:200],
+                        "detached_processes": agent_detached,
+                        **({"agent_stderr_tail": stderr_tail} if stderr_tail else {}),
+                    })
+                    snaps.append(None)
+                    break
 
-        if acc["accept"] is None:
-            say(f"attempt {k}: not checked ({acc['status']})")
-        elif acc["run"] is not None:
-            say(f"attempt {k}: {spec.kind} {'PASS' if acc['accept'] else 'FAIL'} ({acc['passed']}/{acc['run']})")
-        else:
-            say(f"attempt {k}: {spec.kind} {'PASS' if acc['accept'] else 'FAIL'} (status={acc['status']})")
+            snap: _Snapshot | None = None
+            plan: _WritePlan | None = None
+            acc_detached: list[dict[str, Any]] | None = [] if _linux_proc_available() else None
+            try:
+                snap_dir = attempt_dir / f"snap-{secrets.token_hex(8)}"
+                snap = _snapshot_workspace(
+                    ws, snap_dir, skip_abs=skip_abs, record_copy_skip=True, had_root_nm=(nm_root is not None)
+                )
+                # R11：驗收階段一律以開始快照為基準規劃本輪改動（排除開始時就不安全的路徑如 symlink），
+                # 使驗收永遠只測試「開始狀態＋本輪嘗試改動」，不受 live 專案並發改動或逃逸寫入影響。
+                plan = _plan_write_back(
+                    start_snap.root, snap, protected, start_hashes=start_hashes,
+                    ignore_new=spec.should_ignore_new_file,
+                    ignore_new_reason=spec.ignored_new_file_reason,
+                )
+                if start_unsafe:
+                    blocked_add = [r for r in plan.added if _matches_prefix(r, start_unsafe)]
+                    blocked_mod = [r for r in plan.modified if _matches_prefix(r, start_unsafe)]
+                    blocked_del = [r for r in plan.deleted if _matches_prefix(r, start_unsafe)]
+                    if blocked_add or blocked_mod or blocked_del:
+                        blk = set(blocked_add) | set(blocked_mod) | set(blocked_del)
+                        plan.added = [r for r in plan.added if r not in blk]
+                        plan.modified = [r for r in plan.modified if r not in blk]
+                        plan.deleted = [r for r in plan.deleted if r not in blk]
+                        plan.skipped = sorted(set(plan.skipped) | blk)
+                if has_acceptance:
+                    acc_t = max(0.0, min(ACC_TIMEOUT_S, budget_s - (time.monotonic() - t0)))
+                    acc = acceptance(
+                        originals, ws, acc_t, spec=spec, _snapshot=snap, _project=project,
+                        _plan=plan, _orig_modes=orig_modes, _start_snap=start_snap, _run_id=run_id,
+                    )
+                    acc_detached = _reap_phase("acceptance", f"attempt {k} acceptance")
+                    if nm_start is not None:
+                        t_nm = time.monotonic()
+                        nm_cur = _nm_manifest(nm_root)
+                        nm_changed = _nm_diff(nm_start, nm_cur)
+                        nm_manifest_s += time.monotonic() - t_nm
+                        if not nm_changed and nm_sha_start is not None:
+                            t_sh = time.monotonic()
+                            nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)
+                            if nm_sha_cur is not None:
+                                nm_changed = _nm_sha_diff(nm_sha_start, nm_sha_cur)
+                            nm_hash_s += time.monotonic() - t_sh
+                        if nm_changed:
+                            acc = {**acc, "accept": False, "status": "node_modules_modified",
+                                   "first_problem": "node_modules changed during acceptance: " + ", ".join(nm_changed[:20])}
+                else:
+                    tam = _detect_tampered(snap, originals) if originals else []
+                    acc = {
+                        "accept": None,
+                        "passed": None,
+                        "run": None,
+                        "status": "runner_unavailable" if spec.reason else "no_tests",
+                        "tests_tampered": tam,
+                        "first_problem": spec.reason,
+                    }
+            except Exception as e:  # noqa: BLE001 — 單次評估失敗安全判為未通過，不影響其他嘗試
+                acc_detached = _reap_phase("acceptance", f"attempt {k} acceptance")
+                acc = {
+                    "accept": False if has_acceptance else None,
+                    "passed": None,
+                    "run": None,
+                    "status": "acceptance_error",
+                    "tests_tampered": [],
+                    "first_problem": f"{type(e).__name__}: {e}"[-800:],
+                }
 
+            uncheckable = acc["status"] in _UNCHECKABLE_STATUSES
+            if uncheckable and not attempts:
+                acc["accept"] = None
+            elif uncheckable and attempts:
+                # 前一次已有可執行的驗收；後續嘗試若突然收集不到測試或壞掉，仍視為該次未通過而非放棄先前的驗收結果
+                acc["accept"] = False
+
+            if agent_detached is None or acc_detached is None:
+                att_detached: list[dict[str, Any]] | None = None
+            else:
+                att_detached = list(agent_detached) + list(acc_detached)
+
+            attempts.append({
+                "attempt": k,
+                "accept": acc["accept"],
+                "passed": acc["passed"],
+                "run": acc["run"],
+                "status": acc["status"],
+                "acceptance_kind": spec.kind,
+                "tests_tampered": acc["tests_tampered"],
+                "config_ignored": list(plan.config_ignored) if plan is not None else [],
+                **({"config_ignored_reasons": dict(plan.config_ignored_reasons)} if (plan is not None and plan.config_ignored_reasons) else {}),
+                "first_problem": acc.get("first_problem"),
+                "rc": r["rc"],
+                "timed_out": r["timed_out"],
+                "time_limit_s": round(attempt_limit_s, 1),
+                "wall_s": round(r["wall_ms"] / 1000.0, 1),
+                "spawn_error": r["spawn_error"],
+                "workspace": str(ws),
+                "detached_processes": att_detached,
+                **({"agent_stderr_tail": stderr_tail} if stderr_tail else {}),
+            })
+            snaps.append(snap)
+
+            if acc["accept"] is None:
+                say(f"attempt {k}: not checked ({acc['status']})")
+            elif acc["run"] is not None:
+                say(f"attempt {k}: {spec.kind} {'PASS' if acc['accept'] else 'FAIL'} ({acc['passed']}/{acc['run']})")
+            else:
+                say(f"attempt {k}: {spec.kind} {'PASS' if acc['accept'] else 'FAIL'} (status={acc['status']})")
+
+            if nm_changed:
+                attempts[-1]["node_modules_changed"] = nm_changed[:200]
+                say(f"attempt {k}: node_modules changed during the check; not accepted, stopping, nothing written back")
+                break
+            if acc["accept"] is None or acc["accept"] is True:
+                break
+            # agent 一啟動就失敗（找不到執行檔、版本不合當場崩潰、沒設定模型就退出）：重開也只會一樣，
+            # 停下來把 agent 自己的錯誤講出來，而不是靜靜燒完剩下的嘗試。
+            quick_fail = (r["spawn_error"] is not None
+                          or (r["rc"] not in (0, None) and not r["timed_out"]
+                              and r["wall_ms"] < AGENT_QUICK_FAIL_MS))
+            untouched = plan is not None and not (plan.added or plan.modified or plan.deleted)
+            if quick_fail and untouched:
+                agent_error = _agent_error_tail(attempt_dir / "logs", r)
+                attempts[-1]["agent_failed_to_start"] = True
+                say(f"attempt {k}: the agent exited with an error after {r['wall_ms'] / 1000.0:.1f}s without "
+                    f"changing anything; not restarting. agent said: {agent_error.splitlines()[-1] if agent_error else '(nothing)'}")
+                break
+
+        if nm_start is not None and not nm_changed:
+            t_nm = time.monotonic()
+            nm_cur = _nm_manifest(nm_root)
+            nm_changed = _nm_diff(nm_start, nm_cur)
+            nm_manifest_s += time.monotonic() - t_nm
+            if not nm_changed and nm_sha_start is not None:
+                t_sh = time.monotonic()
+                nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)
+                if nm_sha_cur is not None:
+                    nm_changed = _nm_sha_diff(nm_sha_start, nm_sha_cur)
+                nm_hash_s += time.monotonic() - t_sh
+            if nm_changed and attempts:
+                attempts[-1]["accept"] = False
+                attempts[-1]["status"] = "node_modules_modified"
+                attempts[-1]["node_modules_changed"] = nm_changed[:200]
+
+        d = deliver_index([{"accept": bool(a["accept"]), "passed": a["passed"]} for a in attempts])
         if nm_changed:
-            attempts[-1]["node_modules_changed"] = nm_changed[:200]
-            say(f"attempt {k}: node_modules changed during the check; not accepted, stopping, nothing written back")
-            break
-        if acc["accept"] is None or acc["accept"] is True:
-            break
-        # agent 一啟動就失敗（找不到執行檔、版本不合當場崩潰、沒設定模型就退出）：重開也只會一樣，
-        # 停下來把 agent 自己的錯誤講出來，而不是靜靜燒完剩下的嘗試。
-        quick_fail = (r["spawn_error"] is not None
-                      or (r["rc"] not in (0, None) and not r["timed_out"]
-                          and r["wall_ms"] < AGENT_QUICK_FAIL_MS))
-        untouched = plan is not None and not (plan.added or plan.modified or plan.deleted)
-        if quick_fail and untouched:
-            agent_error = _agent_error_tail(attempt_dir / "logs", r)
-            attempts[-1]["agent_failed_to_start"] = True
-            say(f"attempt {k}: the agent exited with an error after {r['wall_ms'] / 1000.0:.1f}s without "
-                f"changing anything; not restarting. agent said: {agent_error.splitlines()[-1] if agent_error else '(nothing)'}")
-            break
+            d = len(attempts) - 1
+        appeared_during_run: list[str] = []
+        conflicts: list[str] = []
+        write_back_conflicts: list[str] = []
+        outside_changes: list[str] = []
+        if snaps[d] is not None and not nm_changed:
+            t_ls = time.monotonic()
+            orig_lstat_before_wb = _project_lstat_listing(project, skip_abs=skip_abs, skip_root_nm=(nm_root is not None))
+            lstat_listing_s += time.monotonic() - t_ls
+            final_plan = _plan_write_back(
+                project, snaps[d], protected, start_hashes=start_hashes,
+                ignore_new=spec.should_ignore_new_file,
+                ignore_new_reason=spec.ignored_new_file_reason,
+            )
+            appeared_during_run = list(final_plan.appeared)
+            attempt_writes = (
+                set(final_plan.added) | set(final_plan.modified) | set(final_plan.deleted) | set(final_plan.conflicts)
+            )
+            lstat_live_diff = {
+                k for k in (set(orig_lstat_start) | set(orig_lstat_before_wb))
+                if orig_lstat_start.get(k) != orig_lstat_before_wb.get(k)
+            }
+            live_changed_paths = lstat_live_diff | set(final_plan.conflicts) | set(final_plan.appeared)
+            overlap = sorted(set(final_plan.conflicts) | (attempt_writes & live_changed_paths))
+            if overlap:
+                # R11(b)：交件寫回路徑與執行期間原專案異動重疊 ⇒ 什麼都不寫回（無部分交件），exit 43
+                write_back_conflicts = list(overlap)
+                conflicts = list(overlap)
+                changed = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": list(overlap)}
+                outside_changes = sorted(live_changed_paths)
+            else:
+                # R11(a)：無重疊 ⇒ 照常寫回（並於 _apply_write_plan 內做 TOCTOU 複檢）
+                changed = _write_back(
+                    project, snaps[d], protected, _plan=final_plan, _backup_root=run_dir, start_hashes=start_hashes
+                )
+                if changed.get("conflict"):
+                    write_back_conflicts = list(changed["conflict"])
+                    conflicts = list(changed["conflict"])
+                t_ls = time.monotonic()
+                orig_lstat_end = _project_lstat_listing(project, skip_abs=skip_abs, skip_root_nm=(nm_root is not None))
+                lstat_listing_s += time.monotonic() - t_ls
+                written_paths = set(changed["added"]) | set(changed["modified"]) | set(changed["deleted"])
+                outside_changes = sorted(
+                    k for k in (set(orig_lstat_start) | set(orig_lstat_end) | set(appeared_during_run))
+                    if (orig_lstat_start.get(k) != orig_lstat_end.get(k) or k in appeared_during_run)
+                    and k not in written_paths
+                )
+        else:
+            changed = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
+            # 仍檢查並發出現的檔案與 B1 異動（如 node_modules 異常中止時）
+            live_now, _ = _scan_files(project, skip_abs=skip_abs)
+            appeared_during_run = sorted(
+                rel for rel in (set(live_now) - set(start_hashes) - protected) if not _has_copy_skip(rel)
+            )
+            t_ls = time.monotonic()
+            orig_lstat_end = _project_lstat_listing(project, skip_abs=skip_abs, skip_root_nm=(nm_root is not None))
+            lstat_listing_s += time.monotonic() - t_ls
+            outside_changes = sorted(
+                k for k in (set(orig_lstat_start) | set(orig_lstat_end) | set(appeared_during_run))
+                if (orig_lstat_start.get(k) != orig_lstat_end.get(k) or k in appeared_during_run)
+            )
 
-    d = deliver_index([{"accept": bool(a["accept"]), "passed": a["passed"]} for a in attempts])
-    if nm_changed:
-        d = len(attempts) - 1
-    if snaps[d] is not None and not nm_changed:
-        changed = _write_back(project, snaps[d], protected, _backup_root=run_dir)
-    else:
-        changed = {"added": [], "modified": [], "deleted": [], "skipped": []}
+        protected_outside_changes = sorted(p for p in outside_changes if p in protected)
 
-    only_uncheckable = len(attempts) == 1 and attempts[0]["accept"] is None
-    res = {
-        "mode": "restart",
-        "project": str(project),
-        "tests": py_tests if spec.kind.startswith("python_") else sorted(originals),
-        "protected": sorted(protected),
-        "acceptance": spec.to_dict(),
-        "interpreter": spec.interpreter,
-        "baseline": baseline_rec,
-        "baseline_error": None,
-        "agent_error": agent_error,
-        "node_modules_changed": nm_changed[:200],
-        "max_attempts": max_attempts,
-        "accepted": None if only_uncheckable else bool(attempts[d]["accept"]),
-        "delivered_attempt": d + 1,
-        "attempts": attempts,
-        "changed": changed,
-        "agent_wall_s": round(spent, 1),
-        "total_wall_s": round(time.monotonic() - t0, 1),
-        "run_dir": str(run_dir),
-    }
-    res["receipt"] = _record_receipt(
-        project=project,
-        prompt=prompt,
-        agent=agent,
-        launch_meta=launch_meta,
-        spec=spec,
-        protected=protected,
-        attempts=attempts,
-        snaps=snaps,
-        delivered_idx=d,
-        changed=changed,
-        res=res,
-        run_dir=run_dir,
-    )
-    (run_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-    return res
+        # R2/R3：結束前最後再清一次任何殘留脫離子孫
+        _reap_phase("end")
+
+        # A1/A2/R6：標記交件嘗試所改動、且驗收依賴的檔案（字串常值、2 層遞移匯入、fixture/mock/data 目錄）
+        planned_paths = set(changed["added"]) | set(changed["modified"]) | set(changed["deleted"])
+        known_files = set(start_hashes) | planned_paths
+        dep_src_root = snaps[d].root if (0 <= d < len(snaps) and snaps[d] is not None) else project
+        acc_deps_changed = _find_acceptance_dependencies(
+            originals, known_files, planned_paths, source_root=dep_src_root,
+            extra_unfixed=spec.unfixed_deps,
+            start_files=set(start_hashes),
+        )
+        not_delivered = list(snaps[d].copy_skip_created) if (0 <= d < len(snaps) and snaps[d] is not None) else []
+
+        only_uncheckable = len(attempts) == 1 and attempts[0]["accept"] is None
+        res = {
+            "mode": "restart",
+            "project": str(project),
+            "tests": py_tests if spec.kind.startswith("python_") else sorted(originals),
+            "protected": sorted(protected),
+            "acceptance": spec.to_dict(),
+            "acceptance_integrity": spec.integrity,
+            "acceptance_integrity_reasons": list(spec.integrity_reasons),
+            "interpreter": spec.interpreter,
+            "baseline": baseline_rec,
+            "baseline_error": None,
+            "agent_error": agent_error,
+            "parent_tests_dir": str(parent_tests_dir) if parent_tests_dir is not None else None,
+            "node_modules_changed": nm_changed[:200],
+            "node_modules_manifest_s": round(nm_manifest_s, 3),
+            "copy_s": round(copy_s, 3),
+            "node_modules_copy_s": round(nm_copy_s, 3),
+            "node_modules_hash_s": round(nm_hash_s, 3),
+            "node_modules_reflink_fallback": nm_reflink_fallback,
+            "appeared_during_run": appeared_during_run,
+            "conflicts": conflicts,
+            "write_back_conflicts": write_back_conflicts,
+            "outside_changes": outside_changes,
+            "protected_outside_changes": protected_outside_changes,
+            "lstat_listing_s": round(lstat_listing_s, 3),
+            "detached_processes": detached_records,
+            "acceptance_dependencies_changed": acc_deps_changed,
+            "not_delivered": not_delivered,
+            "max_attempts": max_attempts,
+            "accepted": None if only_uncheckable else bool(attempts[d]["accept"]),
+            "delivered_attempt": d + 1,
+            "attempts": attempts,
+            "changed": changed,
+            "agent_wall_s": round(spent, 1),
+            "total_wall_s": round(time.monotonic() - t0, 1),
+            "run_dir": str(run_dir),
+        }
+        raw_changed = changed
+        res, res_non_utf8 = _sanitize_json_obj(res)
+        res["non_utf8_paths"] = res_non_utf8
+        if res_non_utf8:
+            res["path_encoding"] = "utf-8-backslashreplace"
+        res["receipt"] = _record_receipt(
+            project=project,
+            prompt=prompt,
+            agent=agent,
+            launch_meta=launch_meta,
+            spec=spec,
+            protected=protected,
+            attempts=attempts,
+            snaps=snaps,
+            delivered_idx=d,
+            changed=raw_changed,
+            res=res,
+            run_dir=run_dir,
+        )
+        if not res["receipt"].get("recorded"):
+            res["receipt_error"] = res["receipt"].get("error") or "unknown receipt error"
+        (run_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        return res
+    finally:
+        if start_snap is not None:
+            _rmtree_force(start_snap.root)
+        if start_copy is not None:
+            _rmtree_force(start_copy)
+        if prev_subreaper is not None:
+            _set_child_subreaper(bool(prev_subreaper))
+
+
+def _time_limit_notice(res: dict) -> str:
+    """rc5：嘗試被單次時限切斷時講出來（只改訊息，不改政策）。
+
+    推論慢的機器上，一次嘗試可能連一輪「改→測→改」都做不完；重開也一樣撞上限，這時重開沒有意義。
+    使用者唯一看得到這件事的地方是交件訊息，所以每一次被切斷都列出來；全部被切斷時明講該調時限。
+    """
+    atts = [a for a in (res.get("attempts") or []) if isinstance(a, dict)]
+    cut = [a for a in atts if a.get("timed_out")]
+    if not cut:
+        return ""
+    lines = []
+    for a in cut:
+        lim = a.get("time_limit_s")
+        lim_txt = f"{lim:.0f}s" if isinstance(lim, (int, float)) else "its"
+        lines.append(f"\n  attempt {a.get('attempt')} was cut off at the {lim_txt} time limit "
+                     f"(ran {a.get('wall_s')}s; its result is whatever the agent had written by then)")
+    if len(cut) == len(atts) and res.get("accepted") is not True:
+        lines.append("\n  every attempt hit the time limit: this looks like too little time rather than wrong work. "
+                     "Restarting cannot help if one attempt cannot finish; raise --attempt-timeout (per attempt) "
+                     "and --timeout (total), e.g. --attempt-timeout 1800 --timeout 1800 for a single long run.")
+    return "".join(lines)
+
+
+def _short_integrity_code(reason: str) -> str:
+    """Convert a full acceptance_integrity_reasons string into a short, readable tag code."""
+    s = reason.strip()
+    if not s:
+        return "untraced"
+    if "imports project modules" in s:
+        return "script-imports-project-modules"
+    m = re.search(r"unknown command:\s*(\S+)", s)
+    if m:
+        return f"unknown-command:{m.group(1)}"
+    if "shell output redirection" in s or "shell input redirection" in s:
+        return "shell-redirection"
+    if "here-doc" in s or "here-string" in s:
+        return "shell-heredoc"
+    if "process substitution" in s:
+        return "process-substitution"
+    if "shell expansion" in s:
+        return "shell-expansion"
+    if "unquoted shell globbing" in s:
+        return "shell-glob"
+    if "subshell or function syntax" in s:
+        return "shell-subshell"
+    m = re.search(r"shell control-flow construct:\s*(\S+)", s)
+    if m:
+        return f"shell-control-flow:{m.group(1)}"
+    m = re.search(r"unsupported (\S+) option:\s*(\S+)", s)
+    if m:
+        return f"unsupported-option:{m.group(1)}:{m.group(2)}"
+    m = re.match(r"make target '([^']+)' is not \.PHONY", s)
+    if m:
+        return f"make-non-phony:{m.group(1)}"
+    if ".DEFAULT_GOAL" in s:
+        return "make-default-goal"
+    m = re.search(r"Makefile uses untraceable directive \(([^)]+)\)", s)
+    if m:
+        return f"make-directive:{m.group(1)}"
+    if "$(shell" in s:
+        return "make-shell-func"
+    if "double-colon rule" in s:
+        return "make-double-colon"
+    if "pattern/variable target" in s:
+        return "make-pattern-target"
+    if "!= shell assignment" in s:
+        return "make-shell-assign"
+    if "untraceable prerequisite" in s:
+        return "make-untraced-prereq"
+    if "make variable override" in s:
+        return "make-var-override"
+    if "uses variable/shell expansion" in s:
+        return "make-recipe-expansion"
+    m = re.search(r"uses process execution:\s*([^,\s]+)", s)
+    if m:
+        return f"py-exec:{m.group(1)}"
+    m = re.search(r"uses dynamic code:\s*([^,\s]+)", s)
+    if m:
+        return f"py-dynamic:{m.group(1)}"
+    if "uses open() with non-constant path" in s:
+        return "py-open-dynamic"
+    if "uses open() of unprotected path" in s:
+        return "py-open-unprotected"
+    if "uses open() of outside path" in s:
+        return "py-open-outside"
+    m = re.search(r"uses pathlib\.(\w+)\(\)", s)
+    if m:
+        return f"py-pathlib:{m.group(1)}"
+    m = re.search(r"requires/imports\s+([^,\s]+)", s)
+    if m:
+        return f"js-require:{m.group(1)}"
+    if "uses non-literal require()" in s or "non-literal require()" in s:
+        return "js-dynamic-require"
+    if "uses dynamic import()" in s or "dynamic import()" in s:
+        return "js-dynamic-import"
+    if "uses process.binding" in s:
+        return "js-process-binding"
+    if "uses eval()" in s:
+        return "js-eval"
+    if "uses new Function" in s:
+        return "js-new-function"
+    if "<rootDir>" in s or "unresolvable config path" in s or "non-literal path" in s or "runner config" in s or "--config" in s:
+        return "runner-config-untraced"
+    if "uses --require" in s:
+        return "runner-require"
+    if "loads local plugin" in s:
+        return "runner-plugin"
+    if s == "no project files kept fixed":
+        return "no-fixed-files"
+    if "node inline code" in s:
+        return "node-inline"
+    if "node preload option" in s:
+        return "node-preload"
+    m = re.search(r"env assignment alters runtime resolution:\s*(\S+)", s)
+    if m:
+        return f"env-override:{m.group(1)}"
+    if "python -m module cannot be resolved" in s:
+        return "py-module-untraced"
+    slug = re.sub(r"[^a-z0-9:._-]+", "-", s.lower()).strip("-")
+    return slug[:36] or "untraced"
 
 
 def summary(res: dict) -> str:
+    res, _ = _sanitize_json_obj(res)
     n = len(res["attempts"])
     ch = res["changed"]
     files = f"{len(ch['added'])} added, {len(ch['modified'])} modified, {len(ch['deleted'])} deleted"
@@ -3032,7 +7685,12 @@ def summary(res: dict) -> str:
     baseline = res.get("baseline") if isinstance(res.get("baseline"), dict) else None
     baseline_err = res.get("baseline_error")
 
-    if baseline_err:
+    if res.get("project_not_writable"):
+        head = (
+            f"[vacant] project directory is not writable ({res.get('project')}); "
+            f"write-back would fail, so nothing was run and the project is unchanged."
+        )
+    elif baseline_err:
         reason_txt = str(baseline_err).strip()
         head = (
             f"[vacant] acceptance cannot run in this environment: {reason_txt}\n"
@@ -3044,6 +7702,18 @@ def summary(res: dict) -> str:
                 f"({len(nmc)} path(s): {', '.join(nmc[:8])}{' …' if len(nmc) > 8 else ''}). That attempt was not "
                 f"accepted, the run stopped, and nothing was written back. node_modules is NOT restored: "
                 f"reinstall it (e.g. `npm ci`) before trusting it again.")
+    elif res.get("write_back_conflicts"):
+        wbc = list(res["write_back_conflicts"])
+        shown_wbc = ", ".join(wbc[:10]) + (f" … (+{len(wbc) - 10} more)" if len(wbc) > 10 else "")
+        d_idx = (res.get("delivered_attempt") or 1) - 1
+        d_att = res["attempts"][d_idx] if (res.get("attempts") and 0 <= d_idx < len(res["attempts"])) else {}
+        ws_dir = d_att.get("workspace") or res.get("run_dir")
+        acc_tag = "accepted" if res.get("accepted") is True else ("not accepted" if res.get("accepted") is False else "unchecked")
+        head = (
+            f"[vacant] write-back stopped due to overlapping changes in your project during the run "
+            f"({len(wbc)} path(s): {shown_wbc}); nothing was written back (no partial delivery).\n"
+            f"  the delivered ({acc_tag}) attempt's files are kept at: {ws_dir} (merge by hand)."
+        )
     elif res.get("agent_error"):
         a = res["attempts"][-1] if res.get("attempts") else {}
         tail = "\n".join("    " + ln for ln in str(res["agent_error"]).splitlines())
@@ -3086,8 +7756,35 @@ def summary(res: dict) -> str:
             head = (f"[vacant] not all tests pass after {n} attempt(s); delivered attempt "
                     f"{res['delivered_attempt']} (status: {a.get('status')}). {files}.")
 
+    head += _time_limit_notice(res)
+    acc_integrity = res.get("acceptance_integrity")
+    if acc_integrity is None:
+        acc_integrity = acc_info.get("integrity")
+    acc_integrity_reasons = list(
+        res.get("acceptance_integrity_reasons")
+        or acc_info.get("integrity_reasons")
+        or ()
+    )
     cmd_part = f" ({acc_cmd})" if acc_cmd else ""
-    head += f"\n  acceptance: {acc_kind}{cmd_part}"
+    if acc_integrity in ("untraced", "unverified"):
+        codes: list[str] = []
+        for r in acc_integrity_reasons:
+            c = _short_integrity_code(str(r))
+            if c not in codes:
+                codes.append(c)
+        if codes:
+            shown_codes = ", ".join(codes[:3]) + (f", +{len(codes) - 3}" if len(codes) > 3 else "")
+            head += f"\n  acceptance: {acc_kind}{cmd_part} — inputs not fully traced [{shown_codes}]"
+        else:
+            head += f"\n  acceptance: {acc_kind}{cmd_part} — inputs not fully traced"
+    else:
+        head += f"\n  acceptance: {acc_kind}{cmd_part}"
+    if acc_info.get("shell_expansion"):
+        head += "\n  warning: the check command uses shell expansion; Vacant could not see which files it runs"
+    if res.get("project"):
+        head += f"\n  scanned: {res['project']} (parent directories were not scanned)"
+    if res.get("parent_tests_dir"):
+        head += f"\n  tests found in {res['parent_tests_dir']}; run from there to check them"
     if acc_interp:
         head += f"\n  interpreter: {acc_interp}"
     if baseline is not None and not baseline_err:
@@ -3105,20 +7802,93 @@ def summary(res: dict) -> str:
                 head += f"\n  baseline (before agent): FAIL (status={baseline.get('status')})"
     if protected:
         shown = ", ".join(protected[:20]) + (f" … (+{len(protected) - 20} more)" if len(protected) > 20 else "")
-        head += f"\n  protected (restored before check): {shown}"
-    elif acc_kind != "none":
-        head += "\n  protected (restored before check): none — the agent could have edited what this check runs"
+        head += f"\n  kept fixed (restored to their start content before each check): {shown}"
     else:
-        head += "\n  protected (restored before check): none"
+        head += "\n  kept fixed (restored to their start content before each check): none"
+    deliv_changed = (
+        [f"+{p}" for p in (ch.get("added") or ())]
+        + [f"~{p}" for p in (ch.get("modified") or ())]
+        + [f"-{p}" for p in (ch.get("deleted") or ())]
+    )
+    if deliv_changed:
+        shown_dc = ", ".join(deliv_changed[:10]) + (
+            f" (+{len(deliv_changed) - 10} more)" if len(deliv_changed) > 10 else ""
+        )
+        head += f"\n  changed files: {shown_dc}"
     if ch.get("skipped"):
         head += (f"\n  not written back ({len(ch['skipped'])}): unsafe path (symlink, conflict, or unreadable) "
                  f"({', '.join(ch['skipped'][:5])}{' …' if len(ch['skipped']) > 5 else ''}); see the attempt workspace.")
+    conflicts_list = list(res.get("write_back_conflicts") or res.get("conflicts") or ch.get("conflict") or ())
+    if conflicts_list and not res.get("write_back_conflicts"):
+        shown_c = ", ".join(conflicts_list[:10]) + (f" … (+{len(conflicts_list) - 10} more)" if len(conflicts_list) > 10 else "")
+        head += f"\n  conflicting paths (skipped during write-back): {shown_c}"
+    outside_list = list(res.get("outside_changes") or ())
+    if outside_list:
+        shown_o = ", ".join(outside_list[:10]) + (f" … (+{len(outside_list) - 10} more)" if len(outside_list) > 10 else "")
+        head += f"\n  your project changed during the run, not by this delivery: {shown_o} — not checked and not touched"
+        prot_set = set(protected)
+        prot_outside = list(res.get("protected_outside_changes") or [p for p in outside_list if p in prot_set])
+        if prot_outside:
+            shown_po = ", ".join(prot_outside[:10]) + (f" … (+{len(prot_outside) - 10} more)" if len(prot_outside) > 10 else "")
+            head += f"\n  a kept-fixed test/config file changed in your project during the run: {shown_po}"
+        git_hooks = [
+            p for p in outside_list
+            if p == ".git/hooks" or p.startswith(".git/hooks/") or "/.git/hooks/" in p
+        ]
+        if git_hooks:
+            shown_h = ", ".join(git_hooks[:10]) + (f" … (+{len(git_hooks) - 10} more)" if len(git_hooks) > 10 else "")
+            head += (f"\n  WARNING: .git/hooks was added or changed outside the delivered attempt "
+                     f"({shown_h}) — inspect before running git commands!")
+        git_refs = [
+            p for p in outside_list
+            if (p == ".git/refs" or p.startswith(".git/refs/") or "/.git/refs/" in p
+                or p == ".git/HEAD" or p.startswith(".git/HEAD") or "/.git/HEAD" in p
+                or p == ".git/packed-refs" or p.endswith("/.git/packed-refs"))
+        ]
+        if git_refs:
+            shown_r = ", ".join(git_refs[:10]) + (f" … (+{len(git_refs) - 10} more)" if len(git_refs) > 10 else "")
+            head += (f"\n  WARNING: git refs/HEAD changed outside the delivered attempt "
+                     f"({shown_r}) — inspect before running git commands!")
+        git_objects = [
+            p for p in outside_list
+            if p == ".git/objects" or p.startswith(".git/objects/") or "/.git/objects/" in p
+        ]
+        if git_objects:
+            shown_go = ", ".join(git_objects[:10]) + (f" … (+{len(git_objects) - 10} more)" if len(git_objects) > 10 else "")
+            head += (f"\n  WARNING: .git/objects was added, changed, or deleted outside the delivered attempt "
+                     f"({shown_go}) — inspect repository integrity (e.g. `git fsck`) before trusting git!")
+        venv_pths = [
+            p for p in outside_list
+            if p.endswith(".pth") and ".venv" in pathlib.PurePosixPath(p).parts[:-1]
+        ]
+        if venv_pths:
+            shown_v = ", ".join(venv_pths[:10]) + (f" … (+{len(venv_pths) - 10} more)" if len(venv_pths) > 10 else "")
+            head += (f"\n  WARNING: .pth file under .venv was added or changed outside the delivered attempt "
+                     f"({shown_v}) — executes code at Python startup!")
+    not_deliv = list(res.get("not_delivered") or ())
+    if not_deliv:
+        def _fmt_nd(item: Any) -> str:
+            if isinstance(item, dict):
+                return f"{item.get('path')} ({item.get('reason')})"
+            return str(item)
+        shown_nd = ", ".join(_fmt_nd(x) for x in not_deliv[:10]) + (
+            f" … (+{len(not_deliv) - 10} more)" if len(not_deliv) > 10 else ""
+        )
+        head += f"\n  not delivered ({len(not_deliv)}): {shown_nd}"
     cfg_new = sorted({t for a in res["attempts"] for t in (a.get("config_ignored") or [])})
     if cfg_new:
+        cfg_reasons: dict[str, str] = {}
+        for a in res["attempts"]:
+            for k_p, v_r in (a.get("config_ignored_reasons") or {}).items():
+                if k_p not in cfg_reasons and v_r:
+                    cfg_reasons[k_p] = str(v_r)
+        def _fmt_cfg(p: str) -> str:
+            why = cfg_reasons.get(p)
+            return f"{p} ({why})" if why else p
         d_att = res["attempts"][res["delivered_attempt"] - 1] if res.get("attempts") else {}
         where = next((a.get("workspace") for a in ([d_att] + list(res["attempts"]))
                       if a.get("config_ignored") and a.get("workspace")), None)
-        head += (f"\n  the agent added test configuration ({', '.join(cfg_new[:10])}"
+        head += (f"\n  the agent added test configuration ({', '.join(_fmt_cfg(p) for p in cfg_new[:10])}"
                  f"{' …' if len(cfg_new) > 10 else ''}); not used for the check and not written back"
                  + (f" — still in the attempt workspace: {where}" if where else "") + ".")
     tam = sorted({t for a in res["attempts"] for t in a["tests_tampered"]})
@@ -3126,5 +7896,59 @@ def summary(res: dict) -> str:
         if all(_is_universal_test(t) or _is_test_config(t) for t in tam):
             head += f"\n  the agent edited test files ({', '.join(tam)}); checked against the originals, not written back."
         else:
-            head += f"\n  the agent edited protected files ({', '.join(tam)}); checked against the originals, not written back."
-    return head + f"\n  attempts and logs: {res['run_dir']}"
+            head += f"\n  the agent edited kept-fixed files ({', '.join(tam)}); checked against the originals, not written back."
+    if (not res.get("project_not_writable") and not baseline_err and not res.get("node_modules_changed")
+            and not res.get("agent_error") and res.get("attempts") and res.get("delivered_attempt")):
+        d_att = res["attempts"][res["delivered_attempt"] - 1]
+        if d_att.get("rc") not in (0, None):
+            head += (f"\n  warning: the agent exited with code {d_att.get('rc')} on delivered attempt "
+                     f"{res['delivered_attempt']}")
+            stail = d_att.get("agent_stderr_tail")
+            if stail:
+                tail_fmt = "\n".join("    " + ln for ln in str(stail).splitlines()[-5:])
+                head += f"\n  the agent's last output:\n{tail_fmt}"
+    dep_changed = list(res.get("acceptance_dependencies_changed") or ())
+    if dep_changed:
+        def _fmt_dep(item: Any) -> str:
+            if isinstance(item, dict):
+                rs = ", ".join(str(r) for r in (item.get("reasons") or ()))
+                return f"{item.get('path')} ({rs})" if rs else str(item.get("path"))
+            return str(item)
+        shown_dep = ", ".join(_fmt_dep(x) for x in dep_changed[:20]) + (
+            f" … (+{len(dep_changed) - 20} more)" if len(dep_changed) > 20 else ""
+        )
+        head += (
+            f"\n  NOTE: the delivered attempt changed files the check reads or runs "
+            f"that were not kept fixed: {shown_dep}"
+        )
+    det_items = res.get("detached_processes")
+    if "detached_processes" in res and det_items is None:
+        head += (
+            "\n  note: detached-process detection and cleanup does not exist on this platform "
+            "(Linux child subreaper and /proc required)."
+        )
+    elif isinstance(det_items, list) and det_items:
+        n_det = len(det_items)
+        n_killed = sum(1 for x in det_items if isinstance(x, dict) and x.get("killed"))
+        parts = [
+            f"pid={x['pid']}({x.get('phase')},{'killed' if x.get('killed') else 'alive'})"
+            if isinstance(x, dict) else str(x)
+            for x in det_items[:10]
+        ]
+        shown_p = ", ".join(parts) + (f" … (+{n_det - 10} more)" if n_det > 10 else "")
+        head += (
+            f"\n  WARNING: {n_det} detached descendant process(es) detected "
+            f"({n_killed}/{n_det} killed: {shown_p}); writes after delivery are not recorded."
+        )
+    rcpt_err = res.get("receipt_error")
+    if not rcpt_err:
+        rcpt_obj = res.get("receipt")
+        if isinstance(rcpt_obj, dict) and rcpt_obj.get("recorded") is False:
+            rcpt_err = rcpt_obj.get("error") or "unknown error"
+    out = head + f"\n  attempts and logs: {res['run_dir']}"
+    if rcpt_err:
+        out = (
+            f"WARNING: the signed receipt for this run could NOT be written ({rcpt_err}); "
+            f"this run has no verifiable record\n{out}"
+        )
+    return out

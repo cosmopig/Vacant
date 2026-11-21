@@ -16,8 +16,8 @@ cd your-project && vacant do pi --prompt "修好 calc.add"     # 也支援 claud
 ```
 
 - 驗收是專案自己的：unittest／pytest（用專案的直譯器與 `.venv`）、`npm test`、cargo、go，或 `--check "<指令>"`。
-- 測試檔與測試設定（`conftest.py`、`pytest.ini`、`package.json` 等）在驗收前還原成開始時的樣子，agent 改了也不寫回、會列出來。
-- 每一次嘗試（含沒過的）都簽進可離線重驗的紀錄：`vacant audit list`。
+- 測試檔、測試設定（`conftest.py`、`pytest.ini`、`package.json`、`.npmrc` 等）和驗收指令會執行到的腳本，在每次驗收前還原成開始時的樣子（訊息裡寫成 kept fixed）；agent 改了也不寫回、會列出來。驗收會執行的專案內檔案沒有全部追到時，訊息會標「inputs not fully traced」。
+- 每一次嘗試（含沒過的）都簽進可離線重驗的紀錄：`vacant audit list`。⚠ 這份紀錄防的是事後竄改，不防同一台機器上以你的身分執行的程式（包括 agent）偽造：簽章金鑰是你讀得到的檔，它也讀得到。
 - 沒有測試的專案：只跑一次，並明講「什麼都沒檢查」。
 
 ## 量到了什麼（條件要一起講）
@@ -62,7 +62,8 @@ cd your-project && vacant do pi --prompt "修好 calc.add"     # 也支援 claud
 ## 它不做什麼
 
 - 不判斷答案對不對：測試沒涵蓋的錯，它看不到。測試讀的資料檔、被測試 import 的輔助模組，agent 改得動。
-- 不是沙箱：agent 以你的權限執行。副本隔離防的是誤寫回，不是惡意 agent（`node_modules` 會在嘗試期間設成唯讀並比對，被改就停下、不寫回）。
+- 不是沙箱：agent 以你的權限執行。副本隔離防的是誤寫回，不是惡意 agent。agent 拿到的是自己的 `node_modules` 副本，原專案的那份每次驗收前都比對，被改就停下、不寫回。偵測到 agent 在副本之外改了你的專案時，會列出來、不會幫你還原。
+- 收據不防同機偽造：見上面那一條。已知限制的完整清單與重現腳本：[`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md)。
 - 不省錢、不加速：沒過就重來，模型呼叫會變多。
 - 不延長單次執行：每次嘗試預設最多 600 秒（總共 1800 秒）。需要單次跑更久才做得完的任務會被切斷，重來也一樣撞上限（在 9 題有難度的 Python 題上，內層嘗試有 63% 撞到）。這類工作用 `--attempt-timeout`（單次）與 `--timeout`（總共）調高。
 
