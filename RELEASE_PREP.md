@@ -1,6 +1,6 @@
 # Vacant 0.9.2 Release Prep (`release/0.9.2-prep`)
 
-Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2). Not pushed, not published, `README*.md` untouched.
+Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`). Not pushed, not published, `README*.md` untouched.
 
 ## 1. Test Verification
 
@@ -60,10 +60,10 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 ## 4. Parity with `redo/rc2` (`vacant_network` excl. `reqloop`)
 
 ```bash
-git diff a92adc2a8 HEAD -- vacant_network ':!vacant_network/reqloop'
+git diff 5d8892020 HEAD -- vacant_network ':!vacant_network/reqloop'
 ```
 
-**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc2` (`a92adc2a8`).
+**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc2` (`5d8892020`, rc3.1).
 
 ## 5. Proposed (Not Applied) README / Doc Edits
 
@@ -79,3 +79,9 @@ git diff a92adc2a8 HEAD -- vacant_network ':!vacant_network/reqloop'
    - In 0.9.2, running `vacant do <agent>` *without* a contract no longer fails with "no task contract found"; it runs zero-config restart mode (isolated copy, project tests or `--check`, up to 3 attempts, protected test/manifest files, signed receipt) and writes back the delivered attempt.
 3. **`README.md` CLI overview (new 0.9.2 user-facing commands):**
    - Optionally document `vacant audit list|show|export` (spec: `docs/AUDIT_RECORD_V1.md`), `vacant gc` / `vacant usage` (spec: `docs/RETENTION.md`), and `vacant --version`.
+
+## 6. Open items for the human (not applied)
+
+- `tests/test_vrun_reexport.py` fails on this branch only because README/AGENTS line-number citations (481 → 1110) were left untouched per "README 先不動"; §5.1 is a mechanical line-number sync with no claim change.
+- No efficacy sentence is added anywhere. Measured numbers (confirm1 / confirm1c EFFECTIVE, conditions) live in the dev branch under `decisions/conclusions/`; wording for README needs explicit approval.
+- Not pushed, not published to PyPI.
