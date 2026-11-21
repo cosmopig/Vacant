@@ -8,22 +8,65 @@
 
 # Vacant
 
-**Vacant is not a mandatory layer wrapped around an agent, and it is not another agent
-framework. It is a receiving desk: a delivery without a verifiable receipt is not
-accepted. Because it looks only at the deliverable and does not care how the agent ran,
-output from any framework can be fed into it.**
+**Run a coding agent inside a copy of your project and accept the result with your project's own tests; if it fails, throw away the copy and start over (up to 3 times). If an attempt passes, ship that one; if none pass, return the one that passed the most tests and state plainly that not all tests passed.**
 
-It runs the customer's own executable acceptance tests, decides ship-or-refuse on the
-result, and signs every attempt — failures included — into a hash chain anyone can
-re-verify offline. Making it the **single exit on a machine** takes containers, ACLs or
-egress policy — that is the deployment layer's job, not Vacant's
-(`vacant_network/controller.py:7-8` has said so verbatim all along; it had simply never appeared
-in anything outward-facing).
+```bash
+pipx install vacant-network
+cd your-project && vacant do pi --prompt "fix calc.add"     # also supports claude / codex / opencode, or --cmd 'any CLI {prompt}'
+```
 
-An existing pattern, not one we invented: supply-chain security does the same thing with
-**in-toto / SLSA / Sigstore** — an artifact without a valid attestation is rejected at intake.
+- Acceptance is your project's own: unittest / pytest (using the project's interpreter and `.venv`), `npm test`, cargo, go, or `--check "<command>"`.
+- Test files and test config (`conftest.py`, `pytest.ini`, `package.json`, etc.) are restored to their starting state before acceptance; if the agent edited them, those edits are not written back and are listed.
+- Every attempt (failures included) is signed into an offline-verifiable record: `vacant audit list`.
+- Projects with no tests: runs once and states plainly that "nothing was checked".
 
-## Install it and keep working: zero-config (0.9.0, v3.7)
+## What was measured (state the conditions together)
+
+Two pre-registered, mutually independent paired experiments (polyglot Python 34 tasks × 5 runs, vanilla pi running straight through vs. `vacant do pi`, same 1800 s cap):
+
+| Batch | Machine | vanilla pi | `vacant do pi` | vanilla-only / Vacant-only | p |
+|---|---|---|---|---|---|
+| confirm1 | 1003, llama.cpp 2.73.0 | 89/170 | 105/170 | 13 / 29 | 0.0195 |
+| confirm1c | 1004, llama.cpp 2.46.0 | 80/170 | 103/170 | 6 / 29 | 0.000117 |
+
+1003 and 1004 are two machines, each with one RTX 3090, running a local model (gemma-4-12b-it QAT) via LM Studio; inference engine versions are as shown in the table.
+
+Pre-registered permitted wording (the two batches merged into one sentence, the rest unchanged; each batch's verbatim sentence is in its conclusion file [`CONCLUSION_20261120_CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md), [`CONCLUSION_20261121_CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md)):
+
+> On these 34 tasks, pi, gemma-4-12b (1003, llama.cpp 2.73.0; 1004, llama.cpp 2.46.0, one batch each), under the same 1800 s cap, using the product command `vacant do pi` (zero-config restart mode, with Vacant's pi extension installed locally) delivered more passing results than vanilla pi running straight through (quote the numbers and P's mean inner attempts together)
+
+- P's mean inner attempts: 2.006 (confirm1), 1.941 (confirm1c). Model calls are higher than vanilla (mean 65.9 / 62.0 vs. 48.2 / 38.3): what this buys is delivery rate, not lower compute.
+- This was measured on **pre-0.9.2 restart-mode code, on the unittest path**; the P arm also had Vacant's pi extension installed, so the gain cannot be attributed to restart alone.
+- Real-model numbers for the product command exist **only for pi**. What is being measured for OpenCode is the restart mechanism in the experiment harness, not `vacant do opencode`; claude and codex have no real-model numbers.
+- **The pytest, npm, and `--check` paths currently have no real-model numbers at all.** JavaScript (npm) is being measured; nothing is written until results are in.
+- Real-model numbers for the 0.9.2 wheel to be released are being measured (the same 34 tasks, one batch each on 1004 and Colab); nothing is written until results are in.
+
+### Three subsequent batches (closed 2026-11-21; judged separately, not pooled, do not cherry-pick one batch)
+
+In all three batches the P arm **does not load** Vacant's pi extension, measuring restart mode only; tasks, backends, and product versions differ across batches.
+
+| Batch | Tasks | Backend | vanilla pi | `vacant do pi` | vanilla-only / Vacant-only | p | Verdict |
+|---|---|---|---|---|---|---|---|
+| unused40 | unseen exercism Python 40 tasks × 5 (on the easy side) | 1004, llama.cpp 2.46.0 | 184/200 (92%) | 192/200 (rc1) | 1 / 9 | 0.0215 | difference (significant) |
+| hardpy26 | unseen, difficulty ≥4, 26 tasks × 5 | Colab L4, vLLM 0.30.0 | 114/130 | 116/130 (rc3.1) | 3 / 5 | 0.73 | no difference measured (vanilla 88%, near ceiling) |
+| W3-5 Python | filtered from 106 tasks: 9 vanilla-unstable tasks × 5 | Colab L4, vLLM 0.30.0 | 27/45 | 25/45 (rc4) | 6 / 4 | 0.75 | no difference measured (direction slightly favors vanilla; only 9 tasks, underpowered) |
+
+- Read the unused40 difference with its conditions: vanilla was already at 92%, a 4-percentage-point difference, with the net gain coming from 5 tasks; P is rc1, not the wheel to be released. P's mean inner attempts were 1.125, and model calls were comparable to vanilla (13.3 vs. 12.7).
+- On the two harder batches, `vacant do pi` did not measure better than vanilla. Inspecting the logs showed that on tasks needing more than 600 s in a single run, each attempt in restart mode was cut off by the default 600 s limit (an observation from logs, with no controlled experiment; see "What it does not do" below).
+- Conclusions: [`CONCLUSION_20261121_UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md), [`CONCLUSION_20261121_HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md), [`CONCLUSION_20261121_W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md).
+- None of the batches above may be read as "Vacant makes agents better", nor extrapolated to other models, task banks, or work without executable tests.
+
+## What it does not do
+
+- Does not judge whether an answer is right: bugs not covered by the tests are invisible to it. Data files read by tests and helper modules imported by tests can still be modified by the agent.
+- Not a sandbox: the agent runs with your permissions. Copy isolation guards against accidental write-back, not a malicious agent (`node_modules` is set read-only during an attempt and checked afterwards; if modified, it stops and does not write back).
+- Does not save money or speed things up: failed attempts restart, so model calls go up.
+- Does not extend a single run: each attempt defaults to at most 600 s (1800 s total). Tasks that need longer in a single run to finish will be cut off, and restarting hits the same limit (on the 9 hard Python tasks, 63% of inner attempts hit it). For such work, raise `--attempt-timeout` (per attempt) and `--timeout` (total).
+
+
+## Another way to use it: install hooks and keep using your agent as usual (zero-config, 0.9.0, v3.7)
+
+This section is **hook mode**: it does not restart and does not run your tests; it only records, and checks once when the agent says it is done. `vacant do` above is **restart mode**; both can be installed together, and their measured numbers are kept separate (the table below is for hook mode).
 
 ```bash
 pipx install vacant-network   # 0.9.0 is the zero-config release. No pipx? `sudo apt install pipx` (Ubuntu/Debian) or `brew install pipx` (macOS)
@@ -51,7 +94,7 @@ Everything else goes into a delivery note for you (`~/.vacant/trace/projects/<pr
 project. **It does not judge whether an answer is right.** The turn-budget reminder (v3) is **off by default** since v3.6;
 `vacant install --budget-reminder` turns it on.
 
-### What was measured (real models, installed with the two commands above — always quote the conditions)
+### What hook mode measured (real models, installed with the two commands above — always quote the conditions)
 
 | Batch | Setup | not installed → installed | How to read it |
 |---|---|---|---|
@@ -95,8 +138,10 @@ vacant release                # the recipient re-checks everything, publishes, r
 vacant task report            # terminal state of every task ever opened (void and held included)
 ```
 
-No hooks needed at all: `vacant do <agent> --prompt "..."` runs the agent's headless mode in an
-isolated workspace and submits the result; any CLI works with `vacant do --cmd '... {prompt} ...'`;
+No hooks needed at all: in a project with a contract, `vacant do <agent> --prompt "..."` runs the
+agent's headless mode in an isolated workspace and submits the result to the intake (without a
+contract, from 0.9.2 on it runs the zero-config restart mode from the top section instead of
+reporting "no task contract found"); any CLI works with `vacant do --cmd '... {prompt} ...'`;
 closed-source services and human uploads go through `vacant intake serve` (HTTP; a submitter
 cannot supply the verdict).
 
