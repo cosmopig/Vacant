@@ -1,6 +1,28 @@
 # Vacant 0.9.2 Release Prep (`release/0.9.2-prep`)
 
-Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run). Not pushed, not published, `README*.md` untouched.
+Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run). Not pushed, not published.
+
+## 0. Read first: what the human is asked to approve
+
+1. **The README first screen is applied, and it contains efficacy sentences.** `README.md`, `README.en.md` and
+   `README.ja.md` were changed in `f1f5ac440`, `991feb71a` and `9d8a4a3c5`; the proposal file was removed. The new
+   first screen describes `vacant do <agent>` (the restart mode) and states measured results with their conditions:
+   - a single sentence merging the confirm1 (1003) and confirm1c (1004) pre-registered EFFECTIVE sentences, word for
+     word except that the machine bracket covers both batches; each batch's verbatim sentence is linked;
+   - a table of the three batches closed on 2026-11-21. unused40 shows a difference, with its conditions stated
+     next to it. hardpy26 and W3-5 Python show no difference measured. Costs, the full W3-5 denominator and the
+     overlap between the task pools are stated too;
+   - a known limit: each attempt is capped at 600 s by default.
+   The linked conclusion files and REPORTs were brought into this branch (`decisions/conclusions/` ×5 and
+   `ops/redo/results/` ×12), so no link is broken. **This wording is what needs the human's approval before it
+   reaches `main`.**
+2. **The one artifact to review:** `~/dev/ops/release_0.9.2/9d8a4a3c5/vacant_network-0.9.2-py3-none-any.whl`,
+   SHA256 `a9a54d0c3ef64a95477a6c5e11e8c8721740cac18050ff9f8a4a63adf292501d` (see §2).
+3. **Not done and not approved:** pushing this branch, merging to `main`, publishing to PyPI.
+   - The branch's upstream (which pointed at `origin/main`) has been unset, so a bare `git push` fails.
+   - The active pre-push hook (`.beads/hooks/pre-push`, through `core.hooksPath`) rejects every ref except
+     `auto/*`. Simulated: `main` exit 1, and `release/0.9.2-prep` exit 1 too. Pushing this branch for review
+     will need that hook to allow it, which is the human's call.
 
 ## 1. Test Verification
 
@@ -12,35 +34,40 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 
 *(Note: `pyproject.toml` sets `addopts = "-q --ignore=tests/fixtures"`, so passing `-q` invokes `-qq` and suppresses pytest's final footer line. Outcomes below are tallied directly from the full run output.)*
 
-- **All 59 added/modified 0.9.2 product test files** (`tests/` diff minus `tests/fixtures/`): **1171 passed, 1 skipped, 0 failed** (exit 0).
-- **Full `tests/` suite** (4563 tests): **4494 passed, 67 skipped, 2 failed** (exit 1). Both failures are in pre-existing `origin/main` tests, not weakened:
-  1. `tests/test_vrun_reexport.py::test_the_doc_line_numbers_still_point_at_the_all_pass_line` — `README.md` (L840, L974), `README.en.md` (L979, L1127), `README.ja.md` (L870, L1007), and `AGENTS.md` (L417) still cite `vacant_network/vrun/acceptance.py:481`, whereas `"all_pass": bool(total > 0 and passed == total and complete)` moved to line `1110` in 0.9.2. Left failing because `README*.md` was intentionally kept as on `origin/main` (see §5).
-  2. `tests/test_twin_vm_retention.py::test_loop_refuses_enclosure_with_store_inside_repo` — pre-existing `ops/exhibit/twin/twin_loop.sh` test; in a fresh git worktree, `ops/exhibit/twin/store/` does not exist before line 144 (`cd "$(dirname "$DB")" 2>/dev/null && pwd`), so the repo-enclosure guard evaluates empty string and skips exit 2. (Test-created `ops/exhibit/twin/store/` was cleaned up afterwards.)
+- **All 59 added/modified 0.9.2 product test files** (`tests/` diff minus `tests/fixtures/`): **1171 passed, 1 skipped, 0 failed** (exit 0; run at `6c41cd6fc`, product code unchanged since).
+- **Full `tests/` suite, rerun at `9d8a4a3c5` (after the README edits)** (4569 tests): **4500 passed, 68 skipped, 1 failed** (exit 1, 900 s). The README-reading tests all pass, including `tests/test_vrun_reexport.py`, which failed before §5.1. The one failure is a pre-existing `origin/main` test, not weakened:
+  1. `tests/test_twin_vm_retention.py::test_loop_refuses_enclosure_with_store_inside_repo` — a pre-existing `ops/exhibit/twin/twin_loop.sh` test. In a fresh git worktree, `ops/exhibit/twin/store/` does not exist before line 144 (`cd "$(dirname "$DB")" 2>/dev/null && pwd`), so the repo-enclosure guard sees an empty string and skips exit 2. The `ops/exhibit/twin/store/` that the test created (gitignored) was removed afterwards.
 
 **Excluded test function in included test file:**
 - `tests/test_adapters_restart.py::test_policy_matches_the_harness_policy` was removed because it dynamically loads `ops/redo/redo.py` (excluded from this release branch). The other 14 unit/security/CLI tests in `tests/test_adapters_restart.py` remain and pass.
 
 ## 2. Wheel Build & Fresh-Venv Smoke Check
 
-- **The artifact to be reviewed and (after approval) published:** `~/dev/ops/release_0.9.2/2c9791759/vacant_network-0.9.2-py3-none-any.whl`
-  - SHA256: `37005ec2aa91af874f6697d7ea55434ba6889c5e116ad9de05eb06aca7d4ac2c` (also in `SHA256SUMS` next to it)
-  - Built from `release/0.9.2-prep` at `2c9791759`; later commits on the branch change only this file.
-  - 125 entries; 0 `reqloop`, 0 `ops/`.
-  - Each candidate has its own directory and is never overwritten (rc3: `~/dev/ops/rc3_dist`, rc4: `~/dev/ops/rc4_dist`, read-only).
-- Fresh venv install of that file: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
-- **README applied (2026-11-21): new candidate `~/dev/ops/release_0.9.2/f1f5ac440/vacant_network-0.9.2-py3-none-any.whl`**
-  - SHA256: `a4ce06616b8fc3cbc869da1f5eb06e81658c336cbf3c75b039eb21d960418f75` (in `SHA256SUMS` next to it; directory read-only).
-  - Built from a clean `git archive` of `release/0.9.2-prep` at `f1f5ac440`. The product code is identical to `2c9791759`
-    (`git diff 2c9791759 f1f5ac440 -- vacant_network pyproject.toml` is empty).
-  - Compared file by file with `37005ec2…`: 125 = 125 entries, and only two differ. One is `dist-info/METADATA`,
-    whose long description is `README.md`; its headers are identical. The other is the METADATA line in
-    `dist-info/RECORD`. The other 123 files are byte-identical.
-  - Fresh venv: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
-  - The running experiments (confirm2 on 1004, confirm2c and atimeout on Colab) stay bound to `37005ec2…`. Their
-    results apply to this file too, because it runs the same code.
-- Smoke with that file — the rc3.1 review reproduction (agent rewrites `node_modules/helper` through the copy's symlink,
-  first plainly, then after chmod-ing it writable): exit 43, message lists `helper/index.js`, `m.js` unchanged, nothing written back.
-- (The earlier `e9daa4ee…` wheel in /tmp predates rc3.1/rc4 and is superseded.)
+**The artifact to review, and to publish after approval:** `~/dev/ops/release_0.9.2/9d8a4a3c5/vacant_network-0.9.2-py3-none-any.whl`
+- SHA256: `a9a54d0c3ef64a95477a6c5e11e8c8721740cac18050ff9f8a4a63adf292501d` (in `SHA256SUMS` next to it; directory read-only; `SOURCE` records the commit).
+- Built from a clean `git archive` of `release/0.9.2-prep` at `9d8a4a3c5`. Later commits on the branch change only
+  this file.
+- The product code is identical to `2c9791759`: `git diff 2c9791759 9d8a4a3c5 -- vacant_network pyproject.toml` is
+  empty.
+- 125 entries; 0 `reqloop`, 0 `ops/`.
+- Fresh venv install of this file: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
+
+**Earlier candidates.** Each has its own read-only directory and none is overwritten. Only the file above is up for
+review.
+- `~/dev/ops/release_0.9.2/2c9791759/` — SHA256 `37005ec2aa91af874f6697d7ea55434ba6889c5e116ad9de05eb06aca7d4ac2c`.
+  Built before the README was applied.
+  - Compared file by file with the artifact under review: 125 = 125 entries, and only two differ. One is
+    `dist-info/METADATA`, whose headers are identical; its long description is `README.md`. The other is that
+    file's line in `dist-info/RECORD`. The other 123 files are byte-identical.
+  - The running experiments are bound to this file: confirm2 on 1004, and confirm2c and atimeout on Colab. Because
+    the code is identical, their results apply to the artifact under review.
+  - The smoke below was run with this file: the rc3.1 review reproduction, in which the agent rewrites
+    `node_modules/helper` through the copy's symlink, first plainly, then after chmod-ing it writable. Result:
+    exit 43, the message lists `helper/index.js`, `m.js` is unchanged, nothing is written back.
+- `~/dev/ops/release_0.9.2/f1f5ac440/` — SHA256 `a4ce06616b8fc3cbc869da1f5eb06e81658c336cbf3c75b039eb21d960418f75`.
+  Built after the first README pass; superseded by the README fixes in `9d8a4a3c5`. It also differs only in
+  METADATA and RECORD.
+- rc3: `~/dev/ops/rc3_dist`; rc4: `~/dev/ops/rc4_dist`. The earlier `e9daa4ee…` wheel in /tmp predates rc3.1/rc4.
 
 ## 3. Diff Summary vs `origin/main` (`c097899e7`)
 
@@ -53,16 +80,20 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
   - Added: `docs/AUDIT_RECORD_V1.md`, `docs/RETENTION.md`, `docs/UNIVERSAL_TASKS.md` (referenced by `trace/evidence.py` and `trace/zerostop.py`).
   - Modified: `docs/VACANT_RUN.md` (documents `--retry fresh_hint`, referenced by `vrun/` and `cli.py`).
 - **Root** (~2 modified):
-  - `CHANGELOG.md`: 0.9.2 entry from `redo/rc2`.
+  - `CHANGELOG.md`: 0.9.2 entry from `redo/rc2`, plus a known-limit bullet for the 600 s per-attempt default (`33d29a409`).
   - `pyproject.toml`: only `addopts = "-q --ignore=tests/fixtures"` (prevents pytest from collecting `tests/fixtures/p02_real_bank/bowling_test.py` as a test); `"vacant_network.reqloop"` was **not** added to `packages`.
 - **`tests/`** (+49 added, ~14 modified; 63 files):
   - 45 new product test files + 4 fixture files under `tests/fixtures/p02_real_bank/` + 14 modified product test files covering adapters/restart, audit export, retention/gc, CLI, intake, stepchain/trace/evidence/universal checks, and vrun dialect/unittest/fresh_hint.
 
+- **README and docs that reference measurements** (added after the first version of this file):
+  - `README.md`, `README.en.md`, `README.ja.md`: first screen applied, plus the consistency edits in §5; `AGENTS.md`: only the line-number sync in §5.1.
+  - `decisions/conclusions/` ×5 (CONFIRM1, CONFIRM1C, UNUSED40, HARDPY26_COLAB, W35_PY) and `ops/redo/results/` ×12 (their REPORT.json/.md). These are the README's link targets; nothing else from `decisions/` or `ops/` is included.
+
 ### Deliberately Left Out from `redo/rc2`
 - `vacant_network/reqloop/**` (10 files — experimental research loop) and its `pyproject.toml` package entry.
 - `docs/reqloop/**` (1 file) and `docs/REAL_SIGNAL_COLUMNS.md` (experiment analysis doc tied to `ops/realrun` & `runs/`).
-- `ops/**` (889 files), `runs/**` (498 files), `decisions/**` (10 files), `.beads/**` (10 files), `loop/**` (8 files), `audits/**`, `state/**`, `.agents/**`, `.codex/**`, `.cursor/**`, `.github/**`, `.gitignore`.
-- Root notes/scratch/agent-config diffs: `W1_NOTES.md`, `W4_NOTES.md`, `W5AC_NOTES.md`, `W5B_NOTES.md`, `REVIEW_restart_attacks.md`, `NOW.md`, `NOW.md.bak.1794109961`, `STATE.md`, `NEXT_AGENT_TASKS.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `README.en.md`, `README.ja.md`.
+- `ops/**` (889 files, except the 12 `ops/redo/results/` files above), `runs/**` (498 files), `decisions/**` (10 files; the 5 conclusion files above come from the dev branches, not from `redo/rc2`), `.beads/**` (10 files), `loop/**` (8 files), `audits/**`, `state/**`, `.agents/**`, `.codex/**`, `.cursor/**`, `.github/**`, `.gitignore`.
+- Root notes/scratch/agent-config diffs: `W1_NOTES.md`, `W4_NOTES.md`, `W5AC_NOTES.md`, `W5B_NOTES.md`, `REVIEW_restart_attacks.md`, `NOW.md`, `NOW.md.bak.1794109961`, `STATE.md`, `NEXT_AGENT_TASKS.md`, `CLAUDE.md`, and the `redo/rc2` versions of `AGENTS.md` and `README*.md`; this branch edits those files itself, see §5.
 - **89 `redo/rc2` test files** that test excluded areas or read `ops/`, `runs/`, `decisions/`, or `.beads/`:
   - 42 reqloop / G3 / G4 / D1 tests (`tests/test_reqloop_*.py` ×39, `test_freeze_g4_specs.py`, `test_g4_preregistration.py`, `test_replay_claims.py`)
   - 2 `ops/redo` harness tests (`test_redo_harness.py`, `test_redo_p_model_calls.py`)
@@ -78,23 +109,29 @@ git diff 652c50d36 HEAD -- vacant_network ':!vacant_network/reqloop'
 
 **Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc2` (`652c50d36`, rc4).
 
-## 5. Proposed (Not Applied) README / Doc Edits
+## 5. README / Doc Edits (applied)
 
-1. **Line-number sync for `acceptance.py` (fixes `test_vrun_reexport.py` failure, zero claim changes):**
-   - Update `vacant_network/vrun/acceptance.py:481` → `vacant_network/vrun/acceptance.py:1110` at:
-     - `README.md` L840, L974
-     - `README.en.md` L979, L1127
-     - `README.ja.md` L870, L1007
-     - `AGENTS.md` L417
-   - Reason: `"all_pass": bool(total > 0 and passed == total and complete)` shifted from line 481 to line 1110 in 0.9.2 (`redo/rc2` already contains this exact update in `README*.md`).
-2. **`README.md` L93–94 (`vacant do <agent> --prompt "…"` behaviour change):**
-   - Current text describes `vacant do` only as submitting into intake (contract flow).
-   - In 0.9.2, running `vacant do <agent>` *without* a contract no longer fails with "no task contract found"; it runs zero-config restart mode (isolated copy, project tests or `--check`, up to 3 attempts, protected test/manifest files, signed receipt) and writes back the delivered attempt.
-3. **`README.md` CLI overview (new 0.9.2 user-facing commands):**
-   - Optionally document `vacant audit list|show|export` (spec: `docs/AUDIT_RECORD_V1.md`), `vacant gc` / `vacant usage` (spec: `docs/RETENTION.md`), and `vacant --version`.
+1. **Line-number sync for `acceptance.py`** (applied in `f1f5ac440`): `vacant_network/vrun/acceptance.py:481` → `:1110`
+   in `README.md` ×2, `README.en.md` ×2, `README.ja.md` ×2 and `AGENTS.md` ×1. In 0.9.2, line 1110 holds
+   `"all_pass": bool(total > 0 and passed == total and complete)`. `tests/test_vrun_reexport.py` passes.
+2. **`vacant do <agent> --prompt "…"` behaviour** (applied in all three languages): the sentence that described
+   `vacant do` only as submitting into the intake now says this happens for projects with a contract. Without a
+   contract, 0.9.2 runs the zero-config restart mode and no longer fails with "no task contract found". Checked
+   against `cli.cmd_do`: no contract found ⇒ `_do_restart`.
+3. **Hook mode vs restart mode** (applied in all three languages): the old zero-config section is retitled "another
+   way to use it: hooks". A sentence says it neither restarts nor runs tests, and its measurement table is labelled
+   as hook-mode numbers. The first screen describes the restart mode.
+4. **First screen** (applied in all three languages; see §0.1). The English and Japanese versions were translated
+   from the Chinese and then checked: all 116 numeric tokens and all 5 links appear in the same order in all three.
+5. Not applied (optional): a CLI overview of `vacant audit list|show|export` (`docs/AUDIT_RECORD_V1.md`),
+   `vacant gc` / `vacant usage` (`docs/RETENTION.md`) and `vacant --version`.
 
-## 6. Open items for the human (not applied)
+## 6. Open items for the human
 
-- `tests/test_vrun_reexport.py` fails on this branch only because README/AGENTS line-number citations (481 → 1110) were left untouched per "README 先不動"; §5.1 is a mechanical line-number sync with no claim change.
-- No efficacy sentence is added anywhere. Measured numbers (confirm1 / confirm1c EFFECTIVE, conditions) live in the dev branch under `decisions/conclusions/`; wording for README needs explicit approval.
-- Not pushed, not published to PyPI.
+- Approve, or reject, the README wording (§0.1). It contains efficacy sentences, each with its conditions and
+  links to its conclusion file.
+- Approve pushing this branch for review. The pre-push hook currently rejects it (§0.3); `main` and PyPI stay
+  untouched until separately approved.
+- The release wheel's own real-model numbers are being measured: confirm2 on 1004 and confirm2c on Colab, both
+  bound to `37005ec2…`, which has the same code as the artifact under review. The README says so and quotes no
+  numbers for them yet.
