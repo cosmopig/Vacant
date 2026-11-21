@@ -39,7 +39,7 @@ Pre-registered permitted wording (the two batches merged into one sentence, the 
 - This was measured on **pre-0.9.2 restart-mode code, on the unittest path**; the P arm also had Vacant's pi extension installed, so the gain cannot be attributed to restart alone.
 - Real-model numbers for the product command exist **only for pi**. What is being measured for OpenCode is the restart mechanism in the experiment harness, not `vacant do opencode`; claude and codex have no real-model numbers.
 - **The pytest, npm, and `--check` paths currently have no real-model numbers at all.** JavaScript (npm) is being measured; nothing is written until results are in.
-- Real-model numbers for the 0.9.2 wheel to be released are being measured (the same 34 tasks, one batch each on 1004 and Colab); nothing is written until results are in.
+- What is being measured is the previous candidate (wheel `37005ec2…`, rc4 code; the same 34 tasks, one batch each on 1004 and Colab), not the version to be released; the differences are in [`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md). Nothing is written until results are in.
 
 ### Three subsequent batches (closed 2026-11-21; judged separately, not pooled, do not cherry-pick one batch)
 
@@ -65,7 +65,8 @@ In all three batches the P arm **does not load** Vacant's pi extension, measurin
 - Not a sandbox: the agent runs with your permissions. Copy isolation guards against accidental write-back, not a malicious agent. The agent gets its own copy of `node_modules`; the project's copy is checked before every check, and if it was modified the run stops and nothing is written back. Changes the agent makes to your project outside the copy are listed when detected, not reverted.
 - Receipts do not protect against same-machine forgery: see the note above. Full list of known limits with repro scripts: [`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md).
 - Does not save money or speed things up: failed attempts restart, so model calls go up.
-- Does not extend a single run: each attempt defaults to at most 600 s (1800 s total). Tasks that need longer in a single run to finish will be cut off, and restarting hits the same limit (on the 9 hard Python tasks, 63% of inner attempts hit it). For such work, raise `--attempt-timeout` (per attempt) and `--timeout` (total).
+- Cannot stop the code under test from tampering inside the check's process: the check and the code under test run in the same process, so the code under test can patch the test framework when it is imported (e.g. replace `assertEqual`). This is not detected and produces no notice.
+- Does not extend a single run: each attempt defaults to at most 600 s (1800 s total). Tasks that need longer in a single run to finish will be cut off, and restarting hits the same limit (on the 9 hard Python tasks, 63% of inner attempts hit it); machines with slow inference hit it more often. For such work, raise `--attempt-timeout` (per attempt) and `--timeout` (total).
 
 
 ## Another way to use it: install hooks and keep using your agent as usual (zero-config, 0.9.0, v3.7)

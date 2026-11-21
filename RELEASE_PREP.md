@@ -127,6 +127,4 @@ git diff 83e84da29 HEAD -- vacant_network ':!vacant_network/reqloop'
   links to its conclusion file.
 - Approve pushing this branch for review. The pre-push hook currently rejects it (§0.3); `main` and PyPI stay
   untouched until separately approved.
-- The release wheel's own real-model numbers are being measured: confirm2 on 1004 and confirm2c on Colab, both
-  bound to `37005ec2…`, which has the same code as the artifact under review. The README says so and quotes no
-  numbers for them yet.
+- confirm2 (on 1004) and confirm2c (on Colab) measure the **previous** candidate `37005ec2…`, which is rc4 code, not the artifact under review. rc5 differs in 4 product files (+5368/−462). The differences, and the evidence that the delivery policy is unchanged, are in `docs/RC5_CHANGES_VS_RC4.md`. The README says this and quotes no numbers for those batches yet.
