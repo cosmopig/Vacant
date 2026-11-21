@@ -27,6 +27,12 @@ about how much it helps — measured numbers live in `ops/redo/results/` with th
   one verified record per run from that receipt; `result.json` is only a fallback (marked unsigned) and a mismatch
   with the receipt is flagged. Restart work directories are covered by retention/`vacant gc`.
 - `vacant --version`.
+- **Known limit: each attempt is capped at 600 s by default.** With the default `--timeout 1800 --attempt-timeout 600`
+  a task that needs one long run of more than ~600 s is cut off, and the fresh attempt hits the same cap (the
+  third attempt gets only what is left, ~480 s). In a measured batch of 9 hard Python tasks (Colab, gemma-4-12b),
+  63 of 100 inner attempts hit the cap, and the plain single run passed several of those tasks after 841–1640 s.
+  Raise `--attempt-timeout` (and `--timeout` for the total) for such work; a measured comparison of 900 vs 600 s is
+  pre-registered and the default will only change on its result.
 
 ## 0.9.1 — 2026-10-12
 
