@@ -10,6 +10,7 @@
                                                               # （零設定／零模型／零網路；vacant_network/vrun/demo.py）
     vacant demo                                               # 跑 §11 對照實驗（原樣保留，預設 kind=eco）
     vacant selftest                                           # 端到端冒煙測試（暫存目錄）
+    vacant gc [--dry-run] [--aggressive]                      # 清理工作區副本與冗餘物件（保留簽章鏈可驗）
     vacant dashboard [--port 7790] [--open]                   # 裝完之後看每一個狀態（只讀、只在本機；
                                                               # vacant_network/statusboard.py）
 
@@ -581,6 +582,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Vacant — 先驗證交付，再啟動 AI agent",
     )
     p.add_argument("--root", default=str(_default_root()), help="vacant 身體根目錄（預設 ~/.vacant）")
+    from . import __version__ as _ver
+    p.add_argument("--version", action="version", version=f"vacant {_ver}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pi = sub.add_parser("init", help="鑄出一個 vacant 身體")
@@ -701,7 +704,11 @@ def build_parser() -> argparse.ArgumentParser:
     pb.add_argument("-k", type=int, default=3, help="verify-fix 最大嘗試")
     pb.set_defaults(func=cmd_bench)
 
-    pa = sub.add_parser("audit", help="重驗一個 vacant 的 logbook 簽章鏈（對外究責）")
+    pa = sub.add_parser(
+        "audit",
+        help="跨專案稽核紀錄：list / show / export（可偵測竄改、可離線重驗，不宣稱完備；"
+             "舊版單體 logbook：`vacant [--root DIR] audit <name>`）",
+    )
     pa.add_argument("name")
     pa.set_defaults(func=cmd_audit)
 
@@ -710,7 +717,7 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--answer", default=None, help="把實際答案餵進來，額外要求雜湊對得上")
     pv.set_defaults(func=cmd_verify_att)
 
-    pt = sub.add_parser("trace", help="把 MCP tee-proxy 的 wire log 渲染成可讀的 Hermes↔vacant 時間軸")
+    pt = sub.add_parser("trace", help="病歷追緝：show / verify / report / actors / blame / rescan（人指出錯處：vacant flag；`vacant trace <wire.jsonl>`＝tee-proxy 時間軸）")
     pt.add_argument("file")
     pt.set_defaults(func=cmd_trace)
 
@@ -774,6 +781,82 @@ def build_parser() -> argparse.ArgumentParser:
     _add_eco_root(plt)
     plt.add_argument("-n", type=int, default=20, help="行數（預設 20）")
     plt.set_defaults(func=cmd_eco_ledger_tail)
+
+    # ── 頂層命令全集（round 34）──────────────────────────────────────
+    # 這些命令在 main() 入口的 raw 分派裡就被接走（先於 parse_args），
+    # 所以這裡的 subparser 平時不會被真正解析——它們的存在是為了
+    # `vacant --help` 能把**每一個**頂層命令列出來（沒列＝不存在），
+    # 以及萬一 argparse 真收到它們（例如 `--root` 排在前面）時
+    # 是轉發到同一個分派目標，而不是 AttributeError。
+    def _fwd(target):
+        def _f(_args):  # noqa: ANN001 — argparse 給的 namespace 用不到
+            return target(list(sys.argv[1:]))
+        return _f
+
+    def _lazy(module: str, attr: str):
+        import importlib
+        return getattr(importlib.import_module(module, package=__package__), attr)
+
+    _intake_main = lambda raw: _lazy(".intake.cli", "main")(raw)  # noqa: E731
+    _adapters_main = lambda raw: _lazy(".adapters.cli", "main")(raw)  # noqa: E731
+    _flag_main = lambda raw: _lazy(".trace.cli", "flag_main")(raw)  # noqa: E731
+    _retention_main = lambda raw: _lazy(".retention", "main")(raw)  # noqa: E731
+    _board_main = lambda raw: _lazy(".statusboard", "main")(raw)  # noqa: E731
+    _possess_main = lambda raw: _lazy(".vrun.possess", "main")(raw)  # noqa: E731
+
+    # 收件口（任務合約流；擁有者/評審者用，不是做事的 session 用）
+    spc = sub.add_parser("contract", help="建任務合約（.vacant/contract.json；交付物＋驗收標準）")
+    spc.set_defaults(func=_fwd(_intake_main))
+    spc = sub.add_parser("check", help="跑合約驗收：每條 claim 一行 PASS/FAIL/UNKNOWN/CONFLICT")
+    spc.set_defaults(func=_fwd(_intake_main))
+    sps = sub.add_parser("submit", help="提交交件送驗收（判定由驗收做，不由提交者自報）")
+    sps.set_defaults(func=_fwd(_intake_main))
+    spr = sub.add_parser("review", help="對某條 claim 給 pass/fail 評審（必須附理由）")
+    spr.set_defaults(func=_fwd(_intake_main))
+    spr = sub.add_parser("reverify", help="對既有交件重新驗收（同一把尺，不重做）")
+    spr.set_defaults(func=_fwd(_intake_main))
+    spa = sub.add_parser("approve", help="簽發 release 核准（可設 TTL）")
+    spa.set_defaults(func=_fwd(_intake_main))
+    spr = sub.add_parser("release", help="把已驗收版本發布到 release.destination（發布前重驗）")
+    spr.set_defaults(func=_fwd(_intake_main))
+    spw = sub.add_parser("withdraw", help="撤回交件/核准（必須附理由）")
+    spw.set_defaults(func=_fwd(_intake_main))
+    spt = sub.add_parser("task", help="任務狀態：status / verify / report")
+    spt.set_defaults(func=_fwd(_intake_main))
+    spk = sub.add_parser("keys", help="驗證/核准/評審/擁有者金鑰：init / show / add")
+    spk.set_defaults(func=_fwd(_intake_main))
+    spi = sub.add_parser("intake", help="開收件口伺服器（HTTP；token 保護）")
+    spi.set_defaults(func=_fwd(_intake_main))
+
+    # 適配器（agent 整合）
+    spd = sub.add_parser("do", help="隔離工作區跑一個 CLI agent，結束即交驗收（如 vacant do pi 任務）")
+    spd.set_defaults(func=_fwd(_adapters_main))
+    sph = sub.add_parser("hook", help="agent 事件鉤子入口（stdin JSON；由 vacant install 裝上）")
+    sph.set_defaults(func=_fwd(_adapters_main))
+    spi = sub.add_parser("install", help="把 Vacant 掛進既有 agent（可逆；--observe-model＝舊 possess 行為）")
+    spi.set_defaults(func=_fwd(_adapters_main))
+    spu = sub.add_parser("uninstall", help="撤掉 Vacant 裝的鉤子（使用者自己的改動保留）")
+    spu.set_defaults(func=_fwd(_adapters_main))
+    spa = sub.add_parser("adapters", help="哪些 agent 在、掛了什麼、現在還在不在")
+    spa.set_defaults(func=_fwd(_adapters_main))
+
+    # 人指出錯處
+    spf = sub.add_parser("flag", help="人指出錯處：記一筆進病歷（vacant flag 檔:行 說明）")
+    spf.set_defaults(func=_fwd(_flag_main))
+
+    # 磁碟
+    spg = sub.add_parser("gc", help="回收 ~/.vacant 磁碟（clean＝同義；--dry-run 預覽；背景自動跑）")
+    spg.set_defaults(func=_fwd(_retention_main))
+    spu = sub.add_parser("usage", help="看 ~/.vacant 磁碟用量（分區/專案/可回收）")
+    spu.set_defaults(func=_fwd(_retention_main))
+
+    # 狀態 / 常駐 / 選單
+    spd = sub.add_parser("dashboard", help="本機狀態頁（只讀、只開 127.0.0.1；--json 免起伺服器）")
+    spd.set_defaults(func=_fwd(_board_main))
+    spp = sub.add_parser("possess", help="模型通道常駐（install / uninstall / status / detect）")
+    spp.set_defaults(func=_fwd(_possess_main))
+    spo = sub.add_parser("on", help="主選單：選一個本機 agent，在 Vacant 底下開（＝裸 vacant）")
+    spo.set_defaults(func=lambda _args: _on_shim(list(sys.argv[1:][1:])))
     return p
 
 
@@ -972,6 +1055,20 @@ def cmd_trace(args: argparse.Namespace) -> int:
         lines = path.read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
         print(f"找不到 trace 檔：{path}", file=sys.stderr)
+        # round 17 dogfood：打錯子指令（如 `vacant trace overview`）時這裡是唯一的
+        # 回饋。名字不像路徑（不含 `/`）就指回病歷子指令；像路徑的維持單純錯誤。
+        if "/" not in str(args.file):
+            # round 117 dogfood：`flag` 是頂層指令（`vacant trace --help` 的「人指出錯處：
+            # vacant flag」很容易被讀成 `vacant trace flag`）：指回真正的形態，
+            # 不要把它當成打錯的病歷子指令。
+            if str(args.file) == "flag":
+                print("flag 是頂層指令：vacant flag <file>:<line>"
+                      "（病歷子指令：vacant trace show / verify / report / actors / blame）",
+                      file=sys.stderr)
+            else:
+                print("病歷子指令：vacant trace show / verify / report / actors / blame "
+                      "（`vacant trace <wire.jsonl>` 只用於 tee-proxy 的記錄檔）",
+                      file=sys.stderr)
         return 1
     print(f"== MCP trace: {path} ==  (★=對 vacant 工具的呼叫/回覆)")
     pending: dict = {}      # JSON-RPC id → 工具名（標記回覆）
@@ -1165,7 +1262,10 @@ _INTAKE_TOP: tuple[str, ...] = ("contract", "check", "submit", "review", "reveri
 _ADAPTER_TOP: tuple[str, ...] = ("do", "hook", "adapters", "install", "uninstall")
 #: 可究責追緝（`vacant_network/trace/`，2026-09-24）：看病歷、人指出錯處。
 _TRACE_TOP: tuple[str, ...] = ("trace", "flag")
-_TRACE_SUB: tuple[str, ...] = ("show", "verify", "report", "blame", "actors")
+_TRACE_SUB: tuple[str, ...] = ("show", "verify", "report", "blame", "actors", "rescan")
+#: 跨專案正規化稽核紀錄（`vacant_network/audit_export.py`，schema vacant-audit-record/1）。
+#: `vacant [--root DIR] audit <name>`（單體 logbook 驗章）仍走下面的舊指令。
+_AUDIT_SUB: tuple[str, ...] = ("list", "show", "export")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1176,6 +1276,11 @@ def main(argv: list[str] | None = None) -> int:
     if raw[:1] and raw[0] in _ADAPTER_TOP:
         from .adapters.cli import main as adapters_main
         return adapters_main(raw)
+    if raw[:1] == ["audit"] and (
+        len(raw) == 1 or raw[1] in _AUDIT_SUB or raw[1].startswith("-")
+    ):
+        from .audit_export import main as audit_main
+        return audit_main(raw[1:])
     if raw[:1] == ["flag"] or (raw[:1] == ["trace"] and raw[1:2] and (
             raw[1] in _TRACE_SUB or raw[1].startswith("-"))):
         # `vacant trace <wire.jsonl>`（MCP tee-proxy 的時間軸）仍走下面的舊指令
@@ -1183,6 +1288,9 @@ def main(argv: list[str] | None = None) -> int:
         return trace_main(raw)
     if raw[:1] == ["run"] and "--" in raw[1:]:
         return _agent_run_shim(raw[1:])
+    if raw[:1] in (["gc"], ["clean"], ["usage"]):
+        from .retention import main as retention_main
+        return retention_main(raw)
     if raw[:1] == ["dashboard"]:
         from .statusboard import main as board_main
         return board_main(raw[1:])

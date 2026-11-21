@@ -44,6 +44,7 @@ from .recorder import Recorder
 
 ZERO_MAX_ROUNDS = 2
 UNREAD_MAX_ROUNDS = 1
+TEST_FAILED_MAX_ROUNDS = 1
 CHECK_TIMEOUT_S = 330
 STATE_FILE = "zero_state.json"
 NOTE_MAX_LINES = 6
@@ -117,8 +118,14 @@ def _run_child(req: dict[str, Any]) -> dict[str, Any]:
 
 # ── the decision ─────────────────────────────────────────────────────
 def _compact(f: dict[str, Any]) -> dict[str, Any]:
-    return {k: f.get(k) for k in ("finding_id", "kind", "path", "line", "value", "sub", "step",
-                                  "quote", "cmd", "asked") if f.get(k) is not None}
+    # `error`/`test_hint`（2026-10-22 才進 failed_step finding）必須保留：chain 是審計紀錄，
+    # 送給 agent 的反饋內容（錯誤行＋測試提示）丢了，審查者就看不到模型當時拿到什麼線索。
+    out = {k: f.get(k) for k in ("finding_id", "kind", "path", "line", "value", "sub", "step",
+                                  "quote", "cmd", "asked", "detail", "error", "test_hint")
+           if f.get(k) is not None}
+    if isinstance(out.get("error"), str) and len(out["error"]) > 400:
+        out["error"] = out["error"][:400]   # s.error 可能是多行長文；test_hint 在上游已限 240
+    return out
 
 
 def stop(agent: str, session_id: str | None, cwd: str | None, final_text: str | None, *,
@@ -175,7 +182,7 @@ def untraceable(agent: str, session_id: str | None, cwd: str | None, mode: str, 
     if where is None:
         return {}
     record: dict[str, Any] = {"zero": {"ran": False, "why": "untraceable_cwd"}}
-    if mode != "evidence" or not render:
+    if mode not in ("evidence", "block") or not render:
         return record
     try:
         if session_id and agent in TOLD_DEDUPE_AGENTS:
@@ -201,14 +208,47 @@ def untraceable(agent: str, session_id: str | None, cwd: str | None, mode: str, 
     return record
 
 
+def failed_step_review_on() -> bool:
+    """failed_step(test_failed) 的交件前退回開沒開（預設開）。`VACANT_FAILED_STEP_REVIEW=0` ⇒ 關：
+    這類發現不退回 agent（chain 的 `findings`、交件說明的 left_open、觀察模式與其餘行為都不變）。
+    預設未設時決定與之前**位元組級相同**（invariant：無問題時與沒裝 Vacant 的路徑一致）；
+    讀取環境出錯一律回預設（fail-open，絕不擋任何一跑）。e016 C-nf 消融臂用它。"""
+    try:
+        return os.environ.get("VACANT_FAILED_STEP_REVIEW", "").strip().lower() != "0"
+    except Exception:  # noqa: BLE001 — 失敗一律回預設
+        return True
+
+
 def pushable_for(findings: list[dict[str, Any]], used: int, error_stop: bool) -> list[dict[str, Any]]:
     """這一次檢查要退回給 agent 的發現（其餘只進交件說明）。純函式：離線重播（`ops/eval/colab_replay/`）用同一份。
     - 「點名的檔沒打開」只退一回合（`UNREAD_MAX_ROUNDS`）。
+    - 「測試失敗」同對話內最多只退一回合（`TEST_FAILED_MAX_ROUNDS`），避免 12B 模型在同一對話內無效死循環；
+      `VACANT_FAILED_STEP_REVIEW=0` 時這類發現完全不退回（e016 C-nf 消融臂；見 `failed_step_review_on`）。
     - **v3.7：模型錯誤結束的回合一律不退回**（只寫給人）。那不是 agent 說做完，是模型那一側壞掉；u274 的缺檔退回 31 跑裡
       16 跑是這樣觸發的，之後 0 對、13 跑撞時限沒交、3 跑交錯（`decisions/conclusions/CONCLUSION_20260928_NOCAP_UNSEEN_U274.md`）。"""
     if error_stop:
         return []
-    return [f for f in findings if f["kind"] != "unread" or used < UNREAD_MAX_ROUNDS]
+    out = []
+    for f in findings:
+        k = f.get("kind")
+        # 通用任務（方向 A）：`copy_of_task`（把題目當答案）＋ 2026-09-25 新增三項
+        # （skeleton 模板骨架／stale_output 舊檔當成果／copy_of_input 照抄輸入素材）
+        # ＋ 2026-10-25 `copy_of_inline`（把貼在題目裡的數據原樣抄回當成果）
+        # ＋ 2026-10-26 `claimed_run`（稱已執行某命令但記錄查無，「跑過沒」）
+        # ＋ 2026-10-27 `unfetched`（任務點到 URL 要抓取但記錄查無、也沒老實說連不上，「抓過沒」）
+        # ＋ 2026-10-28 `claimed_write`（稱已寫入某檔但記錄查無、該檔也不存在，「寫過沒」）
+        # ——都只進交件說明，不退回（docs/UNIVERSAL_TASKS.md §2）。
+        # 要改成可退回，先過 tests/test_noncode_samples.py 的零誤報門檻。
+        if k in ("copy_of_task", "skeleton", "stale_output", "copy_of_input", "copy_of_inline",
+                "claimed_run", "unfetched", "claimed_write"):
+            continue
+        if k == "unread" and used >= UNREAD_MAX_ROUNDS:
+            continue
+        if k == "failed_step" and f.get("sub") == "test_failed":
+            if not failed_step_review_on() or used >= TEST_FAILED_MAX_ROUNDS:
+                continue
+        out.append(f)
+    return out
 
 
 def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
@@ -248,31 +288,48 @@ def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
                              "findings": [_compact(f) for f in findings][:30],
                              "resolved": resolved, **({"last_turn_error": True} if error_stop else {})}
     how = [ERROR_STOP_LINE] if error_stop else None
-    if mode == "evidence" and pushable and used < ZERO_MAX_ROUNDS:
+    # block（e014 §3，DABStep missing_output 的 blocking level）：要求的檔存在之前 session 不得結束
+    # ——missing_output 不受回合上限；其他發現維持 evidence 預算（block 只放寬缺檔，不放寬全部）。
+    # mode == "evidence" 時 send 就是 pushable、條件與之前完全相同（行為字節不變）。
+    if mode == "block":
+        within = used < ZERO_MAX_ROUNDS
+        send = [f for f in pushable if f.get("kind") == "missing_output"]
+        if within:
+            send += [f for f in pushable if f.get("kind") != "missing_output"]
+        do_continue = bool(send)
+    else:
+        send = pushable
+        do_continue = mode == "evidence" and bool(pushable) and used < ZERO_MAX_ROUNDS
+    if do_continue:
         n = _bump_round(session_id, zc)
         # 「還剩幾回合」這一句屬於回合預算提醒（v3.6.1：提醒預設關時不送；只剩一回合只退回缺檔的收窄照舊）
         from ..adapters.mode import budget_reminder_on
-        text, withheld = review.render(pushable, actor_tokens=_actor_tokens(rec),
+        text, withheld = review.render(send, actor_tokens=_actor_tokens(rec),
                                        previous_open=set(sess.get("open") or []),
                                        budget_note=review.turns_left_note(turns_left, budget)
                                        if last_turn and budget_reminder_on() else "")
         sess.setdefault("rounds", []).append({"round": n, "findings":
-                                              [_compact(f) for f in pushable]})
-        sess["open"] = sorted(f["finding_id"] for f in pushable)
+                                              [_compact(f) for f in send]})
+        sess["open"] = sorted(f["finding_id"] for f in send)
         _put_session(rec, key, sess)
-        event.update(action="continue", round=n, sent=[f["finding_id"] for f in pushable],
+        event.update(action="continue", round=n, sent=[f["finding_id"] for f in send],
                      withheld=withheld, **({"turns_left": turns_left, "budget": budget}
                                            if last_turn else {}))
         rec.append("review", event)
         _write_note(rec, key, res, sess, mode, in_progress=True, context=how)
-        return "continue", text, {"zero": {"ran": True, "round": n, "sent": len(pushable),
+        return "continue", text, {"zero": {"ran": True, "round": n, "sent": len(send),
                                            "withheld": withheld}}
     if not findings:
         _rounds_file(session_id, zc).unlink(missing_ok=True)
+    elif any(f.get("sub") == "test_failed" for f in findings):
+        # 測試失敗且不再退回時，若最後一次測試比先前檢查點退步（且無後續未測修改），自動回滾到最高分檢查點
+        from .evidence import Evidence
+        ev_best = Evidence(rec, platform=agent, session=session)
+        ev_best.maybe_restore_best_checkpoint()
     sess["open"] = []
     _put_session(rec, key, sess)
     # 還在的都寫進說明（含回合用完之後才不再退回的「沒打開」）；觀察模式另外列
-    left = findings if mode == "evidence" else []
+    left = findings if mode in ("evidence", "block") else []
     event.update(action="allow", rounds_used=used, left_open=[f["finding_id"] for f in left])
     rec.append("review", event)
     note = _write_note(rec, key, res, sess, mode, left_open=left, rounds_used=used, context=how)
@@ -333,6 +390,30 @@ def _say(f: dict[str, Any]) -> str:
         return f"{f.get('path')} (named in the request) had not been opened"
     if k == "missing_output":
         return f"{f.get('path')} (asked for in the request) did not exist"
+    if k == "invalid_output":
+        return f"{f.get('path')} had an invalid or incomplete output ({f.get('detail') or f.get('sub')})"
+    if k == "copy_of_task":
+        return f"{f.get('path')} reads like a copy of the task itself ({f.get('detail') or 'nearly identical to the prompt'})"
+    if k == "skeleton":
+        return f"{f.get('path')} reads like an unfilled template ({f.get('detail') or 'mostly placeholder lines'})"
+    if k == "stale_output":
+        return (f"{f.get('path')} existed before this session and was never modified, "
+                f"yet the final message claims it was produced")
+    if k == "copy_of_input":
+        return (f"{f.get('path')} is verbatim identical to the input material "
+                f"{f.get('input') or '?'} ({f.get('detail') or 'copied, not worked on'})")
+    if k == "copy_of_inline":
+        return (f"{f.get('path')} is a verbatim block from the task text while the task asked for a reworking "
+                f"({f.get('detail') or 'copied the pasted text instead of working on it'})")
+    if k == "claimed_run":
+        return (f"the final message claims it ran `{f.get('cmd_token')}` "
+                f"but no such command appears in the record")
+    if k == "unfetched":
+        return (f"the task asked to obtain a source at {f.get('url')} "
+                f"but the record shows no fetch of it (unverified)")
+    if k == "claimed_write":
+        return (f"the final message claims it wrote `{f.get('path')}` "
+                f"but the record shows no such write and the file does not exist (unverified)")
     if k == "test_claim":
         return f'the final message said "{f.get("quote")}" without a matching test run'
     if k == "failed_step":
@@ -379,7 +460,19 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
     given_named = [x for x in named if x in in_request]
     not_opened = [x for x in named if x not in observed]
     out += ["## What was checked", ""]
-    out.append("- Files written in this turn: " + (", ".join(delivs[:20]) if delivs else "none"))
+    wu = _window_writes_unknown(rec, key, res.get("window_start"))
+    if delivs:
+        line = "- Files written in this turn: " + ", ".join(delivs[:20])
+        if wu:
+            line += " — possibly not all (the workspace was not fully observed: " + wu + ")"
+    elif wu:
+        line = ("- Files written in this turn: not known (the workspace was not fully observed: "
+                + wu + ")")
+    else:
+        line = "- Files written in this turn: none"
+    out.append(line)
+    if wu:
+        data["writes_unknown"] = wu
     checked = int(v.get("checked") or 0)
     if checked:
         out.append(f"- Values in the lines written this turn: {checked} checked — "
@@ -515,6 +608,31 @@ ERROR_STOP_LINE = ("The agent's last turn ended on a model error, not on a claim
                    "the delivery check ran at that point and sent nothing back to the agent (v3.7).")
 
 
+def _window_writes_unknown(rec: Recorder, key: str, window_start: Any) -> str | None:
+    """這個窗口內有寫入「不知道」的步驟（或有無人解釋的改動）⇒ 第一個原因；否則 `None`。
+    （round 42 dogfood：觀察被關掉時交件說明把 `Files written in this turn` 寫成 `none` 當事實——
+    「沒測到」不可以寫成「沒有」：H-10 自洽不等於真。）"""
+    try:
+        start = int(window_start)
+    except (TypeError, ValueError):
+        start = -1
+    sid = key.split(":", 1)[1] if ":" in key else key
+    reasons: list[str] = []
+    for e in rec.events():
+        if int(e.get("seq") or 0) <= start:
+            continue
+        if e.get("type") == "unrecorded_change":
+            r = "there are changes that no step recorded"
+        elif e.get("type") == "step" and str((e.get("actor") or {}).get("session")) == sid \
+                and e.get("writes_unknown"):
+            r = str(e["writes_unknown"])
+        else:
+            continue
+        if r not in reasons:
+            reasons.append(r)
+    return reasons[0] if reasons else None
+
+
 def _reminded_writes(rec: Recorder, key: str, window_start: Any
                      ) -> tuple[list[Any], list[tuple[str, int, Any]], bool]:
     """這個要求裡的回合預算提醒：(提醒是在第幾回合之後的清單, 提醒之後才寫的檔)。檔＝(路徑, 第幾步〔病歷的步驟編號，
@@ -586,6 +704,10 @@ def ended(agent: str, session_id: str | None, cwd: str | None, *, mode: str,
     reviews = [e for e in evs if e.get("type") == "review"]
     if any(e.get("type") == "ended" for e in evs) or (reviews and reviews[-1].get("action") != "continue"):
         return {"ended": {"why": "the delivery check let it through (or the note exists)"}}
+
+    # 任務被強行切斷時（ended），若最後一次測試比先前檢查點退步（且無後續未測修改），自動回滾至最高分檢查點
+    ev.maybe_restore_best_checkpoint(steps)
+
     nudges = [e for e in evs if e.get("type") == "nudge"]
     asked = ev.asked_outputs(texts, steps[0].pre_index or ev.tr.initial)   # v3.7：含說明檔裡寫的交付物
     _s2, missing = missing_outputs(rec, agent, session)
@@ -682,7 +804,8 @@ def _check_after_end(rec: Recorder, agent: str, session_id: str | None, key: str
     findings = res.get("findings") or []
     extra = [f"{f.get('path')} exists on disk, but no recorded step wrote it; its content was not checked"
              for f in on_disk]
-    note = _write_note(rec, key, res, sess, mode, left_open=findings if mode == "evidence" else [],
+    note = _write_note(rec, key, res, sess, mode,
+                       left_open=findings if mode in ("evidence", "block") else [],
                        rounds_used=_rounds_used(session_id, scope(rec.workspace)), after_end=said,
                        extra_unverified=extra)
     rec.append("ended", {"session": key, "window_start": start, "turn": turn, "budget": budget,
