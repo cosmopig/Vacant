@@ -17,8 +17,8 @@ Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code,
    The linked conclusion files and REPORTs were brought into this branch (`decisions/conclusions/` ×5 and
    `ops/redo/results/` ×12), so no link is broken. **This wording is what needs the human's approval before it
    reaches `main`.**
-2. **The one artifact to review (rc5):** `~/dev/ops/release_0.9.2/d86ef906a/vacant_network-0.9.2-py3-none-any.whl`,
-   SHA256 `f0c44904297612cd9953218e7415b804bd88797567f0ae16aa322de307bb8db1` (see §2).
+2. **The one artifact to review (rc5):** `~/dev/ops/release_0.9.2/ea46c8a47/vacant_network-0.9.2-py3-none-any.whl`,
+   SHA256 `5a3f20c35a0c9623384e939d5b9b3ba64823d7d34ec05fba04f7eddade0c6f45` (see §2).
    ⚠ Its product code is **rc5, not the code the running experiments measure**. confirm2, confirm2c and atimeout measure `37005ec2…`, which is rc4 code. What rc5 changes, and the evidence that the delivery policy did not change (a 10/10 identical differential), are in `docs/RC5_CHANGES_VS_RC4.md`.
 3. **Not done and not approved:** pushing this branch, merging to `main`, publishing to PyPI.
    - The branch's upstream (which pointed at `origin/main`) has been unset, so a bare `git push` fails.
@@ -37,7 +37,7 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 *(Note: `pyproject.toml` sets `addopts = "-q --ignore=tests/fixtures"`, so passing `-q` invokes `-qq` and suppresses pytest's final footer line. Outcomes below are tallied directly from the full run output.)*
 
 - **All 59 added/modified 0.9.2 product test files** (`tests/` diff minus `tests/fixtures/`): **1171 passed, 1 skipped, 0 failed** (exit 0; run at `6c41cd6fc`, product code unchanged since).
-- **Full `tests/` suite, rerun at `d86ef906a` (rc5 merged)** (4719 tests): **4650 passed, 68 skipped, 1 failed** (exit 1, 901 s). Before that, at `9d8a4a3c5` (rc4 code plus README), the result was 4500 passed, 68 skipped, 1 failed. The same single pre-existing failure appears both times. The README-reading tests all pass, including `tests/test_vrun_reexport.py`, which failed before §5.1. The one failure is a pre-existing `origin/main` test, not weakened:
+- **Full `tests/` suite, rerun at `ea46c8a47` (rc5 refrozen with P1/P5)** (4733 tests): **4664 passed, 68 skipped, 1 failed** (exit 1, 928 s). Earlier runs: at `d86ef906a` (first rc5 freeze), 4650 passed, 68 skipped, 1 failed. Before that, at `9d8a4a3c5` (rc4 code plus README), the result was 4500 passed, 68 skipped, 1 failed. The same single pre-existing failure appears both times. The README-reading tests all pass, including `tests/test_vrun_reexport.py`, which failed before §5.1. The one failure is a pre-existing `origin/main` test, not weakened:
   1. `tests/test_twin_vm_retention.py::test_loop_refuses_enclosure_with_store_inside_repo` — a pre-existing `ops/exhibit/twin/twin_loop.sh` test. In a fresh git worktree, `ops/exhibit/twin/store/` does not exist before line 144 (`cd "$(dirname "$DB")" 2>/dev/null && pwd`), so the repo-enclosure guard sees an empty string and skips exit 2. The `ops/exhibit/twin/store/` that the test created (gitignored) was removed afterwards.
 
 **Excluded test function in included test file:**
@@ -45,9 +45,12 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 
 ## 2. Wheel Build & Fresh-Venv Smoke Check
 
-**The artifact to review, and to publish after approval (rc5):** `~/dev/ops/release_0.9.2/d86ef906a/vacant_network-0.9.2-py3-none-any.whl`
-- SHA256: `f0c44904297612cd9953218e7415b804bd88797567f0ae16aa322de307bb8db1` (in `SHA256SUMS` next to it; directory read-only; `SOURCE` records the commit).
-- Built from a clean `git archive` of `release/0.9.2-prep` at `d86ef906a`. Product code is byte-identical to `redo/rc5` `83e84da29`; see §4.
+**The artifact to review, and to publish after approval (rc5, refrozen):** `~/dev/ops/release_0.9.2/ea46c8a47/vacant_network-0.9.2-py3-none-any.whl`
+- SHA256: `5a3f20c35a0c9623384e939d5b9b3ba64823d7d34ec05fba04f7eddade0c6f45` (in `SHA256SUMS` next to it; directory read-only; `SOURCE` records the commit).
+- Built from a clean `git archive` of `release/0.9.2-prep` at `ea46c8a47`. Product code is byte-identical to `redo/rc5` `4457b3ecb`, the refreeze after the independent verification's P1/P5; see §4. The later commit `bdda9565f` changes only reference material under `tests/`, which is not in the wheel.
+- Extra smoke with this wheel for P1, using the verification's repros:
+  - project `queue.py` fixed by the agent ⇒ baseline FAIL, attempt 1 PASS, exit 0;
+  - project `statistics.py` broken by the agent ⇒ 3× FAIL, exit 40.
 - 125 entries; 0 `reqloop`, 0 `ops/`, 0 `tests/`.
 - Fresh venv: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
 - End-to-end smoke with this wheel. Scripted agent fixing `calc.add` on a unittest project:
@@ -57,9 +60,10 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 - rc5 hardening evidence:
   - `tests/adversarial_rc5_repro/` holds the five review rounds' reports and repro scripts;
   - `tests/test_restart_rc5*.py` holds 150 regression tests;
-  - the policy differential `tests/adversarial_rc5_repro/policy_diff_rc4_rc5.py` gives 10/10 identical.
+  - the policy differential `tests/adversarial_rc5_repro/policy_diff_rc4_rc5.py` gives 10/10 identical, plus 2/2 expected differences (the P1 fixes) judged correctly.
 
 **Earlier candidates.** Each has its own read-only directory and none is overwritten. They are superseded: only the file above is up for review.
+- `~/dev/ops/release_0.9.2/d86ef906a/`: SHA256 `f0c44904…`. This is rc5 at its first freeze (`83e84da29`), superseded by the P1/P5 refreeze.
 - `~/dev/ops/release_0.9.2/2c9791759/`: SHA256 `37005ec2aa91af874f6697d7ea55434ba6889c5e116ad9de05eb06aca7d4ac2c`. This is rc4 code, built before the README was applied. **The running experiments are bound to it**: confirm2 on 1004, and confirm2c and atimeout on Colab.
 - `~/dev/ops/release_0.9.2/f1f5ac440/` (`a4ce0661…`) and `~/dev/ops/release_0.9.2/9d8a4a3c5/` (`a9a54d0c…`): rc4 code with the README edits. Each differs from `37005ec2` only in METADATA and RECORD.
 - rc3: `~/dev/ops/rc3_dist`; rc4: `~/dev/ops/rc4_dist`.
@@ -99,10 +103,10 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 ## 4. Parity with `redo/rc5` (`vacant_network` excl. `reqloop`)
 
 ```bash
-git diff 83e84da29 HEAD -- vacant_network ':!vacant_network/reqloop'
+git diff 4457b3ecb HEAD -- vacant_network ':!vacant_network/reqloop'
 ```
 
-**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc5` (`83e84da29`). Relative to rc4 (`652c50d36`), four files differ: `adapters/restart.py`, `adapters/cli.py`, `audit_export.py`, `trace/recorder.py` (+5368/−462).
+**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc5` (`4457b3ecb`, the refreeze). Relative to rc4 (`652c50d36`), four files differ: `adapters/restart.py`, `adapters/cli.py`, `audit_export.py`, `trace/recorder.py` (+5368/−462).
 
 ## 5. README / Doc Edits (applied)
 
