@@ -28,6 +28,16 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
   - 125 entries; 0 `reqloop`, 0 `ops/`.
   - Each candidate has its own directory and is never overwritten (rc3: `~/dev/ops/rc3_dist`, rc4: `~/dev/ops/rc4_dist`, read-only).
 - Fresh venv install of that file: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
+- **README applied (2026-11-21): new candidate `~/dev/ops/release_0.9.2/f1f5ac440/vacant_network-0.9.2-py3-none-any.whl`**
+  - SHA256: `a4ce06616b8fc3cbc869da1f5eb06e81658c336cbf3c75b039eb21d960418f75` (in `SHA256SUMS` next to it; directory read-only).
+  - Built from a clean `git archive` of `release/0.9.2-prep` at `f1f5ac440`. The product code is identical to `2c9791759`
+    (`git diff 2c9791759 f1f5ac440 -- vacant_network pyproject.toml` is empty).
+  - Compared file by file with `37005ec2…`: 125 = 125 entries, and only two differ. One is `dist-info/METADATA`,
+    whose long description is `README.md`; its headers are identical. The other is the METADATA line in
+    `dist-info/RECORD`. The other 123 files are byte-identical.
+  - Fresh venv: `vacant --version` → `vacant 0.9.2`; `vacant do --help` → exit 0.
+  - The running experiments (confirm2 on 1004, confirm2c and atimeout on Colab) stay bound to `37005ec2…`. Their
+    results apply to this file too, because it runs the same code.
 - Smoke with that file — the rc3.1 review reproduction (agent rewrites `node_modules/helper` through the copy's symlink,
   first plainly, then after chmod-ing it writable): exit 43, message lists `helper/index.js`, `m.js` unchanged, nothing written back.
 - (The earlier `e9daa4ee…` wheel in /tmp predates rc3.1/rc4 and is superseded.)
