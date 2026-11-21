@@ -47,11 +47,14 @@ In all three batches the P arm **does not load** Vacant's pi extension, measurin
 
 | Batch | Tasks | Backend | vanilla pi | `vacant do pi` | vanilla-only / Vacant-only | p | Verdict |
 |---|---|---|---|---|---|---|---|
-| unused40 | unseen exercism Python 40 tasks × 5 (on the easy side) | 1004, llama.cpp 2.46.0 | 184/200 (92%) | 192/200 (rc1) | 1 / 9 | 0.0215 | difference (significant) |
-| hardpy26 | unseen, difficulty ≥4, 26 tasks × 5 | Colab L4, vLLM 0.30.0 | 114/130 | 116/130 (rc3.1) | 3 / 5 | 0.73 | no difference measured (vanilla 88%, near ceiling) |
+| unused40 | unseen exercism Python 40 tasks × 5 (on the easy side) | 1004, llama.cpp 2.46.0 | 184/200 (92%) | 192/200 (rc1) | 1 / 9 | 0.0215 | difference |
+| hardpy26 | unseen, difficulty ≥4, 26 tasks × 5 (10 of them overlap the unused40 pool) | Colab L4, vLLM 0.30.0 | 114/130 | 116/130 (rc3.1) | 3 / 5 | 0.73 | no difference measured (vanilla 88%, near ceiling) |
 | W3-5 Python | filtered from 106 tasks: 9 vanilla-unstable tasks × 5 | Colab L4, vLLM 0.30.0 | 27/45 | 25/45 (rc4) | 6 / 4 | 0.75 | no difference measured (direction slightly favors vanilla; only 9 tasks, underpowered) |
 
-- Read the unused40 difference with its conditions: vanilla was already at 92%, a 4-percentage-point difference, with the net gain coming from 5 tasks; P is rc1, not the wheel to be released. P's mean inner attempts were 1.125, and model calls were comparable to vanilla (13.3 vs. 12.7).
+- Read the unused40 difference with its conditions: vanilla was already at 92%, a 4-percentage-point difference, with the net gain coming from 5 tasks; P is rc1, not the wheel to be released.
+- Cost (P's model calls recounted from logs): unused40 P 13.3 vs. vanilla 12.7, mean inner attempts 1.125; hardpy26 P 12.4 vs. vanilla 10.9, inner attempts 1.3; W3-5 P 21.0 vs. vanilla 13.7, inner attempts 2.222.
+- Full W3-5 denominator: each of 106 tasks was run twice by vanilla pi; 97 passed 2/2, 6 passed 1/2, 3 passed 0/2, 0 void; the 9 that passed ≤1 time were selected. `vacant do pi` was not measured on the 97 stable tasks. On the selected tasks the vanilla arm regresses upward in the confirmation batch, which works against P.
+- 10 hardpy26 tasks overlap the unused40 pool, so the two batches are not fully independent.
 - On the two harder batches, `vacant do pi` did not measure better than vanilla. Inspecting the logs showed that on tasks needing more than 600 s in a single run, each attempt in restart mode was cut off by the default 600 s limit (an observation from logs, with no controlled experiment; see "What it does not do" below).
 - Conclusions: [`CONCLUSION_20261121_UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md), [`CONCLUSION_20261121_HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md), [`CONCLUSION_20261121_W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md).
 - None of the batches above may be read as "Vacant makes agents better", nor extrapolated to other models, task banks, or work without executable tests.
