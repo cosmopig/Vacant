@@ -214,6 +214,8 @@ def _base_cmd_and_env(which: str, base: pathlib.Path) -> tuple[list[str], dict[s
     )
     if which == "rc5":
         return [str(RC5_BIN), "do"], env
+    if RC6_TREE.is_file():  # 第二個參數給 wheel 裝好的 `vacant` 執行檔：兩邊都用 wheel（第二次查證要求）
+        return [str(RC6_TREE), "do"], env
     env["PYTHONPATH"] = str(RC6_TREE)
     return [PY, "-m", "vacant_network.cli", "do"], env
 
