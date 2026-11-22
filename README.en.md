@@ -13,6 +13,7 @@
 ```bash
 pipx install vacant-network
 cd your-project && vacant do pi --prompt "fix calc.add"     # also supports claude / codex / opencode, or --cmd 'any CLI {prompt}'
+vacant do claude --prompt "fix calc.add"                   # if what you have is Claude Code
 ```
 
 - Acceptance is your project's own: unittest / pytest (using the project's interpreter and `.venv`), `npm test`, cargo and go (experimental, see below), or `--check "<command>"`.

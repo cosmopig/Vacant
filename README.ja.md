@@ -13,6 +13,7 @@
 ```bash
 pipx install vacant-network
 cd your-project && vacant do pi --prompt "calc.add を直す"     # claude／codex／opencode にも対応。任意の CLI は --cmd '任意の CLI {prompt}'
+vacant do claude --prompt "calc.add を直す"                  # Claude Code ならこの行
 ```
 
 - 受入はプロジェクト自身のもの：unittest／pytest（プロジェクトのインタプリタと `.venv` を使用）、`npm test`、cargo と go（実験的、下記参照）、または `--check "<コマンド>"`。

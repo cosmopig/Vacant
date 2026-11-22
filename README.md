@@ -13,6 +13,7 @@
 ```bash
 pipx install vacant-network
 cd your-project && vacant do pi --prompt "修好 calc.add"     # 也支援 claude／codex／opencode，或 --cmd '任何 CLI {prompt}'
+vacant do claude --prompt "修好 calc.add"                  # 手上是 Claude Code 就用這行
 ```
 
 - 驗收是專案自己的：unittest／pytest（用專案的直譯器與 `.venv`）、`npm test`、cargo 與 go（實驗性，見下方說明），或 `--check "<指令>"`。
