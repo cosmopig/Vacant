@@ -76,7 +76,7 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 - `~/dev/ops/release_0.9.2/dc85880ba/`: SHA256 `f73432dc…`. This is rc5 with N1/N2, superseded by the closing fix (non-package test-dir import order).
 - `~/dev/ops/release_0.9.2/ea46c8a47/`: SHA256 `5a3f20c3…`. This is rc5 after the P1/P5 refreeze, superseded by the N1/N2 final.
 - `~/dev/ops/release_0.9.2/d86ef906a/`: SHA256 `f0c44904…`. This is rc5 at its first freeze (`83e84da29`), superseded by the P1/P5 refreeze.
-- `~/dev/ops/release_0.9.2/2c9791759/`: SHA256 `37005ec2aa91af874f6697d7ea55434ba6889c5e116ad9de05eb06aca7d4ac2c`. This is rc4 code, built before the README was applied. **The running experiments are bound to it**: confirm2 on 1004, and confirm2c and atimeout on Colab.
+- `~/dev/ops/release_0.9.2/2c9791759/`: SHA256 `37005ec2aa91af874f6697d7ea55434ba6889c5e116ad9de05eb06aca7d4ac2c`. This is rc4 code, built before the README was applied. **confirm2 (on 1004) is bound to it**, and confirm2c (Colab, closed) measured it. The experiments launched since 11/22 (confirm3, E4B, the W3-5 JS rerun, and atimeout and confirm2oc queued on 1003/1004) are bound to rc5-final `5bbc57af…` (§0.2).
 - `~/dev/ops/release_0.9.2/f1f5ac440/` (`a4ce0661…`) and `~/dev/ops/release_0.9.2/9d8a4a3c5/` (`a9a54d0c…`): rc4 code with the README edits. Each differs from `37005ec2` only in METADATA and RECORD.
 - rc3: `~/dev/ops/rc3_dist`; rc4: `~/dev/ops/rc4_dist`.
 
