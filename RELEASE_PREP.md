@@ -1,6 +1,6 @@
 # Vacant 0.9.2 Release Prep (`release/0.9.2-prep`)
 
-Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run), and finally **rc5**. rc5 came out of five rounds of adversarial review by Devin, with fixes by agy and review by Claude. It was first frozen at `redo/rc5` `83e84da29`, then reopened twice for the independent verification's P1/P5 and N1/N2. **Final: `redo/rc5` tag `rc5-final` = `1d764cc69`, which contains the last product change: the closing fix after the third verification. In this branch, rc5 is merged at `757ade62f`.** See `docs/RC5_CHANGES_VS_RC4.md` and `docs/KNOWN_LIMITS_0.9.2.md`. Not pushed, not published.
+Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run), and finally **rc5**. rc5 came out of five rounds of adversarial review by Devin, with fixes by agy and review by Claude. It was first frozen at `redo/rc5` `83e84da29`, then reopened twice for the independent verification's P1/P5 and N1/N2. **Final: `redo/rc5` tag `rc5-final` = `1d764cc69`, which contains the last product change: the closing fix after the third verification. In this branch, rc5 is merged at `757ade62f`. Then rc6 (messages, output, interrupt handling and README only; the delivery policy is unchanged) was ported from `redo/rc6` and finalised after two more independent verifications: the artifact under review is built at `b1ca9b1ff`.** See `docs/RC5_CHANGES_VS_RC4.md` (rc6 sections) and `docs/KNOWN_LIMITS_0.9.2.md`. Not pushed, not published.
 
 ## 0. Read first: what the human is asked to approve
 
@@ -17,9 +17,11 @@ Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code,
    The linked conclusion files and REPORTs were brought into this branch (`decisions/conclusions/` ×5 and
    `ops/redo/results/` ×12), so no link is broken. **This wording is what needs the human's approval before it
    reaches `main`.**
-2. **The one artifact to review (rc5 final):** `~/dev/ops/release_0.9.2/757ade62f/vacant_network-0.9.2-py3-none-any.whl`,
-   SHA256 `5bbc57afda540466b8dde88dba5f225b00a52185045541b79f8cb54c79888899` (see §2).
-   ⚠ Its product code is **rc5, not the code the running experiments measure**. confirm2, confirm2c and atimeout measure `37005ec2…`, which is rc4 code. What rc5 changes, and the evidence that the delivery policy did not change (10/10 scenarios identical, plus 3/3 expected differences, the P1 and N1 bug fixes, judged correctly), are in `docs/RC5_CHANGES_VS_RC4.md`.
+2. **The one artifact to review (rc6 final):** `~/dev/ops/release_0.9.2/b1ca9b1ff/vacant_network-0.9.2-py3-none-any.whl`,
+   SHA256 `a575c66106a45dc13a1546cf0b4cd5aa35948935ffef607e0111746f2f83dcbb` (see §2). Built from `release/0.9.2-prep` at `b1ca9b1ff`.
+   - **What it changes relative to rc5-final** (`1d764cc69` / `757ade62f`, wheel `5bbc57af…`): messages, output, Ctrl-C/SIGTERM handling, `vacant demo gate` honouring `VACANT_HOME`, `vacant audit show` per-attempt detail, and one retention fix (gc keeps the backups of a run killed during write-back for 7 days). Seven product files differ (§4). The delivery policy (which attempt is chosen, what is written back, attempts and time limits, how acceptance runs, the conditions for exit 0/40/43) is unchanged.
+   - **Evidence of policy equivalence:** `tests/adversarial_rc5_repro/POLICY_DIFF_RC6_RESULT.md` — both versions installed from their wheels: 13/13 original scenarios identical, the baseline-already-passing scenario identical except its headline, and Ctrl-C different as intended (receipt, message, project unchanged). Two independent verifications (Opus sub-agent) found no departure from rc5-final's delivery policy. Details: `docs/RC5_CHANGES_VS_RC4.md`, sections "rc6 相對 rc5-final", "審查後的補充", "第二次查證後的修正".
+   - ⚠ **What the running experiments measure:** confirm3, E4B (closed: EFFECTIVE) and the W3-5 JS rerun on Colab, and atimeout / confirm2oc queued on the local machines, are bound to **rc5-final** (`5bbc57af…`), not to this artifact; rc6 differs from it only as above. confirm2 (1004) measures `37005ec2…` (rc4 code); see `docs/RC5_CHANGES_VS_RC4.md`.
 3. **Not done and not approved:** pushing this branch, merging to `main`, publishing to PyPI.
    - The branch's upstream (which pointed at `origin/main`) has been unset, so a bare `git push` fails.
    - The active pre-push hook (`.beads/hooks/pre-push`, through `core.hooksPath`) rejects every ref except
@@ -45,9 +47,13 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
 
 ## 2. Wheel Build & Fresh-Venv Smoke Check
 
-**The artifact to review, and to publish after approval (rc5 final):** `~/dev/ops/release_0.9.2/757ade62f/vacant_network-0.9.2-py3-none-any.whl`
-- SHA256: `5bbc57afda540466b8dde88dba5f225b00a52185045541b79f8cb54c79888899` (in `SHA256SUMS` next to it; directory read-only; `SOURCE` records the commit).
-- Built from a clean `git archive` of `release/0.9.2-prep` at `757ade62f`. Product code is byte-identical to `redo/rc5` tag `rc5-final` = `1d764cc69`; see §4.
+**The artifact to review, and to publish after approval (rc6 final):** `~/dev/ops/release_0.9.2/b1ca9b1ff/vacant_network-0.9.2-py3-none-any.whl`
+- SHA256: `a575c66106a45dc13a1546cf0b4cd5aa35948935ffef607e0111746f2f83dcbb` (in `SHA256SUMS` next to it; directory read-only; `SOURCE` records the commit `b1ca9b1ff`).
+- Built from a clean `git archive` of `release/0.9.2-prep` at `b1ca9b1ff`. 125 entries, the same set as rc5-final's wheel; 0 `reqloop`; METADATA is this branch's `README.md`. Product code is byte-identical to `redo/rc6` HEAD; it differs from rc5-final in seven files (§4).
+- rc6 checks with this wheel (installed in a fresh venv, `~/dev/ops/rc6rel_venv`): policy differential against the rc5-final wheel 13/13 + 1 + 1 (above); interrupt tests (`tests/test_restart_rc6_interrupt.py`, `test_restart_rc6_signal_window.py` with `VACANT_TEST_BIN`) pass 3/3 runs; a single-SIGINT sweep over 127 start offsets (20–398 ms) gave 64 delivered, 47 clean interrupts (exit 130, project unchanged, receipt) and 16 interrupts while Python was still importing modules (traceback, exit −2, nothing run; KNOWN_LIMITS 20), with no uncaught interrupt and no misreported project state.
+- Full `tests/` suite at `b1ca9b1ff` (the commit the wheel is built from): **4712 passed, 67 skipped, 1 failed** — the same single pre-existing failure as below (`test_twin_vm_retention.py::test_loop_refuses_enclosure_with_store_inside_repo`; the `store/` it created was removed). At the port (`0c98f3bc2`) the suite was run with a before/after listing of the real `~/.vacant*` state directories: no write from the tests (test isolation in `tests/conftest.py`).
+
+**Previous artifact (rc5 final), superseded by the file above:** `~/dev/ops/release_0.9.2/757ade62f/vacant_network-0.9.2-py3-none-any.whl`, SHA256 `5bbc57afda540466b8dde88dba5f225b00a52185045541b79f8cb54c79888899`. The running experiments are bound to it. The rc5 smoke checks below were run with it.
 - Extra smoke with this wheel:
   - non-package `tests/` with a kept-fixed `tests/expected.py` and a same-named root `expected.py`; the agent changes only the root one ⇒ 3× FAIL, exit 40, the test dir resolves first;
   - `src/` layout without PYTHONPATH ⇒ not accepted, and the message prints `tests could not be loaded: ModuleNotFoundError: No module named 'pkg'`.
@@ -106,13 +112,14 @@ PYTHONPATH=. /home/user1/dev/Vacant/.venv/bin/python -m pytest -q tests/
   - 13 `ops/realrun` & `runs/` tests (`test_realrun_*.py` ×8, `test_live_budget_curve.py`, `test_resample_budget_curve.py`, `test_mini_agent_feedback.py`, `test_real_signal_columns_doc.py`, `test_decision_live_v4v5_close.py`)
   - 9 `ops/*` / `.beads` new tests (`test_c6_discrim_check.py`, `test_envelope_compliance.py`, `test_hidden_file_in_workspace_tighten.py`, `test_labd_instance_and_env_audit.py`, `test_repo_beads_shared_db.py`, `test_stepchain_c2_realchain.py`, `test_stray_labd_ps_evidence.py`, `test_stray_labd_root_cause_audit.py`, `test_vlab_tools.py`) + 2 `origin/main` `ops/` test edits left at `origin/main` (`test_cert_drift_gate_r477.py`, `test_eval_orproxy.py`).
 
-## 4. Parity with `redo/rc5` (`vacant_network` excl. `reqloop`)
+## 4. Parity with `redo/rc6`, and the difference from rc5-final
 
 ```bash
-git diff 1d764cc69 HEAD -- vacant_network ':!vacant_network/reqloop'
+git diff redo/rc6 HEAD -- vacant_network ':!vacant_network/reqloop'     # empty: byte-identical to redo/rc6
+git diff 1d764cc69 HEAD --stat -- vacant_network ':!vacant_network/reqloop'
 ```
 
-**Empty (0 differences).** Every included product file under `vacant_network/` is byte-identical to `redo/rc5` tag `rc5-final` = `1d764cc69`. Relative to rc4 (`652c50d36`), four files differ: `adapters/restart.py`, `adapters/cli.py`, `audit_export.py`, `trace/recorder.py` (+5955/−497).
+Relative to rc5-final (`1d764cc69`), seven product files differ: `adapters/restart.py`, `adapters/cli.py`, `adapters/run.py`, `audit_export.py`, `cli.py`, `retention.py`, `vrun/demo.py`. What each change is and why the delivery policy is unchanged: `docs/RC5_CHANGES_VS_RC4.md` (rc6 sections) and `tests/adversarial_rc5_repro/POLICY_DIFF_RC6_RESULT.md`. (At `757ade62f` this diff was empty: rc5 final was byte-identical to `1d764cc69`.) Relative to rc4 (`652c50d36`), rc5 changed four files (+5955/−497).
 
 ## 5. README / Doc Edits (applied)
 
@@ -137,4 +144,5 @@ git diff 1d764cc69 HEAD -- vacant_network ':!vacant_network/reqloop'
   links to its conclusion file.
 - Approve pushing this branch for review. The pre-push hook currently rejects it (§0.3); `main` and PyPI stay
   untouched until separately approved.
+- The artifact up for approval is rc6 (`b1ca9b1ff`, `a575c661…`); the experiments since 11/22 measure rc5-final (`5bbc57af…`), which differs only in messages, output and interrupt handling (§0.2).
 - confirm2 (on 1004) and confirm2c (on Colab) measure the **previous** candidate `37005ec2…`, which is rc4 code, not the artifact under review. rc5 differs in 4 product files (+5955/−497). The differences, and the evidence that the delivery policy is unchanged, are in `docs/RC5_CHANGES_VS_RC4.md`. The README says this and quotes no numbers for those batches yet.
