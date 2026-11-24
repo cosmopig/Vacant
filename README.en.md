@@ -23,42 +23,34 @@ vacant do claude --prompt "fix calc.add"                   # if what you have is
 
 ## What was measured (state the conditions together)
 
-Two pre-registered, mutually independent paired experiments (polyglot Python 34 tasks × 5 runs, vanilla pi running straight through vs. `vacant do pi`, same 1800 s cap):
+**The rc6-final to be released has no real-model batch of its own.** Every row below names the version it measured. rc6-final differs from rc5-final only in messages, output, interrupt handling and gc retention; which attempt is chosen, what is delivered, attempts and time limits, and how acceptance runs are the same (policy differential with both versions installed from their wheels: 13/13 identical, see [`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md)).
 
-| Batch | Machine | vanilla pi | `vacant do pi` | vanilla-only / Vacant-only | p |
-|---|---|---|---|---|---|
-| confirm1 | 1003, llama.cpp 2.73.0 | 89/170 | 105/170 | 13 / 29 | 0.0195 |
-| confirm1c | 1004, llama.cpp 2.46.0 | 80/170 | 103/170 | 6 / 29 | 0.000117 |
+**Where it helps (plain words):** on tasks where the native agent passes some of the time, a gain was measured; on tasks the native agent already almost always passes, none was; and when inference is slow (tens of seconds per turn), the default 600 s per-attempt cap cuts the restarts off and the gain disappears.
 
-1003 and 1004 are two machines, each with one RTX 3090, running a local model (gemma-4-12b-it QAT) via LM Studio; inference engine versions are as shown in the table.
+All are pre-registered paired experiments (native pi in one run vs `vacant do pi`, same 1800 s total; exact two-sided McNemar), each judged on its own: p-values are not pooled, and no single batch may be quoted alone. The models are gemma-4 QAT; 1003 and 1004 are two machines with one RTX 3090 each running local models in LM Studio (llama.cpp).
 
-Pre-registered permitted wording (the two batches merged into one sentence, the rest unchanged; each batch's verbatim sentence is in its conclusion file [`CONCLUSION_20261120_CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md), [`CONCLUSION_20261121_CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md)):
+| Batch | Version measured | Tasks | Model / backend | Native pi | `vacant do pi` | Native only / Vacant only | p | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| confirm1 | pre-0.9.2 code + Vacant's pi extension | polyglot Python, 34 tasks × 5 | 12B / 1003 | 89/170 | 105/170 | 13 / 29 | 0.0195 | difference |
+| confirm1c | same | same | 12B / 1004 | 80/170 | 103/170 | 6 / 29 | 0.000117 | difference |
+| confirm2 | rc4 code (wheel `37005ec2`), no extension | same | 12B / 1004 | 86/170 | 109/170 | 11 / 34 | 0.000824 | difference |
+| confirm2c | same | same | 12B / Colab L4 (slow backend) | 96/170 | 98/170 | 18 / 20 | 0.87 | no difference measured |
+| confirm3 | rc5-final, no extension | same | 12B / Colab A100 | 104/170 | 120/170 | 7 / 23 | 0.0052 | difference |
+| unused40 | rc1, no extension | unused exercism Python, 40 tasks × 5 (on the easy side) | 12B / 1004 | 184/200 | 192/200 | 1 / 9 | 0.0215 | difference |
+| hardpy26 | rc3.1, no extension | unused Python, difficulty ≥4, 26 tasks × 5 | 12B / Colab L4 | 114/130 | 116/130 | 3 / 5 | 0.73 | no difference measured (native 88%, near ceiling) |
+| E4B | rc5-final, no extension | same 26 tasks | **4B-class (E4B)** / Colab L4 | 61/130 | 84/130 | 8 / 31 | 0.000294 | difference |
+| W3-5 Python | rc4, no extension | 106 tasks screened, 9 where native was unstable × 5 | 12B / Colab L4 | 27/45 | 25/45 | 6 / 4 | 0.75 | no difference measured (9 tasks only, underpowered) |
+| hardjs34 | rc4, no extension | exercism JavaScript, difficulty ≥4, 34 tasks × 5 | 12B / 1003 | 124/170 | 140/170 | 1 / 17 | 0.000145 | difference |
 
-> On these 34 tasks, pi, gemma-4-12b (1003, llama.cpp 2.73.0; 1004, llama.cpp 2.46.0, one batch each), under the same 1800 s cap, using the product command `vacant do pi` (zero-config restart mode, with Vacant's pi extension installed locally) delivered more passing results than vanilla pi running straight through (quote the numbers and P's mean inner attempts together)
-
-- P's mean inner attempts: 2.006 (confirm1), 1.941 (confirm1c). Model calls are higher than vanilla (mean 65.9 / 62.0 vs. 48.2 / 38.3): what this buys is delivery rate, not lower compute.
-- This was measured on **pre-0.9.2 restart-mode code, on the unittest path**; the P arm also had Vacant's pi extension installed, so the gain cannot be attributed to restart alone.
-- Real-model numbers for the product command exist **only for pi**. What is being measured for OpenCode is the restart mechanism in the experiment harness, not `vacant do opencode`; claude and codex have no real-model numbers.
-- **The pytest, npm, and `--check` paths currently have no real-model numbers at all.** JavaScript (npm) is being measured; nothing is written until results are in.
-- What is being measured is the previous candidate (wheel `37005ec2…`, rc4 code; the same 34 tasks, one batch each on 1004 and Colab), not the version to be released; the differences are in [`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md). Nothing is written until results are in.
-
-### Three subsequent batches (closed 2026-11-21; judged separately, not pooled, do not cherry-pick one batch)
-
-In all three batches the P arm **does not load** Vacant's pi extension, measuring restart mode only; tasks, backends, and product versions differ across batches.
-
-| Batch | Tasks | Backend | vanilla pi | `vacant do pi` | vanilla-only / Vacant-only | p | Verdict |
-|---|---|---|---|---|---|---|---|
-| unused40 | unseen exercism Python 40 tasks × 5 (on the easy side) | 1004, llama.cpp 2.46.0 | 184/200 (92%) | 192/200 (rc1) | 1 / 9 | 0.0215 | difference |
-| hardpy26 | unseen, difficulty ≥4, 26 tasks × 5 (10 of them overlap the unused40 pool) | Colab L4, vLLM 0.30.0 | 114/130 | 116/130 (rc3.1) | 3 / 5 | 0.73 | no difference measured (vanilla 88%, near ceiling) |
-| W3-5 Python | filtered from 106 tasks: 9 vanilla-unstable tasks × 5 | Colab L4, vLLM 0.30.0 | 27/45 | 25/45 (rc4) | 6 / 4 | 0.75 | no difference measured (direction slightly favors vanilla; only 9 tasks, underpowered) |
-
-- Read the unused40 difference with its conditions: vanilla was already at 92%, a 4-percentage-point difference, with the net gain coming from 5 tasks; P is rc1, not the wheel to be released.
-- Cost (P's model calls recounted from logs): unused40 P 13.3 vs. vanilla 12.7, mean inner attempts 1.125; hardpy26 P 12.4 vs. vanilla 10.9, inner attempts 1.3; W3-5 P 21.0 vs. vanilla 13.7, inner attempts 2.222.
-- Full W3-5 denominator: each of 106 tasks was run twice by vanilla pi; 97 passed 2/2, 6 passed 1/2, 3 passed 0/2, 0 void; the 9 that passed ≤1 time were selected. `vacant do pi` was not measured on the 97 stable tasks. On the selected tasks the vanilla arm regresses upward in the confirmation batch, which works against P.
-- 10 hardpy26 tasks overlap the unused40 pool, so the two batches are not fully independent.
-- On the two harder batches, `vacant do pi` did not measure better than vanilla. Inspecting the logs showed that on tasks needing more than 600 s in a single run, each attempt in restart mode was cut off by the default 600 s limit (an observation from logs, with no controlled experiment; see "What it does not do" below).
-- Conclusions: [`CONCLUSION_20261121_UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md), [`CONCLUSION_20261121_HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md), [`CONCLUSION_20261121_W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md).
-- None of the batches above may be read as "Vacant makes agents better", nor extrapolated to other models, task banks, or work without executable tests.
+Always say these together with the table:
+- **The same 34 tasks were used many times** (confirm1 / 1c / 2 / 2c / 3): those rows are replications on one task set, not evidence of generalisation.
+- **Backend speed decides the outcome:** confirm2c (Colab L4) averaged 46.7 s per turn and 75% of inner attempts hit the 600 s cap; no difference was measured. Local 1004 at jobs 1 (confirm1c, confirm2: about 11 s per turn on average, 30–36% capped) and E4B (about 10 s, 2%) did show one; confirm1 on 1003 at jobs 2 showed one with 67% capped. confirm3 (A100) sits in between: its median is in the local range, but its mean and tail are slower than local, with 43% capped.
+- **E4B and hardpy26 use the same tasks:** with a 4B-class model on the same backend, native drops from 88% to 47% and `vacant do pi` shows a gain. Model, concurrency and version all differ between the two, so they are shown side by side, not pooled.
+- **JavaScript (npm) has rc4 numbers only** (hardjs34). From rc5 on, the agent gets its own `node_modules` copy per attempt, whereas rc4 used a shared read-only cache; the only rc5-final JS batch (on Colab) was voided, so the rc5/rc6 JS path has no real-model numbers.
+- **The pytest and `--check` paths have no real-model numbers at all.** The product command has real-model numbers for pi only (the `vacant do opencode` batch is still running and nothing is written until it is in; claude and codex have none).
+- Cost: restart mode makes more model calls than native (e.g. confirm2 64.1 vs 40.7 on average, confirm3 26.4 vs 17.8, E4B 21.5 vs 9.7): what it buys is delivery rate, not saved compute.
+- Where native already passes most tasks (unused40 92%, hardpy26 88%) the difference is small or not measured. Voided batches (confirm1b, W3-5 JS twice) are not in the table; see `ops/redo/results/void/`.
+- Conclusion files (each row's verbatim quotable sentence, known limits and backend speed): [`CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md), [`CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md), [`CONFIRM2`](decisions/conclusions/CONCLUSION_20261124_CONFIRM2.md), [`CONFIRM2C`](decisions/conclusions/CONCLUSION_20261122_CONFIRM2C.md), [`CONFIRM3`](decisions/conclusions/CONCLUSION_20261124_CONFIRM3.md), [`UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md), [`HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md), [`E4B_HARDPY26`](decisions/conclusions/CONCLUSION_20261122_E4B_HARDPY26.md), [`W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md), [`HARDJS34`](decisions/conclusions/CONCLUSION_20261124_HARDJS34.md).
 
 ## What it does not do
 

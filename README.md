@@ -23,42 +23,34 @@ vacant do claude --prompt "修好 calc.add"                  # 手上是 Claude 
 
 ## 量到了什麼（條件要一起講）
 
-兩批預註冊、互相獨立的配對實驗（polyglot Python 34 題 × 5 次，原生 pi 一次跑到底 對 `vacant do pi`，同樣 1800 秒）：
+**要發的 rc6-final 本身沒有真模型批次。** 下面每一列都標了量的是哪個版本；rc6-final 與 rc5-final 只差訊息、輸出、中斷處理與 gc 留存，選哪一次、交什麼、次數與時限、驗收怎麼跑都相同（兩邊用 wheel 跑的政策差分 13/13 相同，見 [`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md)）。
 
-| 批 | 機器 | 原生 pi | `vacant do pi` | 只有原生過／只有 Vacant 過 | p |
-|---|---|---|---|---|---|
-| confirm1 | 1003，llama.cpp 2.73.0 | 89/170 | 105/170 | 13／29 | 0.0195 |
-| confirm1c | 1004，llama.cpp 2.46.0 | 80/170 | 103/170 | 6／29 | 0.000117 |
+**適用範圍（白話）**：原生 agent 通過率中等的題目上量得到增益；原生已經接近全過的題目上沒有；推論慢的時候（每輪要幾十秒），預設的單次 600 秒上限會把重開切斷，增益就不見了。
 
-1003、1004 是兩台各一張 RTX 3090、用 LM Studio 跑本機模型（gemma-4-12b-it QAT）的機器；推論引擎版本如表。
+全部是預註冊的配對實驗（原生 pi 一次跑到底 對 `vacant do pi`，同樣 1800 秒總時限；精確 McNemar 雙尾檢定），每批各自判定，不合併 p 值、不能只挑一批講。模型都是 gemma-4 QAT，1003、1004 是兩台各一張 RTX 3090、用 LM Studio（llama.cpp）跑本機模型的機器。
 
-預註冊允許的說法（兩批合寫成一句、其餘一字不動；兩批各自的逐字句見結論檔 [`CONCLUSION_20261120_CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md)、[`CONCLUSION_20261121_CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md)）：
+| 批 | 量的版本 | 題 | 模型／後端 | 原生 pi | `vacant do pi` | 只有原生過／只有 Vacant 過 | p | 判定 |
+|---|---|---|---|---|---|---|---|---|
+| confirm1 | 0.9.2 之前的程式碼＋Vacant 的 pi 擴充 | polyglot Python 34 題 × 5 | 12B／1003 | 89/170 | 105/170 | 13／29 | 0.0195 | 有差別 |
+| confirm1c | 同上 | 同上 | 12B／1004 | 80/170 | 103/170 | 6／29 | 0.000117 | 有差別 |
+| confirm2 | rc4 程式碼（wheel `37005ec2`），不載入擴充 | 同上 | 12B／1004 | 86/170 | 109/170 | 11／34 | 0.000824 | 有差別 |
+| confirm2c | 同上 | 同上 | 12B／Colab L4（慢後端） | 96/170 | 98/170 | 18／20 | 0.87 | 沒有量到差別 |
+| confirm3 | rc5-final，不載入擴充 | 同上 | 12B／Colab A100 | 104/170 | 120/170 | 7／23 | 0.0052 | 有差別 |
+| unused40 | rc1，不載入擴充 | 沒用過的 exercism Python 40 題 × 5（偏簡單） | 12B／1004 | 184/200 | 192/200 | 1／9 | 0.0215 | 有差別 |
+| hardpy26 | rc3.1，不載入擴充 | 沒用過、難度 ≥4 的 Python 26 題 × 5 | 12B／Colab L4 | 114/130 | 116/130 | 3／5 | 0.73 | 沒有量到差別（原生 88%，接近天花板） |
+| E4B | rc5-final，不載入擴充 | 同上（同一份 26 題） | **4B 級（E4B）**／Colab L4 | 61/130 | 84/130 | 8／31 | 0.000294 | 有差別 |
+| W3-5 Python | rc4，不載入擴充 | 106 題先篩、原生不穩的 9 題 × 5 | 12B／Colab L4 | 27/45 | 25/45 | 6／4 | 0.75 | 沒有量到差別（只有 9 題，檢定力不足） |
+| hardjs34 | rc4，不載入擴充 | exercism JavaScript 難度 ≥4 的 34 題 × 5 | 12B／1003 | 124/170 | 140/170 | 1／17 | 0.000145 | 有差別 |
 
-> 在這 34 題、pi、gemma-4-12b（1003，llama.cpp 2.73.0；1004，llama.cpp 2.46.0，各一批）、同樣 1800 秒上限下，用產品指令 `vacant do pi`（零設定重開模式，本機已安裝 Vacant 的 pi 擴充）交出通過的成果，比原生 pi 一次跑到底多（數字、P 的內層平均嘗試數一起講）
-
-- P 的內層平均嘗試數：2.006（confirm1）、1.941（confirm1c）。模型呼叫比原生多（平均 65.9／62.0 對 48.2／38.3）：換到的是交付率，不是省算力。
-- 這是 **0.9.2 之前的重開模式程式碼、在 unittest 路徑上**量的；P 臂同時裝了 Vacant 的 pi 擴充，增益不能單獨歸給重開。
-- 產品指令的真模型數字**只有 pi**。OpenCode 正在量的是實驗 harness 裡的重開機制，不是 `vacant do opencode`；claude、codex 沒有真模型數字。
-- **pytest、npm、`--check` 路徑目前沒有任何真模型數字。** JavaScript（npm）正在量，結果出來前不寫。
-- 正在量的是前一個候選版（wheel `37005ec2…`，rc4 程式碼；同樣 34 題，1004 與 Colab 各一批），不是要發布的這一版；兩者的差別見 [`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md)。結果出來前不寫。
-
-### 之後的三批（2026-11-21 結案；各自判定，不合併、不能只挑一批講）
-
-三批的 P 臂都**不載入** Vacant 的 pi 擴充，量的只有重開模式；題、後端、產品版本各不相同。
-
-| 批 | 題 | 後端 | 原生 pi | `vacant do pi` | 只有原生過／只有 Vacant 過 | p | 判定 |
-|---|---|---|---|---|---|---|---|
-| unused40 | 沒用過的 exercism Python 40 題 × 5（偏簡單） | 1004，llama.cpp 2.46.0 | 184/200（92%） | 192/200（rc1） | 1／9 | 0.0215 | 有差別 |
-| hardpy26 | 沒用過、難度 ≥4 的 26 題 × 5（其中 10 題與 unused40 的題池重疊） | Colab L4，vLLM 0.30.0 | 114/130 | 116/130（rc3.1） | 3／5 | 0.73 | 沒有量到差別（原生 88%，接近天花板） |
-| W3-5 Python | 106 題先篩、原生不穩的 9 題 × 5 | Colab L4，vLLM 0.30.0 | 27/45 | 25/45（rc4） | 6／4 | 0.75 | 沒有量到差別（方向是原生略多；只有 9 題，檢定力不足） |
-
-- unused40 的差別要帶條件讀：原生本來就過 92%，差 4 個百分點，淨增益來自 5 題；P 是 rc1，不是要發布的 wheel。
-- 代價（P 的模型呼叫從日誌補算）：unused40 P 13.3 次對原生 12.7、內層平均 1.125 次；hardpy26 P 12.4 對原生 10.9、內層 1.3 次；W3-5 P 21.0 對原生 13.7、內層 2.222 次。
-- W3-5 的完整分母：106 題各讓原生跑 2 次，2/2 過 97 題、1/2 過 6 題、0/2 過 3 題，void 0；過 ≤1 次的 9 題入選。穩過的那 97 題沒有量 `vacant do pi`。入選題的原生臂在確認批會往上回歸，這對 P 不利。
-- hardpy26 有 10 題和 unused40 的題池重疊，兩批不完全獨立。
-- 在比較難的兩批，`vacant do pi` 沒有量到比原生好。查日誌看到：需要單次跑超過 600 秒的題，重開模式的每次嘗試被預設的 600 秒上限切斷（日誌上的觀察，沒有對照實驗；見下面「它不做什麼」）。
-- 結論檔：[`CONCLUSION_20261121_UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md)、[`CONCLUSION_20261121_HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md)、[`CONCLUSION_20261121_W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md)。
-- 以上所有批次都不可以讀成「Vacant 讓 agent 更好」，也不能外推到別的模型、題庫或沒有可執行測試的工作。
+讀這張表時一定要一起講的：
+- **同一份 34 題用過很多次**（confirm1／1c／2／2c／3），這幾列是同一批題上的複製，不是泛化證據。
+- **後端速度決定結果**：confirm2c（Colab L4）平均每輪 46.7 秒、75% 的內層嘗試撞到 600 秒上限，沒有量到差別；本機 1004 jobs 1（confirm1c、confirm2：每輪平均約 11 秒、撞上限 30–36%）與 E4B（每輪約 10 秒、2%）量得到；1003 jobs 2 的 confirm1 撞上限 67% 仍量得到。confirm3（A100）介於兩者之間：中位數在本機範圍，平均與長尾比本機慢、撞上限 43%。
+- **E4B 與 hardpy26 是同一份題**：同題同後端換成 4B 級模型，原生從 88% 掉到 47%，`vacant do pi` 的增益就出現了；兩批的模型、並行數、版本都不同，只並列、不併表。
+- **JavaScript（npm）只有 rc4 的數字**（hardjs34）。rc5 起 agent 每次嘗試拿自己的 `node_modules` 副本，rc4 是共用唯讀快取；唯一用 rc5-final 量 JS 的 Colab 批次作廢了，所以 rc5／rc6 的 JS 路徑沒有真模型數字。
+- **pytest、`--check` 路徑沒有任何真模型數字**；產品指令的真模型數字只有 pi（`vacant do opencode` 的批次還在跑，結果出來前不寫；claude、codex 沒有）。
+- 代價：重開模式的模型呼叫比原生多（例如 confirm2 平均 64.1 對 40.7 次、confirm3 26.4 對 17.8 次、E4B 21.5 對 9.7 次）：換到的是交付率，不是省算力。
+- 在原生通過率高的題（unused40 92%、hardpy26 88%）差別小或量不到；作廢的批次（confirm1b、W3-5 JS 兩次）不在表上，原因見 `ops/redo/results/void/`。
+- 結論檔（每一列的逐字可說句子、已知限制、後端速度都在裡面）：[`CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md)、[`CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md)、[`CONFIRM2`](decisions/conclusions/CONCLUSION_20261124_CONFIRM2.md)、[`CONFIRM2C`](decisions/conclusions/CONCLUSION_20261122_CONFIRM2C.md)、[`CONFIRM3`](decisions/conclusions/CONCLUSION_20261124_CONFIRM3.md)、[`UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md)、[`HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md)、[`E4B_HARDPY26`](decisions/conclusions/CONCLUSION_20261122_E4B_HARDPY26.md)、[`W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md)、[`HARDJS34`](decisions/conclusions/CONCLUSION_20261124_HARDJS34.md)。
 
 ## 它不做什麼
 
