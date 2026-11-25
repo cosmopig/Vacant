@@ -1,5 +1,7 @@
 # Vacant 0.9.2 Release Prep (`release/0.9.2-prep`)
 
+> **使用者 11/25 決定不發 0.9.2，下一個發布是 1.0.0。** 這個分支與 rc6-final（`b1ca9b1ff`）留著當之後的基礎；不重建 wheel、不推 main、不上 PyPI。 (User decision 2026-11-25: 0.9.2 will not be published; the next release is 1.0.0. This branch and rc6-final stay as the base for later work; no wheel rebuild, no push to main, no PyPI.)
+
 Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run), and finally **rc5**. rc5 came out of five rounds of adversarial review by Devin, with fixes by agy and review by Claude. It was first frozen at `redo/rc5` `83e84da29`, then reopened twice for the independent verification's P1/P5 and N1/N2. **Final: `redo/rc5` tag `rc5-final` = `1d764cc69`, which contains the last product change: the closing fix after the third verification. In this branch, rc5 is merged at `757ade62f`. Then rc6 (messages, output, interrupt handling and README only; the delivery policy is unchanged) was ported from `redo/rc6` and finalised after two more independent verifications: the artifact under review is built at `b1ca9b1ff`.** See `docs/RC5_CHANGES_VS_RC4.md` (rc6 sections) and `docs/KNOWN_LIMITS_0.9.2.md`. Not pushed, not published.
 
 ## 0. Read first: what the human is asked to approve
