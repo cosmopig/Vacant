@@ -201,6 +201,20 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 03:00 Asia/Taipei | **Supervisor + Gemini** | VACANT wholesale replace / MAJ3 confound / SELF_REFINE 2-call / scorer 8a20fa5d; actions 1–4 ranked. |
 
+### PRE-RUN — Throughput + blinding (2026-11-29 04:00 Asia/Taipei)
+
+**Objection:** Dual harnesses + committing partial rows = slow primary and peek contamination before McNemar; missing n<150 plan invites post-hoc “effective.”
+
+**Confounds:** Agent already read rows in `c71cf984e`; cannot un-see — seal at 04:00 and **attest blind thereafter**. Live harness bytecode ≠ on-disk harness hash (unanswerable split edit).
+
+**Falsifiers:** n_tasks&lt;120 at 10:00 ⇒ report as **underpowered / stopped early**, not lift. Re-opening `rows.jsonl` during run ⇒ invalidate blind claim.
+
+**Survival:** Kill unanswerable + block ablation parallel; `PREREG_STOPPING_20261129.md` + hashed `recompute --finalize`; gitignore primary rows; `ROW_COUNT.txt` only; REPORT placeholders by 04:30; unanswerable + ablation n=40 **after** primary stop.
+
+**Verdict:** Protect single writer to 10:00 Taipei; analysis on complete triplets only.
+
+| 2026-11-29 04:00 Asia/Taipei | **Supervisor + Gemini** | ~58 rows/h; pause secondary; stopping rule + blind counts; draft REPORT. |
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.

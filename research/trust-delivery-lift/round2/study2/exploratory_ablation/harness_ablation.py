@@ -88,7 +88,7 @@ def sha256_file(p: Path) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bank", type=Path, default=S2 / "data" / "tasks_study2.json")
-    ap.add_argument("--limit", type=int, default=70)
+    ap.add_argument("--limit", type=int, default=40)
     ap.add_argument("--out", type=Path, default=Path(__file__).parent / "data")
     args = ap.parse_args()
     bank = json.loads(args.bank.read_text(encoding="utf-8"))

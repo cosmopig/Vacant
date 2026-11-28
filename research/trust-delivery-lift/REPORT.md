@@ -10,7 +10,7 @@
 
 **Value at v1:** **Where judgment lives** (frozen clauses + replayable rows), **honest null**, **coverage gap** diagnosis — not whole-deliverable improvement at 0.5B.
 
-**Study 2:** In progress — multi-line reconciliation bank, clause-targeted repair + ESCALATE (`round2/study2/`). See §5.
+**Study 2:** Primary holdout **in progress** (blind count-only until stop). Headline McNemar **TBD** — see §5 placeholders.
 
 **Judgment relocation:** contract executor replay **100%** on filing offline; **independent contract authors ~48%** agreement (scripted, not external). **Filing online:** exploratory appendix only (gold-evidence **page_text** — not a shippable guarantee).
 
@@ -59,28 +59,75 @@ Oracle rates (sensitivity n=128): VACANT **96/128**, MAJ3 **95/128** — explora
 
 ## Study 2 — Invoice reconciliation (fresh bank)
 
-**Prereg & bank:** `round2/study2/PREREG_STUDY2.md`, seed 137, `data/BANK_SHA256.json` before holdout, dev calibration 55% greedy draft-oracle (20–65% window).
+**Status (2026-11-29 ~04:00 Taipei):** single-writer primary running; **unanswerable + ablation paused** (CPU). Stopping rule: `round2/study2/PREREG_STOPPING_20261129.md` (hashed analysis, **blind until stop**).
 
-**Running artifacts (primary):** tmux `study2-holdout` → `data/holdout/rows.jsonl` (150 tasks × MAJ3, SELF_REFINE, VACANT). **Inferential McNemar withheld until 450 arm-rows** (`recompute_study2.py --complete`).
+### Where judgment lives (Study 2)
 
-**Secondary:** `holdout_unanswerable_ids` (n=20, shared gate / ESCALATE) → `data/holdout_unanswerable/rows.jsonl` (separate file).
+| Locus | Owner | Study 2 status |
+|-------|--------|----------------|
+| Clause set / tolerances | Prereg + generator (`PREREG_STUDY2.md`, seed **137**) | Frozen before bank SHA256 |
+| Ship / ESCALATE | In-harness `eval_clauses` (`checks_study2.py`) | **Not** independent third-party compiler |
+| Oracle / headline success | `oracle_whole` in same package | Post-prereg normalization deviation (`8a20fa5d`) |
+| Baseline design | Harness author (MAJ3 merge, VACANT repair caps) | Documented confounds — see deviations |
+| Scorer sensitivity | Strict string oracle (`checks_study2_strict.py`) | Post-stop 0-CPU rescore only |
+| Independent contract test | Filing track had blind authors (~48% agree) | **Study 2: no separate independent contract** — scope is in-repo clause executor only |
 
-**Reproducibility:** frozen primary code hashes in `data/STUDY2_SPEC_SHA256.json`; commit `8a20fa5dc` (2026-11-28T18:05:24Z) same second as tmux start; strict-oracle sensitivity via `checks_study2_strict.py` + `rescore_strict_oracle.py` (0 CPU, post-run).
+### Reproducibility (Study 2)
 
-### Protocol deviations (frozen primary — do not restart)
+| Item | Value |
+|------|--------|
+| Bank seed | 137; order = `holdout_answerable_ids` in `tasks_study2.json` |
+| Primary scorer hash | `checks_study2.py` → `67129c53…` (see `STUDY2_DEVIATIONS.md`) |
+| Analysis script | `recompute_study2.py` → `61bae31c…` + `--finalize` |
+| Monitor during run | `monitor_holdout_count.sh` → `data/holdout/ROW_COUNT.txt` (**counts only**) |
+| Partial git peek | `c71cf984e` committed rows pre-blind — **not** used for inferential claims after 04:00 seal |
 
-Full text: `round2/study2/STUDY2_DEVIATIONS.md`. Summary:
+### Primary results (fill after stop — placeholders)
 
-| Dev | Effect on interpretation |
-|-----|---------------------------|
-| **(a) VACANT** | Whole-doc replace, `unlock[:6]`, `{}` clobber on parse fail, repair `max_new_tokens=200` |
-| **(b) MAJ3** | 3× T=0.7, string majority, `line_items` from doc[0] → **primary confounded** (greedy+draft vs sampled vote) if VACANT wins |
-| **(c) SELF_REFINE** | Always 2nd call; 2 not 3 calls → right→wrong risk |
-| **(d) Scorer** | `oracle_whole` normalization post-prereg in `8a20fa5dc`; contract/oracle mismatch (vendor norm vs case-sensitive `_in_source`; line_items not source-grounded) |
+| Quantity | MAJ3 | SELF_REFINE | VACANT |
+|----------|------|-------------|--------|
+| n_tasks (complete triplets) | **TBD** | **TBD** | **TBD** |
+| Oracle success rate [Wilson 95%] | **TBD** | **TBD** | **TBD** |
+| ESCALATE rate | **TBD** | **TBD** | **TBD** |
+| False-release among shipped | **TBD** | **TBD** | **TBD** |
+| Mean calls | **TBD** | **TBD** | **TBD** |
 
-**Post-primary exploratory ablation (labeled):** `exploratory_ablation/` RESAMPLE3 vs VACANT_FIXED — falsifier for “targeted repair” vs “gating + retries”.
+| Contrast | b | c | p | n_paired |
+|----------|---|---|---|----------|
+| VACANT vs MAJ3 (primary) | **TBD** | **TBD** | **TBD** | **TBD** |
+| VACANT vs SELF_REFINE (secondary) | **TBD** | **TBD** | **TBD** | **TBD** |
 
-*(Primary oracle rates, McNemar, utility grid, strict-oracle delta, and unanswerable ESCALATE rates appended when holdout completes.)*
+**Mechanism (VACANT, exploratory):** repair activation **TBD**; right→wrong **TBD**; ONE+gate proxy McNemar **TBD**. If VACANT beats MAJ3, headline must note **confounded** (greedy draft + repair vs 3× sampled MAJ3).
+
+**Power / stopping:** Population = tasks with all three arms at **min(150, writer stop at 10:00 Taipei)**. If **n_tasks &lt; 150**, report deviation + reduced power (no “effective” wording per AMEND1).
+
+### Protocol deviations (implementation + analysis)
+
+Full text: `round2/study2/STUDY2_DEVIATIONS.md`.
+
+| Dev | Interpretation |
+|-----|----------------|
+| **(a) VACANT** | Whole-doc replace, `unlock[:6]`, `{}` clobber, repair `max_new_tokens=200` |
+| **(b) MAJ3** | Weak merge → primary **confounded** if VACANT wins |
+| **(c) SELF_REFINE** | Always 2nd call |
+| **(d) Scorer** | Dev-informed oracle; contract/oracle mismatch |
+| **(e) Stopping** | Wall clock 10:00 Taipei or full bank; incomplete triplets excluded |
+
+### Post-primary only (exploratory)
+
+| Run | n | Label |
+|-----|---|--------|
+| Unanswerable ESCALATE gate | 20 tasks | Prereg secondary; **paused until primary stops** |
+| RESAMPLE3 vs VACANT_FIXED | **40** answerable IDs | Post-hoc ablation; falsifier for repair narrative |
+
+**Strict-oracle sensitivity:** `rescore_strict_oracle.py` → Δ lenient vs strict rates **TBD**.
+
+```bash
+# After primary stop only:
+cd research/trust-delivery-lift/round2/study2
+python3 recompute_study2.py --rows data/holdout/rows.jsonl --out data/holdout_summary.json --finalize
+python3 rescore_strict_oracle.py --rows data/holdout/rows.jsonl --out data/strict_oracle_sensitivity.json
+```
 
 ---
 
