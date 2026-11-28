@@ -215,6 +215,18 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 04:00 Asia/Taipei | **Supervisor + Gemini** | ~58 rows/h; pause secondary; stopping rule + blind counts; draft REPORT. |
 
+### PRE-RUN — Stay active until REPORT (2026-11-29 05:00 Asia/Taipei)
+
+**Objection:** Idling after 04:00 freeze lets holdout finish with no analysis agent watching.
+
+**Survival:** 10–15 min count-only poll; at stop `--finalize` + strict rescore + REPORT fill (primary McNemar as prereg); push; unanswerable then n=40 ablation; **final REPORT push by 11:30 Taipei** even if secondaries incomplete.
+
+**Verdict:** Sleep-loop monitor until stop; no peek until stop.
+
+| 2026-11-29 05:00 Asia/Taipei | **Supervisor** | ~85/h observed → full bank ~07:30; hard REPORT deadline 11:30. |
+
+**Incident (agent):** Wrong wall-clock epoch in poll loop killed primary at **188** arm-rows (~21:00Z). **Restarted** `study2-holdout` append-only; log as **stopping-rule deviation** unless bank completes before 10:00 Taipei. |
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.

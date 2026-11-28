@@ -1,0 +1,1 @@
+2026-11-28T22:03:01Z arm_rows=354 complete_triplets=118/150 primary_pid=186605 alive=1 parallel_jobs=0 rule=PREREG_STOPPING_20261129.md
