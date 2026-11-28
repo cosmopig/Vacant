@@ -173,6 +173,20 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 ~01:12 Asia/Taipei | **Final bundle** | Filing 05b/15b compare; synthesis + box-side probe cross-ref; invoice = incomplete contract not repair. |
 
+### PRE-RUN — Study 2 + REPORT erratum (2026-11-29 02:00 Asia/Taipei)
+
+**Objection:** Post-hoc Study 2 bank after v1 null is p-hacking unless prereg+SHA256 precede any holdout row; derived-field harness arm would fake repair.
+
+**Confounds:** 860d2518 peek before fence; v1 vendor clause cannot show repair; filing gold page_text leaky.
+
+**Falsifiers:** activation <15% → dormant mechanism; McNemar null → honest stop.
+
+**Survival:** Erratum in REPORT; Study 2 generator+prereg commit before holdout JSONL; dev-only calibration 20–65% greedy window; no harness-computed totals; single writer; ESCALATE not ship on budget exhaust.
+
+**Verdict:** REPORT ≤30m, then Study 2 pipeline.
+
+| 2026-11-29 02:00 Asia/Taipei | **Supervisor VAC-1** | Erratum; invoice=coverage; filing appendix; Study 2 fresh prereg bank. |
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.
