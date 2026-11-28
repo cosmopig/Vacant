@@ -64,7 +64,8 @@ Artifacts: `summary_fenced.json`, `PREREG_HOLDOUT_FENCE_ADDENDUM_20261129.md`.
 | `checks_study2.py` | `67129c53f3d3647c65d5912df05512061b56e81649d80939f702ae7cbaadffba` |
 | `harness_study2.py` (on-disk; live run bytecode may differ) | `fd3535aa9b8203254f61f1b190848356d3b0c0ded67c637361a2d585b195f810` |
 | `recompute_study2.py` | `61bae31c0989919b912ef6fedcc6dda583f05a472b7af25a0d5c641f379a07ff` |
-| `study2_report_metrics.py` | `sha256` in `data/REPORT_METRICS_SHA256.txt` after commit |
+| `study2_report_metrics.py` | `cdaa5e5da2296cccb49ab1ed6f34c07c2efa9661aef8b91eafee673baec8bded` |
+| `data/report_metrics.json` | `fe599438911458bbe191e89e1b6feab8ad1e3db162edf0c763dfcdfbba5ccfef` |
 | `data/tasks_study2.json` | `8ffb5aa87a1997567ae08bedd6cc5f361ea00c674d4424abc3577abac9207c9f` |
 | `data/BANK_SHA256.json` | `425585c02991544f7dc20a430157c6473ea8a5f81a9c2fde2bca7e88433748a0` |
 | `data/holdout_summary.json` (frozen run) | `417e279d559a04c594303abc2f1d84c6352d68a07b3d05cd0d93401fd3bec4de` |
