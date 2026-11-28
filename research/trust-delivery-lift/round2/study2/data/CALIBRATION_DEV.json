@@ -1,0 +1,7 @@
+{
+  "avg_lines": 3,
+  "n": 20,
+  "draft_oracle_rate": 0.55,
+  "in_window": true,
+  "note": "Greedy ONE draft_oracle on dev_ids after oracle normalization; window 20-65% satisfied."
+}

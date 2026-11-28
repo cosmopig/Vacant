@@ -102,7 +102,10 @@ def oracle_whole(doc: Mapping[str, Any], task: Mapping[str, Any]) -> bool:
     if not task.get("answerable", True):
         return False
     gold = task["gold"]
-    # structural compare
+
+    def norm_vendor(v: str) -> str:
+        return re.sub(r"[.,]", "", v.lower().strip())
+
     for k, gv in gold.items():
         if k == "line_items":
             g_lines = gold["line_items"]
@@ -111,9 +114,17 @@ def oracle_whole(doc: Mapping[str, Any], task: Mapping[str, Any]) -> bool:
                 return False
             for gl, dl in zip(g_lines, d_lines):
                 for f in ("desc", "qty", "unit_price", "line_total"):
-                    if str(gl.get(f, "")).strip() != str(dl.get(f, "")).strip():
+                    if f in ("qty", "unit_price", "line_total"):
+                        if _float(gl.get(f)) != _float(dl.get(f)):
+                            return False
+                    elif str(gl.get(f, "")).strip() != str(dl.get(f, "")).strip():
                         return False
-        else:
-            if str(doc.get(k, "")).strip() != str(gv).strip():
+        elif k in ("subtotal", "tax", "total", "discount", "tax_rate"):
+            if _float(gv) != _float(doc.get(k)):
                 return False
+        elif k == "vendor":
+            if norm_vendor(str(gv)) != norm_vendor(str(doc.get(k, ""))):
+                return False
+        elif str(doc.get(k, "")).strip() != str(gv).strip():
+            return False
     return True
