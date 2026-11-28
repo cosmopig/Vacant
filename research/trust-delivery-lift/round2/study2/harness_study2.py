@@ -119,7 +119,11 @@ ARM_FN = {
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bank", type=Path, default=Path(__file__).parent / "data" / "tasks_study2.json")
-    ap.add_argument("--split", choices=("dev_ids", "holdout_answerable_ids"), default="dev_ids")
+    ap.add_argument(
+        "--split",
+        choices=("dev_ids", "holdout_answerable_ids", "holdout_unanswerable_ids"),
+        default="dev_ids",
+    )
     ap.add_argument("--arms", default="ONE")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--limit", type=int, default=0)

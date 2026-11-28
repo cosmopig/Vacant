@@ -187,6 +187,20 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 02:00 Asia/Taipei | **Supervisor VAC-1** | Erratum; invoice=coverage; filing appendix; Study 2 fresh prereg bank. |
 
+### PRE-RUN — Study 2 code deviations (2026-11-29 03:00 Asia/Taipei)
+
+**Objection:** Patching harness during live holdout or peeking partial McNemar invalidates primary; ablations must be labeled post-hoc.
+
+**Confounds:** (1) Live PID already loaded frozen bytecode — disk edits for **secondary split** must not restart primary. (2) Strict-oracle rescore still **peeks** at partial finals — OK only in sensitivity appendix, not primary McNemar. (3) ONE+gate McNemar from VACANT rows is **paired within-row**, not a separate greedy arm run.
+
+**Falsifiers:** RESAMPLE3 ≥ VACANT_FIXED post-hoc ⇒ repair story dead; unanswerable ESCALATE ~0 ⇒ shared gate fails on corrupt tasks.
+
+**Survival:** Count-only tmux health; disclose a–d in REPORT; extend `recompute_study2.py` with `--complete` gate; unanswerable in separate `rows.jsonl`; ablation only after 450 rows; strict-oracle 0 CPU at end.
+
+**Verdict:** Monitor writer; document confounds; no primary tampering/restart.
+
+| 2026-11-29 03:00 Asia/Taipei | **Supervisor + Gemini** | VACANT wholesale replace / MAJ3 confound / SELF_REFINE 2-call / scorer 8a20fa5d; actions 1–4 ranked. |
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.

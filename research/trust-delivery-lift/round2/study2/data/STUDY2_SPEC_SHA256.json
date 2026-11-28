@@ -1,0 +1,7 @@
+{
+  "checks_study2_py": "67129c53f3d3647c65d5912df05512061b56e81649d80939f702ae7cbaadffba",
+  "harness_study2_py": "95032bb37fe2556b0c01bb67d1d49f0fda7da9ca77e7a5cbb820ee3ddccb6588",
+  "commit_8a20fa5dc_time_utc": "2026-11-28T18:05:24+00:00",
+  "holdout_tmux_start_utc": "2026-11-28T18:05:24+00:00",
+  "note": "First holdout row append after scorer edit; strict oracle in checks_study2_strict.py"
+}

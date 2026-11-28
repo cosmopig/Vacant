@@ -59,9 +59,28 @@ Oracle rates (sensitivity n=128): VACANT **96/128**, MAJ3 **95/128** — explora
 
 ## Study 2 — Invoice reconciliation (fresh bank)
 
-**Status:** see `round2/study2/PREREG_STUDY2.md`, generator SHA256 before holdout rows, dev calibration 20–65% greedy window, arms MAJ3 / SELF_REFINE / VACANT (+ optional BLIND), ≤3 calls/doc, ESCALATE on exhaust.
+**Prereg & bank:** `round2/study2/PREREG_STUDY2.md`, seed 137, `data/BANK_SHA256.json` before holdout, dev calibration 55% greedy draft-oracle (20–65% window).
 
-*(Results appended after holdout completes — win or null per pre-committed falsifiers.)*
+**Running artifacts (primary):** tmux `study2-holdout` → `data/holdout/rows.jsonl` (150 tasks × MAJ3, SELF_REFINE, VACANT). **Inferential McNemar withheld until 450 arm-rows** (`recompute_study2.py --complete`).
+
+**Secondary:** `holdout_unanswerable_ids` (n=20, shared gate / ESCALATE) → `data/holdout_unanswerable/rows.jsonl` (separate file).
+
+**Reproducibility:** frozen primary code hashes in `data/STUDY2_SPEC_SHA256.json`; commit `8a20fa5dc` (2026-11-28T18:05:24Z) same second as tmux start; strict-oracle sensitivity via `checks_study2_strict.py` + `rescore_strict_oracle.py` (0 CPU, post-run).
+
+### Protocol deviations (frozen primary — do not restart)
+
+Full text: `round2/study2/STUDY2_DEVIATIONS.md`. Summary:
+
+| Dev | Effect on interpretation |
+|-----|---------------------------|
+| **(a) VACANT** | Whole-doc replace, `unlock[:6]`, `{}` clobber on parse fail, repair `max_new_tokens=200` |
+| **(b) MAJ3** | 3× T=0.7, string majority, `line_items` from doc[0] → **primary confounded** (greedy+draft vs sampled vote) if VACANT wins |
+| **(c) SELF_REFINE** | Always 2nd call; 2 not 3 calls → right→wrong risk |
+| **(d) Scorer** | `oracle_whole` normalization post-prereg in `8a20fa5dc`; contract/oracle mismatch (vendor norm vs case-sensitive `_in_source`; line_items not source-grounded) |
+
+**Post-primary exploratory ablation (labeled):** `exploratory_ablation/` RESAMPLE3 vs VACANT_FIXED — falsifier for “targeted repair” vs “gating + retries”.
+
+*(Primary oracle rates, McNemar, utility grid, strict-oracle delta, and unanswerable ESCALATE rates appended when holdout completes.)*
 
 ---
 
