@@ -235,6 +235,8 @@ Record of external (Gemini) critiques and responses.
 
 **Verdict:** Pre-registered contrast **not significant**; **no “effective” / lift** wording. Headline = McNemar as prereg’d. Mechanism shows repair fires but does not move oracle vs draft on this implementation.
 
+| 2026-11-29 07:05 Asia/Taipei | **Supervisor + Gemini (critique-20261129-0700)** | **SIGN ERROR** in 13a00464 REPORT: wrote c>b favors MAJ3; correct is **VACANT +13 discordant**, p=0.079 NS. Repair **not tested** (76/76 `{}`). Fix denominators, costs, judgment wording, drop unverified probe; unanswerable **20/20 ESCALATE**; skip ablation. |
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.

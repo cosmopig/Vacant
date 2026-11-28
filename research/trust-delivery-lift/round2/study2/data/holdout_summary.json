@@ -90,6 +90,8 @@
     "arm_b": "MAJ3",
     "b": 17,
     "c": 30,
+    "b_meaning": "VACANT fail & MAJ3 ok",
+    "c_meaning": "VACANT ok & MAJ3 fail",
     "p": 0.07894069368148848,
     "n_paired": 150
   },
@@ -98,6 +100,8 @@
     "arm_b": "SELF_REFINE",
     "b": 4,
     "c": 4,
+    "b_meaning": "VACANT fail & SELF_REFINE ok",
+    "c_meaning": "VACANT ok & SELF_REFINE fail",
     "p": 1.0,
     "n_paired": 150
   }

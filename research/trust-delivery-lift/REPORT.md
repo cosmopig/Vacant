@@ -2,157 +2,160 @@
 
 **分支：** `research/trust-delivery-lift`  
 **模型：** Qwen2.5-0.5B-Instruct CPU（invoice Study 1 & 2）；filing 見附錄  
-**截止目標：** 2026-11-29 12:00 Asia/Taipei  
+**截止目標：** 2026-11-29 12:00 Asia/Taipei（Study 2 primary 修訂版 **2026-11-29 ~07:30 Asia/Taipei**）
 
 ## English abstract (headline)
 
-**Study 1 (invoice v1):** Did **not** test **repair efficacy** (**0%** repair activation, **0%** ESCALATE). It measured **contract coverage** on a **check-blind** spec: visible pass **⊄** oracle (**~25%** silent false-release among visible-pass deliveries; all oracle gaps on **`vendor` identity**). **Pre-registered McNemar VACANT vs MAJ3** — **b=0, c=1, p=1.0** on both **fenced n=54** and **sensitivity n=128** (same discordant pattern, **no directional sensitivity**). **Not** a delivery-accuracy lift.
+**Study 1 (invoice v1):** **Repair was not tested** (**0%** `n_calls>1`, **0%** ESCALATE). Measured **contract coverage** on a check-blind spec: **25%** silent false-release among visible-pass deliveries (**32/128** shipped-with-visible-pass rows in sensitivity slice; all oracle gaps on **`vendor`**). Pre-registered McNemar **VACANT vs MAJ3**: **b=0, c=1, p=1.0** (fenced **n=54** and sensitivity **n=128**); **b** = VACANT fail & MAJ3 ok, **c** = VACANT ok & MAJ3 fail → one discordant pair favoring VACANT, **not significant**. **Not** a delivery-accuracy lift.
 
-**Value at v1:** **Where judgment lives** (frozen clauses + replayable rows), **honest null**, **coverage gap** diagnosis — not whole-deliverable improvement at 0.5B.
+**Study 2 (n=150 answerable, full triplets):** **Repair was not tested** — **76/76** repair firings end with **`final=={}`** (truncation/clobber) and **ESCALATE**; **`oracle_whole(final)` equals greedy draft (ONE) outcome on **150/150** tasks (`one_plus_gate_oracle_match_final_k=150`). Pre-registered McNemar **VACANT vs MAJ3**: oracle rates **73/150 vs 60/150** (+8.7 pp); **b=17, c=30, p=0.079** (**NS** at α=0.05). **b** = VACANT fail & MAJ3 ok; **c** = VACANT ok & MAJ3 fail → discordant pairs **favor VACANT** (30−17=13 = 73−60), but **cannot claim accountability**: MAJ3 is a **weak baseline** (3× T=0.7 string merge, **trails greedy-1 by 13 pp**). What was measured: **greedy-1 + frozen clause gate** → **1/150** unconditional false-release (**1/74** among shipped = **1.4%**), **76/150 ESCALATE** (on answerable tasks, ESCALATE = **withhold**, not oracle failure).
 
-**Study 2 (n=150):** Pre-registered **McNemar VACANT vs MAJ3** — **b=17, c=30, p=0.079** (not significant at α=0.05; **no delivery lift**). **VACANT vs SELF_REFINE** b=4, c=4, p=1.0. Repair **activates ~51%** of tasks but **0** right→wrong regressions; **ONE+gate proxy identical** to final (repair net **0**). Headline must **not** claim lift; MAJ3 confound noted in §5.
-
-**Judgment relocation:** contract executor replay **100%** on filing offline; **independent contract authors ~48%** agreement (scripted, not external). **Filing online:** exploratory appendix only (gold-evidence **page_text** — not a shippable guarantee).
+**Filing / consensus (Study 1 context):** in-repo **scripted** alternate clause profiles — **not** external requesters. **No independent contract compiler for Study 2.**
 
 ---
 
 ## Audit-trail erratum (peek ordering)
 
-The fence addendum text *“frozen before any post-addendum read of confirmatory row outcomes”* is **overstated**.
-
 | Event | SHA | UTC | What happened |
 |-------|-----|-----|----------------|
 | Full confirmatory summary committed | **`860d2518c`** | **~16:14Z** | `summary.json` + REPORT claiming **n=128** primary null |
-| Fence addendum + `summary_fenced.json` | **`3f9ba8733`** | **~16:57Z** (doc **01:05+08**) | **K=95**; primary **n=54** |
-| Final narrative | **`98517e06b` / `bbfc76d66`** | later | Filing compare + synthesis |
+| Fence addendum + `summary_fenced.json` | **`3f9ba8733`** | **~16:57Z** | **K=95**; primary **n=54** |
+| Study 2 primary analysis | **`13a00464d`** | **~22:43Z** | 150 triplets; REPORT erratum **07:05 Taipei** fixes McNemar sign prose |
 
-**Correct presentation:** **Primary (inferential)** = fenced tail **n=54** (hold_096–hold_149). **Sensitivity (exploratory, peeked)** = **n=128** (hold_022–hold_149). Both: McNemar VACANT vs MAJ3 **b=0, c=1, p=1.0** — retracting peek language does **not** change the directional conclusion.
+**Study 1 McNemar (both slices):** **b=0** (VACANT fail, MAJ3 ok), **c=1** (VACANT ok, MAJ3 fail), **p=1.0** — no significant contrast.
 
 ---
 
 ## Where judgment lives
 
-| Locus | Who decides | What | Residual risk (honest) |
-|-------|-------------|------|-------------------------|
-| **Acceptance contract** | Requester / benchmark operator (before any model run) | Field types, units, tolerances, opcode set, `owner_escalate` | Wrong or incomplete clauses → false release or false reject |
-| **VACANT runtime** | Nobody (executor only) | `PASS` / `FAIL` / `ESCALATE` per clause | Semantics not resolved by executor |
-| **ESCALATE queue** | Named reviewer | Disputes outside frozen clauses | Withheld delivery until resolved |
-| **Held-out oracle** | Experiment runner only (post hoc) | Whether value matches gold | Never visible during run |
-| **Independent contract authors** | **Scripted in-repo profiles** — **not** external requesters | Alternate clause sets | **47.9%** delivery agreement with primary |
+| Locus | Who decides | What | Study 2 note |
+|-------|-------------|------|----------------|
+| **Clause set / tolerances** | Benchmark operator (`PREREG_STUDY2.md`, generator seed **137**) | Arithmetic + grounding clauses | Frozen before bank SHA256 |
+| **Ship / ESCALATE** | In-harness `eval_clauses` (`checks_study2.py`) | PASS → ship; else budget → **ESCALATE** | **No** independent contract test |
+| **ESCALATE disposition** | **`owner_escalate` / human reviewer** (named in prereg; **not run** in this CPU harness) | Withhold until reviewer resolves | Runtime only sets `escalated=True` |
+| **Lenient oracle** | Same package (`oracle_whole`) | Headline success | Post-prereg normalization (**dev-informed**) |
+| **Strict oracle sensitivity** | `checks_study2_strict.py` | String-exact rescore | Post-stop 0-CPU only |
+| **Alternate clause profiles** | In-repo scripts (filing consensus experiment) | ~48% delivery agreement | **Not** Study 2; not external blind authors |
+
+**Study 2: there is NO independently authored contract test** — only the frozen in-repo executor + post-hoc oracles.
 
 ---
 
 ## Study 1 — Invoice v1: contract coverage, not repair
 
-| Concept | Study 1 result |
-|---------|----------------|
-| **Repair efficacy** | **Not measured** — **0%** `n_calls>1`, **0%** ESCALATE |
-| **What was measured** | **Greedy-1 vs vote-of-3** under **incomplete** visible contract |
-| **Contract coverage** | **~25%** false-release if ship on `visible_all_pass` (vendor clause = provenance only) |
-| **Primary McNemar** | **n=54:** b=0,c=1,p=1.0 · **n=128 sensitivity:** b=0,c=1,p=1.0 |
+| Concept | Result |
+|---------|--------|
+| **Repair efficacy** | **Not tested** |
+| **Primary McNemar VACANT vs MAJ3** | **n=54:** b=0,c=1,p=1.0 · **n=128 exploratory:** b=0,c=1,p=1.0 |
+| **False-release (visible pass → oracle fail)** | **~25%** among visible-pass shipped (vendor clause) |
 
-Oracle rates (sensitivity n=128): VACANT **96/128**, MAJ3 **95/128** — exploratory only. Artifacts: `summary_fenced.json`, `FAILURE_ANATOMY_VACANT_EXPLORATORY.json`, `PREREG_HOLDOUT_FENCE_ADDENDUM_20261129.md`.
-
-**Zombie contamination:** old-dir writer through hold_095; **`3240dc4a`** before seal — see fence manifest.
+Artifacts: `summary_fenced.json`, `PREREG_HOLDOUT_FENCE_ADDENDUM_20261129.md`.
 
 ---
 
-## Study 2 — Invoice reconciliation (fresh bank)
+## Study 2 — Invoice reconciliation
 
-**Status:** Primary **complete** (2026-11-28T22:43Z, **150/150 triplets**, 450 arm-rows). Stopping rule: `PREREG_STOPPING_20261129.md`; analysis hash `recompute_study2.py` **`61bae31c…`**. **Deviation:** accidental writer kill @188 rows (~21:00Z) and append-only restart (see `STUDY2_DEVIATIONS.md`).
+**Primary stop:** 2026-11-28T22:43Z, **150/150** complete triplets, **450** arm-rows. Stopping rule: `PREREG_STOPPING_20261129.md`.
 
-### Where judgment lives (Study 2)
+### Reproducibility (full SHA256)
 
-| Locus | Owner | Study 2 status |
-|-------|--------|----------------|
-| Clause set / tolerances | Prereg + generator (`PREREG_STUDY2.md`, seed **137**) | Frozen before bank SHA256 |
-| Ship / ESCALATE | In-harness `eval_clauses` (`checks_study2.py`) | **Not** independent third-party compiler |
-| Oracle / headline success | `oracle_whole` in same package | Post-prereg normalization deviation (`8a20fa5d`) |
-| Baseline design | Harness author (MAJ3 merge, VACANT repair caps) | Documented confounds — see deviations |
-| Scorer sensitivity | Strict string oracle (`checks_study2_strict.py`) | Post-stop 0-CPU rescore only |
-| Independent contract test | Filing track had blind authors (~48% agree) | **Study 2: no separate independent contract** — scope is in-repo clause executor only |
+| Artifact | SHA256 |
+|----------|--------|
+| `checks_study2.py` | `67129c53f3d3647c65d5912df05512061b56e81649d80939f702ae7cbaadffba` |
+| `harness_study2.py` (on-disk; live run bytecode may differ) | `fd3535aa9b8203254f61f1b190848356d3b0c0ded67c637361a2d585b195f810` |
+| `recompute_study2.py` | `61bae31c0989919b912ef6fedcc6dda583f05a472b7af25a0d5c641f379a07ff` |
+| `study2_report_metrics.py` | `sha256` in `data/REPORT_METRICS_SHA256.txt` after commit |
+| `data/tasks_study2.json` | `8ffb5aa87a1997567ae08bedd6cc5f361ea00c674d4424abc3577abac9207c9f` |
+| `data/BANK_SHA256.json` | `425585c02991544f7dc20a430157c6473ea8a5f81a9c2fde2bca7e88433748a0` |
+| `data/holdout_summary.json` (frozen run) | `417e279d559a04c594303abc2f1d84c6352d68a07b3d05cd0d93401fd3bec4de` |
 
-### Reproducibility (Study 2)
+```bash
+cd research/trust-delivery-lift/round2/study2
+../../.venv/bin/python recompute_study2.py \
+  --rows data/holdout/rows.jsonl --out data/holdout_summary.json --finalize
+../../.venv/bin/python rescore_strict_oracle.py \
+  --rows data/holdout/rows.jsonl --out data/strict_oracle_sensitivity.json
+../../.venv/bin/python study2_report_metrics.py \
+  --rows data/holdout/rows.jsonl \
+  --unanswerable-rows data/holdout_unanswerable/rows.jsonl \
+  --out data/report_metrics.json
+```
 
-| Item | Value |
-|------|--------|
-| Bank seed | 137; order = `holdout_answerable_ids` in `tasks_study2.json` |
-| Primary scorer hash | `checks_study2.py` → `67129c53…` (see `STUDY2_DEVIATIONS.md`) |
-| Analysis script | `recompute_study2.py` → `61bae31c…` + `--finalize` |
-| Monitor during run | `monitor_holdout_count.sh` → `data/holdout/ROW_COUNT.txt` (**counts only**) |
-| Partial git peek | `c71cf984e` committed rows pre-blind — **not** used for inferential claims after 04:00 seal |
+### Primary results (n=150)
 
-### Primary results (n=150 complete triplets)
+| Arm | Oracle ok (lenient) | Shipped k/n | False-release **k/n (all)** | False-release **k/n (shipped only)** | ESCALATE k/n | Mean CPU s | Mean tokens |
+|-----|----------------------|-------------|----------------------------|--------------------------------------|--------------|------------|-------------|
+| **ONE (greedy draft\*)** | **73/150** | 74†/150 | 1/150 | 1/74 | 76/150 | 16.94‡ | 1262‡ |
+| MAJ3 | 60/150 | 62/150 | 2/150 | 2/62 | 88/150 | 32.63 | 1875 |
+| SELF_REFINE | 73/150 | 74/150 | 1/150 | 1/74 | 76/150 | 23.79 | 1541 |
+| VACANT | 73/150 | 74/150 | 1/150 | 1/74 | 76/150 | 16.94 | 1262 |
 
-| Quantity | MAJ3 | SELF_REFINE | VACANT |
-|----------|------|-------------|--------|
-| n_tasks | 150 | 150 | 150 |
-| Oracle success | 60 (40.0%) | 73 (48.7%) | 73 (48.7%) |
-| Wilson 95% CI | [32.5%, 48.0%] | [40.8%, 56.6%] | [40.8%, 56.6%] |
-| ESCALATE rate | 58.7% | 50.7% | 50.7% |
-| False-release if shipped | 3.2% | 1.4% | 1.4% |
-| Mean calls | 3.0 | 2.0 | 2.01 |
+\*ONE statistics taken from **VACANT rows** (`draft_oracle_success` / shared greedy call1). †ONE shipped = VACANT shipped. ‡VACANT arm costs (includes no-op repair calls).
 
-| Contrast | b | c | p | n_paired |
-|----------|---|---|---|----------|
-| **VACANT vs MAJ3 (primary)** | 17 | 30 | 0.079 | 150 |
-| VACANT vs SELF_REFINE (secondary) | 4 | 4 | 1.0 | 150 |
+**McNemar (exact, two-sided):**
 
-**Interpretation (primary):** Discordant pairs favor **MAJ3** on net (c&gt;b). **No significant lift** for VACANT over MAJ3; cannot claim repair efficacy. **Confound disclosure:** VACANT uses greedy draft + repair; MAJ3 is 3× T=0.7 weak merge — a win would still be ambiguous; **here outcome is null/ direction toward MAJ3**.
+| Contrast | b (A fail, B ok) | c (A ok, B fail) | p | n |
+|----------|------------------|------------------|---|---|
+| **VACANT vs MAJ3 (primary)** | 17 | **30** | 0.079 | 150 |
+| VACANT vs SELF_REFINE | 4 | 4 | 1.0 | 150 |
 
-**Mechanism (VACANT):** repair activation **50.7%**; right→wrong **0**; conditional repair gain mean **0**; **ONE+gate vs final McNemar b=0,c=0,p=1.0** (repair changes outcomes on **0/150** paired comparisons vs draft-without-repair). Truncation proxy (`repair_fired` ∧ `final=={}`): **76** rows.
+**Interpretation:** Point estimate favors VACANT (+8.7 pp oracle), discordant **c=30** vs **b=17** — **not** significant. **Not an accountability result**: weak **MAJ3** (sampling merge) vs **greedy-1**; any directional read is **greedy-vs-sampling**, not targeted repair.
 
-**Strict-oracle sensitivity (exploratory):** lenient→strict oracle drops **~33–42 pp** per arm (`strict_oracle_sensitivity.json`); lenient headline rates **not** construction-free.
+### What repair did (and did not do)
 
-**Artifacts:** `data/holdout_summary.json` (sha `417e279d…`), `data/strict_oracle_sensitivity.json` (sha `4b4c67fe…`).
+| Mechanism | Value |
+|-----------|--------|
+| Repair fired | **76/150** |
+| `final=={}` among repair-fired | **76/76** (truncation/clobber → **ESCALATE**) |
+| Right→wrong (draft oracle ok → final oracle fail) | **0** |
+| Final oracle vs ONE+gate proxy | **150/150** identical success bit |
+| ONE+gate McNemar (final vs no-repair proxy) | b=0, c=0, p=1.0 |
 
-### Protocol deviations (implementation + analysis)
+**Conclusion:** The repair path **never improved** oracle over greedy draft; implementation failures dominate. **Repair efficacy was not tested.**
 
-Full text: `round2/study2/STUDY2_DEVIATIONS.md`.
+### Lenient vs strict oracle (shipped rows only; scripted categories)
 
-| Dev | Interpretation |
-|-----|----------------|
-| **(a) VACANT** | Whole-doc replace, `unlock[:6]`, `{}` clobber, repair `max_new_tokens=200` |
-| **(b) MAJ3** | Weak merge → primary **confounded** if VACANT wins |
-| **(c) SELF_REFINE** | Always 2nd call |
-| **(d) Scorer** | Dev-informed oracle; contract/oracle mismatch |
-| **(e) Stopping** | Wall clock 10:00 Taipei or full bank; incomplete triplets excluded |
+| Category (`study2_report_metrics.py`) | MAJ3 | SELF_REFINE | VACANT |
+|---------------------------------------|------|-------------|--------|
+| both_pass (strict) | 11 | 10 | 13 |
+| strict_line_items_field | 33 | 41 | 39 |
+| strict_numeric_string | 14 | 18 | 16 |
+| strict_vendor_string | 2 | 4 | 5 |
+| lenient_fail among shipped | 2 | 1 | 1 |
 
-### Post-primary only (exploratory)
+**Strict rates (all n=150):** MAJ3 **11/150** (7.3%), SELF_REFINE **10/150** (6.7%), VACANT **13/150** (8.7%) — see `strict_oracle_sensitivity.json`.
 
-| Run | n | Status |
-|-----|---|--------|
-| Unanswerable ESCALATE gate | 20 tasks | **Queued** after this REPORT push |
-| RESAMPLE3 vs VACANT_FIXED | 40 answerable IDs | **Queued** post-hoc ablation |
+### Unanswerable holdout (exploratory, n=20)
+
+Both **MAJ3** and **VACANT**: **20/20 ESCALATE**, **0/20 shipped** — shared gate **withholds** on undecidable inputs (no false ship). Source: `report_metrics.json` → `unanswerable_exploratory`.
+
+### Post-hoc ablation
+
+**RESAMPLE3 vs VACANT_FIXED (n=40):** **skipped** (supervisor 07:05; not finished by 10:30).
+
+### Protocol deviations
+
+See `STUDY2_DEVIATIONS.md` (VACANT/MAJ3 implementation, scorer, writer restart @188 rows).
 
 ---
 
 ## Appendix A — Filing online (exploratory only)
 
-**Not in headline claims.** Offline typed audit on **qwen3.5-9b** used **gold-evidence `page_text`** — **leaky dev upper bound** (`FILING_OFFLINE_RESULT.md`), not full filing HTML.
-
-**Online subset** (`subset_prereg_seed42.json`: 20 filings, 220 Q, seed 42):
-
-| Model | Rows | Note |
-|-------|------|------|
-| 0.5B | 1188/1320 | stopped early |
-| 1.5B | 1320/1320 | complete |
-
-**1.5B filing-clustered bootstrap** (`filing_05b_vs_15b_exploratory.json`): e.g. TYPED_REFUSE zero-wrong filing rate **33%** [11%, 56%], false-release among delivered **38.3%**. Combined RULE+TYPED_REFUSE false-release **63.9%** (1.5B). **Does not** establish shippable small-model filing lift.
+See prior filing appendix. **Not** headline evidence for invoice Study 2.
 
 ---
 
 ## Appendix B — Contract metrics (9b offline, leaky stub)
 
-Catch ~74% on quote-pass-wrong; false reject ~5%; consensus coverage split documented in `PREREG_COVERAGE_SPLIT.md`. Not small-model delivery evidence.
+Filing consensus used **in-repo scripted profiles** — report **~48%** agreement with primary executor; not external validation.
 
 ---
 
-## Synthesis and next experiment
+## Synthesis
 
-**Synthesis:** Frozen contracts buy **replayable release decisions**; at 0.5B, **incomplete specs** dominate pass-but-wrong. Study 2 targets **full arithmetic clauses** so visible failure can **force repair or ESCALATE**.
+**Neither study tested repair under a working repair path.** Study 1 lacked activation; Study 2’s repair calls **always** collapsed to `{}`. Both runs support **frozen clause gating** diagnostics (false-release rates, ESCALATE) and **honest nulls** on weak baselines — **not** proof that clause-targeted accountability improves delivery at 0.5B.
 
-**Parallel box-side probe (exploratory, external):** contract-compiled decoding on n=44: correct **5→17**, pass-but-wrong **4→27**; logprob AUROC ~0.56–0.60; dual-decode precision ~69% vs ~56% (self-consistency).
+*(Removed unverified external n=44 decoding probe from headline narrative; not reproduced in this repository.)*
 
 ---
 
@@ -161,7 +164,6 @@ Catch ~74% on quote-pass-wrong; false reject ~5%; consensus coverage split docum
 ```bash
 cd research/trust-delivery-lift/round2
 ../../.venv/bin/python recompute_fenced.py
-../../.venv/bin/python audit_vacant_failure_anatomy.py
 ```
 
-`CRITIQUE_LOG.md` · Study 2: `round2/study2/README.md` (after land).
+`CRITIQUE_LOG.md` · Study 2 artifacts under `round2/study2/data/`.
