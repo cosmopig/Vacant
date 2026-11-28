@@ -227,6 +227,14 @@ Record of external (Gemini) critiques and responses.
 
 **Incident (agent):** Wrong wall-clock epoch in poll loop killed primary at **188** arm-rows (~21:00Z). **Restarted** `study2-holdout` append-only; log as **stopping-rule deviation** unless bank completes before 10:00 Taipei. |
 
+| 2026-11-29 06:02 Asia/Taipei | **Supervisor check-in** | Progress commit (counts only); tmux **alive** PID 186605; no parallel harness; **118/150 triplets** @ 354 arm-rows (~22:03Z). Continue poll → `--finalize` @ stop. |
+
+| 2026-11-29 ~06:43 Asia/Taipei | **Primary stop** | **150/150 triplets**, 450 arm-rows; McNemar VACANT vs MAJ3 **p=0.079** (null); repair net 0 vs ONE+gate. |
+
+### POST-STOP — Primary analysis (2026-11-29 ~06:43 Asia/Taipei)
+
+**Verdict:** Pre-registered contrast **not significant**; **no “effective” / lift** wording. Headline = McNemar as prereg’d. Mechanism shows repair fires but does not move oracle vs draft on this implementation.
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.

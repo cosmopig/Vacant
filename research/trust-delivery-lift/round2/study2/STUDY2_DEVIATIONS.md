@@ -35,3 +35,8 @@
 - **Contract vs oracle:** vendor normalization in oracle but `_in_source` case/substring; **line_items not in source_grounding**; raw substring grounding ⇒ **false-release not ~0 by construction**.
 
 Sensitivity: `checks_study2_strict.py` + `rescore_strict_oracle.py` on saved `final` JSON (0 CPU).
+
+## (e) Writer interruption
+
+- **~21:00Z:** agent poll script used wrong epoch → primary killed at **188** arm-rows.
+- **Restart:** append-only resume; bank completed **150 triplets** @ 450 rows (~22:43Z).
