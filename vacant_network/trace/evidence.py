@@ -815,6 +815,16 @@ class Evidence:
                     pairs += [a / b, 100 * a / b]
                 if a:
                     pairs += [b / a, 100 * b / a]
+        # a rate read from the materials applied to an amount (tax, discount, currency rate):
+        # amount × rate, amount × (1 ± rate) — 20 × 1.10 = 22.00 typed after reading a 0.10 tax rate
+        # kept small on purpose (≤ 60 aggregates × ≤ 10 rates × 3): every extra candidate is a chance
+        # for a made-up number to match by accident
+        rates = sorted({b for b in corpus_nums if 0 < b < 1})[:10]
+        for a in derived[:60]:
+            if a <= 0:
+                continue
+            for b in rates:
+                pairs += [a * b, a * (1 + b), a * (1 - b)]
         corpus_dates = {d for _, d, _, _ in dates_in(corpus)}
         prompt = "\n".join(prompt_texts)
         prompt_dates = {d for _, d, _, _ in dates_in(prompt)}

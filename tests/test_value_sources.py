@@ -62,3 +62,30 @@ def test_grep_hits_in_the_agents_own_files_are_not_a_source(proj):
           output="Found 2 matches\ndata.csv:\n  Line 1: name,qty\n\nnotes.md:\n  Line 1: Sum of qty: 12345\n")
     d = _hook(proj, "stop", final_text="Sum of qty: 12345.")
     assert d["action"] == "continue" and "12345" in d["reason"], d
+
+
+def _rate_task(proj, value):
+    (proj / "prices.csv").write_text("item,price\npen,2.50\ncup,4.00\nhat,13.50\n")
+    (proj / "config.json").write_text('{"tax_rate": 0.10, "currency": "EUR"}\n')
+    _hook(proj, "prompt", prompt="Using prices.csv and the tax rate in config.json, compute the total price "
+                                 "of all items including tax and write just the number to total.txt.")
+    for i, (tool, inp, out) in enumerate((("read", {"path": "prices.csv"}, (proj / "prices.csv").read_text()),
+                                          ("bash", {"command": "cat config.json | grep tax_rate"}, "0.1\nEUR"))):
+        _hook(proj, "pre_tool", tool=tool, input=inp, call_id=f"s{i}")
+        _hook(proj, "post_tool", tool=tool, input=inp, call_id=f"s{i}", output=out)
+    w = {"path": "total.txt", "content": f"{value}\n"}
+    _hook(proj, "pre_tool", tool="write", input=w, call_id="w")
+    (proj / "total.txt").write_text(f"{value}\n")
+    _hook(proj, "post_tool", tool="write", input=w, call_id="w", output="ok")
+    return _hook(proj, "stop", final_text=f"The total is {value}.")
+
+
+def test_a_rate_applied_to_a_read_amount_counts_as_derived(proj):
+    # real pi + Qwen2.5-3B run (2026-11-29): 22.00 = 20 × 1.10 typed after reading the 0.10 tax rate
+    # was sent back twice as unsourced although it was right
+    assert _rate_task(proj, "22.00")["action"] == "allow"
+
+
+def test_a_made_up_total_is_still_sent_back(proj):
+    d = _rate_task(proj, "23.70")
+    assert d["action"] == "continue" and "23.70" in d["reason"], d
