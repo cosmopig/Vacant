@@ -83,7 +83,7 @@
    "name": "colab",
    "provider": "colab-vllm-nothink",
    "model": "gemma-4-e4b-it-qat",
-   "jobs": 2,
+   "jobs": 1,
    "health_url": "http://127.0.0.1:8000/v1/models",
    "health_contains": "gemma-4-e4b-it-qat"
   }
@@ -119,12 +119,12 @@
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "凍結前草稿；發射前由交辦方填入 wheel sha256、補齊決策方門檻缺項並 commit。",
+  "registered": "凍結前草稿；冒煙吞吐探測後由交辦方用 c_baseline_pick_jobs.py 填入 jobs、填 wheel sha256 與 VM 讀回值並 commit，之後才算凍結。",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
-  "scope": "冒煙：排序前 2 題 × 1 次，驗證 Colab 流程修正與模型端點；不進正式推論",
+  "scope": "冒煙：先吞吐探測並選 jobs，再跑排序前 2 題 × 1 次；驗證 Colab 流程修正與模型端點；不進正式推論",
   "model": "gemma-4-E4B-it QAT w4a16",
   "backend": "Colab L4，vLLM 設定 ops/redo/colab/vllm_gemma4_e4b.json，provider colab-vllm-nothink，reasoning off。",
-  "primary": "2 題 × 1 次的流程冒煙；不做效果推論。",
+  "primary": "吞吐探測＋2 題 × 1 次流程冒煙；不做效果推論。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
    "UNRESOLVED": "完成但 p ≥ 0.05（不論方向），或 A 接近天花板／地板。只記方向與大小；不是負結果。",
@@ -134,10 +134,112 @@
   },
   "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
   "known_limits": [
+   "冒煙固定 jobs=1，只為能先跑流程與量未壅塞單格牆鐘；正式 jobs 目前仍是故意的失敗關閉占位字串，不由人憑感覺指定，吞吐探測後依預註冊規則填入，未填入前不得發射正式批。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
-   "jobs 2：同一批兩臂受同樣壅塞；三個模型的 GPU／上下文長度不同，模型間數字只描述，不做等條件能力排名。",
    "wheel sha256 是占位；交辦方發射前填入。三個模型必須使用同一顆 wheel。",
    "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。"
   ]
+ },
+ "jobs_selection": {
+  "status": "SMOKE_USES_FIXED_ONE_JOB; FORMAL_JOBS_UNFROZEN_PENDING_THROUGHPUT_PROBE",
+  "placeholder": "Only the formal plan variants keep the fail-closed string TODO_SELECT_AFTER_SMOKE_PROBE. This smoke plan intentionally uses jobs=1 so the smoke batch itself can run before formal jobs are frozen; it is not the formal concurrency choice.",
+  "probe": {
+   "script": "ops/redo/colab/vllm_concurrency_probe.py",
+   "run_once_per_vm_before_batch": true,
+   "levels": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "ctx_tokens": [
+    1000,
+    4000
+   ],
+   "rounds": 2,
+   "max_tokens": 400,
+   "ctx_basis": "Archived P inner assistant input tokens for the two task families were median 773 and p90 3454 (pooled n=6139); probe lengths 1000 and 4000 are the rounded median and p90. The long tail above p90 is not called typical, but using the p90 row in the upper-envelope rule is deliberately conservative."
+  },
+  "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
+  "selection_rule": {
+   "choose": "maximum jobs satisfying both fixed criteria",
+   "mean_round_latency_limit_s": 12,
+   "latency_basis": "for each jobs level, the largest mean_s across the probed CTX_TOKENS rows (upper envelope), with zero probe transport errors required",
+   "inner_attempt_ceiling_s": 600,
+   "ceiling_hit_rate_limit": 0.35,
+   "ceiling_hit_estimate": "using archived per-attempt turn-count distribution, share with turn_count * latency_basis_s > 600",
+   "archive_turn_counts": {
+    "batches": [
+     {
+      "plan_id": "e4b_hardpy26_vacantdo_rc5_colab",
+      "plan_sha256": "cb0012349ce91daa84594e59b8bbf997b2da077f66ce4736b3a23207a7166119",
+      "report_sha256": "1bd4ab7886cb52850e88f418c93c4b5538e368b31a776d23a727d47a8187a947",
+      "scope": "26 hardpy tasks, Colab L4"
+     },
+     {
+      "plan_id": "confirm2c_vacantdo_rel092_pi_gemma12b_colab",
+      "plan_sha256": "3da3a7eeaecbda2fb1376a3a24ea3a00d010ebc6943d9a9b4c1c965912ff9042",
+      "report_sha256": "e43bbf648d61ead95117966f2ca00dae6ba5530836eb160f7aa112df965f9949",
+      "scope": "34 polyglot tasks, Colab L4"
+     }
+    ],
+    "turn_count_source": "P-arm inner restart attempts; one count per attempt = pi turn_start events in that attempt agent_stdout.log; pooled n=606, no missing logs in the two archived run roots",
+    "pooled_histogram": {
+     "2": 2,
+     "3": 2,
+     "4": 20,
+     "5": 102,
+     "6": 42,
+     "7": 44,
+     "8": 39,
+     "9": 51,
+     "10": 33,
+     "11": 42,
+     "12": 33,
+     "13": 31,
+     "14": 32,
+     "15": 25,
+     "16": 22,
+     "17": 26,
+     "18": 12,
+     "19": 6,
+     "20": 11,
+     "21": 9,
+     "22": 2,
+     "23": 7,
+     "24": 3,
+     "25": 3,
+     "26": 4,
+     "27": 2,
+     "31": 1
+    },
+    "pooled_counts_sha256_sorted_json": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8"
+   },
+   "if_no_archive_available": "use the turn counts observed in the 2-task smoke as a fallback and label the estimate WEAK in the launch supplement; otherwise do not treat it as equally strong evidence",
+   "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party"
+  },
+  "freeze_instruction": "after the probe, the commissioning party runs c_baseline_pick_jobs.py, replaces the placeholder with the printed integer in the formal plan variant actually being launched, commits that change, and only then treats the formal plan as frozen; do not copy the smoke jobs=1 into a formal plan"
+ },
+ "budget": {
+  "account": "first Colab account (colab) only; colab2 balance was 0.00 in the decision input",
+  "batch_cap_units": 140,
+  "reserved_for_step2_web_extraction_27b_units": 48,
+  "balance_floor_units": 20,
+  "reference_balance_at_decision": 208.24,
+  "watchdog": "start ops/redo/colab/ops_scripts/colab_budget_watch.py for the colab account before smoke with --floor set to (balance measured at launch time - 140)",
+  "at_cap": "cells already completed and retrieved count as-is; incomplete cells are neither rerun nor imputed, and the report lists the incomplete count"
+ },
+ "scale_rule": {
+  "estimate_once_after_smoke": true,
+  "formula": "estimated_units = sum over the three VMs of (VM units/hour) x (estimated hours on that VM); estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600",
+  "if_over_140": [
+   "step 1: 27B degrades to A-arm only, using c_baseline_q27b_aonly_colab.json",
+   "step 2 if still over: all three models use 2 reps per task (c_baseline_{e4b,g12b,q27b}_r2_colab.json); if 27B was already degraded, use c_baseline_q27b_aonly_r2_colab.json for 27B",
+   "if still over: stop and return to the decision party"
+  ],
+  "forbidden": "no other degradation: do not reduce task count or reps for only one model, and do not change machine type",
+  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 20 floor, and must not inspect any results"
  }
 }

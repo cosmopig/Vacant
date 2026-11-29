@@ -1,0 +1,307 @@
+{
+ "id": "c_baseline_q27b_r2_colab",
+ "schema": "vacant.redo.plan/1",
+ "seed": 20261129,
+ "bank": "/srv/redo/bank",
+ "bank_candidates": [],
+ "arms": {
+  "A": {
+   "policy": "single",
+   "attempt_timeout_s": 1800
+  },
+  "P": {
+   "policy": "single",
+   "attempt_timeout_s": 1900,
+   "agent": {
+    "argv": [
+     "/opt/redo/rc_venv/bin/vacant",
+     "do",
+     "pi",
+     "--prompt",
+     "{prompt}",
+     "--timeout",
+     "1800",
+     "--attempt-timeout",
+     "600",
+     "--",
+     "--session-dir",
+     "{logs}/sessions",
+     "--provider",
+     "{provider}",
+     "--model",
+     "{model}"
+    ],
+    "env": {
+     "PI_SKIP_VERSION_CHECK": "1",
+     "VACANT_WORK": "{logs}/vacant-work"
+    },
+    "usage": "none",
+    "config_dir": {
+     "env": "PI_CODING_AGENT_DIR",
+     "from": "~/.pi/agent",
+     "copy": [
+      "models.json"
+     ]
+    }
+   }
+  }
+ },
+ "pair": [
+  "A",
+  "P"
+ ],
+ "attempt_timeout_s": 1800,
+ "agent": {
+  "argv": [
+   "pi",
+   "-p",
+   "--mode",
+   "json",
+   "--session-dir",
+   "{logs}/sessions",
+   "--provider",
+   "{provider}",
+   "--model",
+   "{model}",
+   "{prompt}"
+  ],
+  "env": {
+   "PI_SKIP_VERSION_CHECK": "1"
+  },
+  "config_dir": {
+   "env": "PI_CODING_AGENT_DIR",
+   "from": "~/.pi/agent",
+   "copy": [
+    "models.json"
+   ]
+  },
+  "log_drop_re": "\"type\":\"message_update\"",
+  "usage": "pi_json"
+ },
+ "providers": [
+  {
+   "name": "colab",
+   "provider": "colab-vllm-nothink",
+   "model": "qwen38-27b",
+   "jobs": "TODO_SELECT_AFTER_SMOKE_PROBE",
+   "health_url": "http://127.0.0.1:8000/v1/models",
+   "health_contains": "qwen38-27b"
+  }
+ ],
+ "acceptance": {
+  "kind": "workspace_tests",
+  "patterns": [
+   "*_test.py",
+   "test_*.py"
+  ],
+  "timeout_s": 120
+ },
+ "grader": {
+  "timeout_s": 240,
+  "suite_timeout_s": 60,
+  "visible_equals_grader": true
+ },
+ "analysis": {
+  "alpha": 0.05,
+  "test": "exact two-sided McNemar on (task, rep) pairs",
+  "routing_unit": "task-level pass count out of 2 reps; paired task-cluster bootstrap, 2000 resamples, seed 20261129; threshold numbers unchanged (-0.1, 0.80, 0.90, p<0.05)"
+ },
+ "tasks": [
+  "ex_all_your_base",
+  "ex_alphametics",
+  "ex_bank_account",
+  "ex_binary_search_tree",
+  "ex_camicia",
+  "ex_change",
+  "ex_complex_numbers",
+  "ex_custom_set",
+  "ex_flower_field",
+  "ex_killer_sudoku_helper",
+  "ex_knapsack",
+  "ex_largest_series_product",
+  "ex_linked_list",
+  "ex_meetup",
+  "ex_minesweeper",
+  "ex_palindrome_products",
+  "ex_pascals_triangle",
+  "ex_rail_fence_cipher",
+  "ex_rational_numbers",
+  "ex_relative_distance",
+  "ex_satellite",
+  "ex_spiral_matrix",
+  "ex_swift_scheduling",
+  "ex_tournament",
+  "ex_trinary",
+  "ex_word_search",
+  "pg_affine_cipher",
+  "pg_beer_song",
+  "pg_book_store",
+  "pg_bottle_song",
+  "pg_bowling",
+  "pg_connect",
+  "pg_dominoes",
+  "pg_dot_dsl",
+  "pg_food_chain",
+  "pg_forth",
+  "pg_go_counting",
+  "pg_grade_school",
+  "pg_grep",
+  "pg_hangman",
+  "pg_list_ops",
+  "pg_paasio",
+  "pg_phone_number",
+  "pg_pig_latin",
+  "pg_poker",
+  "pg_pov",
+  "pg_proverb",
+  "pg_react",
+  "pg_rest_api",
+  "pg_robot_name",
+  "pg_scale_generator",
+  "pg_sgf_parsing",
+  "pg_simple_linked_list",
+  "pg_transpose",
+  "pg_tree_building",
+  "pg_two_bucket",
+  "pg_variable_length_quantity",
+  "pg_wordy",
+  "pg_zebra_puzzle",
+  "pg_zipper"
+ ],
+ "reps": 2,
+ "product_wheel": {
+  "source": "auto/redo HEAD at launch; built by the commissioning party and uploaded with launch_batch.sh --extra-wheel",
+  "sha256": "TODO_FILL_BEFORE_LAUNCH",
+  "install_target": "/opt/redo/rc_venv",
+  "same_wheel_across_models": true
+ },
+ "prereg": {
+  "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
+  "registered": "凍結前草稿；冒煙吞吐探測後由交辦方用 c_baseline_pick_jobs.py 填入 jobs、填 wheel sha256 與 VM 讀回值並 commit，之後才算凍結。",
+  "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
+  "scope": "正式降級變體：60 題 × 2 次；只在冒煙用量估算觸發第二降級步驟時使用",
+  "model": "Qwen3.8-27B（優先 FP8；僅 FP8 載不起來時用同家族 INT4 退路）",
+  "backend": "Colab A100，vLLM 設定 ops/redo/colab/vllm_qwen38_27b_fp8.json，provider colab-vllm-nothink，reasoning off。",
+  "primary": "每個模型各自 P 對 A：60 題 × 2 次＝120 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
+  "states": {
+   "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
+   "UNRESOLVED": "完成但 p ≥ 0.05（不論方向），或 A 接近天花板／地板。只記方向與大小；不是負結果。",
+   "CONTRADICTS": "b > c 且 p < 0.05。不下任何正向效果結論；停下來回報。",
+   "INCOMPLETE": "還沒跑完。只能續跑，不能看了一半的數字改計畫。",
+   "MIXED_GRADER": "同一批裡出現兩種評分方式。不下結論，查題庫。"
+  },
+  "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
+  "known_limits": [
+   "jobs 目前是故意的失敗關閉占位字串，不由人憑感覺指定；冒煙吞吐探測後依預註冊規則填入，未填入前不得發射。",
+   "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
+   "wheel sha256 是占位；交辦方發射前填入。三個模型必須使用同一顆 wheel。",
+   "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。"
+  ]
+ },
+ "jobs_selection": {
+  "status": "UNFROZEN_PENDING_SMOKE_THROUGHPUT_PROBE",
+  "placeholder": "providers[].jobs is the fail-closed string TODO_SELECT_AFTER_SMOKE_PROBE. Do not start even the smoke batch while this string remains; redo.py would fail rather than silently choosing a number.",
+  "probe": {
+   "script": "ops/redo/colab/vllm_concurrency_probe.py",
+   "run_once_per_vm_before_batch": true,
+   "levels": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "ctx_tokens": [
+    1000,
+    4000
+   ],
+   "rounds": 2,
+   "max_tokens": 400,
+   "ctx_basis": "Archived P inner assistant input tokens for the two task families were median 773 and p90 3454 (pooled n=6139); probe lengths 1000 and 4000 are the rounded median and p90. The long tail above p90 is not called typical, but using the p90 row in the upper-envelope rule is deliberately conservative."
+  },
+  "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
+  "selection_rule": {
+   "choose": "maximum jobs satisfying both fixed criteria",
+   "mean_round_latency_limit_s": 12,
+   "latency_basis": "for each jobs level, the largest mean_s across the probed CTX_TOKENS rows (upper envelope), with zero probe transport errors required",
+   "inner_attempt_ceiling_s": 600,
+   "ceiling_hit_rate_limit": 0.35,
+   "ceiling_hit_estimate": "using archived per-attempt turn-count distribution, share with turn_count * latency_basis_s > 600",
+   "archive_turn_counts": {
+    "batches": [
+     {
+      "plan_id": "e4b_hardpy26_vacantdo_rc5_colab",
+      "plan_sha256": "cb0012349ce91daa84594e59b8bbf997b2da077f66ce4736b3a23207a7166119",
+      "report_sha256": "1bd4ab7886cb52850e88f418c93c4b5538e368b31a776d23a727d47a8187a947",
+      "scope": "26 hardpy tasks, Colab L4"
+     },
+     {
+      "plan_id": "confirm2c_vacantdo_rel092_pi_gemma12b_colab",
+      "plan_sha256": "3da3a7eeaecbda2fb1376a3a24ea3a00d010ebc6943d9a9b4c1c965912ff9042",
+      "report_sha256": "e43bbf648d61ead95117966f2ca00dae6ba5530836eb160f7aa112df965f9949",
+      "scope": "34 polyglot tasks, Colab L4"
+     }
+    ],
+    "turn_count_source": "P-arm inner restart attempts; one count per attempt = pi turn_start events in that attempt agent_stdout.log; pooled n=606, no missing logs in the two archived run roots",
+    "pooled_histogram": {
+     "2": 2,
+     "3": 2,
+     "4": 20,
+     "5": 102,
+     "6": 42,
+     "7": 44,
+     "8": 39,
+     "9": 51,
+     "10": 33,
+     "11": 42,
+     "12": 33,
+     "13": 31,
+     "14": 32,
+     "15": 25,
+     "16": 22,
+     "17": 26,
+     "18": 12,
+     "19": 6,
+     "20": 11,
+     "21": 9,
+     "22": 2,
+     "23": 7,
+     "24": 3,
+     "25": 3,
+     "26": 4,
+     "27": 2,
+     "31": 1
+    },
+    "pooled_counts_sha256_sorted_json": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8"
+   },
+   "if_no_archive_available": "use the turn counts observed in the 2-task smoke as a fallback and label the estimate WEAK in the launch supplement; otherwise do not treat it as equally strong evidence",
+   "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party"
+  },
+  "freeze_instruction": "after the probe, the commissioning party runs c_baseline_pick_jobs.py, replaces the placeholder with the printed integer in the plan variant actually being launched, commits that change, and only then treats the plan as frozen"
+ },
+ "budget": {
+  "account": "first Colab account (colab) only; colab2 balance was 0.00 in the decision input",
+  "batch_cap_units": 140,
+  "reserved_for_step2_web_extraction_27b_units": 48,
+  "balance_floor_units": 20,
+  "reference_balance_at_decision": 208.24,
+  "watchdog": "start ops/redo/colab/ops_scripts/colab_budget_watch.py for the colab account before smoke with --floor set to (balance measured at launch time - 140)",
+  "at_cap": "cells already completed and retrieved count as-is; incomplete cells are neither rerun nor imputed, and the report lists the incomplete count"
+ },
+ "scale_rule": {
+  "estimate_once_after_smoke": true,
+  "formula": "estimated_units = sum over the three VMs of (VM units/hour) x (estimated hours on that VM); estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600",
+  "if_over_140": [
+   "step 1: 27B degrades to A-arm only, using c_baseline_q27b_aonly_colab.json",
+   "step 2 if still over: all three models use 2 reps per task (c_baseline_{e4b,g12b,q27b}_r2_colab.json); if 27B was already degraded, use c_baseline_q27b_aonly_r2_colab.json for 27B",
+   "if still over: stop and return to the decision party"
+  ],
+  "forbidden": "no other degradation: do not reduce task count or reps for only one model, and do not change machine type",
+  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 20 floor, and must not inspect any results"
+ },
+ "degradation_variant": {
+  "tier": "r2",
+  "reason": "only for the second pre-registered scale-down step; numeric thresholds unchanged, unit becomes pass count out of 2 reps"
+ }
+}
