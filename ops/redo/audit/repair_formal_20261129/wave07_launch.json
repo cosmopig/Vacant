@@ -1,0 +1,48 @@
+{
+ "schema": "vacant.repair.formal_wave_launch/1",
+ "wave": 7,
+ "generator": "ops/redo/repair_materials/make_wave_plans.py",
+ "note": "驅動以凍結產生器產生；只把私有絕對路徑換成 ${D2_PRIVATE}，其餘逐位元相同。",
+ "plans": [
+  {
+   "host": "1003",
+   "root_name": "repairformal_w07_q9_1003",
+   "completion_sequences": [
+    61,
+    63,
+    65,
+    67,
+    69
+   ],
+   "sets": [
+    "set_61",
+    "set_63",
+    "set_65",
+    "set_67",
+    "set_69"
+   ],
+   "generator_plan_sha256": "44a0c1ba21b67d0e84376c91aee28258a4228d1ecf3e0f66ce3330cbc9e98d84",
+   "committed_plan_sha256": "1326c2d82e577a0982d0237bdba284bd82448089e995c04c1a528998e6c395ed"
+  },
+  {
+   "host": "1004",
+   "root_name": "repairformal_w07_q9_1004",
+   "completion_sequences": [
+    62,
+    64,
+    66,
+    68,
+    70
+   ],
+   "sets": [
+    "set_62",
+    "set_64",
+    "set_66",
+    "set_68",
+    "set_70"
+   ],
+   "generator_plan_sha256": "f9231f4d4e7c5f1381958b08162e8466461be5ea44b253e657bcebcfc744ce13",
+   "committed_plan_sha256": "25ff085ee12f77d9152f6a0644efd5b82eb7b1ca53f1b69da81d0c5595deaca8"
+  }
+ ]
+}
