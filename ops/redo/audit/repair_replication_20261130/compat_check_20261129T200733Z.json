@@ -1,0 +1,249 @@
+{
+ "compatible": true,
+ "generated_utc": "2026-11-29T20:07:33Z",
+ "rows": [
+  {
+   "basis": "decision A: processing stage passes the formal-batch 411-title list to the unmodified frozen processor",
+   "batch_input": "formal411_excluded_titles sha256=d875d9b9cefbc2e40ac161ddbebec9de261cee0500620b30d88cc43b74f73429",
+   "compatible": true,
+   "constant": "EXCLUDED_TITLES_SHA256_PREFIX",
+   "line": 31,
+   "program": "ops/redo/repair_materials/formal_materials.py",
+   "value": "d875d9b9"
+  },
+  {
+   "basis": "independent 651 check uses the fetcher normalization and exact canonical-string equality",
+   "batch_input": "replication651 count=651 sha256=b92f5eb1c3a437dc1e97f2f460e9af389fe914ef33f432197f5007aa7fe00251",
+   "compatible": true,
+   "constant": "load_title_list/canonical_title exact comparison",
+   "line": "521-525",
+   "program": "ops/redo/repair_materials/realrev_slow_fetch.py",
+   "value": "underscores to spaces; trim; first-letter uppercase"
+  },
+  {
+   "basis": "fingerprints are value-free and confirm the already-running fetch used the preregistered seed/window/exclusion union",
+   "batch_input": "running fetch state config_sha256=166a2c08a4738df95633b2eb1580a56bfbe6f113e0a68f5c37ef3446911a806b ; expected=166a2c08a4738df95633b2eb1580a56bfbe6f113e0a68f5c37ef3446911a806b",
+   "compatible": true,
+   "constant": "config_fingerprint inputs",
+   "line": "544-557",
+   "program": "ops/redo/repair_materials/realrev_slow_fetch.py",
+   "value": "seed=20261202 end=2026-11-20T00:00:00Z days=120 exclusion=651 union"
+  },
+  {
+   "basis": "only count fields are inspected; no title or answer is read into the report",
+   "batch_input": "first fetch log line shape match=True",
+   "compatible": true,
+   "constant": "startup log fields",
+   "line": "905-908",
+   "program": "ops/redo/repair_materials/realrev_slow_fetch.py",
+   "value": "completed=0/80 excluded=651"
+  },
+  {
+   "basis": "finalize, wave generation, leak resolution, and analysis all use the same final directory name",
+   "batch_input": "driver uses symbolic materials final directory: <materials_root>/final",
+   "compatible": true,
+   "constant": "FINAL_DIRNAME",
+   "line": 32,
+   "program": "ops/redo/repair_materials/formal_materials.py",
+   "value": "final"
+  },
+  {
+   "basis": "the raw 3x8 shape can exceed 20, and the frozen formal truncation rule is the intended batch input shape",
+   "batch_input": "3 pages per set; at most 8 claims per page; trailing rows capped at 20",
+   "compatible": true,
+   "constant": "MAX_CLAIMS_PER_SET",
+   "line": 33,
+   "program": "ops/redo/repair_materials/formal_materials.py",
+   "value": 20
+  },
+  {
+   "basis": "materials validity, wave plans, and analysis all use v2.1 primary plus v2 sensitivity",
+   "batch_input": "preregistration/analysis scorer pair primary=v2.1 sensitivity=v2",
+   "compatible": true,
+   "constant": "VALID_SCORER_VERSIONS",
+   "line": 34,
+   "program": "ops/redo/repair_materials/formal_materials.py",
+   "value": [
+    "v2.1",
+    "v2"
+   ]
+  },
+  {
+   "basis": "the analysis program accepts only repairformal wave roots; this is why repairrepl basenames must not be used",
+   "batch_input": "driver root basenames repairformal_wKK_q9_1003/1004 in separate replication parent",
+   "compatible": true,
+   "constant": "FORMAL_ROOT_RE",
+   "line": 77,
+   "program": "ops/redo/analysis/formal_analysis.py",
+   "value": "^repairformal_w\\d{2}_q9_(1003|1004)$"
+  },
+  {
+   "basis": "the wave generator itself hard-codes the same root shape",
+   "batch_input": "generated sample repairformal_w01_q9_1003 matches formal_analysis FORMAL_ROOT_RE",
+   "compatible": true,
+   "constant": "root-name f-string",
+   "line": "75,154",
+   "program": "ops/redo/repair_materials/make_wave_plans.py",
+   "value": "repairformal_w{wave:02d}_q9_{host}"
+  },
+  {
+   "basis": "run_expT accepts an arbitrary root path; the binding root-name requirement comes from the generator and analysis programs, so repairformal names remain necessary",
+   "batch_input": "driver passes a root path whose basename is constrained by make_wave_plans/formal_analysis",
+   "compatible": true,
+   "constant": "--root shape constraint",
+   "line": 2447,
+   "program": "ops/d2/run_expT.py",
+   "value": "none found"
+  },
+  {
+   "basis": "the leak checker constrains only the report label, not the root basename",
+   "batch_input": "driver uses root basenames as value-free labels",
+   "compatible": true,
+   "constant": "root label regex",
+   "line": 397,
+   "program": "ops/redo/analysis/prompt_answer_leak_check.py",
+   "value": "[A-Za-z0-9][A-Za-z0-9_.-]{0,40}"
+  },
+  {
+   "basis": "analysis consumes individual root directories plus the final manifest path; it does not require the roots to share a formal-batch parent",
+   "batch_input": "driver passes all replication roots, <materials_root>/final/manifest.json, and the audit results directory",
+   "compatible": true,
+   "constant": "CLI inputs",
+   "line": "1353-1355",
+   "program": "ops/redo/analysis/formal_analysis.py",
+   "value": "--roots --manifest --out-dir"
+  },
+  {
+   "basis": "the wave generator reads the same final manifest that finalize writes",
+   "batch_input": "driver passes <materials_root>/final as materials-dir",
+   "compatible": true,
+   "constant": "materials manifest path",
+   "line": "140-142",
+   "program": "ops/redo/repair_materials/make_wave_plans.py",
+   "value": "<materials-dir>/manifest.json"
+  },
+  {
+   "basis": "the runner re-checks the exact manifest bytes rather than trusting the plan",
+   "batch_input": "wave plans carry the final materials dir and manifest sha256",
+   "compatible": true,
+   "constant": "materials manifest verification",
+   "line": "147-154",
+   "program": "ops/d2/run_expT.py",
+   "value": "dir/manifest.json plus sha256 equality"
+  },
+  {
+   "basis": "driver wave count is ceil(N/10) and never reassigns by content",
+   "batch_input": "batch design: 10 completion sequences per wave; odd to 1003; even to 1004",
+   "compatible": true,
+   "constant": "WAVE_SIZE/HOSTS",
+   "line": "20-21",
+   "program": "ops/redo/repair_materials/make_wave_plans.py",
+   "value": {
+    "HOSTS": {
+     "false": "1004",
+     "true": "1003"
+    },
+    "WAVE_SIZE": 10
+   }
+  },
+  {
+   "basis": "B_cap is the frozen cache-inclusive per-cell budget",
+   "batch_input": "driver passes --b-cap 1600000; archived file sha256=f2d987487a0c23fb76a47711c0a079d544aaaef5cac2d67d6f08d2798569540d",
+   "compatible": true,
+   "constant": "value",
+   "line": "n/a",
+   "program": "ops/redo/audit/repair_formal_20261129/b_cap.json",
+   "value": 1600000
+  },
+  {
+   "basis": "the generator writes the same budget into every wave plan",
+   "batch_input": "driver input 1600000",
+   "compatible": true,
+   "constant": "b_cap plan handoff",
+   "line": "101,208",
+   "program": "ops/redo/repair_materials/make_wave_plans.py",
+   "value": "CLI --b-cap copied into plan token_budget"
+  },
+  {
+   "basis": "the runner stops starting further repair rounds at the round boundary when the budget is reached",
+   "batch_input": "generated wave plans use token_budget=1600000",
+   "compatible": true,
+   "constant": "token_budget consumption",
+   "line": "288-290",
+   "program": "ops/d2/run_expT.py",
+   "value": "plan token_budget becomes runner per-cell budget"
+  },
+  {
+   "basis": "both analysis scorer versions are exactly the versions accepted by the frozen scorer",
+   "batch_input": "analysis primary/sensitivity=('v2.1', 'v2'); scorer sha256=3b796b3a0515833d275406752355b4e71d5cf59b634f9102c61392fdf46712ce; rules sha256=0eae94972e77cd5564b9c9cab8f411e95a510785a96e47c730ab2aa1dbaa7f10",
+   "compatible": true,
+   "constant": "accepted scorer_versions",
+   "line": "510",
+   "program": "ops/redo/repair_materials/scorer_v2.py",
+   "value": "{\"v2\", \"v2.1\"}"
+  },
+  {
+   "basis": "the frozen leak checker covers both numeric formal-batch sets and class-letter smoke sets",
+   "batch_input": "replication numeric sets like set_01 and smoke sets like set_A09",
+   "compatible": true,
+   "constant": "SET_RE",
+   "line": "36",
+   "program": "ops/redo/analysis/prompt_answer_leak_check.py",
+   "value": "^set_(?:[A-Z]\\d{2}|\\d{2})$"
+  },
+  {
+   "basis": "the resolver can resolve the replication final manifest by recorded sha256",
+   "batch_input": "replication materials directory name final",
+   "compatible": true,
+   "constant": "resolvable manifest directory names",
+   "line": "103-106",
+   "program": "ops/redo/analysis/prompt_answer_leak_check_resolve.py",
+   "value": "final or final_prov_*"
+  },
+  {
+   "basis": "the hard-coded run2c pilot roots are not used on the replication analysis path",
+   "batch_input": "formal_analysis calls analyze_c0_dir per replication cell, not compute_run2c",
+   "compatible": true,
+   "constant": "c0 token definition and pilot-only constants",
+   "line": "14-16,226-230",
+   "program": "ops/redo/analysis/c0_fetch_tokens.py",
+   "value": "input+output excluding cache; HOST_ROOTS/RUN2C_MATERIALS are confined to compute_run2c"
+  },
+  {
+   "basis": "the fetch-token lookup host is the same host shape the runner actually creates",
+   "batch_input": "run_expT uses the same source host construction",
+   "compatible": true,
+   "constant": "source_host_for logic",
+   "line": "54-56",
+   "program": "ops/redo/analysis/c0_fetch_tokens.py",
+   "value": "safe lower/underscore normalization + -r<rep>.d2-sources.example"
+  },
+  {
+   "basis": "freeze building fail-closes unless both hosts read back the same four model fields as the formal batch",
+   "batch_input": "driver model constants {\"ctx\": 262144, \"engine\": \"cuda12-avx2@2.73.0\", \"model\": \"qwen/qwen3.5-9b\", \"parallel\": 2}",
+   "compatible": true,
+   "constant": "EXPECTED_MODEL_READBACK",
+   "line": "18-23",
+   "program": "ops/redo/audit/repair_replication_20261130/build_freeze.py",
+   "value": {
+    "ctx": 262144,
+    "engine": "cuda12-avx2@2.73.0",
+    "model": "qwen/qwen3.5-9b",
+    "parallel": 2
+   }
+  },
+  {
+   "basis": "the replication batch uses the same two-host split as the frozen analysis shape",
+   "batch_input": "batch hosts 1003 and 1004",
+   "compatible": true,
+   "constant": "EXPECTED_HOSTS",
+   "line": "24",
+   "program": "ops/redo/audit/repair_replication_20261130/build_freeze.py",
+   "value": [
+    "1003",
+    "1004"
+   ]
+  }
+ ],
+ "schema": "vacant.repair.replication_compat_check/1"
+}
