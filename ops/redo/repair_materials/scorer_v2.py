@@ -106,39 +106,62 @@ def _parse_error(reason: str, rule: str) -> dict[str, Any]:
     return _result(PARSE_ERROR, [reason], [], rule)
 
 
-def _strip_paired_bold(text: str) -> str | None:
-    if "**" not in text:
-        return text
-    if text.count("**") % 2:
-        return None
-    return text.replace("**", "")
+_PAIR_APPS_ATOM_RE = r"(?:\*\*(\d+)\*\*|(\d+))"
+_PAIR_GOALS_ATOM_RE = r"(?:\*\*\((\d+)\)\*\*|\((\d+)\))"
+_PAIR_FULL_V2_RE = re.compile(
+    rf"{_PAIR_APPS_ATOM_RE}\s*(?:and\s*)?{_PAIR_GOALS_ATOM_RE}",
+    flags=re.I,
+)
+_PAIR_FULL_V21_RE = re.compile(
+    rf"{_PAIR_APPS_ATOM_RE}(?:\s*,\s*|\s*and\s*|\s*){_PAIR_GOALS_ATOM_RE}",
+    flags=re.I,
+)
+_PAIR_GOALS_ONLY_RE = re.compile(_PAIR_GOALS_ATOM_RE, flags=re.I)
+_PAIR_APPS_ONLY_V2_RE = re.compile(_PAIR_APPS_ATOM_RE, flags=re.I)
+_PAIR_APPS_ONLY_V21_RE = re.compile(rf"{_PAIR_APPS_ATOM_RE}\s*,?", flags=re.I)
+
+
+def _atom_int(match: re.Match[str], first_group: int) -> int:
+    value = match.group(first_group) or match.group(first_group + 1)
+    if value is None:
+        raise ValueError("integer-pair atom regex did not capture a number")
+    return int(value)
+
+
+def _strip_outer_bold_once(text: str) -> str:
+    """Strip one bold pair only when it wraps the entire candidate.
+
+    Component-level bold is handled directly by the closed integer-pair grammar.
+    This deliberately does not implement general Markdown emphasis stripping:
+    spans that cut through a number/parenthesized component or wrap only the
+    separator text must remain parse errors under E2.
+    """
+    if len(text) >= 4 and text.startswith("**") and text.endswith("**") and text.count("**") == 2:
+        return text[2:-2]
+    return text
 
 
 def compare_integer_pair(expected: dict[str, Any], candidate: str, *, scorer_version: str = "v2") -> dict[str, Any]:
     rule = "E1/E2 integer_pair" if scorer_version == "v2" else "E1/E2/E14 integer_pair"
-    cleaned = strip_answer_artifacts(candidate)
-    cleaned = _strip_paired_bold(cleaned)
-    if cleaned is None:
-        return _parse_error("integer_pair_markdown", rule)
-    cleaned = normalize_ws(cleaned)
+    cleaned = normalize_ws(strip_answer_artifacts(candidate))
+    cleaned = normalize_ws(_strip_outer_bold_once(cleaned))
 
-    if scorer_version == "v2.1":
-        m = re.fullmatch(r"(\d+)\s*,?\s*(?:and\s*)?\((\d+)\)", cleaned, flags=re.I)
-    else:
-        m = re.fullmatch(r"(\d+)\s*(?:and\s*)?\((\d+)\)", cleaned, flags=re.I)
+    full_re = _PAIR_FULL_V21_RE if scorer_version == "v2.1" else _PAIR_FULL_V2_RE
     missing: list[str] = []
+    m = full_re.fullmatch(cleaned)
     if m:
-        got_apps = int(m.group(1))
-        got_goals = int(m.group(2))
+        got_apps = _atom_int(m, 1)
+        got_goals = _atom_int(m, 3)
     else:
-        mg = re.fullmatch(r"\((\d+)\)", cleaned)
-        ma = re.fullmatch(r"(\d+),?", cleaned) if scorer_version == "v2.1" else re.fullmatch(r"(\d+)", cleaned)
+        mg = _PAIR_GOALS_ONLY_RE.fullmatch(cleaned)
+        apps_re = _PAIR_APPS_ONLY_V21_RE if scorer_version == "v2.1" else _PAIR_APPS_ONLY_V2_RE
+        ma = apps_re.fullmatch(cleaned)
         if mg:
             got_apps = None
-            got_goals = int(mg.group(1))
+            got_goals = _atom_int(mg, 1)
             missing.append("apps")
         elif ma:
-            got_apps = int(ma.group(1))
+            got_apps = _atom_int(ma, 1)
             got_goals = None
             missing.append("goals")
         else:

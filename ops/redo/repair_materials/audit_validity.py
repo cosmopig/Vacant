@@ -404,14 +404,21 @@ def generate_calibration_rows(manifest: dict[str, Any]) -> list[dict[str, Any]]:
                         "answer": copy.deepcopy(answer),
                         "candidate": wrong_candidate,
                     })
-    # Score rows after construction.
+    # Score rows after construction.  v2.1 is primary; v2 is the frozen sensitivity scorer.
     for row in rows:
-        result = compare_answer(row["answer"], row["candidate"])
-        row["scorer_verdict"] = result["verdict"]
-        row["mismatches"] = list(result.get("mismatches") or [])
-        if result["verdict"] == "correct":
+        results = {
+            version: compare_answer(row["answer"], row["candidate"], scorer_version=version)
+            for version in ("v2.1", "v2")
+        }
+        primary = results["v2.1"]
+        row["scorer_verdict"] = primary["verdict"]
+        row["scorer_verdict_v21"] = primary["verdict"]
+        row["scorer_verdict_v2"] = results["v2"]["verdict"]
+        row["mismatches"] = list(primary.get("mismatches") or [])
+        row["mismatches_v2"] = list(results["v2"].get("mismatches") or [])
+        if primary["verdict"] == "correct":
             row["judge_bucket"] = "correct"
-        elif result["verdict"] == "wrong":
+        elif primary["verdict"] in {"wrong", "wrong_incomplete"}:
             row["judge_bucket"] = "wrong"
         else:
             row["judge_bucket"] = "parse_error"
@@ -531,22 +538,24 @@ def build_pattern_table(manifest: dict[str, Any]) -> tuple[list[dict[str, Any]],
     return sorted(grouped.values(), key=lambda r: r["field_id"]), artifact_hits
 
 
-def synthetic_controls(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Use calibration rows as complete synthetic same/different controls."""
+def _synthetic_controls_one_version(rows: list[dict[str, Any]], scorer_version: str) -> dict[str, Any]:
     counts = Counter()
     failures: Counter[str] = Counter()
     transformation_counts: Counter[str] = Counter()
     parse_error_excluded = 0
+    scored: list[tuple[dict[str, Any], str]] = []
     for row in rows:
         transformation_counts[row["transformation"]] += 1
-        if row["scorer_verdict"] == "parse_error":
+        verdict = compare_answer(row["answer"], row["candidate"], scorer_version=scorer_version)["verdict"]
+        scored.append((row, verdict))
+        if verdict == "parse_error":
             # Unparseable candidate strings are counted separately under the launch
             # checks; they are not evidence that a semantic must-differ control passed.
             parse_error_excluded += 1
             continue
         expected = "must_same" if row["human_verdict"] == "correct" else "must_differ"
-        ok = (expected == "must_same" and row["scorer_verdict"] == "correct") or (
-            expected == "must_differ" and row["scorer_verdict"] == "wrong"
+        ok = (expected == "must_same" and verdict == "correct") or (
+            expected == "must_differ" and verdict in {"wrong", "wrong_incomplete"}
         )
         counts["total"] += 1
         counts[expected] += 1
@@ -559,12 +568,24 @@ def synthetic_controls(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "must_differ": counts["must_differ"],
         "passed": counts["passed"],
         "failed": counts["failed"],
-        "false_accepts": sum(1 for r in rows if r["human_verdict"] == "wrong" and r["scorer_verdict"] == "correct"),
-        "false_rejects": sum(1 for r in rows if r["human_verdict"] == "correct" and r["scorer_verdict"] == "wrong"),
+        "false_accepts": sum(1 for r, verdict in scored if r["human_verdict"] == "wrong" and verdict == "correct"),
+        "false_rejects": sum(1 for r, verdict in scored if r["human_verdict"] == "correct" and verdict in {"wrong", "wrong_incomplete"}),
         "parse_error_excluded": parse_error_excluded,
         "counts_by_transformation": dict(sorted(transformation_counts.items())),
         "failure_counts_by_transformation": dict(sorted(failures.items())),
     }
+
+
+def synthetic_controls(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Score calibration controls by actually invoking v2.1 and v2."""
+    versions = {
+        version: _synthetic_controls_one_version(rows, version)
+        for version in ("v2.1", "v2")
+    }
+    primary = dict(versions["v2.1"])
+    primary["primary_version"] = "v2.1"
+    primary["versions"] = versions
+    return primary
 
 
 def relocation_errors(manifest: dict[str, Any], materials_root: Path) -> int:

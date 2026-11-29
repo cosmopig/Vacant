@@ -211,12 +211,12 @@ def test_structured_comparator_checks_scale_currency_sign_period_percent_and_req
     traded = next(c["answer"] for c in claims if c["label"] == "Traded as")
     assert compare_answer(traded, "OTHER: DEF; EXCH: ABC")["verdict"] == "correct"
     missing = compare_answer(traded, "EXCH: ABC")
-    assert missing["verdict"] == "wrong"
+    assert missing["verdict"] == "wrong_incomplete"
     assert missing["mismatches"] == ["required_set"]
 
     pair = next(c["answer"] for c in claims if c["answer"]["kind"] == "integer_pair")
     assert compare_answer(pair, "45 (3)")["verdict"] == "correct"
-    assert compare_answer(pair, "45")["verdict"] == "parse_error"
+    assert compare_answer(pair, "45")["verdict"] == "wrong_incomplete"
     reversed_result = compare_answer(pair, "3 (45)")
     assert reversed_result["verdict"] == "wrong"
     assert set(reversed_result["mismatches"]) == {"apps", "goals"}
@@ -237,6 +237,9 @@ def test_synthetic_controls_all_pass_and_cover_same_different_cases(tmp_path):
     assert result["passed"] == result["total"]
     assert result["must_same"] > 0
     assert result["must_differ"] > 0
+    assert result["primary_version"] == "v2.1"
+    assert result["versions"]["v2.1"]["failed"] == 0
+    assert result["versions"]["v2"]["failed"] == 0
     names = set(result["by_control"])
     assert {
         "exact_display",
@@ -246,6 +249,9 @@ def test_synthetic_controls_all_pass_and_cover_same_different_cases(tmp_path):
         "period_wrong",
         "missing_goals",
         "role_reversal",
+        "comma_equivalent_v21",
+        "comma_and_mixed_shape",
+        "malformed_bold_shape",
         "missing_required_element",
         "month_wrong",
         "unit_wrong",

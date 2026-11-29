@@ -290,3 +290,29 @@ def test_e14_integer_pair_comma_controls_v21(candidate, expected):
 
 def test_e14_original_v2_remains_selectable_parse_error():
     assert v(PAIR, "38, (7)") == PARSE_ERROR
+
+
+@pytest.mark.parametrize("candidate", [
+    "**38 (7)**",
+    "**38** and (7)",
+    "38 and **(7)**",
+    "**38**(7)",
+])
+def test_e2_integer_pair_complete_bold_variants_positive(candidate):
+    assert v(PAIR, candidate) == CORRECT
+
+
+@pytest.mark.parametrize("candidate", [
+    "38** and **(7)",
+    "3**8 (7)",
+    "(7**) 38",
+    "**and 38** (7)",
+])
+def test_e2_integer_pair_malformed_bold_is_parse_error(candidate):
+    assert v(PAIR, candidate) == PARSE_ERROR
+
+
+@pytest.mark.parametrize("candidate", ["38, and (7)", "38,and(7)", "38 , and (7)"])
+def test_e14_comma_and_mixed_shape_is_parse_error_in_both_versions(candidate):
+    assert compare_answer_v21(PAIR, candidate)["verdict"] == PARSE_ERROR
+    assert v(PAIR, candidate) == PARSE_ERROR
