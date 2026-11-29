@@ -236,7 +236,8 @@ def test_a_run_cut_off_before_the_stop_check_still_gets_a_note_for_the_person(pr
     a.turn(13)
     a.turn(14)
     d = a.ev("session_end", reason="quit", turn=15, budget=15, aborted=True)
-    assert d == {"action": "allow", "reason": ""}                # 什麼都不送給模型
+    assert {k: v for k, v in d.items() if k != "headline"} == {"action": "allow", "reason": ""}  # 什麼都不送給模型
+    assert "delivery.md" in d.get("headline", "")   # 沒有畫面時橋接印到 stderr 的那一行（只給人）
     note = (Recorder(proj).dir / "delivery.md").read_text()
     # v3.3：被切斷的那一跑也事後補跑同一個檢查，照一般交件說明寫給人
     assert ("Ended before the agent said it was done, after the stated 15 model turns; no delivery check "
@@ -284,7 +285,8 @@ def test_a_final_answer_on_the_capped_turn_is_checked_afterwards_for_the_person(
     _two_findings(a)
     d = a.ev("session_end", reason="quit", turn=15, budget=15, aborted=True, final_answer=True,
              final_text="The total amount is 2045.")
-    assert d == {"action": "allow", "reason": ""}                # 什麼都不送給模型
+    assert {k: v for k, v in d.items() if k != "headline"} == {"action": "allow", "reason": ""}  # 什麼都不送給模型
+    assert "delivery.md" in d.get("headline", "")   # 沒有畫面時橋接印到 stderr 的那一行（只給人）
     note = (Recorder(proj).dir / "delivery.md").read_text()
     assert "Ended before the agent said it was done" not in note
     assert "The agent said it was done on the last of the stated 15 model turns" in note

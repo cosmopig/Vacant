@@ -207,6 +207,7 @@ let TURNS = 0;
 let ABORTED = false;
 let LAST_FINAL = false;
 let LAST_TEXT = "";
+let HEADLESS_SAID = false;   // one stderr line per process at most
 let LAST_STOP = null;   // how the last real turn ended (pi's stopReason): "error" ⇒ the check runs after a model error
 
 function readBudget(text) {
@@ -410,9 +411,13 @@ export default function (pi) {
                          { type: "custom_message", customType: "vacant-check", content: d.reason, display: true }],
                continue: true };
     }
-    // The delivery note is for the person, never for the model; print mode (-p) has no UI and
-    // gets nothing on screen (scripts read pi's output), the note stays in Vacant's data folder.
-    try { if (d.note && ctx.hasUI && ctx.ui) ctx.ui.notify(d.note, "info"); } catch (e) {}
+    // The delivery note is for the person, never for the model. With a UI it is a notification;
+    // print mode (-p) gets ONE line on stderr when items are still open (stdout stays pi's own,
+    // for scripts). VACANT_QUIET=1 turns the stderr line off.
+    try {
+      if (ctx.hasUI && ctx.ui) { if (d.note || d.headline) ctx.ui.notify(d.note || d.headline, "info"); }
+      else headless(d);
+    } catch (e) {}
     return undefined;
   });
   pi.on("session_shutdown", async (event, ctx) => {
@@ -422,12 +427,20 @@ export default function (pi) {
     // could run. Over the stated budget means nobody enforces it (v3.1), so only TURNS === BUDGET counts.
     const late = !w.parent_session_id && LAST_FINAL && (ABORTED || (BUDGET !== null && TURNS === BUDGET));
     // the check after the end (v3.2/v3.3) gets the same time limit as the Stop check, not session_end's 30 s
-    await ask(w.parent_session_id ? "subagent_stop" : "session_end",
+    const d = await ask(w.parent_session_id ? "subagent_stop" : "session_end",
               { ...w, reason: (event && event.reason) || undefined, turn: TURNS, budget: BUDGET,
                 aborted: ABORTED, final_answer: LAST_FINAL,
                 final_text: late ? LAST_TEXT || undefined : undefined },
               !w.parent_session_id && (late || ABORTED) ? TIMEOUT.stop : undefined);
+    try { if (!w.parent_session_id && !(ctx.hasUI && ctx.ui)) headless(d); } catch (e) {}
   });
+}
+
+function headless(d) {
+  if (!d || !d.headline || HEADLESS_SAID) return;
+  if (typeof process !== "undefined" && process.env && process.env.VACANT_QUIET === "1") return;
+  HEADLESS_SAID = true;
+  process.stderr.write(String(d.headline).split("\n")[0] + "\n");
 }
 """
 
@@ -554,6 +567,7 @@ g.__vacantStopBusy = g.__vacantStopBusy || new Set();   // one stop check per se
 g.__vacantArgs = g.__vacantArgs || new Map();           // callID -> args (for the post_tool record)
 g.__vacantRoots = g.__vacantRoots || new Set();         // every root session seen (each gets its session_end)
 g.__vacantEndedSessions = g.__vacantEndedSessions || new Set();
+g.__vacantFinal = g.__vacantFinal || new Map();          // root session id -> final text seen at idle (`opencode run`)
 g.__vacantLastText = g.__vacantLastText || new Map();   // session id -> { msg, parts } (2.x events)
 
 function noteRoot(sessionID) {
@@ -591,8 +605,24 @@ async function endAll(directory) {
   for (const id of roots) {
     g.__vacantEndedSessions.add(id);
     g.__vacantLastText.delete(id);
-    await ask("session_end", { cwd: directory, session_id: id });
+    // `opencode run`: it ended at its first idle, where nothing can be sent back. If the agent gave
+    // a final answer there, the same delivery check runs once now, for the person only.
+    const fin = NONINTERACTIVE ? g.__vacantFinal.get(id) : undefined;
+    g.__vacantFinal.delete(id);
+    const d = await ask("session_end", { cwd: directory, session_id: id,
+                                         ...(fin !== undefined ? { final_answer: true, headless_end: true,
+                                                                  final_text: fin || undefined } : {}) },
+                        fin !== undefined ? TIMEOUT.stop : undefined);
+    headlessLine(d);
   }
+}
+
+// One line on stderr for a run with no TUI when delivery items are still open (VACANT_QUIET=1: off).
+function headlessLine(d) {
+  if (!NONINTERACTIVE || !d || !d.headline || g.__vacantHeadlessSaid) return;
+  if (typeof process !== "undefined" && process.env && process.env.VACANT_QUIET === "1") return;
+  g.__vacantHeadlessSaid = true;
+  try { process.stderr.write(String(d.headline).split("\n")[0] + "\n"); } catch (e) {}
 }
 
 function withTimeout(p, ms) {
@@ -682,6 +712,11 @@ async function server({ client, directory }) {
         noteChild(props.info.id, props.info.parentID);
       } else if (event.type === "session.created" && props.info) {
         noteRoot(props.info.id);
+      }
+      if (event.type === "session.idle" && NONINTERACTIVE && props.sessionID
+          && !g.__vacantChildSessions.has(props.sessionID)) {
+        try { g.__vacantFinal.set(props.sessionID, (await lastTextV1(client, props.sessionID)) || ""); }
+        catch (e) { g.__vacantFinal.set(props.sessionID, ""); }
       }
       if (event.type === "session.idle" && !NONINTERACTIVE) {
         const id = props.sessionID;
