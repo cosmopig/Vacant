@@ -1,0 +1,1969 @@
+{
+ "generated_utc": "2026-11-29T18:27:55Z",
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
+ "method": {
+  "arms": [
+   "c0",
+   "TB",
+   "L",
+   "R",
+   "F",
+   "FP"
+  ],
+  "canon": "Unicode NFKC; strip edge whitespace/markdown/backticks; collapse whitespace; Unicode minus to ASCII hyphen; casefold; no semantic equivalence",
+  "comparison": "canon(answer value) is a substring of canon(masked prompt text); each answer value x unique prompt artifact counts once",
+  "manifest_resolution": "each run root uses only the materials manifest(s) resolved from its own RUN.json plan_body.materials; no caller-supplied manifest is applied across roots",
+  "masks_before_comparison": [
+   "template-anchored agent current value after 'current value =' through the line end or before the following Field specification line",
+   "template-anchored body of provided 'Evidence snippet (...)' lines"
+  ],
+  "prompt_deduplication": "identical prompt.txt bytes within the same logical prompt unit are one logical prompt artifact",
+  "raw_hits": "unmasked substring-hit count reported only as a control; pass/fail uses masked hits",
+  "scan_scope": "c0/run base prompts plus TB(S)/L/R/F/FP round_N prompts; TB is the runner directory name for arm S",
+  "set_id_shapes": [
+   "set_A01 legacy class-letter shape",
+   "set_01 formal numeric shape"
+  ]
+ },
+ "pass": true,
+ "prior_report_invalid": {
+  "reason": "the v1 scan applied the pilot 12-set materials manifest to smoke roots even though the smoke runs used different materials under the same set labels; therefore its hit counts were not a valid leakage measurement",
+  "report": "ops/redo/audit/repair_pilot_plan_20261129/prompt_leak_check.json"
+ },
+ "roots": [
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 182,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 55,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "R": {
+     "comparisons": 55,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 3,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "TB": {
+     "comparisons": 20,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 1,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 1,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 1
+    },
+    "c0": {
+     "comparisons": 182,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 494,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w01_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 1,
+     "material_index": 0,
+     "recorded_manifest_sha256": "f8ab63c84cb5a51fa5eb9c1bff2a3d9166271b66d32e609e026fb462609d7858",
+     "resolved_dir": "final_prov_20261129T141918Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 91,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "f8ab63c84cb5a51fa5eb9c1bff2a3d9166271b66d32e609e026fb462609d7858",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 37,
+   "raw_hit_prompt_artifacts": 1,
+   "raw_hits": 3,
+   "rounds": 27,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 27,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 184,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 114,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 6,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 1,
+     "rounds": 6,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 6
+    },
+    "R": {
+     "comparisons": 114,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 6,
+     "raw_hit_prompt_artifacts": 3,
+     "raw_hits": 25,
+     "rounds": 6,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 6
+    },
+    "TB": {
+     "comparisons": 74,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 4,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 4,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 4
+    },
+    "c0": {
+     "comparisons": 184,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 670,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w01_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 1,
+     "material_index": 0,
+     "recorded_manifest_sha256": "f8ab63c84cb5a51fa5eb9c1bff2a3d9166271b66d32e609e026fb462609d7858",
+     "resolved_dir": "final_prov_20261129T141918Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 92,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "f8ab63c84cb5a51fa5eb9c1bff2a3d9166271b66d32e609e026fb462609d7858",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 46,
+   "raw_hit_prompt_artifacts": 4,
+   "raw_hits": 26,
+   "rounds": 36,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 36,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 50,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "R": {
+     "comparisons": 50,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 3,
+     "raw_hits": 3,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "TB": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "c0": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 448,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w02_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "71666a1735000108c89eb0f0c7a9008ba07d8bcac0981bcb26a39db7df51575d",
+     "resolved_dir": "final_prov_20261129T141919Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 87,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "71666a1735000108c89eb0f0c7a9008ba07d8bcac0981bcb26a39db7df51575d",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 36,
+   "raw_hit_prompt_artifacts": 3,
+   "raw_hits": 3,
+   "rounds": 26,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 26,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 178,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 122,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 7,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 7,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 7
+    },
+    "R": {
+     "comparisons": 122,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 7,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 7,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 7
+    },
+    "TB": {
+     "comparisons": 48,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "c0": {
+     "comparisons": 178,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 648,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w02_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "71666a1735000108c89eb0f0c7a9008ba07d8bcac0981bcb26a39db7df51575d",
+     "resolved_dir": "final_prov_20261129T141919Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 89,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "71666a1735000108c89eb0f0c7a9008ba07d8bcac0981bcb26a39db7df51575d",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 47,
+   "raw_hit_prompt_artifacts": 0,
+   "raw_hits": 0,
+   "rounds": 37,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 37,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 166,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 16,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 1,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 1,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 1
+    },
+    "R": {
+     "comparisons": 16,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 1,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 1,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 1
+    },
+    "TB": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "c0": {
+     "comparisons": 166,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 364,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w03_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 1,
+     "material_index": 0,
+     "recorded_manifest_sha256": "a36cf4990fe842aac21f1bd41f338e82cf2b75e43d8addb36ada31a80558d346",
+     "resolved_dir": "final_prov_20261129T150858Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 83,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "a36cf4990fe842aac21f1bd41f338e82cf2b75e43d8addb36ada31a80558d346",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 32,
+   "raw_hit_prompt_artifacts": 0,
+   "raw_hits": 0,
+   "rounds": 22,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 22,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 178,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 167,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 9,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 9,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 9
+    },
+    "R": {
+     "comparisons": 167,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 9,
+     "raw_hit_prompt_artifacts": 2,
+     "raw_hits": 12,
+     "rounds": 9,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 9
+    },
+    "TB": {
+     "comparisons": 72,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 4,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 4,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 4
+    },
+    "c0": {
+     "comparisons": 178,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 762,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w03_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 1,
+     "material_index": 0,
+     "recorded_manifest_sha256": "a36cf4990fe842aac21f1bd41f338e82cf2b75e43d8addb36ada31a80558d346",
+     "resolved_dir": "final_prov_20261129T150858Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 89,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "a36cf4990fe842aac21f1bd41f338e82cf2b75e43d8addb36ada31a80558d346",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 52,
+   "raw_hit_prompt_artifacts": 2,
+   "raw_hits": 12,
+   "rounds": 42,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 42,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 196,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 9,
+     "raw_hit_prompt_artifacts": 2,
+     "raw_hits": 8,
+     "rounds": 9,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 9
+    },
+    "R": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 9,
+     "raw_hit_prompt_artifacts": 4,
+     "raw_hits": 13,
+     "rounds": 9,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 9
+    },
+    "TB": {
+     "comparisons": 56,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "c0": {
+     "comparisons": 196,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 796,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w04_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "b0d20ddde0bd158af78268687187aacb2dfa46f18a7fbc98709c51332da25d6d",
+     "resolved_dir": "final_prov_20261129T150859Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 98,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "b0d20ddde0bd158af78268687187aacb2dfa46f18a7fbc98709c51332da25d6d",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 51,
+   "raw_hit_prompt_artifacts": 6,
+   "raw_hits": 21,
+   "rounds": 41,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 41,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 180,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 55,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "R": {
+     "comparisons": 55,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 2,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "TB": {
+     "comparisons": 38,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "c0": {
+     "comparisons": 180,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 508,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w04_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "b0d20ddde0bd158af78268687187aacb2dfa46f18a7fbc98709c51332da25d6d",
+     "resolved_dir": "final_prov_20261129T150859Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 90,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "b0d20ddde0bd158af78268687187aacb2dfa46f18a7fbc98709c51332da25d6d",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 38,
+   "raw_hit_prompt_artifacts": 1,
+   "raw_hits": 2,
+   "rounds": 28,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 28,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 188,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 94,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 5,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 6,
+     "rounds": 5,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 5
+    },
+    "R": {
+     "comparisons": 94,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 5,
+     "raw_hit_prompt_artifacts": 2,
+     "raw_hits": 12,
+     "rounds": 5,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 5
+    },
+    "TB": {
+     "comparisons": 78,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 4,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 4,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 4
+    },
+    "c0": {
+     "comparisons": 188,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 642,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w05_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "bb054602b2c078d6f2ccd7eb3f36b9b71074c83020337d1b7c059b9c8665fc26",
+     "resolved_dir": "final_prov_20261129T152607Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 94,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "bb054602b2c078d6f2ccd7eb3f36b9b71074c83020337d1b7c059b9c8665fc26",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 44,
+   "raw_hit_prompt_artifacts": 3,
+   "raw_hits": 18,
+   "rounds": 34,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 34,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 178,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 51,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "R": {
+     "comparisons": 51,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 2,
+     "raw_hits": 10,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "TB": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "c0": {
+     "comparisons": 178,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 458,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w05_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "bb054602b2c078d6f2ccd7eb3f36b9b71074c83020337d1b7c059b9c8665fc26",
+     "resolved_dir": "final_prov_20261129T152607Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 89,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "bb054602b2c078d6f2ccd7eb3f36b9b71074c83020337d1b7c059b9c8665fc26",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 36,
+   "raw_hit_prompt_artifacts": 2,
+   "raw_hits": 10,
+   "rounds": 26,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 26,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 188,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 95,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 5,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 5,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 5
+    },
+    "R": {
+     "comparisons": 95,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 5,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 1,
+     "rounds": 5,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 5
+    },
+    "TB": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "c0": {
+     "comparisons": 188,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 566,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w06_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "15c4eed6d9ee139ba204c6147140e9f2f463a077b60480c7e1d54b181ce1306f",
+     "resolved_dir": "final_prov_20261129T160414Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 94,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "15c4eed6d9ee139ba204c6147140e9f2f463a077b60480c7e1d54b181ce1306f",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 40,
+   "raw_hit_prompt_artifacts": 1,
+   "raw_hits": 1,
+   "rounds": 30,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 30,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 40,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "R": {
+     "comparisons": 40,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 2,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "TB": {
+     "comparisons": 40,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "c0": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 468,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w06_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 2,
+     "material_index": 0,
+     "recorded_manifest_sha256": "15c4eed6d9ee139ba204c6147140e9f2f463a077b60480c7e1d54b181ce1306f",
+     "resolved_dir": "final_prov_20261129T160414Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 87,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "15c4eed6d9ee139ba204c6147140e9f2f463a077b60480c7e1d54b181ce1306f",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 36,
+   "raw_hit_prompt_artifacts": 1,
+   "raw_hits": 2,
+   "rounds": 26,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 26,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 184,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 87,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 5,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 5,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 5
+    },
+    "R": {
+     "comparisons": 87,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 5,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 5,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 5
+    },
+    "TB": {
+     "comparisons": 68,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 4,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 4,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 4
+    },
+    "c0": {
+     "comparisons": 184,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 610,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w07_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 1,
+     "material_index": 0,
+     "recorded_manifest_sha256": "03859135aa8cb9ea156a54ef00836b30bbbe6744a287eb8498afa57bfa6eeeff",
+     "resolved_dir": "final_prov_20261129T171757Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 92,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "03859135aa8cb9ea156a54ef00836b30bbbe6744a287eb8498afa57bfa6eeeff",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 44,
+   "raw_hit_prompt_artifacts": 0,
+   "raw_hits": 0,
+   "rounds": 34,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 34,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 20,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 170,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "R": {
+     "comparisons": 170,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 9,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    },
+    "TB": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "c0": {
+     "comparisons": 174,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 10,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 10,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 10
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 688,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w07_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 1,
+     "material_index": 0,
+     "recorded_manifest_sha256": "03859135aa8cb9ea156a54ef00836b30bbbe6744a287eb8498afa57bfa6eeeff",
+     "resolved_dir": "final_prov_20261129T171757Z",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 87,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "03859135aa8cb9ea156a54ef00836b30bbbe6744a287eb8498afa57bfa6eeeff",
+     "sets": 5
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 50,
+   "raw_hit_prompt_artifacts": 1,
+   "raw_hits": 9,
+   "rounds": 40,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 40,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 144,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 16,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 8,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 8
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 17,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 1,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 1,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 1
+    },
+    "R": {
+     "comparisons": 17,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 1,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 1,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 1
+    },
+    "TB": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "c0": {
+     "comparisons": 144,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 8,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 8,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 8
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 322,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w08_q9_1003",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 4,
+     "material_index": 0,
+     "recorded_manifest_sha256": "599baf580ad15b21c32398b6536bca1e0049c3c0e8181459daffa50c4517b5ec",
+     "resolved_dir": "final",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 72,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "599baf580ad15b21c32398b6536bca1e0049c3c0e8181459daffa50c4517b5ec",
+     "sets": 4
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 26,
+   "raw_hit_prompt_artifacts": 0,
+   "raw_hits": 0,
+   "rounds": 18,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 18,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 150,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 16,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 8,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 8
+    },
+    "FP": {
+     "comparisons": 0,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 0,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 0,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 0
+    },
+    "L": {
+     "comparisons": 135,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 7,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 7,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 7
+    },
+    "R": {
+     "comparisons": 135,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 7,
+     "raw_hit_prompt_artifacts": 2,
+     "raw_hits": 12,
+     "rounds": 7,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 7
+    },
+    "TB": {
+     "comparisons": 56,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 3,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 3,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 3
+    },
+    "c0": {
+     "comparisons": 150,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 8,
+     "raw_hit_prompt_artifacts": 0,
+     "raw_hits": 0,
+     "rounds": 8,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 8
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 626,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "repairformal_w08_q9_1004",
+   "manifest_resolution": [
+    {
+     "error": null,
+     "identical_manifest_matches": 4,
+     "material_index": 0,
+     "recorded_manifest_sha256": "599baf580ad15b21c32398b6536bca1e0049c3c0e8181459daffa50c4517b5ec",
+     "resolved_dir": "final",
+     "status": "resolved"
+    }
+   ],
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 75,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "599baf580ad15b21c32398b6536bca1e0049c3c0e8181459daffa50c4517b5ec",
+     "sets": 4
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 41,
+   "raw_hit_prompt_artifacts": 2,
+   "raw_hits": 12,
+   "rounds": 33,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 33,
+   "unreadable_prompt_files": 0
+  }
+ ],
+ "schema": "vacant.repair.prompt_answer_leak_check/2",
+ "totals": {
+  "by_arm": {
+   "F": {
+    "comparisons": 2818,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 312,
+    "raw_hit_prompt_artifacts": 0,
+    "raw_hits": 0,
+    "rounds": 156,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 156
+   },
+   "FP": {
+    "comparisons": 0,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 0,
+    "raw_hit_prompt_artifacts": 0,
+    "raw_hits": 0,
+    "rounds": 0,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 0
+   },
+   "L": {
+    "comparisons": 1442,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 79,
+    "raw_hit_prompt_artifacts": 4,
+    "raw_hits": 15,
+    "rounds": 79,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 79
+   },
+   "R": {
+    "comparisons": 1442,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 79,
+    "raw_hit_prompt_artifacts": 23,
+    "raw_hits": 104,
+    "rounds": 79,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 79
+   },
+   "TB": {
+    "comparisons": 550,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 30,
+    "raw_hit_prompt_artifacts": 0,
+    "raw_hits": 0,
+    "rounds": 30,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 30
+   },
+   "c0": {
+    "comparisons": 2818,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 156,
+    "raw_hit_prompt_artifacts": 0,
+    "raw_hits": 0,
+    "rounds": 156,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 156
+   }
+  },
+  "comparisons": 9070,
+  "hit_prompt_artifacts": 0,
+  "hits": 0,
+  "material_errors": 0,
+  "pass": true,
+  "path_shape_errors": 0,
+  "prompt_files": 656,
+  "raw_hit_prompt_artifacts": 27,
+  "raw_hits": 119,
+  "rounds": 500,
+  "rounds_missing_prompt": 0,
+  "rounds_with_multiple_distinct_prompt_texts": 0,
+  "rounds_with_unknown_set": 0,
+  "run_roots_scanned": 16,
+  "structural_errors": 0,
+  "unique_prompt_artifacts": 500,
+  "unreadable_prompt_files": 0
+ }
+}
