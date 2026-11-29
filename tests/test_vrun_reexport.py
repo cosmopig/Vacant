@@ -190,7 +190,8 @@ def test_the_doc_line_numbers_still_point_at_the_all_pass_line():
         encoding="utf-8").splitlines()
     pat = re.compile(r"vacant_network/vrun/acceptance\.py:(\d+)")
     seen = 0
-    for doc in ("README.md", "README.en.md", "README.ja.md", "AGENTS.md"):
+    for doc in ("docs/README_FULL.zh-TW.md", "docs/README_FULL.en.md", "docs/README_FULL.ja.md",
+                "AGENTS.md"):
         txt = (ROOT / doc).read_text(encoding="utf-8")
         for m in pat.finditer(txt):
             n = int(m.group(1))
