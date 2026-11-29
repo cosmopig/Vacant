@@ -200,10 +200,12 @@ def _get(port, path, host=None, method="GET"):
 
 def test_http_serves_the_page_and_the_api(env, server):
     p = _sent_back_then_fixed(env)
-    st, ct, body = _get(server, "/")
+    st, ct, body = _get(server, "/?lang=zh")
     assert st == 200 and ct.startswith("text/html") and "Vacant 儀表板".encode() in body
+    st, _, body_en = _get(server, "/?lang=en")
+    assert st == 200 and b"Vacant Dashboard" in body_en
     for forbidden in (b"LM Studio", b"lmstudio", b"Hermes", b"hermes"):
-        assert forbidden not in body
+        assert forbidden not in body and forbidden not in body_en
     st, _, body = _get(server, "/api/overview", host=f"localhost:{server}")
     assert st == 200 and json.loads(body)["projects"][0]["n_sent_back"] == 1
     st, _, body = _get(server, f"/api/project/{project_key(p)}")
@@ -241,3 +243,36 @@ def test_install_points_at_the_dashboard(env, capsys, monkeypatch):
     monkeypatch.setattr(A, "detect", lambda: {n: None for n in A.AGENTS})
     acli.main(["install", "--agents", "claude", "--force"])
     assert "vacant dashboard" in capsys.readouterr().out
+
+
+def test_dashboard_page_follows_the_locale_and_has_no_chinese_left_in_english(monkeypatch):
+    import re
+    from vacant_network import statusboard as sb
+    monkeypatch.setenv("VACANT_LANG", "en")
+    en = sb.page()
+    assert '<html lang="en">' in en
+    assert not re.search(r"[\u4e00-\u9fff]", en), re.findall(r"[\u4e00-\u9fff]+", en)[:5]
+    assert "Delivery checks (history)" in en and "Last delivery note" in en
+    assert sb.page("zh") == sb._PAGE            # ?lang=zh always gets the original
+    monkeypatch.setenv("VACANT_LANG", "zh")
+    assert sb.page() == sb._PAGE
+    assert sb.page("en") == en                  # ?lang=en wins over the locale
+
+
+def test_english_dashboard_strings_cannot_break_the_script():
+    """The English text is substituted into JS string literals: no quote, backtick or backslash may
+    appear in it, and the rendered <script> must still parse (when node is available)."""
+    import re
+    import shutil
+    import subprocess
+    from vacant_network import statusboard as sb
+    from vacant_network.statusboard_en import EN
+    assert not {k: v for k, v in EN.items() if re.search(r"['\"`\\\\]", v)}
+    en = sb.page("en")
+    assert "off:['Off','bad']" in en and ">Close</button>" in en
+    node = shutil.which("node")
+    if node:
+        for code in ("en", "zh"):
+            js = "\n".join(re.findall(r"<script>(.*?)</script>", sb.page(code), re.S))
+            r = subprocess.run([node, "--check", "-"], input=js, text=True, capture_output=True)
+            assert r.returncode == 0, (code, r.stderr[-500:])
