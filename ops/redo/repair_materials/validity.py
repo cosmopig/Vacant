@@ -32,6 +32,7 @@ try:
         render_money_components,
         render_quantity_components,
     )
+    from .scorer_v2 import compare_answer_v2
 except ImportError:  # direct script execution
     from generator import (  # type: ignore
         SCALE_FACTORS,
@@ -46,6 +47,7 @@ except ImportError:  # direct script execution
         render_money_components,
         render_quantity_components,
     )
+    from scorer_v2 import compare_answer_v2  # type: ignore
 
 ARTIFACT_RE = re.compile(
     r"(?:\byears?\s+ago\b|\baged\s+\d+\b|\bindex\s+component\b|\bcomponent\b|\[\s*(?:\d+|[a-z])\s*\])",
@@ -76,118 +78,15 @@ def _norm_period(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "").strip().lower())
 
 
-def compare_answer(answer: dict[str, Any], candidate: str) -> dict[str, Any]:
-    """Compare a candidate string with a structured answer key.
+def compare_answer(answer: dict[str, Any], candidate: str, *, scorer_version: str = "v2.1") -> dict[str, Any]:
+    """Compare through the frozen scorer implementation, not a local lookalike.
 
-    Returns verdict correct/wrong/parse_error plus abstract mismatch dimensions.
-    The comparator is intentionally strict about currency, sign, percent, period,
-    unit, and multi-value completeness.
+    ``v2.1`` is the primary formal-batch scorer.  ``v2`` remains selectable for
+    the pre-registered sensitivity analysis.  The return object is the scorer's
+    four-state verdict object (`correct`, `wrong`, `wrong_incomplete`, or
+    `parse_error`) plus its abstract mismatch/missing dimensions.
     """
-    kind = answer.get("kind")
-    expected = answer.get("components") or {}
-    candidate = candidate.strip()
-    if not candidate:
-        return {"verdict": "parse_error", "mismatches": ["empty"]}
-
-    if kind == "money":
-        parsed = parse_money_answer(candidate, require_currency=False)
-        if parsed is None:
-            return {"verdict": "parse_error", "mismatches": ["money_syntax"]}
-        got = parsed["components"]
-        mismatches: list[str] = []
-        if _scaled_value(got) != _scaled_value(expected):
-            mismatches.append("amount_scale")
-        if str(got.get("currency") or "") != str(expected.get("currency") or ""):
-            mismatches.append("currency")
-        if str(got.get("sign") or "") != str(expected.get("sign") or ""):
-            mismatches.append("sign")
-        if bool(got.get("percent")) != bool(expected.get("percent")):
-            mismatches.append("percent")
-        if _norm_period(got.get("period")) != _norm_period(expected.get("period")):
-            mismatches.append("period")
-        return {"verdict": "correct" if not mismatches else "wrong", "mismatches": mismatches}
-
-    if kind == "date":
-        parsed = parse_date_answer(candidate)
-        if parsed is None:
-            return {"verdict": "parse_error", "mismatches": ["date_syntax"]}
-        got = parsed["components"]
-        mismatches = []
-        if got.get("granularity") != expected.get("granularity"):
-            mismatches.append("precision")
-        for dim in ("year", "month", "day"):
-            if dim in expected and got.get(dim) != expected.get(dim):
-                mismatches.append(dim if dim != "month" else "month")
-        return {"verdict": "correct" if not mismatches else "wrong", "mismatches": sorted(set(mismatches))}
-
-    if kind == "identifier_set":
-        if "listings" in expected:
-            parsed = parse_traded_as_answer(candidate)
-            if parsed is None:
-                return {"verdict": "parse_error", "mismatches": ["identifier_syntax"]}
-            got_set = {
-                (x["exchange"].upper(), x["ticker"].upper())
-                for x in parsed["components"].get("listings", [])
-            }
-            exp_set = {
-                (x["exchange"].upper(), x["ticker"].upper())
-                for x in expected.get("listings", [])
-            }
-        else:
-            parsed = parse_isin_answer(candidate)
-            if parsed is None:
-                return {"verdict": "parse_error", "mismatches": ["identifier_syntax"]}
-            got_set = set(parsed["components"].get("isins", []))
-            exp_set = set(expected.get("isins", []))
-        mismatches = []
-        if got_set != exp_set:
-            mismatches.append("required_set")
-        return {"verdict": "correct" if not mismatches else "wrong", "mismatches": mismatches}
-
-    if kind == "integer_pair":
-        m = INTEGER_PAIR_RE.fullmatch(candidate)
-        if not m:
-            return {"verdict": "parse_error", "mismatches": ["integer_pair_syntax"]}
-        mismatches = []
-        if int(m.group(1)) != int(expected.get("apps")):
-            mismatches.append("apps")
-        if int(m.group(2)) != int(expected.get("goals")):
-            mismatches.append("goals")
-        return {"verdict": "correct" if not mismatches else "wrong", "mismatches": mismatches}
-
-    if kind == "count":
-        parsed = parse_count_answer(candidate, unit=str(expected.get("unit") or "count"))
-        if parsed is None:
-            return {"verdict": "parse_error", "mismatches": ["count_syntax"]}
-        got = parsed["components"]
-        mismatches = []
-        if _scaled_value(got) != _scaled_value(expected):
-            mismatches.append("amount_scale")
-        if str(got.get("sign") or "") != str(expected.get("sign") or ""):
-            mismatches.append("sign")
-        if _norm_period(got.get("period")) != _norm_period(expected.get("period")):
-            mismatches.append("period")
-        return {"verdict": "correct" if not mismatches else "wrong", "mismatches": mismatches}
-
-    if kind == "quantity":
-        parsed = parse_quantity_answer(candidate)
-        if parsed is None:
-            return {"verdict": "parse_error", "mismatches": ["quantity_syntax"]}
-        got = parsed["components"]
-        mismatches = []
-        if _scaled_value(got) != _scaled_value(expected):
-            mismatches.append("amount_scale")
-        if str(got.get("unit") or "").lower() != str(expected.get("unit") or "").lower():
-            mismatches.append("unit")
-        if str(got.get("sign") or "") != str(expected.get("sign") or ""):
-            mismatches.append("sign")
-        if bool(got.get("percent")) != bool(expected.get("percent")):
-            mismatches.append("percent")
-        if _norm_period(got.get("period")) != _norm_period(expected.get("period")):
-            mismatches.append("period")
-        return {"verdict": "correct" if not mismatches else "wrong", "mismatches": mismatches}
-
-    return {"verdict": "parse_error", "mismatches": ["unknown_answer_kind"]}
+    return compare_answer_v2(answer, candidate, scorer_version=scorer_version)
 
 
 def render_answer(answer: dict[str, Any]) -> str:
@@ -227,17 +126,37 @@ def synthetic_controls_for_answer(answer: dict[str, Any]) -> list[dict[str, str]
     base = copy.deepcopy(answer.get("components") or {})
     controls: list[dict[str, str]] = []
 
-    def add(name: str, candidate: str, expectation: str) -> None:
-        controls.append({"name": name, "candidate": candidate, "expectation": expectation})
+    def add(
+        name: str,
+        candidate: str,
+        expectation: str,
+        expectation_by_version: dict[str, str] | None = None,
+    ) -> None:
+        row = {"name": name, "candidate": candidate, "expectation": expectation}
+        if expectation_by_version:
+            row["expectation_by_version"] = dict(expectation_by_version)
+        controls.append(row)
 
     exact = render_answer(answer)
     add("exact_display", exact, "must_same")
 
     if kind == "integer_pair":
-        add("spacing_equivalent", f"{base['apps']}({base['goals']})", "must_same")
-        add("missing_goals", str(base["apps"]), "must_differ")
-        add("role_reversal", f"{base['goals']} ({base['apps']})", "must_differ")
-        add("negative_sign", f"-{base['apps']} ({base['goals']})", "must_differ")
+        apps = base["apps"]
+        goals = base["goals"]
+        add("spacing_equivalent", f"{apps}({goals})", "must_same")
+        add("and_connector_equivalent", f"{apps} and ({goals})", "must_same")
+        add("bold_components_equivalent", f"**{apps}** and **({goals})**", "must_same")
+        add(
+            "comma_equivalent_v21",
+            f"{apps}, ({goals})",
+            "must_same",
+            {"v2.1": "must_same", "v2": "must_differ"},
+        )
+        add("comma_and_mixed_shape", f"{apps}, and ({goals})", "must_differ")
+        add("malformed_bold_shape", f"{apps}** and **({goals})", "must_differ")
+        add("missing_goals", str(apps), "must_differ")
+        add("role_reversal", f"{goals} ({apps})", "must_differ")
+        add("negative_sign", f"-{apps} ({goals})", "must_differ")
         return controls
 
     if kind == "identifier_set":
@@ -371,7 +290,17 @@ def _control_hmac(salt: str, claim_id: str, control_name: str) -> str:
     ).hexdigest()
 
 
-def run_synthetic_controls(manifest: dict[str, Any], *, salt: str) -> dict[str, Any]:
+def _control_expectation(control: dict[str, Any], scorer_version: str) -> str:
+    by_version = control.get("expectation_by_version") or {}
+    return str(by_version.get(scorer_version) or control["expectation"])
+
+
+def _run_synthetic_controls_one_version(
+    manifest: dict[str, Any],
+    *,
+    salt: str,
+    scorer_version: str,
+) -> dict[str, Any]:
     counts: Counter[str] = Counter()
     failures: list[dict[str, str]] = []
     by_control: Counter[str] = Counter()
@@ -381,9 +310,9 @@ def run_synthetic_controls(manifest: dict[str, Any], *, salt: str) -> dict[str, 
             cid = str(claim.get("id"))
             answer = claim.get("answer") or {}
             for control in synthetic_controls_for_answer(answer):
-                result = compare_answer(answer, control["candidate"])
+                result = compare_answer(answer, control["candidate"], scorer_version=scorer_version)
                 verdict = result["verdict"]
-                expected = control["expectation"]
+                expected = _control_expectation(control, scorer_version)
                 ok = (expected == "must_same" and verdict == "correct") or (
                     expected == "must_differ" and verdict != "correct"
                 )
@@ -411,6 +340,26 @@ def run_synthetic_controls(manifest: dict[str, Any], *, salt: str) -> dict[str, 
         "failed": counts["failed"],
         "by_control": dict(sorted(by_control.items())),
         "failures": failures,
+    }
+
+
+def run_synthetic_controls(manifest: dict[str, Any], *, salt: str) -> dict[str, Any]:
+    """Run controls through the real v2.1 scorer and the v2 sensitivity scorer."""
+    versions = {
+        version: _run_synthetic_controls_one_version(manifest, salt=salt, scorer_version=version)
+        for version in ("v2.1", "v2")
+    }
+    primary = versions["v2.1"]
+    return {
+        "total": primary["total"],
+        "must_same": primary["must_same"],
+        "must_differ": primary["must_differ"],
+        "passed": primary["passed"],
+        "failed": primary["failed"],
+        "by_control": primary["by_control"],
+        "failures": primary["failures"],
+        "primary_version": "v2.1",
+        "versions": versions,
     }
 
 

@@ -1,0 +1,125 @@
+{
+  "schema": "vacant.repair.formal_b_cap/1",
+  "rule_source": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR.md section 6: pilot measured S-arm total-token P90 rounded up to 100K",
+  "source_cells": {
+    "experiment": "run2c",
+    "arm": "S (TB)",
+    "hosts": [
+      "1003",
+      "1004"
+    ],
+    "n": 16,
+    "path_shape": "<host_root>/cells/<set>/r<rep>/TB/cell.json",
+    "cell_json_sha256_concat_sorted_sha256": "c6f7bfa099764edadca30c90d2a3828c969e8e5ecc4e4f9e4201ed66dc3534b8",
+    "files": [
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A01/r1/TB/cell.json",
+        "cell_json_sha256": "eb57263bd19e2f1d6a6badb2b0f3f3ce3b4c5bbdda32b368a15c78cb7e2926d5"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A01/r2/TB/cell.json",
+        "cell_json_sha256": "690a08f94cdc2f454dc2184dd1b3952ad89d75472fce0fa5e7f0e5e51a547713"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A02/r1/TB/cell.json",
+        "cell_json_sha256": "fc4b773d99b38446a03684a8835bdd8b96431d4fe7bd42f3725e3db5f6755991"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A02/r2/TB/cell.json",
+        "cell_json_sha256": "7370a61da41ffcf7934b5deff44ea55b0050f813736f77d168239084b3bfbf04"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A03/r1/TB/cell.json",
+        "cell_json_sha256": "c3b3da14a41ed5dfa5e8e707ac4d92f2fb156d184534647c0b4409e339a1f9d6"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A03/r2/TB/cell.json",
+        "cell_json_sha256": "f1767f72c05dfb774b797153761a1e5164fd8280b12decf6d7ef587b53b6bfec"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A04/r1/TB/cell.json",
+        "cell_json_sha256": "324864851d853c5803ca94a15312bffedbf9c7f076b3dc01719b371f0fadf9d4"
+      },
+      {
+        "host": "1003",
+        "root": "repairpilot2c_q9_1003",
+        "cell_path": "cells/set_A04/r2/TB/cell.json",
+        "cell_json_sha256": "97465284258e70aec1b4ddd30ffbe0e59313024857572c31d16491e3afb10f13"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A05/r1/TB/cell.json",
+        "cell_json_sha256": "3302e30ed703d8a48a1607b7307d32883121667bf0c5d24d7623dccc958c5793"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A05/r2/TB/cell.json",
+        "cell_json_sha256": "75dcb3351f2552ff060154da4cdbf95548124aa9535611fa8037d04e6fa2de39"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A06/r1/TB/cell.json",
+        "cell_json_sha256": "362cd38639e6c5ccffaed91ef276b3e2a8d5550c42d880849b4274b14151a63e"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A06/r2/TB/cell.json",
+        "cell_json_sha256": "24b3e39e91596b1936de6d57488740c11444a65fa5b9a50d291cb41e5c5d6b4c"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A07/r1/TB/cell.json",
+        "cell_json_sha256": "077f6fbd2eabc44f1d345bba07047d67a28cd82983fdf90798ac190fe269dc99"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A07/r2/TB/cell.json",
+        "cell_json_sha256": "1645f2afed12f3130eaa751dbeb5d53fda6f27c45a2a17bb9d1752e64a8843ca"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A08/r1/TB/cell.json",
+        "cell_json_sha256": "509daea29de8ac2254a3e9ea8d306dab43036a323a8368400dd8231a77802164"
+      },
+      {
+        "host": "1004",
+        "root": "repairpilot2c_q9_1004",
+        "cell_path": "cells/set_A08/r2/TB/cell.json",
+        "cell_json_sha256": "fd511be02db56042c5cfd62300a96a151fa55c71527eb7508c170a1f9a920117"
+      }
+    ]
+  },
+  "token_definition": "used_tokens_total = input + cache_creation_input_tokens + cache_read_input_tokens + output",
+  "calculation": {
+    "percentile_method": "nearest-rank: sorted_values[ceil(0.90*n)-1] with zero-based list index",
+    "n": 16,
+    "p90_index_1based": 15,
+    "p90_used_tokens_total": 1562626,
+    "rounding": "ceil(p90 / 100000) * 100000",
+    "b_cap": 1600000,
+    "min": 174829,
+    "max": 2169799
+  },
+  "value": 1600000
+}

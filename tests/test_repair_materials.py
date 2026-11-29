@@ -211,12 +211,12 @@ def test_structured_comparator_checks_scale_currency_sign_period_percent_and_req
     traded = next(c["answer"] for c in claims if c["label"] == "Traded as")
     assert compare_answer(traded, "OTHER: DEF; EXCH: ABC")["verdict"] == "correct"
     missing = compare_answer(traded, "EXCH: ABC")
-    assert missing["verdict"] == "wrong"
+    assert missing["verdict"] == "wrong_incomplete"
     assert missing["mismatches"] == ["required_set"]
 
     pair = next(c["answer"] for c in claims if c["answer"]["kind"] == "integer_pair")
     assert compare_answer(pair, "45 (3)")["verdict"] == "correct"
-    assert compare_answer(pair, "45")["verdict"] == "parse_error"
+    assert compare_answer(pair, "45")["verdict"] == "wrong_incomplete"
     reversed_result = compare_answer(pair, "3 (45)")
     assert reversed_result["verdict"] == "wrong"
     assert set(reversed_result["mismatches"]) == {"apps", "goals"}
@@ -237,6 +237,9 @@ def test_synthetic_controls_all_pass_and_cover_same_different_cases(tmp_path):
     assert result["passed"] == result["total"]
     assert result["must_same"] > 0
     assert result["must_differ"] > 0
+    assert result["primary_version"] == "v2.1"
+    assert result["versions"]["v2.1"]["failed"] == 0
+    assert result["versions"]["v2"]["failed"] == 0
     names = set(result["by_control"])
     assert {
         "exact_display",
@@ -246,6 +249,9 @@ def test_synthetic_controls_all_pass_and_cover_same_different_cases(tmp_path):
         "period_wrong",
         "missing_goals",
         "role_reversal",
+        "comma_equivalent_v21",
+        "comma_and_mixed_shape",
+        "malformed_bold_shape",
         "missing_required_element",
         "month_wrong",
         "unit_wrong",
@@ -355,3 +361,97 @@ def test_no_network_client_calls_in_offline_modules():
         assert "urlopen" not in text
         assert "requests." not in text
         assert "socket." not in text
+
+
+def test_formal_pipeline_processes_completed_set_and_rejects_exclusion_overlap(tmp_path, monkeypatch):
+    from ops.redo.repair_materials import formal_materials as FM
+
+    fetch = tmp_path / "fetch"
+    materials = tmp_path / "materials"
+    set_name = "set_01"
+    site = fetch / "sets" / set_name / "cycle_0" / "site"
+    site.mkdir(parents=True)
+    filenames = ["a.html", "b.html", "c.html"]
+    revisions = {}
+    for i, filename in enumerate(filenames, 1):
+        site.joinpath(filename).write_text(FOOTBALL_HTML, encoding="utf-8")
+        revisions[filename] = {"title": f"Synthetic Player {i}", "revid": 100 + i, "timestamp": "2026-01-01T00:00:00Z"}
+    journal = {
+        "written_utc": "2026-11-29T10:00:00Z",
+        "entry": {"set": set_name, "pages": filenames, "revisions": [revisions], "claims": []},
+    }
+    resume = fetch / ".resume"
+    resume.mkdir()
+    (resume / f"{set_name}.json").write_text(json.dumps(journal), encoding="utf-8")
+    excluded = tmp_path / "excluded.json"
+    excluded.write_text(json.dumps({"titles": ["Other Title"]}), encoding="utf-8")
+    monkeypatch.setattr(FM, "EXCLUDED_TITLES_SHA256_PREFIX", hashlib.sha256(excluded.read_bytes()).hexdigest())
+
+    result = FM.process_set(fetch_root=fetch, materials_root=materials, set_name=set_name, exclusion_path=excluded)
+    assert result["passed"] is True
+    assert result["checks"]["synthetic_controls_v21"]["passed"] is True
+    assert (materials / set_name / "manifest.json").is_file()
+
+    excluded.write_text(json.dumps({"titles": ["Synthetic Player 1"]}), encoding="utf-8")
+    monkeypatch.setattr(FM, "EXCLUDED_TITLES_SHA256_PREFIX", hashlib.sha256(excluded.read_bytes()).hexdigest())
+    bad = FM.process_set(fetch_root=fetch, materials_root=materials / "second", set_name=set_name, exclusion_path=excluded)
+    assert bad["passed"] is False
+    assert "exclusion_zero_overlap" in bad["reject_reasons"]
+    lines = (materials / "second" / "rejected.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+
+
+def test_formal_finalize_orders_by_completion_sequence(tmp_path, monkeypatch):
+    from ops.redo.repair_materials import formal_materials as FM
+
+    fetch = tmp_path / "fetch"
+    materials = tmp_path / "materials"
+    excluded = tmp_path / "excluded.json"
+    excluded.write_text(json.dumps({"titles": []}), encoding="utf-8")
+    monkeypatch.setattr(FM, "EXCLUDED_TITLES_SHA256_PREFIX", hashlib.sha256(excluded.read_bytes()).hexdigest())
+    for seq in (2, 1):
+        set_name = f"set_{seq:02d}"
+        site = fetch / "sets" / set_name / "cycle_0" / "site"
+        site.mkdir(parents=True)
+        revisions = {}
+        filenames = ["a.html", "b.html", "c.html"]
+        for i, filename in enumerate(filenames, 1):
+            site.joinpath(filename).write_text(FOOTBALL_HTML, encoding="utf-8")
+            revisions[filename] = {"title": f"Synthetic Player {seq}-{i}", "revid": seq * 100 + i, "timestamp": "2026-01-01T00:00:00Z"}
+        resume = fetch / ".resume"
+        resume.mkdir(exist_ok=True)
+        journal = {"written_utc": "2026-11-29T10:00:00Z", "entry": {"set": set_name, "pages": filenames, "revisions": [revisions], "claims": []}}
+        (resume / f"{set_name}.json").write_text(json.dumps(journal), encoding="utf-8")
+        result = FM.process_set(fetch_root=fetch, materials_root=materials, set_name=set_name, exclusion_path=excluded)
+        assert result["passed"] is True
+    final = FM.finalize(fetch_root=fetch, materials_root=materials, cutoff="2026-11-29T18:00:00Z")
+    assert final["completion_sequences"] == [1, 2]
+    assert final["n_sets"] == 2
+    assert (materials / "final" / "manifest.sha256").is_file()
+
+
+def test_wave_plans_assign_by_completion_parity_and_runner_can_read(tmp_path, monkeypatch):
+    from ops.d2.run_expT import ExpTRun
+    from ops.redo.repair_materials import make_wave_plans as MW
+
+    materials, _manifest = _build(tmp_path / "materials")
+    models = tmp_path / "models.json"
+    models.write_text('{"fixed": true}\n', encoding="utf-8")
+    monkeypatch.setattr(MW, "MODELS_JSON", models)
+    out = tmp_path / "plans"
+    index = MW.generate(materials_dir=materials, out_dir=out, b_cap=1600000)
+    # Synthetic fixture has one set (sequence 1), so it belongs to wave 1 host 1003.
+    assert index["plans"][0]["root_name"] == "repairformal_w01_q9_1003"
+    assert index["plans"][0]["completion_sequences"] == [1]
+    plan_path = out / "repairformal_w01_q9_1003.json"
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    assert plan["arms"] == ["A", "TB", "L", "R", "F"]
+    assert plan["reps"] == 2
+    assert plan["token_budget"] == 1600000
+    assert plan["runner_memory_max"] == "4G"
+    assert plan["scoring"]["scorer_version"] == "v2.1"
+    assert plan["scoring"]["sensitivity_scorer_version"] == "v2"
+    assert plan["scoring"]["score_after_batch_complete"] is True
+    runner = ExpTRun(plan_path, tmp_path / "runner_root", fake=True)
+    assert runner.all_sets == ["set_01"]
+    assert runner.token_budget == 1600000
