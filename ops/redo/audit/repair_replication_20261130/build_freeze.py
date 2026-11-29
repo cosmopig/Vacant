@@ -98,11 +98,29 @@ def input_summary(manifest_path: Path, exclusion_path: Path) -> dict[str, Any]:
     return out
 
 
+def extra_repo_files(paths: list[Path]) -> list[str]:
+    out: list[str] = []
+    repo_root = REPO_ROOT.resolve()
+    for path in paths:
+        resolved = Path(path).expanduser().resolve()
+        try:
+            rel = resolved.relative_to(repo_root).as_posix()
+        except ValueError as exc:
+            raise ValueError("extra freeze file is outside the repository") from exc
+        if rel in REPO_FILES or rel in out:
+            raise ValueError("extra freeze file duplicates an existing freeze entry")
+        if not resolved.is_file():
+            raise ValueError("extra freeze file is missing")
+        out.append(rel)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--materials-manifest", required=True, type=Path, help="private materials manifest; only its sha256 is recorded")
     ap.add_argument("--exclusion-summary", required=True, type=Path, help="private or public exclusion summary JSON; only hashes and counts are recorded")
     ap.add_argument("--model-readback", required=True, type=Path, help="JSON with hosts.1003/1004 model, ctx, parallel, engine")
+    ap.add_argument("--extra-repo-file", action="append", type=Path, default=[], help="additional repository file whose sha256 is recorded in files; repeatable")
     ap.add_argument("--frozen-utc", required=True, help="freeze timestamp supplied by the commissioning operator")
     ap.add_argument("--note", default=DEFAULT_NOTE)
     ap.add_argument("--output", type=Path, default=OUT)
@@ -124,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         model_readback = validate_model_readback(load_json(args.model_readback))
         inputs = input_summary(args.materials_manifest, args.exclusion_summary)
+        extra_files = extra_repo_files(args.extra_repo_file)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"freeze input error: {exc}", file=sys.stderr)
         return 2
@@ -132,11 +151,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"error": "model readback differs from formal batch", "mismatches": model_readback["mismatches"]}, ensure_ascii=False, indent=1), file=sys.stderr)
         return 2
 
+    files = {rel: sha256_file(REPO_ROOT / rel) for rel in REPO_FILES}
+    for rel in extra_files:
+        files[rel] = sha256_file(REPO_ROOT / rel)
     doc = {
         "schema": "vacant.prereg_freeze/1",
         "frozen_utc": args.frozen_utc,
         "note": args.note,
-        "files": {rel: sha256_file(REPO_ROOT / rel) for rel in REPO_FILES},
+        "files": files,
         "inputs": inputs,
         "model_readback": model_readback,
     }
