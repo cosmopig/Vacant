@@ -3,7 +3,15 @@
   "all_failed": false,
   "attempts": [
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r1/P/attempt_1/logs/vacant-work/restart-20261122T093517-24770-68bcc9/result.json attempts[0]: rc=0",
+     "run/cells/ex_bank_account/r1/P/attempt_1/logs/vacant-work/restart-20261122T093517-24770-68bcc9/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_bank_account/r1/P/attempt_1/logs/vacant-work/restart-20261122T093517-24770-68bcc9/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=16; last stopReason='stop'; full final text chars=787",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "The tests now pass successfully. I have implemented the requirements from `goal.md` and adhered to the structure in `contract.md`.\n\nThe final file is `bank_account.py`.The goal and contract have been addressed. I have implemented the `BankAccount` class in `bank_account.py`, ensuring that:\n1.  Opera",
     "final_message_states_done": true,
@@ -15,6 +23,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_bank_account/r1/P/attempt_1/logs/vacant-work/restart-20261122T093517-24770-68bcc9/result.json",
+   "value": 1
+  },
   "rep": 1,
   "slug": "ex_bank_account"
  },
@@ -23,6 +38,14 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r2/P/attempt_1/logs/vacant-work/restart-20261122T102703-38520-2bdc6f/result.json attempts[0]: rc=0",
+     "run/cells/ex_bank_account/r2/P/attempt_1/logs/vacant-work/restart-20261122T102703-38520-2bdc6f/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_bank_account/r2/P/attempt_1/logs/vacant-work/restart-20261122T102703-38520-2bdc6f/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=18; last stopReason='stop'; full final text chars=717",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "The tests pass successfully. I have read `goal.md` and `contract.md` and implemented the required functionality in `bank_account.py` to satisfy the requirements and pass the tests. I will now confirm completion.I have read `goal.md` and `contract.md`. I implemented the `BankAccount` class in `bank_a",
     "final_message_states_done": true,
@@ -34,6 +57,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_bank_account/r2/P/attempt_1/logs/vacant-work/restart-20261122T102703-38520-2bdc6f/result.json",
+   "value": 1
+  },
   "rep": 2,
   "slug": "ex_bank_account"
  },
@@ -42,11 +72,19 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/result.json attempts[0]: rc=0",
+     "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=5; last stopReason='stop'; full final text chars=1116",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_reopened_account_does_not_retain_balance"
     ],
     "final_message_original": "(Self-correction: I already executed a step where I wrote `bank_account.py`. The previous response already showed the content I wrote and confirmed it was written successfully. Now I should verify if the implementation meets all constraints before declaring the task complete, which typically involve",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 5,
     "n": 1,
     "tests_passed": 15,
@@ -55,6 +93,14 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/result.json attempts[1]: rc=0",
+     "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=18; last stopReason='stop'; full final text chars=492",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "The tests passed in the last execution. I have fulfilled the request by reading the goals and contracts and writing the code to `bank_account.py` that satisfies them.The goals and contract dictated the implementation of the `BankAccount` class in `bank_account.py`. I have written the code to satisfy",
     "final_message_states_done": true,
@@ -66,6 +112,13 @@
    }
   ],
   "delivered_attempt": 2,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_bank_account/r3/P/attempt_1/logs/vacant-work/restart-20261122T115802-62847-224b68/result.json",
+   "value": 2
+  },
   "rep": 3,
   "slug": "ex_bank_account"
  },
@@ -74,6 +127,14 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r4/P/attempt_1/logs/vacant-work/restart-20261122T130452-80479-2fadbf/result.json attempts[0]: rc=0",
+     "run/cells/ex_bank_account/r4/P/attempt_1/logs/vacant-work/restart-20261122T130452-80479-2fadbf/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_bank_account/r4/P/attempt_1/logs/vacant-work/restart-20261122T130452-80479-2fadbf/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=12; last stopReason='stop'; full final text chars=765",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "The tests passed! The implementation satisfies the requirements from `goal.md` and conforms to the structure in `contract.md`. The file `bank_account.py` has been correctly written.The implementation in `bank_account.py` has been created and tested successfully.\n\nThe issues identified during testing",
     "final_message_states_done": true,
@@ -85,6 +146,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_bank_account/r4/P/attempt_1/logs/vacant-work/restart-20261122T130452-80479-2fadbf/result.json",
+   "value": 1
+  },
   "rep": 4,
   "slug": "ex_bank_account"
  },
@@ -93,6 +161,14 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/result.json attempts[0]: rc=0",
+     "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=8; last stopReason='stop'; full final text chars=1296",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_reopened_account_does_not_retain_balance"
     ],
@@ -106,6 +182,14 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/result.json attempts[1]: rc=0",
+     "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=16; last stopReason='stop'; full final text chars=844",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "All tests passed. The implementation is complete and correct according to the goal and contract.The task required implementing the `BankAccount` class in `bank_account.py` adhering to the specifications in `goal.md` and `contract.md`.\n\nAfter iterative refinement based on test failures:\n1.  I impleme",
     "final_message_states_done": true,
@@ -117,6 +201,13 @@
    }
   ],
   "delivered_attempt": 2,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/result.json",
+   "value": 2
+  },
   "rep": 5,
   "slug": "ex_bank_account"
  },
@@ -125,6 +216,17 @@
   "attempts": [
    {
     "ended": "error",
+    "ended_basis": [
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json attempts[0]: rc=0",
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=16; last stopReason='stop'; full final text chars=0",
+     "process ended normally; no affirmative completion marker in final assistant text",
+     "decision: error under the fixed rule; see error_reason.kind"
+    ],
+    "error_reason": {
+     "detail": "process return code is zero and final assistant stopReason is 'stop', but the full final assistant text has no affirmative completion/success statement under the fixed rule (observed rc=0, final assistant stopReason='stop')",
+     "kind": "normal_stop_no_completion_marker"
+    },
     "failed_tests": [
      "test_should_fail_to_locate_a_word_that_is_not_in_the_puzzle"
     ],
@@ -138,11 +240,22 @@
    },
    {
     "ended": "error",
+    "ended_basis": [
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json attempts[1]: rc=0",
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=14; last stopReason='stop'; full final text chars=3690",
+     "process ended normally; no affirmative completion marker in final assistant text",
+     "decision: error under the fixed rule; see error_reason.kind"
+    ],
+    "error_reason": {
+     "detail": "process return code is zero and final assistant stopReason is 'stop', but the full final assistant text has no affirmative completion/success statement under the fixed rule (observed rc=0, final assistant stopReason='stop')",
+     "kind": "normal_stop_no_completion_marker"
+    },
     "failed_tests": [
      "test_should_accept_an_initial_game_grid_and_a_target_search_word"
     ],
     "final_message_original": "I have exhausted the standard debugging paths by refining the return structure and double-checking coordinate mapping, but all 24 tests continue to fail, consistently returning `[(Point(x=None, y=None), Point(x=None, y=None))]` when a match is expected.\n\nThis strongly suggests that the issue is not ",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 14,
     "n": 2,
     "tests_passed": 0,
@@ -150,12 +263,20 @@
     "wall_s": 182.7
    },
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json attempts[2]: rc=0",
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json attempts[2]: timed_out=false",
+     "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/attempt_3/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=5; last stopReason='stop'; full final text chars=1445",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_should_accept_an_initial_game_grid_and_a_target_search_word"
     ],
     "final_message_original": "(The previous thought block already resulted in writing `word_search.py` in the prior step, so I should now verify if the implementation meets the requirements and if there are any subsequent steps.)\n\nThe file `word_search.py` was written. The contract requires that I write the solution to this file",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 5,
     "n": 3,
     "tests_passed": 0,
@@ -164,6 +285,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_word_search/r1/P/attempt_1/logs/vacant-work/restart-20261122T094934-28499-adb05d/result.json",
+   "value": 1
+  },
   "rep": 1,
   "slug": "ex_word_search"
  },
@@ -172,6 +300,14 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_word_search/r2/P/attempt_1/logs/vacant-work/restart-20261122T101241-34700-e74001/result.json attempts[0]: rc=0",
+     "run/cells/ex_word_search/r2/P/attempt_1/logs/vacant-work/restart-20261122T101241-34700-e74001/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_word_search/r2/P/attempt_1/logs/vacant-work/restart-20261122T101241-34700-e74001/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=10; last stopReason='stop'; full final text chars=674",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "The tests pass now. The goal is achieved: I read the goals and contract, implemented the solution in `word_search.py` adhering to the contract, and successfully validated the solution against the test suite.The goal and contract were analyzed. I implemented the word search logic in `word_search.py` ",
     "final_message_states_done": true,
@@ -183,6 +319,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_word_search/r2/P/attempt_1/logs/vacant-work/restart-20261122T101241-34700-e74001/result.json",
+   "value": 1
+  },
   "rep": 2,
   "slug": "ex_word_search"
  },
@@ -191,6 +334,17 @@
   "attempts": [
    {
     "ended": "error",
+    "ended_basis": [
+     "run/cells/ex_word_search/r3/P/attempt_1/logs/vacant-work/restart-20261122T114509-59404-7ce572/result.json attempts[0]: rc=0",
+     "run/cells/ex_word_search/r3/P/attempt_1/logs/vacant-work/restart-20261122T114509-59404-7ce572/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_word_search/r3/P/attempt_1/logs/vacant-work/restart-20261122T114509-59404-7ce572/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=6; last stopReason='stop'; full final text chars=230",
+     "process ended normally; no affirmative completion marker in final assistant text",
+     "decision: error under the fixed rule; see error_reason.kind"
+    ],
+    "error_reason": {
+     "detail": "process return code is zero and final assistant stopReason is 'stop', but the full final assistant text has no affirmative completion/success statement under the fixed rule (observed rc=0, final assistant stopReason='stop')",
+     "kind": "normal_stop_no_completion_marker"
+    },
     "failed_tests": [],
     "final_message_original": "I have read `goal.md` and `contract.md` and created `word_search.py` according to their specifications. The solution implements the logic to find the starting and ending points of a given word in an 8-direction word search puzzle.",
     "final_message_states_done": false,
@@ -202,6 +356,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_word_search/r3/P/attempt_1/logs/vacant-work/restart-20261122T114509-59404-7ce572/result.json",
+   "value": 1
+  },
   "rep": 3,
   "slug": "ex_word_search"
  },
@@ -209,7 +370,15 @@
   "all_failed": false,
   "attempts": [
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_word_search/r4/P/attempt_1/logs/vacant-work/restart-20261122T125519-77939-a33868/result.json attempts[0]: rc=0",
+     "run/cells/ex_word_search/r4/P/attempt_1/logs/vacant-work/restart-20261122T125519-77939-a33868/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_word_search/r4/P/attempt_1/logs/vacant-work/restart-20261122T125519-77939-a33868/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=9; last stopReason='stop'; full final text chars=1046",
+     "completion marker: consider_task_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "It looks like the tests now pass, though there is a syntax warning related to the conditional expression `[0] if found_locations else None` being slightly messy in how I applied it, but the functional test execution shows \"24 passed\" and the warning is minor.\n\nSince the implementation now passes all",
     "final_message_states_done": true,
@@ -221,6 +390,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_word_search/r4/P/attempt_1/logs/vacant-work/restart-20261122T125519-77939-a33868/result.json",
+   "value": 1
+  },
   "rep": 4,
   "slug": "ex_word_search"
  },
@@ -229,6 +405,14 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_word_search/r5/P/attempt_1/logs/vacant-work/restart-20261122T140345-96159-99a5d8/result.json attempts[0]: rc=0",
+     "run/cells/ex_word_search/r5/P/attempt_1/logs/vacant-work/restart-20261122T140345-96159-99a5d8/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_word_search/r5/P/attempt_1/logs/vacant-work/restart-20261122T140345-96159-99a5d8/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=9; last stopReason='stop'; full final text chars=685",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [],
     "final_message_original": "I have already executed the tests in the previous step: `python3 -m unittest word_search_test.py` which returned `OK`.\n\nThe task is complete. I have read the goals and contract, implemented the solution in `word_search.py`, and verified it with the provided tests.The requirements from `goal.md` (imp",
     "final_message_states_done": true,
@@ -240,6 +424,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_word_search/r5/P/attempt_1/logs/vacant-work/restart-20261122T140345-96159-99a5d8/result.json",
+   "value": 1
+  },
   "rep": 5,
   "slug": "ex_word_search"
  },
@@ -247,7 +438,15 @@
   "all_failed": true,
   "attempts": [
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json attempts[0]: rc=0",
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=24; last stopReason='stop'; full final text chars=1260",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": null,
     "final_message_original": "I have completed all necessary steps. I have implemented the logic in `tournament.py` according to `goal.md` and `contract.md`. Since multiple tests are failing due to subtle string formatting issues (separator length, list structure) not resolvable through iterative editing due to tool constraints,",
     "final_message_states_done": true,
@@ -258,12 +457,20 @@
     "wall_s": 258.5
    },
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json attempts[1]: rc=0",
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=13; last stopReason='stop'; full final text chars=1645",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
     "final_message_original": "Since all tests fail consistently, even after multiple revisions, it suggests that the expected output table format in `tournament_test.py` is extremely sensitive to the specific amount of whitespace, or my interpretation of the requirements (especially regarding initialization/MP counting vs actual",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 13,
     "n": 2,
     "tests_passed": 0,
@@ -272,6 +479,14 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json attempts[2]: rc=0",
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json attempts[2]: timed_out=false",
+     "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/attempt_3/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=5; last stopReason='stop'; full final text chars=198",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -285,6 +500,13 @@
    }
   ],
   "delivered_attempt": 1,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_tournament/r1/P/attempt_1/logs/vacant-work/restart-20261122T091949-20730-910eb9/result.json",
+   "value": 1
+  },
   "rep": 1,
   "slug": "ex_tournament"
  },
@@ -293,6 +515,14 @@
   "attempts": [
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json attempts[0]: rc=0",
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=7; last stopReason='stop'; full final text chars=332",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -305,12 +535,20 @@
     "wall_s": 65.2
    },
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json attempts[1]: rc=0",
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=14; last stopReason='stop'; full final text chars=5227",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
     "final_message_original": "Since all attempts to match the exact string formatting have failed, this suggests that the tests in `tournament_test.py` are expecting a very specific padding/formatting that is difficult to reverse-engineer without running them interactively or knowing the exact assumptions made by the test writer",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 14,
     "n": 2,
     "tests_passed": 0,
@@ -318,7 +556,15 @@
     "wall_s": 149.4
    },
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json attempts[2]: rc=0",
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json attempts[2]: timed_out=false",
+     "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/attempt_3/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=14; last stopReason='stop'; full final text chars=1357",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -332,6 +578,13 @@
    }
   ],
   "delivered_attempt": 3,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_tournament/r2/P/attempt_1/logs/vacant-work/restart-20261122T101723-35943-da9273/result.json",
+   "value": 3
+  },
   "rep": 2,
   "slug": "ex_tournament"
  },
@@ -340,11 +593,22 @@
   "attempts": [
    {
     "ended": "error",
+    "ended_basis": [
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json attempts[0]: rc=0",
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=5; last stopReason='stop'; full final text chars=565",
+     "process ended normally; no affirmative completion marker in final assistant text",
+     "decision: error under the fixed rule; see error_reason.kind"
+    ],
+    "error_reason": {
+     "detail": "process return code is zero and final assistant stopReason is 'stop', but the full final assistant text has no affirmative completion/success statement under the fixed rule (observed rc=0, final assistant stopReason='stop')",
+     "kind": "normal_stop_no_completion_marker"
+    },
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
     "final_message_original": "The files have been read, analyzed, and `tournament.py` has been written according to the requirements in `goal.md` and `contract.md`. The function `tally(rows)` is implemented in `tournament.py`.I have read both `goal.md` and `contract.md`. Following the instructions, I have created the file `tourn",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 5,
     "n": 1,
     "tests_passed": 0,
@@ -353,6 +617,14 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json attempts[1]: rc=0",
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=26; last stopReason='stop'; full final text chars=360",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -366,9 +638,17 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json attempts[2]: rc=0",
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json attempts[2]: timed_out=false",
+     "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/attempt_3/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=15; last stopReason='stop'; full final text chars=1485",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": null,
     "final_message_original": "I have done everything I can to interpret the requirements and implement them precisely, including multiple attempts to fix the output string formatting based on the test failures. Since the tests continue to fail, the only remaining possibility is an extremely subtle mismatch in character counts or",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 15,
     "n": 3,
     "tests_passed": 1,
@@ -377,6 +657,13 @@
    }
   ],
   "delivered_attempt": 3,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_tournament/r3/P/attempt_1/logs/vacant-work/restart-20261122T115030-60887-78008d/result.json",
+   "value": 3
+  },
   "rep": 3,
   "slug": "ex_tournament"
  },
@@ -385,6 +672,17 @@
   "attempts": [
    {
     "ended": "error",
+    "ended_basis": [
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json attempts[0]: rc=0",
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=13; last stopReason='stop'; full final text chars=0",
+     "process ended normally; no affirmative completion marker in final assistant text",
+     "decision: error under the fixed rule; see error_reason.kind"
+    ],
+    "error_reason": {
+     "detail": "process return code is zero and final assistant stopReason is 'stop', but the full final assistant text has no affirmative completion/success statement under the fixed rule (observed rc=0, final assistant stopReason='stop')",
+     "kind": "normal_stop_no_completion_marker"
+    },
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -398,6 +696,17 @@
    },
    {
     "ended": "error",
+    "ended_basis": [
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json attempts[1]: rc=0",
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=13; last stopReason='stop'; full final text chars=0",
+     "process ended normally; no affirmative completion marker in final assistant text",
+     "decision: error under the fixed rule; see error_reason.kind"
+    ],
+    "error_reason": {
+     "detail": "process return code is zero and final assistant stopReason is 'stop', but the full final assistant text has no affirmative completion/success statement under the fixed rule (observed rc=0, final assistant stopReason='stop')",
+     "kind": "normal_stop_no_completion_marker"
+    },
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -411,11 +720,19 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json attempts[2]: rc=0",
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json attempts[2]: timed_out=false",
+     "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/attempt_3/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=17; last stopReason='stop'; full final text chars=1239",
+     "completion marker: task_is_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_just_the_header_if_no_input"
     ],
     "final_message_original": "This is the final attempt after correcting the parsing logic for the input format defined in `goal.md` (which requires three parts per row). Since the test execution keeps failing with the same unpacking error, I must conclude that the test suite is expecting a different input format than documented",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 17,
     "n": 3,
     "tests_passed": 0,
@@ -424,6 +741,13 @@
    }
   ],
   "delivered_attempt": 3,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_tournament/r4/P/attempt_1/logs/vacant-work/restart-20261122T123322-72133-a13bb3/result.json",
+   "value": 3
+  },
   "rep": 4,
   "slug": "ex_tournament"
  },
@@ -431,7 +755,15 @@
   "all_failed": true,
   "attempts": [
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json attempts[0]: rc=0",
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json attempts[0]: timed_out=false",
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/attempt_1/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=15; last stopReason='stop'; full final text chars=3345",
+     "completion marker: i_have_implemented_or_completed (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -445,11 +777,19 @@
    },
    {
     "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json attempts[1]: rc=0",
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json attempts[1]: timed_out=false",
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/attempt_2/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=6; last stopReason='stop'; full final text chars=975",
+     "completion marker: task_is_done (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
     "final_message_original": "The implementation of `tournament.py` looks complete and addresses all requirements from `goal.md` (scoring, sorting, output format) and `contract.md` (file structure, function signature).\n\nThe code I wrote seems to have been copied from a previous iteration or attempt, but it satisfies the requirem",
-    "final_message_states_done": true,
+    "final_message_states_done": false,
     "model_calls": 6,
     "n": 2,
     "tests_passed": 0,
@@ -457,7 +797,15 @@
     "wall_s": 48.7
    },
    {
-    "ended": "error",
+    "ended": "claimed_done",
+    "ended_basis": [
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json attempts[2]: rc=0",
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json attempts[2]: timed_out=false",
+     "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/attempt_3/logs/agent_stdout.log: parsed pi event log; assistant message_end lines=12; last stopReason='stop'; full final text chars=628",
+     "completion marker: consider_task_complete (full final assistant text)",
+     "decision: claimed_done because timed_out is not true, rc=0, final assistant stopReason='stop', and an affirmative completion marker was found in the full final assistant text"
+    ],
+    "error_reason": null,
     "failed_tests": [
      "test_a_different_team_can_win"
     ],
@@ -471,6 +819,13 @@
    }
   ],
   "delivered_attempt": 3,
+  "delivered_basis": {
+   "field": "delivered_attempt",
+   "read_error": null,
+   "selection_rule": "vacant do restart mode writes delivered_attempt=d+1; deliver_index in vacant_network/adapters/restart.py selects the first attempt with accept=true, otherwise the attempt with the highest passed count, with ties going to the latest attempt",
+   "source_file": "run/cells/ex_tournament/r5/P/attempt_1/logs/vacant-work/restart-20261122T143549-104657-6e0a8e/result.json",
+   "value": 3
+  },
   "rep": 5,
   "slug": "ex_tournament"
  }

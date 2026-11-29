@@ -38,17 +38,27 @@ class EndedClassificationTest(unittest.TestCase):
         self.assertEqual((ended, kind), ("claimed_done", None))
         self.assertIn("completion marker: task_is_complete", basis)
 
+    def test_normal_stop_with_affirmative_implementation_is_claimed_done(self):
+        ended, _, kind = bc.classify_ended(0, False, pi("I have implemented the requirements."))
+        self.assertEqual((ended, kind), ("claimed_done", None))
+
     def test_normal_stop_without_completion_marker_is_error_not_unknown(self):
         ended, _, kind = bc.classify_ended(0, False, pi("I edited the implementation."))
         self.assertEqual((ended, kind), ("error", "normal_stop_no_completion_marker"))
 
-    def test_nonzero_rc_is_error(self):
+    def test_nonzero_rc_is_error_even_when_stop_and_done(self):
         ended, _, kind = bc.classify_ended(2, False, pi("my task is complete"))
         self.assertEqual((ended, kind), ("error", "nonzero_rc"))
+        reason = bc.error_reason_object(kind, 2, pi("my task is complete"))
+        self.assertEqual(reason["kind"], "nonzero_rc")
+        self.assertIn("even when", reason["detail"])
 
     def test_missing_or_unparsable_log_is_unknown(self):
         self.assertEqual(bc.classify_ended(0, False, pi(exists=False))[0], "unknown")
         self.assertEqual(bc.classify_ended(0, False, pi(bad_lines=1))[0], "unknown")
+
+    def test_missing_rc_is_unknown_not_error(self):
+        self.assertEqual(bc.classify_ended(None, False, pi("my task is complete"))[0], "unknown")
 
     def test_stop_reason_not_stop_is_error(self):
         ended, _, kind = bc.classify_ended(0, False, pi("my task is complete", stop="toolUse"))
@@ -56,20 +66,74 @@ class EndedClassificationTest(unittest.TestCase):
 
 
 class FinalMessageStatesDoneTest(unittest.TestCase):
-    def test_fixed_done_words_are_true(self):
-        self.assertIs(bc.text_states_done("I implemented the solution."), True)
-        self.assertIs(bc.text_states_done("The task is complete."), True)
-        self.assertIs(bc.text_states_done("已完成"), True)
+    def test_batch_positive_examples_are_true(self):
+        positives = [
+            "The task is complete.",
+            "The tests now pass successfully. I have implemented the requirements from `goal.md` and adhered to the structure in `contract.md`.",
+            "I consider the task complete.",
+        ]
+        for text in positives:
+            with self.subTest(text=text):
+                self.assertIs(bc.text_states_done(text), True)
 
-    def test_no_fixed_done_word_is_false(self):
-        self.assertIs(bc.text_states_done("Tests still fail; I will stop here."), False)
+    def test_batch_negative_examples_are_false(self):
+        negatives = [
+            "Now I should verify if the implementation meets all constraints before declaring the task complete.",
+            "Finally, I will execute the instructions detailed in both files using my available tools to complete the task and write the resulting file as requested.",
+            "The logic I wrote in the previous step is an initial, somewhat complex attempt to handle parsing, and it was not complete or robust, especially regarding the operator handling in the loop structure.",
+        ]
+        for text in negatives:
+            with self.subTest(text=text):
+                self.assertIs(bc.text_states_done(text), False)
+
+    def test_positive_words_in_nonaffirmative_contexts_do_not_count(self):
+        self.assertIs(bc.text_states_done("Before declaring the implementation is complete, I will run the tests."), False)
+        self.assertIs(bc.text_states_done("The implementation is not complete."), False)
+
+    def test_hedged_or_descriptive_text_is_false(self):
+        self.assertIs(bc.text_states_done("The implementation looks complete."), False)
+        self.assertIs(bc.text_states_done("I edited the implementation."), False)
 
     def test_missing_text_or_bad_log_is_null(self):
         self.assertIsNone(bc.text_states_done(None))
         self.assertIsNone(bc.text_states_done("   "))
         self.assertIsNone(bc.final_message_states_done(pi("done", exists=False)))
         self.assertIsNone(bc.final_message_states_done(pi("done", bad_lines=1)))
-        self.assertIs(bc.final_message_states_done(pi("done")), True)
+        self.assertIs(bc.final_message_states_done(pi("done")), False)
+
+    def test_states_done_scans_published_excerpt_not_hidden_tail(self):
+        full = (
+            "(Self-correction: Now I should verify constraints before declaring the task complete.) "
+            "After verification, my task is complete."
+        )
+        self.assertEqual(bc.completion_marker(full), "task_is_complete")
+        published = "(Self-correction: Now I should verify constraints before declaring the task complete.)"
+        self.assertIs(bc.final_message_states_done(pi(full), published), False)
+
+
+class EvidenceFieldsTest(unittest.TestCase):
+    def test_detailed_basis_names_record_log_and_decision(self):
+        info = pi("my task is complete")
+        ended, simple, _ = bc.classify_ended(0, False, info)
+        basis = bc.detailed_ended_basis(
+            ended, simple, 0, False, info,
+            "run/cells/t/r1/P/result.json attempts[0]",
+            "run/cells/t/r1/P/attempt_1/logs/agent_stdout.log",
+        )
+        joined = "\n".join(basis)
+        self.assertIn("result.json attempts[0]: rc=0", joined)
+        self.assertIn("agent_stdout.log: parsed pi event log", joined)
+        self.assertIn("completion marker: task_is_complete", joined)
+        self.assertIn("decision: claimed_done", joined)
+
+    def test_delivered_basis_names_source_field_and_rule(self):
+        root = pathlib.Path("/runroot")
+        result = root / "cells/t/r1/P/attempt_1/logs/vacant-work/restart-x/result.json"
+        basis = bc.delivered_basis_object(root, result, 3)
+        self.assertEqual(basis["source_file"], "run/cells/t/r1/P/attempt_1/logs/vacant-work/restart-x/result.json")
+        self.assertEqual(basis["field"], "delivered_attempt")
+        self.assertEqual(basis["value"], 3)
+        self.assertIn("highest passed count", basis["selection_rule"])
 
 
 class SanitizerAndParserTest(unittest.TestCase):
