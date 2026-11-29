@@ -1,0 +1,695 @@
+{
+ "caveats": [
+  "The formal run2c batch was not launched.",
+  "This refill evaluates smoke behavior on 1003 only; it is not repair-efficacy evidence.",
+  "Groups already run on 1003 in the prior smoke count toward the four-group maximum.",
+  "Gate-a/b/c evidence is inherited because the implementation pins and sandbox configuration were unchanged; no claim is made that those checks were rerun in this refill task."
+ ],
+ "diagnostic_summary": {
+  "hosts": [
+   "host 1003: 0/4 all-blank, 0 context-exhausted, qualifying gate cells 0",
+   "host 1004: carried forward from prior run2c report"
+  ],
+  "interpretation": "This is a prelaunch smoke gate for run2c materials and configuration, not repair-efficacy evidence."
+ },
+ "execution": {
+  "excluded_infrastructure_false_starts": [
+   {
+    "counted_as_smoke_group": false,
+    "reason": "sandbox unix-socket path too long; failure occurred before agent launch and before any model call",
+    "set": "set_A11"
+   }
+  ],
+  "first_qualifying_cell": null,
+  "formal_run2c_launched": false,
+  "groups_not_run_because_not_needed_or_order_not_reached": [],
+  "groups_run_total_1003": 4,
+  "host": "1003",
+  "model_reload_or_unload": "none",
+  "new_groups_attempted": [
+   "set_A11",
+   "set_A12"
+  ],
+  "preexisting_groups_counted": [
+   "set_A09",
+   "set_A10"
+  ],
+  "prior_execution_batches_counted_as_one_smoke_round": 1,
+  "private_smoke_plan_sha256_by_group": {
+   "set_A11": "ae690dfe0aca55ff0cdad82f8ee321cf55e596f14fa6c36d4d4a5b9a5f1f02fd",
+   "set_A12": "0352f900904cdfa2ef8cf9af408a71188ba161e53029fe01abcd21a0be97024f"
+  },
+  "provider": "lms1003",
+  "refill_order": [
+   "set_A11",
+   "set_A12"
+  ],
+  "smoke_group_unit": "one set_Axx/r1 cell",
+  "smoke_max_groups_per_host": 4,
+  "stopped_early_after_qualifying_cell": false
+ },
+ "formal_plan": {
+  "load_check": "same runner/configuration family as the prior smoke; private per-set plans changed only the smoke material subset, target provider set assignment/jobs, repetition count, transient live directory, and smoke-only status",
+  "path": "ops/d2/plans/repair_pilot_run2c_qwen9b.json",
+  "sha256": "ee0126adb76f72e0446d68d9402990b58393cd014d60f4ff2fc81717f35cdadd"
+ },
+ "gates": {
+  "a_unit_tests": {
+   "evidence": "inherited from prelaunch_run2.json because all pinned implementation files are byte-identical and the four named test files are unchanged; pytest is not installed in any available local venv, so the suite could not be rerun without network; carried forward for this 1003 refill after re-checking the pinned file hashes",
+   "failed": 0,
+   "files": [
+    "tests/test_local_repair.py",
+    "tests/test_repair_pilot_prelaunch.py",
+    "tests/test_scorer_v2.py",
+    "tests/test_expT.py"
+   ],
+   "implementation_files_byte_identical": true,
+   "implementation_files_compared": 25,
+   "inherited_from_prior_run2c_report": true,
+   "pass": true,
+   "passed": 95
+  },
+  "b_sandbox_negative_control": {
+   "inherited_from_prior_run2c_report": true,
+   "pass": true,
+   "tests_per_run": 14,
+   "valid_runs_passed": 3,
+   "valid_runs_total": 3
+  },
+  "c_netns_selftest": {
+   "blocked_count": 9,
+   "inherited_from_prior_run2c_report": true,
+   "own_page_in_egress_record": true,
+   "own_source_page_status_200": true,
+   "pass": true,
+   "tests_passed": 22,
+   "tests_total": 22
+  },
+  "d_filled_flagged_wrong_line_and_real_LR_rounds": {
+   "1003": {
+    "direct_qualifying_cells_before_runner_completeness_requirement": [],
+    "pass": false,
+    "qualifying_cells": [],
+    "reason": "no c0 draft was both nonblank and had a flagged wrong/incomplete line while completing L and R rounds"
+   },
+   "1004": {
+    "inherited_from_prior_run2c_report": true,
+    "pass": true,
+    "qualifying_cells": [
+     "set_A12/r1"
+    ],
+    "reason": null
+   }
+  },
+  "e_blank_draft_fraction_at_most_20pct": {
+   "1003": {
+    "all_blank_drafts": 0,
+    "all_blank_fraction": 0.0,
+    "any_blank_fraction": 0.0,
+    "drafts_total": 4,
+    "pass": true
+   },
+   "1004": {
+    "all_blank_drafts": 0,
+    "all_blank_fraction": 0.0,
+    "any_blank_fraction": 0.0,
+    "drafts_total": 2,
+    "inherited_from_prior_run2c_report": true,
+    "pass": true
+   }
+  },
+  "f_row_lock_restore_errors_zero": {
+   "1003": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 0
+   },
+   "1004": {
+    "inherited_from_prior_run2c_report": true,
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 4
+   }
+  },
+  "g_truncation_and_context_exhaustion_recorded": {
+   "1003": {
+    "c0_truncation_events_bytes_total": 5,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 4,
+    "pass": true,
+    "repair_round_context_exhausted_cells": 0,
+    "repair_round_truncation_events_bytes_total": 0
+   },
+   "1004": {
+    "c0_truncation_events_bytes_total": 2,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 2,
+    "inherited_from_prior_run2c_report": true,
+    "pass": true
+   }
+  },
+  "h_prompt_answer_leak_check_v2": {
+   "1003": {
+    "comparisons": 66,
+    "hits": 0,
+    "pass": true,
+    "raw_hits": 0,
+    "rounds": 4,
+    "structural_errors": 0
+   },
+   "1004": {
+    "comparisons": 97,
+    "hits": 0,
+    "inherited_from_prior_run2c_report": true,
+    "pass": true,
+    "raw_hits": 9,
+    "rounds": 6,
+    "structural_errors": 0
+   }
+  },
+  "overall": {
+   "blocking_gates": [
+    "d"
+   ],
+   "decision": "STOP: do not launch formal run2c pilot",
+   "pass": false
+  }
+ },
+ "generated_utc": "2026-11-29T07:16:07Z",
+ "group_results_1003": [
+  {
+   "all_required_arms_done": true,
+   "d": {
+    "filled_lines": 15,
+    "flagged_wrong_target_lines": 0,
+    "gate_pass": false,
+    "l_done": true,
+    "l_rounds_run": 0,
+    "pass": false,
+    "r_done": true,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   "e": {
+    "all_blank": false,
+    "all_blank_fraction": 0.0,
+    "any_blank": false,
+    "any_blank_fraction": 0.0,
+    "blank_lines": 0,
+    "drafts_total": 1,
+    "pass": true
+   },
+   "f": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 0
+   },
+   "g": {
+    "c0_truncation_events_bytes_total": 2,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 1,
+    "pass": true,
+    "repair_round_context_exhausted_cells": 0,
+    "repair_round_truncation_events_bytes_total": 0
+   },
+   "group": "set_A09/r1",
+   "h": {
+    "comparisons": 15,
+    "hits": 0,
+    "pass": true,
+    "raw_hits": 0,
+    "rounds": 1,
+    "structural_errors": 0
+   },
+   "origin": "carried_forward_from_prior_smoke",
+   "rep": 1,
+   "runner_rc": 0,
+   "set": "set_A09"
+  },
+  {
+   "all_required_arms_done": true,
+   "d": {
+    "filled_lines": 18,
+    "flagged_wrong_target_lines": 0,
+    "gate_pass": false,
+    "l_done": true,
+    "l_rounds_run": 0,
+    "pass": false,
+    "r_done": true,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   "e": {
+    "all_blank": false,
+    "all_blank_fraction": 0.0,
+    "any_blank": false,
+    "any_blank_fraction": 0.0,
+    "blank_lines": 0,
+    "drafts_total": 1,
+    "pass": true
+   },
+   "f": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 0
+   },
+   "g": {
+    "c0_truncation_events_bytes_total": 1,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 1,
+    "pass": true,
+    "repair_round_context_exhausted_cells": 0,
+    "repair_round_truncation_events_bytes_total": 0
+   },
+   "group": "set_A10/r1",
+   "h": {
+    "comparisons": 18,
+    "hits": 0,
+    "pass": true,
+    "raw_hits": 0,
+    "rounds": 1,
+    "structural_errors": 0
+   },
+   "origin": "carried_forward_from_prior_smoke",
+   "rep": 1,
+   "runner_rc": 0,
+   "set": "set_A10"
+  },
+  {
+   "all_required_arms_done": true,
+   "d": {
+    "filled_lines": 17,
+    "flagged_wrong_target_lines": 0,
+    "gate_pass": false,
+    "l_done": true,
+    "l_rounds_run": 0,
+    "pass": false,
+    "r_done": true,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   "e": {
+    "all_blank": false,
+    "all_blank_fraction": 0.0,
+    "any_blank": false,
+    "any_blank_fraction": 0.0,
+    "blank_lines": 0,
+    "drafts_total": 1,
+    "pass": true
+   },
+   "f": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 0
+   },
+   "g": {
+    "c0_truncation_events_bytes_total": 1,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 1,
+    "pass": true,
+    "repair_round_context_exhausted_cells": 0,
+    "repair_round_truncation_events_bytes_total": 0
+   },
+   "group": "set_A11/r1",
+   "h": {
+    "comparisons": 17,
+    "hits": 0,
+    "pass": true,
+    "raw_hits": 0,
+    "rounds": 1,
+    "structural_errors": 0
+   },
+   "origin": "new_1003_refill",
+   "rep": 1,
+   "runner_rc": 0,
+   "set": "set_A11"
+  },
+  {
+   "all_required_arms_done": true,
+   "d": {
+    "filled_lines": 16,
+    "flagged_wrong_target_lines": 0,
+    "gate_pass": false,
+    "l_done": true,
+    "l_rounds_run": 0,
+    "pass": false,
+    "r_done": true,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   "e": {
+    "all_blank": false,
+    "all_blank_fraction": 0.0,
+    "any_blank": false,
+    "any_blank_fraction": 0.0,
+    "blank_lines": 0,
+    "drafts_total": 1,
+    "pass": true
+   },
+   "f": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 0
+   },
+   "g": {
+    "c0_truncation_events_bytes_total": 1,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 1,
+    "pass": true,
+    "repair_round_context_exhausted_cells": 0,
+    "repair_round_truncation_events_bytes_total": 0
+   },
+   "group": "set_A12/r1",
+   "h": {
+    "comparisons": 16,
+    "hits": 0,
+    "pass": true,
+    "raw_hits": 0,
+    "rounds": 1,
+    "structural_errors": 0
+   },
+   "origin": "new_1003_refill",
+   "rep": 1,
+   "runner_rc": 0,
+   "set": "set_A12"
+  }
+ ],
+ "host1003_aggregate": {
+  "all_arm_cells_completed": true,
+  "d": {
+   "direct_qualifying_cells_before_runner_completeness_requirement": [],
+   "pass": false,
+   "qualifying_cells": [],
+   "reason": "no c0 draft was both nonblank and had a flagged wrong/incomplete line while completing L and R rounds"
+  },
+  "e": {
+   "all_blank_drafts": 0,
+   "all_blank_fraction": 0.0,
+   "any_blank_fraction": 0.0,
+   "drafts_total": 4,
+   "pass": true
+  },
+  "f": {
+   "pass": true,
+   "restore_errors_total": 0,
+   "row_lock_files_total": 0
+  },
+  "g": {
+   "c0_truncation_events_bytes_total": 5,
+   "context_exhausted_drafts": 0,
+   "drafts_total": 4,
+   "pass": true,
+   "repair_round_context_exhausted_cells": 0,
+   "repair_round_truncation_events_bytes_total": 0
+  },
+  "groups_run": [
+   "set_A09/r1",
+   "set_A10/r1",
+   "set_A11/r1",
+   "set_A12/r1"
+  ],
+  "groups_run_total": 4,
+  "h": {
+   "comparisons": 66,
+   "hits": 0,
+   "pass": true,
+   "raw_hits": 0,
+   "rounds": 4,
+   "structural_errors": 0
+  },
+  "runner_rcs": {
+   "set_A09": 0,
+   "set_A10": 0,
+   "set_A11": 0,
+   "set_A12": 0
+  }
+ },
+ "host1004_prior": {
+  "note": "1004 was not rerun in this refill task",
+  "smoke_results": {
+   "access": {
+    "access_egress_mismatch_count": 0,
+    "chain_bad_count": 0,
+    "own_source_blocked_total": 0
+   },
+   "all_arm_cells_completed": true,
+   "arm_totals": {
+    "A": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 278365
+    },
+    "F": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 40408
+    },
+    "L": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 308562
+    },
+    "R": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 298494
+    },
+    "TB": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 278365
+    }
+   },
+   "c0": {
+    "all_blank_drafts": 0,
+    "any_blank_drafts": 0,
+    "any_blank_fraction": 0.0,
+    "blank_fraction": 0.0,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 2,
+    "truncation_events_bytes_total": 2
+   },
+   "c0_drafts": [
+    {
+     "all_blank": false,
+     "any_blank": false,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 116336
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 25576
+      },
+      "L": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 116336
+      },
+      "R": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 116336
+      },
+      "TB": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 116336
+      }
+     },
+     "blank_lines": 0,
+     "c0_calls": 4,
+     "c0_errors": 0,
+     "c0_final_error_context_exceeded": false,
+     "c0_input_tokens": 114120,
+     "c0_output_tokens": 2216,
+     "c0_rc": 0,
+     "cell": "set_A11/r1",
+     "context_size_exceeded": false,
+     "correct_lines": 17,
+     "filled_lines": 17,
+     "flagged_correct_lines": 0,
+     "flagged_wrong_target_lines": 0,
+     "truncation_events_bytes": 1,
+     "wrong_target_lines": 0
+    },
+    {
+     "all_blank": false,
+     "any_blank": false,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 162029
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 14832
+      },
+      "L": {
+       "rounds_run": 2,
+       "sent_back_count": 7,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 192226
+      },
+      "R": {
+       "rounds_run": 2,
+       "sent_back_count": 7,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 182158
+      },
+      "TB": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 162029
+      }
+     },
+     "blank_lines": 0,
+     "c0_calls": 8,
+     "c0_errors": 0,
+     "c0_final_error_context_exceeded": false,
+     "c0_input_tokens": 160310,
+     "c0_output_tokens": 1719,
+     "c0_rc": 0,
+     "cell": "set_A12/r1",
+     "context_size_exceeded": false,
+     "correct_lines": 8,
+     "filled_lines": 16,
+     "flagged_correct_lines": 0,
+     "flagged_wrong_target_lines": 7,
+     "truncation_events_bytes": 1,
+     "wrong_target_lines": 8
+    }
+   ],
+   "qualifying_cells": [
+    "set_A12/r1"
+   ],
+   "row_lock": {
+    "files_total": 4,
+    "restore_errors_total": 0
+   },
+   "runner_rc": 0
+  }
+ },
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
+ "prior_report": {
+  "path": "ops/redo/audit/repair_pilot_plan_20261129/prelaunch_run2c.json",
+  "sha256": "8f2c8e1451fa5d844bef09f3ce5d2ae08ae0497c1c170ae30f3c594a5a825cea",
+  "use": "1004 results and gates a-c are carried forward unchanged; 1003 groups already run there are counted toward the four-group smoke maximum"
+ },
+ "schema": "vacant.repair.prelaunch_run2c_d1003/1",
+ "scope": "1003 refill of the run2c 262144-context prelaunch smoke gate only; formal run2c pilot was not launched",
+ "smoke_materials": {
+  "claims": 66,
+  "classes": {
+   "A": 4
+  },
+  "effective_excluded_count": 399,
+  "effective_excluded_titles_sha256": "473f2d962dd6413efc9c2d709c5f2c06c11b4cb0e2736a32a51de747b283954b",
+  "exclusion_manifest_count": 11,
+  "kind_counts": {
+   "integer_pair": 66
+  },
+  "manifest_sha256": "a7d2bf60a2b4be08de7aa48404746c60adb6a13d31dc2028842b0043e9de0dc0",
+  "pages": 12,
+  "private_smoke_plan_sha256": "0119017a2a969bc25d2ce18f0235a4cbbe6762b8a65c98028d5cb632dffc7aab",
+  "sets": 4,
+  "validity_passed": true,
+  "validity_summary_sha256": "821c908d6776e191696c2b65fa867874743e500c106d4eb43ce68def41ce42b9"
+ },
+ "stop_detail_if_no_qualifying_cell": {
+  "applies": true,
+  "per_group": [
+   {
+    "filled_lines": 15,
+    "flagged_wrong_target_lines": 0,
+    "group": "set_A09/r1",
+    "l_done": true,
+    "l_repair_rounds_completed": false,
+    "l_rounds_run": 0,
+    "r_done": true,
+    "r_repair_rounds_completed": false,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   {
+    "filled_lines": 18,
+    "flagged_wrong_target_lines": 0,
+    "group": "set_A10/r1",
+    "l_done": true,
+    "l_repair_rounds_completed": false,
+    "l_rounds_run": 0,
+    "r_done": true,
+    "r_repair_rounds_completed": false,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   {
+    "filled_lines": 17,
+    "flagged_wrong_target_lines": 0,
+    "group": "set_A11/r1",
+    "l_done": true,
+    "l_repair_rounds_completed": false,
+    "l_rounds_run": 0,
+    "r_done": true,
+    "r_repair_rounds_completed": false,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   },
+   {
+    "filled_lines": 16,
+    "flagged_wrong_target_lines": 0,
+    "group": "set_A12/r1",
+    "l_done": true,
+    "l_repair_rounds_completed": false,
+    "l_rounds_run": 0,
+    "r_done": true,
+    "r_repair_rounds_completed": false,
+    "r_rounds_run": 0,
+    "wrong_target_lines": 0
+   }
+  ]
+ }
+}
