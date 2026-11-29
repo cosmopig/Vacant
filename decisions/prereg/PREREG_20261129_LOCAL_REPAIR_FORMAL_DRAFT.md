@@ -36,7 +36,7 @@
 2. S（實作目錄名 TB）：單輪答題、無偵測回饋、無修復回合，但 token 上限與 L 相同；這是主對照。
 3. L：同組同 r 看 c0 產生的行旗標；只准改被標行；最多 2 回合；回合邊界以決策方書面核可為準，凍結值為 `budget_s=1800`、`agent_timeout_s=600`。
 4. R：同 L 的偵測與 token 上限，但撤除行鎖；用於檢驗行鎖是否為必要條件。
-5. F：從乾淨 `template.md` 的全新第一輪出發，直接附上全部必填行的欄位規格與標籤定位證據 snippet；使用 c0 已找到的頁池與相同擷取規則，但不附初稿值、不透露哪些行易錯、不跑後續修復輪，也不適用行鎖。F 只用於 E5，不用於主檢定。F′（agent 自己找頁、先摘片段再填報告的描述臂）已依附註第九節結論在正式批移除；不再作候選臂、不再補跑。
+5. F：從乾淨 `template.md` 的全新第一輪出發，直接附上全部必填行的欄位規格與標籤定位證據 snippet；使用 c0 已找到的頁池與相同擷取規則，但不附初稿值、不透露哪些行易錯、不跑後續修復輪，也不適用行鎖。F 用 c0 找到的頁，回答的是『頁面找到之後，一開始就給片段是否足夠』，不是完整做法。（2026-11-29 自審修正）F 只用於 E5，不用於主檢定。F′（agent 自己找頁、先摘片段再填報告的描述臂）已依附註第九節結論在正式批移除；不再作候選臂、不再補跑。
 6. 所有臂同模型、同 provider 設定、同教材、同題目、同兩份 r、同評分器。每格 token 上限為 **B_cap=1,600,000**，定義為 cache-inclusive `used_tokens_total = input + cache_creation_input_tokens + cache_read_input_tokens + output`。B_cap 封存檔 sha256 `f2d987487a0c23fb76a47711c0a079d544aaaef5cac2d67d6f08d2798569540d`，其中固定值 `1600000`。
    - M13：B_cap 採**回合邊界截止**，這是決策方書面核可的設計；不是 mid-round hard cutoff。任一修復輪啟動前 `used_tokens_total >= B_cap` 即不啟動；輪次完成後超過即停止後續輪。最後一輪超支不剔除、不記 0、不當 infra_void；逐格記 `token_budget_exceeded`／可計算的超支量與實際 token，逐臂彙總。任一臂平均超支 `>10%` 時，報告固定標「預算不等」。牆鐘 `budget_s=1800` 與 `agent_timeout_s=600` 同屬固定處理條件。
 7. L/R 的行鎖只恢復未被旗標允許編輯的行；未授權編輯輪數與次數逐格記錄。F 的 `snippets_located_count` 逐格記錄，僅作執行稽核。
@@ -44,7 +44,7 @@
 ## 五、主指標、評分器、分析單位與分母
 
 1. 評分器主版本為 v2.1，並列報告 v2。程式：`scorer_v2.py` sha256 `3b796b3a0515833d275406752355b4e71d5cf59b634f9102c61392fdf46712ce`；規則檔 sha256 `0eae94972e77cd5564b9c9cab8f411e95a510785a96e47c730ab2aa1dbaa7f10`。
-2. 每個 cell 對每個 claim 的 verdict 只取 `correct`、`wrong`、`wrong_incomplete`、`parse_error`。整份全對＝該組該 r 的全部兩個 claim 皆為 `correct`；缺一項即非整份全對。
+2. 每個 cell 對每個 claim 的 verdict 只取 `correct`、`wrong`、`wrong_incomplete`、`parse_error`。整份全對＝該組該 r 的報告中**全部必填 claim**（模板全部行）皆為 `correct`；任一必填行缺失或 verdict 非 `correct` 即非整份全對。（2026-11-29 自審修正）
 3. 每組每臂的主指標 `x ∈ {0,1,2}`＝兩份初稿 r1/r2 中整份全對的份數。組差為 `Lx−Sx`（主比較）與 `Lx−Rx`（次比較），單位是「每組多幾份整份全對」。
 4. **主版本分析單位**：兩份初稿在所比較兩臂上都非基礎設施作廢的組。若任一 r 在其中任一臂因基礎設施作廢，該組從該比較主版本剔除。主版本不補 0、不插補、不按單份換算比例。
 5. 分母表（M4）：
@@ -70,7 +70,10 @@
    - (i) `L−S` 的 Holm 調整後 `p < 0.05`；且
    - (ii) `L−S` 點估計 `≥ +0.2/組`。
    兩條缺一不可。`L−R` 用同一符號翻轉、同一 Holm 族與同一 bootstrap 報告，但只用於次要解讀，不能替代 `L−S` 的主要判定。
-6. 檢定力照實揭示：在 pilot 差分變異數下，n=80 時 `+0.3/組` 的近似檢定力為 **0.71（L−S）／0.61（L−R）**；`+0.2/組` 為 **0.39／0.29**。這些數字是 pilot 粗算且**偏樂觀**，不是保證；本批對 +0.2 的檢定力本來就不足，因此「正但未定」是可預期的合法結論。
+6. 檢定力照實揭示（2026-11-29 自審修正）：下列常態近似只供揭露，不是保證；公式為 `power≈Φ(δ√N/s−z)+Φ(−δ√N/s−z)`（`Φ` 為標準常態累積分布），未校正雙尾 α=0.05 取 `z=1.959963984540054`，決策方所稱「計入 Holm 的最好情況」以雙尾 α=0.025 的臨界值取 `z=2.241402727604947`。
+   - 以 N=60（下限）與 pilot SD 計：L−S（`s=0.9258200997725514`）`+0.3/組` 為 **0.71（未校正）／0.61（Holm 最好情況）**，`+0.2/組` 為 **0.39／0.29**；L−R（`s=0.7559289460184544`）`+0.3/組` 為 **0.87／0.80**，`+0.2/組` 為 **0.54／0.42**。
+   - N=80 時同一公式略高：L−S `+0.3` 為 **0.83／0.74**、`+0.2` 為 **0.49／0.38**；L−R `+0.3` 為 **0.94／0.90**、`+0.2` 為 **0.66／0.55**。
+   這些數字使用 8 組 pilot 差分變異數；SD 來源為 `ops/redo/audit/repair_pilot_run2c_20261129/sample_size.json` sha256 `fe26fd9a6556317946c18b9ded030624fdc098de0bf0f3de5d0c9e2691204349`，且 pilot 兩主機組別不相交、引擎條件曾變動；偏樂觀、不是保證。本批對 +0.2 的檢定力本來就不足，因此「正但未定」是可預期的合法結論。
 7. 若結果落入「正但未定」且 `L−S` 點估計 `≥ +0.2/組`，事前授權一個**全新教材獨立複製批**：同設計、同門檻、N 於該批發射前另行寫死；兩批各自判定、不合併統計、不對本批加組或續跑補救。
 8. v2 評分器只作並列穩健性報告；即使方向或顯著性不同，也不取代 v2.1 主分析。
 
@@ -119,6 +122,8 @@ E1–E4 逐字採用附註第七節定義，並由分析程式機械化：
   - 準確腿：在 F/L 兩臂都非 infra void 的可配對 cells 上，F 整份全對數 `≥` L 整份全對數；非 infra 缺失報告計為非整份全對。
   - 成本腿：對每個可比 cell 計算 `F 全成本 / L 總 token`，取組層級平均比值；bootstrap 95% 上界 `≤ 1.0`。
   - `F 全成本 = F tokens + 同格 c0_fetch_tokens`；成本單位固定為 token。`c0_fetch_tokens` 的機械定義由 `c0_fetch_tokens.py` sha256 `d0a424c0cdf4f434e3e7c34329d2c1d85892e89e2e5a10e19918fa450e2d7f7d` 固定。
+  - 讀法限制（2026-11-29 自審修正）：F 用 c0 找到的頁，回答的是『頁面找到之後，一開始就給片段是否足夠』，不是完整做法。
+  - 兩腿都成立時，結論句必須逐字為：「在已有一份找過頁的初稿的前提下，一開始就給片段不比局部修復差、也不比它貴，閉環修復在此任務上不是必要。」（2026-11-29 自審修正）
   - 揭露限制：`c0_fetch_tokens` 依凍結定義只計 session 中 input＋output、排除 cache；F/L 本身的 `used_tokens_total` 則含 cache。兩者單位皆為 token，但 cache 覆蓋範圍不同，分析報告必須照實列出此限制。
   - 成本資料不完整、session 檔案數不唯一或必要 token 欄位缺失時，該腿報「不可評」，不得插補。
 - E 類規則是停止／解讀規則，不是替代主檢定的成功條件；主判定仍只依第六節。
@@ -134,15 +139,16 @@ E1–E4 逐字採用附註第七節定義，並由分析程式機械化：
 
 1. 順序固定：先產生互斥冒煙組清單並納入排除清單，再重建排除摘要，再抓正式教材。冒煙組永久不得進正式批；完成序號只屬於正式教材，不用冒煙組補位。
 2. 每台主機最多 4 組冒煙。冒煙只看程式路徑與完整性，不看模型答對率；不得以冒煙答對率調整教材、模型、runner、臂、B_cap 或分析規則。
-3. 八項硬門檻全部以機械欄位判定，任一不通過即停止，不得人工放行：
+3. 八項硬門檻全部以機械欄位判定，任一不通過即停止，不得人工放行；唯一例外是 (d) 下列決策方核可的機械放行條款（2026-11-29 自審修正）：
    - (a) 指定測試全過：至少 `test_scorer_v2.py`、`test_formal_materials.py`、`test_wave_plans.py`、`test_formal_analysis.py`、`test_prompt_answer_leak_check.py`；若沿用既有證據，所有被引用程式檔 sha 必須逐位元相同。
    - (b) sandbox negative control：執行 `ops/d2/sandbox_negctl.py --formal-shape`（必填 `--venv`、`--d2-private`、`--label`、`--out`；私密實值只存在發射紀錄，不進公開文件）。預期會被攔的本機／外網寫入或逃逸案例必須全部失敗；程式非零或任何意外成功即不通過。
    - (c) netns selftest：執行 `ops/d2/netns_selftest.py`（必填 `--models-json`、`--venv`、`--out`）。程式必須零結束；輸出中負控制與正控制全過、白名單攔截數符合計畫、來源頁可經代理到達。
-   - (d) filled flagged wrong line and real L/R rounds：每台至少一份初稿同時滿足非空白、有被標的 `wrong`／`wrong_incomplete` 有填行，且真的走完 L 與 R 修復回合。「真的走完」要求該臂有 round 目錄、prompt、run/done/cell 記錄、非空 stop reason，且不是 infra_void。正式批例外：若某台 4 組都不滿足 (d)，而其餘七項全過、另一台已過 (d)，且 `repair_path_sha.json` 證明 L/R 修復路徑自 run2c 後逐函式未變，則放行；`repair_path_sha.json` 有任何相關函式不同即不得用此例外。
+   - (d) filled flagged wrong line and real L/R rounds：每台至少一份初稿同時滿足非空白、有被標的 `wrong`／`wrong_incomplete` 有填行（以下稱「有填且被標的錯行」），且真的走完 L 與 R 修復回合。「真的走完」要求該臂有 round 目錄、prompt、run/done/cell 記錄、非空 stop reason，且不是 infra_void。正式批機械放行條款：若某台 4 組冒煙都沒有「有填且被標的錯行」，而其餘 (a)(b)(c)(e)(f)(g)(h) 全過、且另一台已過 (d)，則該台 (d) 放行。依據：run2c 兩台都已真實走過 L／R 修復回合（1003 5 格、1004 2 格），且修復路徑程式自 run2c 之後逐函式未改（`repair_path_sha.json`，`repair_path_unchanged: true`）；`repair_path_sha.json` 有任何相關函式不同或未記錄 `repair_path_unchanged: true`，本條不適用。這是機械條件，不是人工放行。（2026-11-29 自審修正）
    - (e) blank draft fraction at most 20%：分母為該台已完成且有 cell/done 記錄的初稿份數；分子為整份空白或任一 claim 空白的初稿份數；兩種比例都 ≤20%。
    - (f) row-lock restore errors zero：L/R 未標行與 c0 不符數必須為 0；>0 即 harness 缺陷，本批作廢。
    - (g) truncation and context exhaustion recorded：逐份初稿記錄 bytes 截尾事件數與 context exhaustion 欄位；欄位缺失即不通過，不要求數值為 0。
    - (h) prompt answer leak check v2：對所有 agent-facing prompt（c0 base 與 S/TB、L、R、F、FP 各輪）跑 `prompt_answer_leak_check.py`；遮罩後答案鍵命中數與結構異常數都必須為 0。KS-1 withheld 計數逐格列出；任何必要 prompt 因 withheld 而不存在即不通過。
+   - 判定責任：本 repo 目前沒有正式批 (a)–(h) 冒煙擋門的機械檢查程式；補上之前，擋門由交辦方依上述機械條件判定，判定輸入與中間欄位須留存在發射紀錄。（2026-11-29 自審修正）
 4. 每個 L/R cell 必須有 `row_lock_enabled` 布林值與未授權編輯計數欄位；F 必須有 `snippets_located_count`；缺失視為 harness 完整性錯誤，整批 fail-closed。
 5. `harness_error`、uncaught exception、必要 `cell.json`/`done.json` 缺失、旗標與評分 join 嚴重不一致，都屬整批 fail-closed，不用統計模型補救。
 6. 程式路徑測試（例如 pilot 形狀資料）必須標記 `program_path_test_only=true`，輸出只留暫存，不提交、不引用為結果。
