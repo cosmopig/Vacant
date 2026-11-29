@@ -537,7 +537,7 @@ def observe(agent: str, event: str, payload: dict[str, Any], *, cwd: str | None,
             out = rec.pre(step, actor, tool, tool_input)
         else:
             output, error = _output_and_error(agent, event, payload)
-            out = rec.post(step, actor, tool, tool_input, output, error=error)
+            out = rec.post(step, actor, tool, tool_input, output, error=error, cwd=cwd)
     elif action == "prompt":
         text = payload.get("prompt")
         if text:

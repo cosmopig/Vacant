@@ -29,6 +29,7 @@ import hashlib
 import io
 import math
 import os
+import posixpath
 import re
 from typing import Any
 
@@ -228,6 +229,87 @@ def dates_in(text: str) -> list[tuple[str, _dt.date, int, int]]:
                 out.append((m.group(0), d, m.start(), m.end()))
     return out
 
+
+
+#: a read tool's numbered line: `1: x` (OpenCode), `00001| x`, `     1→x` / `1\tx` (Claude Code)
+_LINE_NO = re.compile(r"^[ \t]*\d{1,7}(?::(?:[ \t]|$)|\|[ \t]?|→|\t)(.*)$")
+_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+#: shell commands whose output is search hits (`path:line:text`)
+_SEARCH_CMD = re.compile(r"^\s*(?:cd\s+\S+\s*&&\s*)?(?:grep|egrep|fgrep|rg|ag|ack|git\s+grep)\b")
+MAX_RENUMBER_CHARS = 2_000_000
+
+
+def _numbered_runs(out: str) -> list[str]:
+    """Each block of consecutive numbered lines with the numbers taken off (a read tool's view of a
+    file), as its own table; unnumbered lines end a block."""
+    runs: list[str] = []
+    cur: list[str] = []
+    for ln in out[:MAX_RENUMBER_CHARS].splitlines():
+        m = _LINE_NO.match(ln)
+        if m:
+            cur.append(m.group(1))
+        else:
+            if len(cur) >= 2:
+                runs.append("\n".join(cur))
+            cur = []
+    if len(cur) >= 2:
+        runs.append("\n".join(cur))
+    return runs
+
+
+def _drop_deliverable_hits(out: str, deliverables: set[str], root: str = "") -> str:
+    """Search output (grep/rg) shows lines from the files this turn wrote; those lines are the
+    agent's own draft, not a source for it (a value that appears only there would vouch for itself).
+    Handles `path:line:text`, `path:text`, `path-line-context`, and a `path`/`path:` header followed
+    by its hits (OpenCode's grep, `rg --heading`). Paths are compared after taking off the project
+    root, `./` and Windows separators, so `data/notes.md` is not mistaken for `notes.md`."""
+    if not deliverables:
+        return out
+    root = root.replace("\\", "/").rstrip("/")
+    def norm(p_: str) -> str:
+        p_ = p_.strip().replace("\\", "/")
+        if root and p_.startswith(root + "/"):
+            p_ = p_[len(root) + 1:]
+        return p_.removeprefix("./")
+    targets = {norm(d) for d in deliverables}
+    # longest first so `notes.md.bak` is not cut at `notes.md`
+    forms = sorted({f for d in deliverables for f in (d, "./" + d, (root + "/" + d) if root else d)},
+                   key=len, reverse=True)
+    keep: list[str] = []
+    in_block = False
+    for raw in out.splitlines():
+        ln = _ANSI.sub("", raw)
+        flat = ln.replace("\\", "/")
+        bare = flat.strip().rstrip(":").strip()
+        if bare and norm(bare) in targets and (flat.strip() == bare or flat.rstrip().endswith(":")):
+            in_block = True                      # a header naming one of this turn's files
+            continue
+        if any(flat.startswith(f) and flat[len(f):len(f) + 1] in (":", "-") for f in forms):
+            continue                             # one hit line from such a file
+        if in_block:
+            if not ln.strip():
+                in_block = False
+                continue
+            if ln.startswith((" ", "\t")) or re.match(r"^\d+[:-]", ln):
+                continue
+            in_block = False
+        keep.append(raw)
+    return "\n".join(keep)
+
+#: asking for an empty file on purpose (`touch x`, "an empty file", "placeholder file", 空檔)
+_EMPTY_OK = re.compile(r"\b(?:empty|blank|placeholder|zero[- ]byte)\s+(?:file|output)|\btouch\s+\S+\.\w+"
+                       r"|\b(?:can|may|might|could)\s+be\s+empty|\bif\s+(?:there\s+are\s+)?none"
+                       r"|空(?:白)?(?:的)?檔|可以是空|可能是空", re.I)
+#: outputs that are legitimately empty when nothing matched (errors, duplicates, diffs, logs)
+_EMPTY_FINE = re.compile(r"^(?:__init__\.py|\.gitkeep|\.keep|py\.typed|\.nojekyll)$"
+                         r"|err|dup|fail|warn|missing|diff|patch|\.log$|skip|reject|invalid", re.I)
+
+
+def _written_as(rel: str, delivs: dict[str, tuple[str, str]]) -> str | None:
+    """The deliverable key for a requested path (same path, or the same path in a subfolder)."""
+    if rel in delivs:
+        return rel
+    return next((k for k in delivs if k.endswith("/" + rel)), None)
 
 class Num:
     """寫出來的一個數：值、小數位數、是不是百分比、縮寫的倍數。"""
@@ -497,6 +579,10 @@ class Evidence:
                     rel = "/".join(parts[parts.index(self.rec.workspace.name) + 1:])
             else:
                 rel = t
+            if rel and ".." in rel.split("/"):
+                rel = posixpath.normpath(rel)
+                if rel == ".." or rel.startswith("../"):
+                    rel = None   # `save to ../notes.md`: outside the project, not checkable here
             if rel and not _skipped(rel):
                 out.append((rel, raw))
         return out
@@ -573,6 +659,9 @@ class Evidence:
     def corpus(self, steps: list[Step], deliverables: set[str], observed_files: set[str],
                start_idx: str | None, prompt_texts: list[str]) -> str:
         parts = list(prompt_texts)
+        # what counts as a source, kept apart for `_values` (tables are checked one by one there)
+        self._source_outputs: list[str] = []
+        self._observed_texts: list[str] = []
         for s in steps:
             kind = tool_kind(s.tool)
             if kind == "write":
@@ -581,6 +670,8 @@ class Evidence:
             if not out:
                 continue
             inp = self.tr.input_text(s)
+            if kind == "search" or (kind == "shell" and _SEARCH_CMD.match(inp)):
+                out = _drop_deliverable_hits(out, deliverables, str(self.rec.workspace))
             refs = set(re.findall(r"[\w./-]+\.[A-Za-z0-9]{1,6}", inp))
             # 跑自己寫的腳本是**計算**，不是回頭讀交付物（2026-09-25 正式批次：`python3 /app/analyze.py` 印出的
             # 2429 被當成「讀自己的交付物」丟掉，答對的答案被退回——6 次誤報的根因）
@@ -589,10 +680,12 @@ class Evidence:
                                                    for d in deliverables) for r in refs):
                 continue                          # 只是回頭讀自己寫的交付物：不算出處
             parts.append(out)
-        for f in observed_files:
+            self._source_outputs.append(out)
+        for f in sorted(observed_files):
             t = self.tr.file_text(start_idx, f)
             if t:
                 parts.append(t[:2_000_000])
+                self._observed_texts.append(t[:2_000_000])
         return "\n".join(parts)
 
     # derived numbers from observed tables ───────────────────────────
@@ -667,11 +760,26 @@ class Evidence:
         findings += self._failed_steps(steps, delivs, named + dir_members)
         outs = self.asked_outputs(prompt_texts, start_idx)
         latest = self.tr.index(self.tr.latest_index())
+        outside: list[str] = []
+        for s_ in steps:
+            outside += [o for o in s_.outside if o not in outside]
         for rel, raw in outs:
             # 相對路徑：agent 在專案的子資料夾裡寫了同一個相對路徑也算在（專案根＝git 根；v3.1）
             if rel not in latest and rel not in named + dir_members \
                     and not any(f.endswith("/" + rel) for f in latest):
-                findings.append({"kind": "missing_output", "path": rel, "asked": raw})
+                fd: dict[str, Any] = {"kind": "missing_output", "path": rel, "asked": raw}
+                # it was written, but outside the project (`../answer.txt`): say where
+                base = rel.rsplit("/", 1)[-1]
+                there = [o for o in outside if (o.endswith("/" + rel) if "/" in rel
+                                                else o.rsplit("/", 1)[-1] == base)]
+                if there:
+                    fd["outside"] = there[-1]
+                findings.append(fd)
+            elif (got := _written_as(rel, delivs)) and not delivs[got][1].strip() \
+                    and not _EMPTY_OK.search(" ".join(prompt_texts)) \
+                    and not _EMPTY_FINE.search(rel.rsplit("/", 1)[-1]):
+                # written this turn but empty (`awk … > answer.txt` that printed nothing)
+                findings.append({"kind": "missing_output", "path": rel, "asked": raw, "empty": True})
         scope = self.rec.dir.name
         for fd in findings:
             fd["finding_id"] = finding_id(fd, scope)
@@ -680,6 +788,7 @@ class Evidence:
                 "requested_outputs": [r for r, _ in outs],
                 "observed": sorted(observed), "given_in_request": sorted(given), "unread_dir": unread_dir,
                 "values": value_notes, "findings": findings, "notes": self.notes,
+                "outside_writes": outside[:20],
                 "final_text_seen": bool(self.final_text)}
 
     def _values(self, steps: list[Step], delivs: dict[str, tuple[str, str]], corpus: str,
@@ -689,9 +798,12 @@ class Evidence:
                                  "not_typed": 0, "not_traced_note_only": []}
         corpus_nums = [n.value * n.scale for n, _, _ in numbers_in(corpus)][:MAX_CORPUS_NUMBERS]
         corpus_nums += [n.value for n, _, _ in numbers_in(corpus) if n.pct][:500]
-        tables = [corpus]
-        for s in steps:
-            tables.append(self.tr.output_text(s))
+        # each opened file on its own (inside the joined corpus its header row is not the first
+        # line), and tool output with read-tool line numbers taken off (`1: a,b`, `00001| a,b`)
+        tables = [corpus] + list(getattr(self, "_observed_texts", []))
+        for o in getattr(self, "_source_outputs", []):
+            tables.append(o)
+            tables += _numbered_runs(o)
         derived = self.derived(tables)
         pool = corpus_nums + derived
         pool_small = pool[:300]
@@ -857,7 +969,7 @@ class Evidence:
 
 def finding_id(f: dict[str, Any], scope: str) -> str:
     key = {"unsourced": (f.get("path"), f.get("value")), "unread": (f.get("path"),),
-           "missing_output": (f.get("path"),),
+           "missing_output": (f.get("path"),) + (("empty",) if f.get("empty") else ()),
            "test_claim": (f.get("sub"),), "failed_step": (_norm_cmd(f.get("cmd") or ""),)}
     raw = repr((scope, f["kind"], key.get(f["kind"], ())))
     return "z_" + hashlib.sha256(raw.encode()).hexdigest()[:10]

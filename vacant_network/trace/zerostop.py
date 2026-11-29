@@ -118,7 +118,7 @@ def _run_child(req: dict[str, Any]) -> dict[str, Any]:
 # ── the decision ─────────────────────────────────────────────────────
 def _compact(f: dict[str, Any]) -> dict[str, Any]:
     return {k: f.get(k) for k in ("finding_id", "kind", "path", "line", "value", "sub", "step",
-                                  "quote", "cmd", "asked") if f.get(k) is not None}
+                                  "quote", "cmd", "asked", "outside", "empty") if f.get(k) is not None}
 
 
 def stop(agent: str, session_id: str | None, cwd: str | None, final_text: str | None, *,
@@ -278,7 +278,9 @@ def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
     note = _write_note(rec, key, res, sess, mode, left_open=left, rounds_used=used, context=how)
     record: dict[str, Any] = {"zero": {"ran": True, "rounds_used": used,
                                        "left_open": len(left), "note_path": str(rec.dir / "delivery.md")}}
-    if note and res.get("deliverables"):
+    from .tools import is_temp
+    if note and (res.get("deliverables") or left
+                 or any(not is_temp(o) for o in res.get("outside_writes") or [])):
         record["user_message"] = note
     return "allow", "", record
 
@@ -332,6 +334,11 @@ def _say(f: dict[str, Any]) -> str:
     if k == "unread":
         return f"{f.get('path')} (named in the request) had not been opened"
     if k == "missing_output":
+        if f.get("empty"):
+            return f"{f.get('path')} (asked for in the request) was empty"
+        if f.get("outside"):
+            return (f"{f.get('path')} (asked for in the request) did not exist in the project; "
+                    f"it was written outside it, at {str(f.get('outside')).removeprefix('[temp] ')}")
         return f"{f.get('path')} (asked for in the request) did not exist"
     if k == "test_claim":
         return f'the final message said "{f.get("quote")}" without a matching test run'
@@ -380,6 +387,14 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
     not_opened = [x for x in named if x not in observed]
     out += ["## What was checked", ""]
     out.append("- Files written in this turn: " + (", ".join(delivs[:20]) if delivs else "none"))
+    from .tools import is_temp
+    outside = [o for o in res.get("outside_writes") or [] if not is_temp(o)]
+    temp = [o for o in res.get("outside_writes") or [] if is_temp(o)]
+    if outside:
+        out.append("- Written OUTSIDE the project (not checked; only the path is recorded): "
+                   + ", ".join(outside[:10]) + (f" (+{len(outside) - 10} more)" if len(outside) > 10 else ""))
+    if temp:
+        out.append(f"- Scratch files written outside the project (temp/cache folders): {len(temp)}")
     checked = int(v.get("checked") or 0)
     if checked:
         out.append(f"- Values in the lines written this turn: {checked} checked — "
@@ -419,7 +434,7 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
             elif f.get("kind") == "unread":
                 how = "it was opened afterwards"
             elif f.get("kind") == "missing_output":
-                how = "it was written afterwards"
+                how = "it was filled in afterwards" if f.get("empty") else "it was written afterwards"
             else:
                 how = "the record now matches"
             fixed.append(f"round {r['round']}: {_say(f)}; {how}")
@@ -479,7 +494,7 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
                 given_in_request=given_named, not_opened=not_opened, in_dirs=in_dirs,
                 dir_opened=dir_opened, dir_given_in_request=dir_given,
                 fixed=fixed, unverified=unverified,
-                findings=res.get("findings") or [])
+                findings=res.get("findings") or [], outside_writes=res.get("outside_writes") or [])
     _write(md, "\n".join(out), data)
     if untold:
         _told(rec)
@@ -507,6 +522,9 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
                       else f"Found after the model error (not sent back): {len(left_open)} point(s)."
                       if context and ERROR_STOP_LINE in context
                       else f"Still open after {rounds_used} round(s): {len(left_open)} point(s).")
+    if outside:
+        screen.append("Written outside the project (not checked): " + ", ".join(outside[:3])
+                      + (f" (+{len(outside) - 3} more)" if len(outside) > 3 else "") + ".")
     screen.append(f"Note: {md}")
     return "\n".join(screen[:NOTE_MAX_LINES])
 
@@ -678,7 +696,7 @@ def _check_after_end(rec: Recorder, agent: str, session_id: str | None, key: str
     res = dict(out["result"])
     # 紀錄沒看到被寫、磁碟上卻在的要求的檔（等不到 post 的步驟、看不全的工作區）：不說「不存在」（v3.4）
     on_disk = [f for f in res.get("findings") or [] if f.get("kind") == "missing_output"
-               and os.path.exists(rec.workspace / str(f.get("path")))]
+               and not f.get("empty") and os.path.exists(rec.workspace / str(f.get("path")))]
     if on_disk:
         res["findings"] = [f for f in res["findings"] if f not in on_disk]
     st = _load_state(rec)

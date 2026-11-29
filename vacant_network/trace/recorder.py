@@ -43,7 +43,7 @@ from ..intake import keys as _keys
 from ..intake.statepaths import state_dir, state_dirs
 from ..logbook import MAX_PAYLOAD_BYTES, LogEntry, Logbook, _signed_bytes
 from . import workspace as W
-from .tools import tool_kind
+from .tools import claimed_write_paths, outside_paths, tool_kind
 
 TRACE_SCHEMA = "vacant-trace/1"
 EVENT_TYPES = frozenset({"trace_genesis", "session_seen", "step", "unrecorded_change",
@@ -65,7 +65,7 @@ BASELINE_WAIT_S = 600.0
 DELTA_MIN_FILES = 1000
 #: 事件裡直接列出的清單上限；超過的整份存進版本庫，事件帶它的 sha256（鏈上每筆有 64KB 上限）
 INLINE_LIST = 64
-_LIST_KEYS = ("writes", "reads", "changes")
+_LIST_KEYS = ("writes", "reads", "changes", "outside_writes")
 
 
 def _fit(payload: dict[str, Any], blobs: W.Blobs) -> dict[str, Any]:
@@ -534,7 +534,8 @@ class Recorder:
             return pend
 
     def post(self, step: str, actor: Actor, tool: str, tool_input: Any, output: Any,
-             *, error: str | None = None, reads: list[Read] | None = None) -> dict[str, Any]:
+             *, error: str | None = None, reads: list[Read] | None = None,
+             cwd: str | None = None) -> dict[str, Any]:
         """工具呼叫之後：這一步寫了什麼＝前後差異。沒有對應的 `pre` 也記（標 `pre_missing`，
         差異以上一次看到的工作區為準，可能混進兩步之間的改動）；連上一次都沒有的標
         `baseline_missing`，寫入記成空（不知道 ≠ 沒寫）。"""
@@ -584,6 +585,13 @@ class Recorder:
                 "wall_ms": int((time.time() - pend["t0"]) * 1000) if pend else None}
             if delegated:
                 payload["delegated"] = delegated
+            # the scan only sees inside the project: a write the tool says landed outside it
+            # (`../answer.txt`, `/tmp/x`) would otherwise leave no trace. Path only — the content of
+            # files outside the project is never read or stored.
+            outside = [] if error else \
+                outside_paths(claimed_write_paths(tool, tool_input), self.workspace, cwd)
+            if outside:
+                payload["outside_writes"] = outside
             if idx is None or not base_sha:
                 payload["writes_unknown"] = st.get("scan_disabled") or "the workspace was not " \
                     "observed around this step"
