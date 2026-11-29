@@ -1,0 +1,2090 @@
+[
+  {
+    "row_code": "A|A01|a1|c01|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a1|c01|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a1|c02|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a1|c02|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a1|c03|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a1|c03|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a1|c05|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a1|c05|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a1|c05|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a2|c06|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a2|c07|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a2|c07|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a2|c07|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a2|c08|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a2|c08|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a2|c09|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a2|c09|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a2|c10|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a3|c11|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a3|c12|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a3|c12|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a3|c13|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a3|c14|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a3|c14|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A01|a3|c14|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A01|a3|c15|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A01|a3|c15|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a1|c01|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A02|a1|c01|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a1|c02|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a1|c02|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a1|c03|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a1|c04|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a1|c05|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a2|c06|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a2|c06|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a2|c07|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a2|c08|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a2|c08|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A02|a2|c08|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a2|c09|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a2|c09|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a2|c10|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a2|c10|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a3|c12|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a3|c12|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a3|c14|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a3|c14|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A02|a3|c14|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A02|a3|c15|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A02|a3|c15|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a1|c01|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a1|c02|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a1|c02|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A03|a1|c02|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a1|c03|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a1|c03|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a1|c04|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a1|c04|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a1|c05|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a1|c05|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a2|c06|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a2|c06|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A03|a2|c06|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a2|c07|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A03|a2|c07|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a2|c08|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a2|c09|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A03|a2|c09|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a2|c09|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a2|c10|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a2|c10|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a3|c11|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a3|c12|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a3|c12|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a3|c13|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A03|a3|c13|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A03|a3|c15|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A03|a3|c15|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A03|a3|c15|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a1|c01|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A04|a1|c01|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A04|a1|c01|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a1|c03|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A04|a1|c03|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a1|c04|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a2|c06|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a2|c07|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A04|a2|c07|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a2|c08|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a2|c09|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A04|a2|c09|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a3|c11|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A04|a3|c11|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A04|a3|c12|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A04|a3|c12|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a3|c13|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "spacing_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "A|A04|a3|c14|diff1",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "role_or_order_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "A|A04|a3|c14|diff2",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "missing_goals",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "A|A04|a3|c14|same",
+    "field": "A|career_apps_goals|integer_pair",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a1|c02|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a1|c02|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a1|c03|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a1|c04|diff1",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a1|c04|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a1|c05|same",
+    "field": "B|Total assets|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a2|c06|diff1",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_element",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a2|c06|diff2",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "identifier_character_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a2|c06|same",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a2|c07|diff1",
+    "field": "B|ISIN|identifier_set",
+    "scorer_verdict": "parse_error",
+    "human_verdict": "wrong",
+    "transformation": "identifier_character_wrong",
+    "sample_bucket": "parse_error"
+  },
+  {
+    "row_code": "B|B01|a2|c07|same",
+    "field": "B|ISIN|identifier_set",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a2|c08|diff1",
+    "field": "B|Founded|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a2|c08|same",
+    "field": "B|Founded|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a2|c09|diff1",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a2|c09|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a2|c10|diff1",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a2|c10|diff2",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a2|c10|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a3|c12|diff1",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "period_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a3|c12|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a3|c13|diff1",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a3|c13|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a3|c14|diff1",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a3|c14|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B01|a3|c15|diff1",
+    "field": "B|Total assets|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B01|a3|c15|diff2",
+    "field": "B|Total assets|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a1|c02|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a1|c02|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a1|c03|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a1|c04|diff2",
+    "field": "B|Total assets|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a1|c05|diff2",
+    "field": "B|Total equity|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a1|c05|same",
+    "field": "B|Total equity|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a2|c06|diff1",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "identifier_character_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a2|c06|same",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a2|c07|diff1",
+    "field": "B|Founded|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a2|c07|diff2",
+    "field": "B|Founded|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a2|c07|same",
+    "field": "B|Founded|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a2|c08|diff1",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a2|c08|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a2|c09|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a2|c10|diff1",
+    "field": "B|Number of employees|count",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a2|c10|same",
+    "field": "B|Number of employees|count",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B02|a3|c15|diff2",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B02|a3|c15|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a1|c02|diff1",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "period_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a1|c02|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a1|c02|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a1|c03|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a1|c04|diff1",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a1|c04|diff2",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a1|c04|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a1|c05|same",
+    "field": "B|Total assets|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a2|c06|same",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a2|c08|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a2|c08|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a3|c11|diff1",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "identifier_character_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a3|c11|same",
+    "field": "B|Traded as|identifier_set",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a3|c13|diff1",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a3|c13|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a3|c13|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a3|c14|diff2",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a3|c14|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B03|a3|c15|diff2",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B03|a3|c15|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a1|c02|same",
+    "field": "B|Founded|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a1|c03|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a1|c03|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a1|c04|diff2",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a1|c04|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a1|c05|diff2",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a1|c05|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a2|c08|diff2",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a2|c08|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a2|c09|diff2",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a2|c10|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a3|c12|same",
+    "field": "B|Revenue|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a3|c13|same",
+    "field": "B|Operating income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "scale_expanded_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a3|c14|diff1",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "currency_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a3|c14|diff2",
+    "field": "B|Net income|money",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "B|B04|a3|c14|same",
+    "field": "B|Net income|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "currency_alias_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "B|B04|a3|c15|same",
+    "field": "B|Total assets|money",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a1|c02|diff1",
+    "field": "C|completed|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a1|c02|same",
+    "field": "C|completed|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a1|c03|diff1",
+    "field": "C|completed|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a1|c04|diff2",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a1|c04|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a1|c05|diff2",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a1|c05|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "thousands_separator_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a2|c06|diff1",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a2|c06|same",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a2|c08|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a2|c09|diff2",
+    "field": "C|velocity|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a2|c09|same",
+    "field": "C|velocity|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "thousands_separator_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a2|c10|same",
+    "field": "C|period|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a3|c11|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a3|c11|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a3|c12|diff1",
+    "field": "C|completed|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a3|c12|same",
+    "field": "C|completed|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a3|c13|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a3|c14|diff1",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "percent_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a3|c14|diff2",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C01|a3|c14|same",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C01|a3|c15|same",
+    "field": "C|period|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a1|c01|diff1",
+    "field": "C|duration|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a1|c01|same",
+    "field": "C|duration|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a1|c02|same",
+    "field": "C|ended|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a1|c03|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a1|c04|diff2",
+    "field": "C|period|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a1|c04|same",
+    "field": "C|period|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a1|c05|diff1",
+    "field": "C|period|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a1|c05|diff2",
+    "field": "C|period|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a1|c05|same",
+    "field": "C|period|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a2|c07|same",
+    "field": "C|returned|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a2|c08|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a2|c09|diff2",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a3|c12|diff2",
+    "field": "C|mass|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "unit_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a3|c12|same",
+    "field": "C|mass|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a3|c13|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a3|c13|diff2",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C02|a3|c14|same",
+    "field": "C|completed|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C02|a3|c15|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a1|c01|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a1|c01|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a1|c03|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a1|c03|diff2",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a1|c04|same",
+    "field": "C|arrived|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a1|c05|diff1",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a1|c05|diff2",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a1|c05|same",
+    "field": "C|speed|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a2|c06|diff1",
+    "field": "C|entered orbit|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a2|c06|same",
+    "field": "C|entered orbit|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a2|c07|diff1",
+    "field": "C|entered orbit|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a2|c07|same",
+    "field": "C|entered orbit|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a2|c08|same",
+    "field": "C|ended|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a2|c09|diff2",
+    "field": "C|velocity|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a2|c10|same",
+    "field": "C|arrived|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a3|c11|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a3|c13|diff2",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a3|c13|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a3|c14|diff2",
+    "field": "C|period|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a3|c14|same",
+    "field": "C|period|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C03|a3|c15|diff1",
+    "field": "C|duration|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a3|c15|diff2",
+    "field": "C|duration|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "scale_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C03|a3|c15|same",
+    "field": "C|duration|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a1|c01|diff1",
+    "field": "C|ended|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a1|c01|same",
+    "field": "C|ended|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "date_locale_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a1|c02|diff1",
+    "field": "C|mass|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "sign_flipped",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a1|c02|same",
+    "field": "C|mass|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a1|c03|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a2|c06|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a2|c07|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "month_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a2|c09|diff2",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "amount_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a2|c09|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a3|c11|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a3|c11|diff2",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a3|c11|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a3|c12|same",
+    "field": "C|distance|quantity",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "exact_display",
+    "sample_bucket": "correct"
+  },
+  {
+    "row_code": "C|C04|a3|c13|diff2",
+    "field": "C|mass|quantity",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "percent_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a3|c14|diff1",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "missing_required_precision",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a3|c14|diff2",
+    "field": "C|launched|date",
+    "scorer_verdict": "wrong",
+    "human_verdict": "wrong",
+    "transformation": "year_wrong",
+    "sample_bucket": "wrong"
+  },
+  {
+    "row_code": "C|C04|a3|c14|same",
+    "field": "C|launched|date",
+    "scorer_verdict": "correct",
+    "human_verdict": "correct",
+    "transformation": "case_equivalent",
+    "sample_bucket": "correct"
+  }
+]
