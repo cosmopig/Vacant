@@ -1,0 +1,223 @@
+{
+ "generated_utc": "2026-11-29T04:56:33Z",
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
+ "method": {
+  "arms": [
+   "L",
+   "R",
+   "F"
+  ],
+  "canon": "Unicode NFKC; strip edge whitespace/markdown/backticks; collapse whitespace; Unicode minus to ASCII hyphen; casefold; no semantic equivalence",
+  "comparison": "canon(answer value) is a substring of canon(masked prompt text); each answer value x unique prompt artifact counts once",
+  "manifest_resolution": "each run root uses only the materials manifest(s) resolved from its own RUN.json plan_body.materials; no caller-supplied manifest is applied across roots",
+  "masks_before_comparison": [
+   "template-anchored agent current value after 'current value =' through the line end or before the following Field specification line",
+   "template-anchored body of provided 'Evidence snippet (...)' lines"
+  ],
+  "prompt_deduplication": "identical prompt.txt bytes within the same round are one logical prompt artifact",
+  "raw_hits": "unmasked substring-hit count reported only as a control; pass/fail uses masked hits"
+ },
+ "pass": true,
+ "prior_report_invalid": {
+  "reason": "the v1 scan applied the pilot 12-set materials manifest to smoke roots even though the smoke runs used different materials under the same set labels; therefore its hit counts were not a valid leakage measurement",
+  "report": "ops/redo/audit/repair_pilot_plan_20261129/prompt_leak_check.json"
+ },
+ "roots": [
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 30,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 4,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 6,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "L": {
+     "comparisons": 30,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 6,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "R": {
+     "comparisons": 30,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "raw_hit_prompt_artifacts": 1,
+     "raw_hits": 6,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 90,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "smoke2",
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 60,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "d031d6808d6ec016953204cde748cfc264109c62c139261c8b86c740f2e57c7c",
+     "sets": 4
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 8,
+   "raw_hit_prompt_artifacts": 3,
+   "raw_hits": 18,
+   "rounds": 6,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 6,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 60,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 8,
+     "raw_hit_prompt_artifacts": 2,
+     "raw_hits": 9,
+     "rounds": 4,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 4
+    },
+    "L": {
+     "comparisons": 90,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 6,
+     "raw_hit_prompt_artifacts": 4,
+     "raw_hits": 28,
+     "rounds": 6,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 6
+    },
+    "R": {
+     "comparisons": 90,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 6,
+     "raw_hit_prompt_artifacts": 5,
+     "raw_hits": 38,
+     "rounds": 6,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 6
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 240,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "smoke3",
+   "material_errors": 0,
+   "materials": [
+    {
+     "answer_values": 60,
+     "empty_canonical_values": 0,
+     "index": 0,
+     "manifest_sha256": "d031d6808d6ec016953204cde748cfc264109c62c139261c8b86c740f2e57c7c",
+     "sets": 4
+    }
+   ],
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 20,
+   "raw_hit_prompt_artifacts": 11,
+   "raw_hits": 75,
+   "rounds": 16,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 3,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 16,
+   "unreadable_prompt_files": 0
+  }
+ ],
+ "schema": "vacant.repair.prompt_answer_leak_check/2",
+ "totals": {
+  "by_arm": {
+   "F": {
+    "comparisons": 90,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 12,
+    "raw_hit_prompt_artifacts": 3,
+    "raw_hits": 15,
+    "rounds": 6,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 6
+   },
+   "L": {
+    "comparisons": 120,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 8,
+    "raw_hit_prompt_artifacts": 5,
+    "raw_hits": 34,
+    "rounds": 8,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 8
+   },
+   "R": {
+    "comparisons": 120,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 8,
+    "raw_hit_prompt_artifacts": 6,
+    "raw_hits": 44,
+    "rounds": 8,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 8
+   }
+  },
+  "comparisons": 330,
+  "hit_prompt_artifacts": 0,
+  "hits": 0,
+  "material_errors": 0,
+  "pass": true,
+  "path_shape_errors": 0,
+  "prompt_files": 28,
+  "raw_hit_prompt_artifacts": 14,
+  "raw_hits": 93,
+  "rounds": 22,
+  "rounds_missing_prompt": 0,
+  "rounds_with_multiple_distinct_prompt_texts": 0,
+  "rounds_with_unknown_set": 0,
+  "run_roots_scanned": 4,
+  "structural_errors": 0,
+  "unique_prompt_artifacts": 22,
+  "unreadable_prompt_files": 0
+ }
+}
