@@ -1,0 +1,252 @@
+{
+  "canon_strict_reference": {
+    "note": "different denominator/definition; shown only beside v2, not as the same metric",
+    "record": {
+      "err_in": 0.7877,
+      "err_out": 0.1117,
+      "flagged_share": 0.1613,
+      "recall": 0.5755
+    }
+  },
+  "definitions": {
+    "correct_line": "scorer_v2 verdict correct",
+    "filled_line": "harness report parser returns a non-blank value",
+    "flags_v2": "flags_by_claim[cid].flagged in the confirmation batch",
+    "m1_offline": "is_blank OR F1(recorded b24) OR check_claim_structure; c0 has no F3",
+    "parse_error": "scorer_v2 verdict parse_error; excluded from wrong-line denominator",
+    "threshold": "wrong_lines >= 20 and wrong_flag_rate >= 0.5 and wrong_flag_rate >= 2 * correct_flag_rate",
+    "wrong_line": "scorer_v2 verdict wrong or wrong_incomplete"
+  },
+  "generated_at": "2026-11-29T04:10:33.102957Z",
+  "per_host": {
+    "1003": {
+      "conversion": {
+        "conversion_failed": 0,
+        "converted": 895,
+        "truth_rows_in_scope": 895
+      },
+      "host": "1003",
+      "integrity": {
+        "drafts_seen": 50,
+        "flag_matching_b24": 50,
+        "flag_matching_other": 0,
+        "missing_flag_entries": 0,
+        "missing_required_files": 0,
+        "unknown_flag_entries": 0
+      },
+      "judges": {
+        "flags_v2": {
+          "blank_flagged": 596,
+          "blank_lines": 596,
+          "correct_d2": 0,
+          "correct_d3": 0,
+          "correct_flag_rate": 0.0,
+          "correct_flagged": 0,
+          "correct_lines": 200,
+          "parse_error_flagged": 2,
+          "parse_error_lines": 24,
+          "threshold": {
+            "pass": true,
+            "wrong_flag_rate_at_least_0_5": true,
+            "wrong_line_count_at_least_20": true,
+            "wrong_rate_at_least_2x_correct_rate": true
+          },
+          "wrong_d2": 22,
+          "wrong_d3": 45,
+          "wrong_flag_rate": 0.6,
+          "wrong_flagged": 45,
+          "wrong_lines": 75,
+          "wrong_over_correct_ratio": null
+        },
+        "m1_offline": {
+          "blank_flagged": 596,
+          "blank_lines": 596,
+          "correct_d2": 0,
+          "correct_d3": 0,
+          "correct_flag_rate": 0.0,
+          "correct_flagged": 0,
+          "correct_lines": 200,
+          "parse_error_flagged": 19,
+          "parse_error_lines": 24,
+          "threshold": {
+            "pass": true,
+            "wrong_flag_rate_at_least_0_5": true,
+            "wrong_line_count_at_least_20": true,
+            "wrong_rate_at_least_2x_correct_rate": true
+          },
+          "wrong_d2": 22,
+          "wrong_d3": 45,
+          "wrong_flag_rate": 0.8933,
+          "wrong_flagged": 67,
+          "wrong_lines": 75,
+          "wrong_over_correct_ratio": null
+        }
+      },
+      "line_counts": {
+        "blank_lines": 596,
+        "correct_lines": 200,
+        "filled_lines": 299,
+        "lines_total": 895,
+        "parse_error_lines": 24,
+        "wrong_incomplete_lines": 20,
+        "wrong_lines": 75,
+        "wrong_strict_lines": 55
+      }
+    },
+    "1004": {
+      "conversion": {
+        "conversion_failed": 0,
+        "converted": 860,
+        "truth_rows_in_scope": 860
+      },
+      "host": "1004",
+      "integrity": {
+        "drafts_seen": 50,
+        "flag_matching_b24": 50,
+        "flag_matching_other": 0,
+        "missing_flag_entries": 0,
+        "missing_required_files": 0,
+        "unknown_flag_entries": 0
+      },
+      "judges": {
+        "flags_v2": {
+          "blank_flagged": 47,
+          "blank_lines": 47,
+          "correct_d2": 0,
+          "correct_d3": 0,
+          "correct_flag_rate": 0.0,
+          "correct_flagged": 0,
+          "correct_lines": 621,
+          "parse_error_flagged": 55,
+          "parse_error_lines": 57,
+          "threshold": {
+            "pass": true,
+            "wrong_flag_rate_at_least_0_5": true,
+            "wrong_line_count_at_least_20": true,
+            "wrong_rate_at_least_2x_correct_rate": true
+          },
+          "wrong_d2": 48,
+          "wrong_d3": 79,
+          "wrong_flag_rate": 0.5852,
+          "wrong_flagged": 79,
+          "wrong_lines": 135,
+          "wrong_over_correct_ratio": null
+        },
+        "m1_offline": {
+          "blank_flagged": 47,
+          "blank_lines": 47,
+          "correct_d2": 0,
+          "correct_d3": 0,
+          "correct_flag_rate": 0.0,
+          "correct_flagged": 0,
+          "correct_lines": 621,
+          "parse_error_flagged": 55,
+          "parse_error_lines": 57,
+          "threshold": {
+            "pass": true,
+            "wrong_flag_rate_at_least_0_5": true,
+            "wrong_line_count_at_least_20": true,
+            "wrong_rate_at_least_2x_correct_rate": true
+          },
+          "wrong_d2": 48,
+          "wrong_d3": 79,
+          "wrong_flag_rate": 0.9407,
+          "wrong_flagged": 127,
+          "wrong_lines": 135,
+          "wrong_over_correct_ratio": null
+        }
+      },
+      "line_counts": {
+        "blank_lines": 47,
+        "correct_lines": 621,
+        "filled_lines": 813,
+        "lines_total": 860,
+        "parse_error_lines": 57,
+        "wrong_incomplete_lines": 48,
+        "wrong_lines": 135,
+        "wrong_strict_lines": 87
+      }
+    }
+  },
+  "pooled": {
+    "conversion": {
+      "conversion_failed": 0,
+      "converted": 1755,
+      "truth_rows_in_scope": 1755
+    },
+    "drafts_seen": 100,
+    "judges": {
+      "flags_v2": {
+        "blank_flagged": 643,
+        "blank_lines": 643,
+        "correct_d2": 0,
+        "correct_d3": 0,
+        "correct_flag_rate": 0.0,
+        "correct_flagged": 0,
+        "correct_lines": 821,
+        "parse_error_flagged": 57,
+        "parse_error_lines": 81,
+        "threshold": {
+          "pass": true,
+          "wrong_flag_rate_at_least_0_5": true,
+          "wrong_line_count_at_least_20": true,
+          "wrong_rate_at_least_2x_correct_rate": true
+        },
+        "wrong_d2": 70,
+        "wrong_d3": 124,
+        "wrong_flag_rate": 0.5905,
+        "wrong_flagged": 124,
+        "wrong_lines": 210,
+        "wrong_over_correct_ratio": null
+      },
+      "m1_offline": {
+        "blank_flagged": 643,
+        "blank_lines": 643,
+        "correct_d2": 0,
+        "correct_d3": 0,
+        "correct_flag_rate": 0.0,
+        "correct_flagged": 0,
+        "correct_lines": 821,
+        "parse_error_flagged": 74,
+        "parse_error_lines": 81,
+        "threshold": {
+          "pass": true,
+          "wrong_flag_rate_at_least_0_5": true,
+          "wrong_line_count_at_least_20": true,
+          "wrong_rate_at_least_2x_correct_rate": true
+        },
+        "wrong_d2": 70,
+        "wrong_d3": 124,
+        "wrong_flag_rate": 0.9238,
+        "wrong_flagged": 194,
+        "wrong_lines": 210,
+        "wrong_over_correct_ratio": null
+      }
+    },
+    "line_counts": {
+      "blank_lines": 643,
+      "correct_lines": 821,
+      "filled_lines": 1112,
+      "lines_total": 1755,
+      "parse_error_lines": 81,
+      "wrong_incomplete_lines": 68,
+      "wrong_lines": 210,
+      "wrong_strict_lines": 142
+    }
+  },
+  "scope": {
+    "batch": "confirmation draft roots",
+    "domain": "football only (pilot category A analogue)",
+    "hosts": [
+      "1003",
+      "1004"
+    ],
+    "input_refs": {
+      "1003": "${D2_PRIVATE}/expTc_drafts_q9_1003",
+      "1004": "${D2_PRIVATE}/expTc_drafts_q9_1004",
+      "canon_strict_reference": "ops/redo/audit/consensus_20261128/consensus_offline.json",
+      "pilot_detector_plan": "ops/d2/plans/repair_pilot_run2_qwen9b.json"
+    },
+    "primary_host": "1004"
+  }
+}

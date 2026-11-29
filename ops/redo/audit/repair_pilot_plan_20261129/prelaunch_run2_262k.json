@@ -1,0 +1,577 @@
+{
+ "alignment": {
+  "loaded_context_length": 262144,
+  "report": "ops/redo/audit/repair_pilot_plan_20261129/host_alignment_262k.json",
+  "sha256": "7c13f7c81acb632b152ccc43efb6fd9c277c4b67e3667ce8877ae6344db3504d",
+  "verdict": "ALIGNED_262144"
+ },
+ "annex": {
+  "path": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md",
+  "run2_section_commit": "ffd1241f2",
+  "sha256": "1a7c507f4ebdf93c17cf8443be099e82bf14bda71a06584c0e83373a2ecf425c"
+ },
+ "blank_definition": {
+  "all_blank": "zero filled template lines in c0 report",
+  "any_blank": "at least one unfilled template line in c0 report",
+  "note": "Gate e uses all_blank; any_blank is reported alongside because the prior definition was unresolved."
+ },
+ "caveats": [
+  "One initial host-1003 root used a private-live path long enough that the unix-socket forwarder did not start; it was infra-invalid, left untouched, and not counted. The counted host-1003 root uses a short worktree scratch path.",
+  "Gate-a unit-test evidence is inherited from the immediately preceding 131k prelaunch gate because all 25 pinned implementation files are byte-identical; sandbox negative control and netns selftest were rerun for this 262k smoke.",
+  "The formal run-2 root names were not used and the formal run-2 pilot was not launched."
+ ],
+ "diagnostic_summary": {
+  "hosts": [
+   "host 1003: 0/2 all-blank, 0 context-exhausted, qualifying gate cells 0",
+   "host 1004: 0/2 all-blank, 0 context-exhausted, qualifying gate cells 1"
+  ],
+  "interpretation": "262144 contexts eliminated all-blank c0 drafts and context exhaustion in this smoke, but the filled/flagged-wrong-line gate is independent evidence about detector supply and is not a repair-efficacy result."
+ },
+ "formal_plan": {
+  "commit": "ce092061a63edd2bafecc8baaa62cc870a48a2dd",
+  "load_check": "passed via run_expT.ExpTRun construction before smoke",
+  "path": "ops/d2/plans/repair_pilot_run2_qwen9b.json",
+  "sha256": "3c204e48b0bbe2444423676b9bfe80f695d27b8df195543321e1fa0fc8466e8a"
+ },
+ "gates": {
+  "a_unit_tests": {
+   "evidence": "inherited from prelaunch_run2.json because all 25 pinned implementation files are byte-identical; pytest is not installed in the current shell environment, so the suite was not rerun",
+   "failed": 0,
+   "files": [
+    "tests/test_local_repair.py",
+    "tests/test_repair_pilot_prelaunch.py",
+    "tests/test_scorer_v2.py",
+    "tests/test_expT.py"
+   ],
+   "implementation_files_byte_identical": true,
+   "implementation_files_compared": 25,
+   "pass": true,
+   "passed": 95
+  },
+  "b_sandbox_negative_control": {
+   "note": "Three initial scratch invocations used relative paths and were invalid by construction because the sandboxed path strings did not resolve to the test cell; they were not counted. The counted runs used absolute scratch paths.",
+   "pass": true,
+   "tests_per_run": 14,
+   "valid_runs_passed": 3,
+   "valid_runs_total": 3
+  },
+  "c_netns_selftest": {
+   "blocked_count": 9,
+   "own_page_in_egress_record": true,
+   "own_source_page_status_200": true,
+   "pass": true,
+   "tests_passed": 22,
+   "tests_total": 22
+  },
+  "d_filled_flagged_wrong_line_and_real_LR_rounds": {
+   "1003": {
+    "pass": false,
+    "qualifying_cells": [],
+    "reason": "no c0 draft was both nonblank and had a flagged wrong/incomplete line while completing L and R rounds"
+   },
+   "1004": {
+    "pass": true,
+    "qualifying_cells": [
+     "set_A02/r1"
+    ]
+   }
+  },
+  "e_blank_draft_fraction_at_most_20pct": {
+   "1003": {
+    "all_blank_drafts": 0,
+    "all_blank_fraction": 0.0,
+    "any_blank_fraction": 0.0,
+    "drafts_total": 2,
+    "pass": true
+   },
+   "1004": {
+    "all_blank_drafts": 0,
+    "all_blank_fraction": 0.0,
+    "any_blank_fraction": 0.0,
+    "drafts_total": 2,
+    "pass": true
+   }
+  },
+  "f_row_lock_restore_errors_zero": {
+   "1003": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 6
+   },
+   "1004": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 6
+   }
+  },
+  "g_truncation_and_context_exhaustion_recorded": {
+   "1003": {
+    "c0_truncation_events_bytes_total": 2,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 2,
+    "pass": true
+   },
+   "1004": {
+    "c0_truncation_events_bytes_total": 3,
+    "context_exhausted_drafts": 0,
+    "drafts_total": 2,
+    "pass": true
+   }
+  },
+  "overall": {
+   "blocking_gates": [
+    "d"
+   ],
+   "decision": "STOP: do not create run2b plan and do not launch formal run-2 pilot",
+   "pass": false
+  }
+ },
+ "generated_utc": "2026-11-29T04:30:22Z",
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private 24-hex directory names.",
+ "schema": "vacant.repair.prelaunch_run2/1",
+ "scope": "262144-context prelaunch smoke gate only; formal run-2 pilot was not launched",
+ "smoke_materials": {
+  "claims": 60,
+  "classes": {
+   "A": 2,
+   "B": 2
+  },
+  "effective_excluded_count": 363,
+  "effective_excluded_titles_sha256": "5f7de24c99f1a5dbf0fe727c5916fb52df3389d529f9befe0b356ee80aecf6e7",
+  "kind_counts": {
+   "date": 4,
+   "identifier_set": 7,
+   "integer_pair": 30,
+   "money": 19
+  },
+  "manifest_sha256": "d031d6808d6ec016953204cde748cfc264109c62c139261c8b86c740f2e57c7c",
+  "network": {
+   "api_domain": "en.wikipedia.org",
+   "api_path": "/w/api.php",
+   "cache_hits": 28,
+   "network_requests": 42
+  },
+  "pages": 12,
+  "pilot_manifest_sha256_excluded": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+  "private_smoke_plan_sha256": "aa7fd8fd1a4f793d408547ee7b7e1ac7f6fc51d05bfce3da981cb57abca402f0",
+  "sets": 4,
+  "validity_passed": true,
+  "validity_summary_sha256": "40f0d0fe01513c2b009a952956a7859beffc494794bf158e577d1aa9b1f96391"
+ },
+ "smoke_results": {
+  "1003": {
+   "access": {
+    "access_egress_mismatch_count": 0,
+    "chain_bad_count": 0,
+    "own_source_blocked_total": 0
+   },
+   "all_arm_cells_completed": true,
+   "arm_totals": {
+    "A": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 510374
+    },
+    "F": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 46179
+    },
+    "L": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 3,
+     "token_cells": 2,
+     "used_tokens_total_sum": 588384
+    },
+    "R": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 3,
+     "token_cells": 2,
+     "used_tokens_total_sum": 567554
+    },
+    "TB": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 510374
+    }
+   },
+   "c0": {
+    "all_blank_drafts": 0,
+    "blank_fraction": 0.0,
+    "context_exhausted_drafts": 0,
+    "drafts": [
+     {
+      "all_blank": false,
+      "blank_lines": 0,
+      "c0_rc": 0,
+      "cell": "set_A01/r1",
+      "context_size_exceeded": false,
+      "correct_lines": 0,
+      "filled_lines": 15,
+      "flagged_correct_lines": 0,
+      "flagged_wrong_target_lines": 0,
+      "truncation_events_bytes": 1,
+      "wrong_target_lines": 15
+     },
+     {
+      "all_blank": false,
+      "blank_lines": 0,
+      "c0_rc": 0,
+      "cell": "set_B01/r1",
+      "context_size_exceeded": false,
+      "correct_lines": 15,
+      "filled_lines": 15,
+      "flagged_correct_lines": 7,
+      "flagged_wrong_target_lines": 0,
+      "truncation_events_bytes": 1,
+      "wrong_target_lines": 0
+     }
+    ],
+    "drafts_total": 2,
+    "truncation_events_bytes_total": 2
+   },
+   "c0_drafts": [
+    {
+     "all_blank": false,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 382591
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 24242
+      },
+      "L": {
+       "rounds_run": 2,
+       "sent_back_count": 15,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 438557
+      },
+      "R": {
+       "rounds_run": 2,
+       "sent_back_count": 15,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 427553
+      },
+      "TB": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 382591
+      }
+     },
+     "blank_lines": 0,
+     "c0_calls": 16,
+     "c0_errors": 0,
+     "c0_final_error_context_exceeded": false,
+     "c0_input_tokens": 380365,
+     "c0_output_tokens": 2226,
+     "c0_rc": 0,
+     "cell": "set_A01/r1",
+     "context_size_exceeded": false,
+     "correct_lines": 0,
+     "filled_lines": 15,
+     "flagged_correct_lines": 0,
+     "flagged_wrong_target_lines": 0,
+     "truncation_events_bytes": 1,
+     "wrong_target_lines": 15
+    },
+    {
+     "all_blank": false,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 127783
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 21937
+      },
+      "L": {
+       "rounds_run": 1,
+       "sent_back_count": 7,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 149827
+      },
+      "R": {
+       "rounds_run": 1,
+       "sent_back_count": 7,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 140001
+      },
+      "TB": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 127783
+      }
+     },
+     "blank_lines": 0,
+     "c0_calls": 10,
+     "c0_errors": 0,
+     "c0_final_error_context_exceeded": false,
+     "c0_input_tokens": 126300,
+     "c0_output_tokens": 1483,
+     "c0_rc": 0,
+     "cell": "set_B01/r1",
+     "context_size_exceeded": false,
+     "correct_lines": 15,
+     "filled_lines": 15,
+     "flagged_correct_lines": 7,
+     "flagged_wrong_target_lines": 0,
+     "truncation_events_bytes": 1,
+     "wrong_target_lines": 0
+    }
+   ],
+   "row_lock": {
+    "files_total": 6,
+    "restore_errors_total": 0
+   },
+   "runner_rc": 0
+  },
+  "1004": {
+   "access": {
+    "access_egress_mismatch_count": 0,
+    "chain_bad_count": 0,
+    "own_source_blocked_total": 0
+   },
+   "all_arm_cells_completed": true,
+   "arm_totals": {
+    "A": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 966225
+    },
+    "F": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 49008
+    },
+    "L": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 3,
+     "token_cells": 2,
+     "used_tokens_total_sum": 1052752
+    },
+    "R": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 3,
+     "token_cells": 2,
+     "used_tokens_total_sum": 1004254
+    },
+    "TB": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 966225
+    }
+   },
+   "c0": {
+    "all_blank_drafts": 0,
+    "blank_fraction": 0.0,
+    "context_exhausted_drafts": 0,
+    "drafts": [
+     {
+      "all_blank": false,
+      "blank_lines": 0,
+      "c0_rc": 0,
+      "cell": "set_A02/r1",
+      "context_size_exceeded": false,
+      "correct_lines": 7,
+      "filled_lines": 15,
+      "flagged_correct_lines": 0,
+      "flagged_wrong_target_lines": 7,
+      "truncation_events_bytes": 1,
+      "wrong_target_lines": 8
+     },
+     {
+      "all_blank": false,
+      "blank_lines": 0,
+      "c0_rc": 0,
+      "cell": "set_B02/r1",
+      "context_size_exceeded": false,
+      "correct_lines": 15,
+      "filled_lines": 15,
+      "flagged_correct_lines": 4,
+      "flagged_wrong_target_lines": 0,
+      "truncation_events_bytes": 2,
+      "wrong_target_lines": 0
+     }
+    ],
+    "drafts_total": 2,
+    "truncation_events_bytes_total": 3
+   },
+   "c0_drafts": [
+    {
+     "all_blank": false,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 386647
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 25162
+      },
+      "L": {
+       "rounds_run": 1,
+       "sent_back_count": 7,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 452375
+      },
+      "R": {
+       "rounds_run": 1,
+       "sent_back_count": 7,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 403450
+      },
+      "TB": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 386647
+      }
+     },
+     "blank_lines": 0,
+     "c0_calls": 16,
+     "c0_errors": 0,
+     "c0_final_error_context_exceeded": false,
+     "c0_input_tokens": 382448,
+     "c0_output_tokens": 4199,
+     "c0_rc": 0,
+     "cell": "set_A02/r1",
+     "context_size_exceeded": false,
+     "correct_lines": 7,
+     "filled_lines": 15,
+     "flagged_correct_lines": 0,
+     "flagged_wrong_target_lines": 7,
+     "truncation_events_bytes": 1,
+     "wrong_target_lines": 8
+    },
+    {
+     "all_blank": false,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 579578
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 23846
+      },
+      "L": {
+       "rounds_run": 2,
+       "sent_back_count": 4,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 600377
+      },
+      "R": {
+       "rounds_run": 2,
+       "sent_back_count": 4,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 600804
+      },
+      "TB": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 579578
+      }
+     },
+     "blank_lines": 0,
+     "c0_calls": 17,
+     "c0_errors": 0,
+     "c0_final_error_context_exceeded": false,
+     "c0_input_tokens": 577363,
+     "c0_output_tokens": 2215,
+     "c0_rc": 0,
+     "cell": "set_B02/r1",
+     "context_size_exceeded": false,
+     "correct_lines": 15,
+     "filled_lines": 15,
+     "flagged_correct_lines": 4,
+     "flagged_wrong_target_lines": 0,
+     "truncation_events_bytes": 2,
+     "wrong_target_lines": 0
+    }
+   ],
+   "row_lock": {
+    "files_total": 6,
+    "restore_errors_total": 0
+   },
+   "runner_rc": 0
+  }
+ }
+}

@@ -1,0 +1,521 @@
+{
+ "agentcfg_models_json": {
+  "all_non_endpoint_fields_match": true,
+  "context_window_matches_loaded_context_length": true,
+  "endpoint_comparison_without_ip": {
+   "1003": {
+    "host_alias": "1003",
+    "path": "/v1",
+    "port": 1234,
+    "scheme": "http"
+   },
+   "1004": {
+    "host_alias": "1004",
+    "path": "/v1",
+    "port": 1234,
+    "scheme": "http"
+   }
+  },
+  "endpoint_scheme_port_path_match_distinct_hosts": true,
+  "excluded_endpoint_fields": [
+   "baseUrl"
+  ],
+  "field_comparison": {
+   "api": {
+    "1003": "openai-completions",
+    "1004": "openai-completions",
+    "match": true
+   },
+   "apiKey": {
+    "1003": "lmstudio",
+    "1004": "lmstudio",
+    "match": true
+   },
+   "compat.supportsDeveloperRole": {
+    "1003": false,
+    "1004": false,
+    "match": true
+   },
+   "compat.supportsReasoningEffort": {
+    "1003": false,
+    "1004": false,
+    "match": true
+   },
+   "models[0].contextWindow": {
+    "1003": 262144,
+    "1004": 262144,
+    "match": true
+   },
+   "models[0].id": {
+    "1003": "qwen/qwen3.5-9b",
+    "1004": "qwen/qwen3.5-9b",
+    "match": true
+   },
+   "models[0].maxTokens": {
+    "1003": 8192,
+    "1004": 8192,
+    "match": true
+   },
+   "models[0].name": {
+    "1003": "qwen3.5-9b-nothink",
+    "1004": "qwen3.5-9b-nothink",
+    "match": true
+   },
+   "models[0].samplingParams.reasoning_effort": {
+    "1003": "<ABSENT>",
+    "1004": "<ABSENT>",
+    "match": true
+   },
+   "models_count": {
+    "1003": 1,
+    "1004": 1,
+    "match": true
+   }
+  },
+  "mismatches": [],
+  "path": "<agentcfg>/repairpilot262k/models.json",
+  "providers_compared": {
+   "1003": "lms1003q9",
+   "1004": "lms1004q9"
+  },
+  "sha256": "0e7d5975b2f574080846b888f90508bf69d03c0cd9c1ea4c2a2e833c83924efe",
+  "stripped_provider_objects": {
+   "1003": {
+    "api": "openai-completions",
+    "apiKey": "lmstudio",
+    "compat": {
+     "supportsDeveloperRole": false,
+     "supportsReasoningEffort": false
+    },
+    "models": [
+     {
+      "contextWindow": 262144,
+      "id": "qwen/qwen3.5-9b",
+      "maxTokens": 8192,
+      "name": "qwen3.5-9b-nothink",
+      "samplingParams": {
+       "reasoning_effort": "none"
+      }
+     }
+    ]
+   },
+   "1004": {
+    "api": "openai-completions",
+    "apiKey": "lmstudio",
+    "compat": {
+     "supportsDeveloperRole": false,
+     "supportsReasoningEffort": false
+    },
+    "models": [
+     {
+      "contextWindow": 262144,
+      "id": "qwen/qwen3.5-9b",
+      "maxTokens": 8192,
+      "name": "qwen3.5-9b-nothink",
+      "samplingParams": {
+       "reasoning_effort": "none"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "generated_utc": "2026-11-29T04:21:13Z",
+ "hosts": [
+  "1003",
+  "1004"
+ ],
+ "lmstudio_v0_readback": {
+  "all_fields_match": true,
+  "endpoint": "GET /api/v0/models",
+  "field_comparison": {
+   "arch": {
+    "1003": "qwen35",
+    "1004": "qwen35",
+    "match": true
+   },
+   "capabilities": {
+    "1003": [
+     "tool_use"
+    ],
+    "1004": [
+     "tool_use"
+    ],
+    "match": true
+   },
+   "compatibility_type": {
+    "1003": "gguf",
+    "1004": "gguf",
+    "match": true
+   },
+   "id": {
+    "1003": "qwen/qwen3.5-9b",
+    "1004": "qwen/qwen3.5-9b",
+    "match": true
+   },
+   "loaded_context_length": {
+    "1003": 262144,
+    "1004": 262144,
+    "match": true
+   },
+   "max_context_length": {
+    "1003": 262144,
+    "1004": 262144,
+    "match": true
+   },
+   "object": {
+    "1003": "model",
+    "1004": "model",
+    "match": true
+   },
+   "publisher": {
+    "1003": "qwen",
+    "1004": "qwen",
+    "match": true
+   },
+   "quantization": {
+    "1003": "Q4_K_M",
+    "1004": "Q4_K_M",
+    "match": true
+   },
+   "state": {
+    "1003": "loaded",
+    "1004": "loaded",
+    "match": true
+   },
+   "type": {
+    "1003": "vlm",
+    "1004": "vlm",
+    "match": true
+   }
+  },
+  "list_scope_note": "1003 /api/v0/models lists loaded models only; 1004 may list installed not-loaded models as well. Comparison below is the single loaded target model object on each host.",
+  "listed_and_loaded_counts": {
+   "1003": {
+    "loaded": 1,
+    "total_listed": 1
+   },
+   "1004": {
+    "loaded": 1,
+    "total_listed": 7
+   }
+  },
+  "loaded_model_by_host": {
+   "1003": {
+    "arch": "qwen35",
+    "capabilities": [
+     "tool_use"
+    ],
+    "compatibility_type": "gguf",
+    "id": "qwen/qwen3.5-9b",
+    "loaded_context_length": 262144,
+    "max_context_length": 262144,
+    "object": "model",
+    "publisher": "qwen",
+    "quantization": "Q4_K_M",
+    "state": "loaded",
+    "type": "vlm"
+   },
+   "1004": {
+    "arch": "qwen35",
+    "capabilities": [
+     "tool_use"
+    ],
+    "compatibility_type": "gguf",
+    "id": "qwen/qwen3.5-9b",
+    "loaded_context_length": 262144,
+    "max_context_length": 262144,
+    "object": "model",
+    "publisher": "qwen",
+    "quantization": "Q4_K_M",
+    "state": "loaded",
+    "type": "vlm"
+   }
+  },
+  "mismatches": []
+ },
+ "lmstudio_v1_readback": {
+  "active_load_params_all_match": true,
+  "active_load_params_comparison": {
+   "context_length": {
+    "1003": 262144,
+    "1004": 262144,
+    "match": true
+   },
+   "eval_batch_size": {
+    "1003": 512,
+    "1004": 512,
+    "match": true
+   },
+   "flash_attention": {
+    "1003": true,
+    "1004": true,
+    "match": true
+   },
+   "offload_kv_cache_to_gpu": {
+    "1003": true,
+    "1004": true,
+    "match": true
+   },
+   "parallel": {
+    "1003": 2,
+    "1004": 2,
+    "match": true
+   },
+   "physical_batch_size": {
+    "1003": 512,
+    "1004": 512,
+    "match": true
+   },
+   "speculative_draft_min_tokens": {
+    "1003": 0,
+    "1004": 0,
+    "match": true
+   },
+   "speculative_draft_model": {
+    "1003": "",
+    "1004": "",
+    "match": true
+   },
+   "speculative_draft_mtp": {
+    "1003": false,
+    "1004": false,
+    "match": true
+   },
+   "speculative_draft_simple": {
+    "1003": false,
+    "1004": false,
+    "match": true
+   }
+  },
+  "active_load_params_mismatches": [],
+  "all_config_fields_comparison": {
+   "context_checkpoints": {
+    "1003": 32,
+    "1004": "<ABSENT>",
+    "match": false
+   },
+   "context_length": {
+    "1003": 262144,
+    "1004": 262144,
+    "match": true
+   },
+   "eval_batch_size": {
+    "1003": 512,
+    "1004": 512,
+    "match": true
+   },
+   "flash_attention": {
+    "1003": true,
+    "1004": true,
+    "match": true
+   },
+   "offload_kv_cache_to_gpu": {
+    "1003": true,
+    "1004": true,
+    "match": true
+   },
+   "parallel": {
+    "1003": 2,
+    "1004": 2,
+    "match": true
+   },
+   "physical_batch_size": {
+    "1003": 512,
+    "1004": 512,
+    "match": true
+   },
+   "reasoning_budget_message": {
+    "1003": "",
+    "1004": "<ABSENT>",
+    "match": false
+   },
+   "speculative_draft_max_tokens": {
+    "1003": 3,
+    "1004": 16,
+    "match": false
+   },
+   "speculative_draft_min_continue_probability": {
+    "1003": 0,
+    "1004": 0.75,
+    "match": false
+   },
+   "speculative_draft_min_tokens": {
+    "1003": 0,
+    "1004": 0,
+    "match": true
+   },
+   "speculative_draft_model": {
+    "1003": "",
+    "1004": "",
+    "match": true
+   },
+   "speculative_draft_mtp": {
+    "1003": false,
+    "1004": false,
+    "match": true
+   },
+   "speculative_draft_simple": {
+    "1003": false,
+    "1004": false,
+    "match": true
+   }
+  },
+  "all_config_fields_match": false,
+  "endpoint": "GET /api/v1/models",
+  "loaded_instance_id_by_host": {
+   "1003": "qwen/qwen3.5-9b",
+   "1004": "qwen/qwen3.5-9b"
+  },
+  "model_metadata_all_match": true,
+  "model_metadata_comparison": {
+   "architecture": {
+    "1003": "qwen35",
+    "1004": "qwen35",
+    "match": true
+   },
+   "capabilities": {
+    "1003": {
+     "reasoning": {
+      "allowed_options": [
+       "off",
+       "on"
+      ],
+      "default": "on"
+     },
+     "trained_for_tool_use": true,
+     "vision": true
+    },
+    "1004": {
+     "reasoning": {
+      "allowed_options": [
+       "off",
+       "on"
+      ],
+      "default": "on"
+     },
+     "trained_for_tool_use": true,
+     "vision": true
+    },
+    "match": true
+   },
+   "description": {
+    "1003": null,
+    "1004": null,
+    "match": true
+   },
+   "display_name": {
+    "1003": "Qwen3.5 9B",
+    "1004": "Qwen3.5 9B",
+    "match": true
+   },
+   "format": {
+    "1003": "gguf",
+    "1004": "gguf",
+    "match": true
+   },
+   "key": {
+    "1003": "qwen/qwen3.5-9b",
+    "1004": "qwen/qwen3.5-9b",
+    "match": true
+   },
+   "max_context_length": {
+    "1003": 262144,
+    "1004": 262144,
+    "match": true
+   },
+   "params_string": {
+    "1003": "9B",
+    "1004": "9B",
+    "match": true
+   },
+   "publisher": {
+    "1003": "qwen",
+    "1004": "qwen",
+    "match": true
+   },
+   "quantization": {
+    "1003": {
+     "bits_per_weight": 4,
+     "name": "Q4_K_M"
+    },
+    "1004": {
+     "bits_per_weight": 4,
+     "name": "Q4_K_M"
+    },
+    "match": true
+   },
+   "selected_variant": {
+    "1003": "qwen/qwen3.5-9b@q4_k_m",
+    "1004": "qwen/qwen3.5-9b@q4_k_m",
+    "match": true
+   },
+   "size_bytes": {
+    "1003": 6548927711,
+    "1004": 6548927711,
+    "match": true
+   },
+   "type": {
+    "1003": "llm",
+    "1004": "llm",
+    "match": true
+   },
+   "variants": {
+    "1003": [
+     "qwen/qwen3.5-9b@q4_k_m"
+    ],
+    "1004": [
+     "qwen/qwen3.5-9b@q4_k_m"
+    ],
+    "match": true
+   }
+  },
+  "model_metadata_mismatches": [],
+  "runtime_version_mismatch_notes": {
+   "context_checkpoints": "If present only on one host, this is a known LM Studio build schema difference, not part of the submitted load payload.",
+   "echo_load_config_prompt_template": "One host may echo the GGUF jinja prompt template in the load response; not part of comparability criteria.",
+   "reasoning_budget_message": "If present only on one host, this is a known LM Studio build schema difference, not part of the submitted load payload.",
+   "speculative_draft_max_tokens": "May differ by LM Studio build; inactive because speculative decoding is disabled on both hosts.",
+   "speculative_draft_min_continue_probability": "May differ by LM Studio build; inactive because speculative decoding is disabled on both hosts."
+  },
+  "runtime_version_mismatches": [
+   "context_checkpoints",
+   "reasoning_budget_message",
+   "speculative_draft_max_tokens",
+   "speculative_draft_min_continue_probability"
+  ]
+ },
+ "load_request_sent": {
+  "endpoint": "POST /api/v1/models/load",
+  "identical_payload_both_hosts": true,
+  "kv_cache_type_note": "LM Studio /api/v1/models/load exposes offload_kv_cache_to_gpu (set true on both); neither host reports KV cache quantization fields in readback config (default unquantized KV cache on GPU on both).",
+  "payload": {
+   "context_length": 262144,
+   "echo_load_config": true,
+   "eval_batch_size": 512,
+   "flash_attention": true,
+   "model": "qwen/qwen3.5-9b",
+   "offload_kv_cache_to_gpu": true,
+   "parallel": 2
+  }
+ },
+ "schema": "vacant.repair.host_alignment/1",
+ "summary": {
+  "agentcfg_non_endpoint_all_match": true,
+  "context_window_eq_loaded_ctx": true,
+  "v0_loaded_model_all_match": true,
+  "v1_active_load_params_all_match": true,
+  "v1_all_config_fields_match": false,
+  "v1_model_metadata_all_match": true,
+  "verdict": "ALIGNED_262144",
+  "verdict_detail": "Both hosts were unloaded and reloaded sequentially with context_length 262144; GET /api/v0/models target objects match field-by-field; agentcfg contextWindow is 262144 on both providers."
+ },
+ "target_model": "qwen/qwen3.5-9b",
+ "unloaded_prior_model": {
+  "confirmed_unloaded": {
+   "1003": true,
+   "1004": true
+  },
+  "model_id": "qwen/qwen3.5-9b"
+ }
+}
