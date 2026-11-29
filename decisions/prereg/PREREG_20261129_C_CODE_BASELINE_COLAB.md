@@ -1,18 +1,18 @@
 # PREREG 2026-11-29 — 方向 C：三模型寫程式題配對基線批（Colab；凍結前草稿）
 
 > 狀態：**凍結前草稿，不得直接發射正式批**。本稿只寫事前規則。發射前交辦方必須：
-> （i）每台 VM 先跑吞吐探測並用 `ops/redo/colab/c_baseline_pick_jobs.py` 選出 jobs、填入計畫並 commit；
-> （ii）填入實際 wheel sha256；（iii）補齊 §8 標明缺失的「大對小」門檻數值；
-> （iv）填入 27B 實際量化與 VM 讀回值；（v）把本稿與實際使用的計畫 commit。
-> 冒煙也只能在 jobs 占位字串被整數取代後啟動；占位字串是刻意的 fail-closed，不是預設值。
+> （i）每台 VM 先跑吞吐／KV 容量探測，用 `ops/redo/colab/c_baseline_pick_jobs.py` 選出 jobs 與三模型共同上下文 C、填入計畫與 vLLM 設定並 commit；
+> （ii）填入實際 wheel sha256；（iii）填入 27B 實際量化與 VM 讀回值；
+> （iv）把本稿與實際使用的計畫 commit。
+> 冒煙也只能在 jobs 與共同上下文 C 的占位字串被整數取代後啟動；占位字串是刻意的 fail-closed，不是預設值。
 >
-> 數值來源：本地 worktree 與目前可見 `origin/*` refs 找不到雲端 Devin C2 的 `PREREG*BASELINE*` 類草稿；§8 的數值依決策方訊息照寫。除 huggingface 公開模型 config 與本稿列名的 repo 內歸檔外，不依賴外部資料。
+> 數值來源：本地 worktree 與目前可見 `origin/*` refs 找不到雲端 Devin C2 的 `PREREG*BASELINE*` 類草稿；§8 的數值依決策方 2026-11-29 訊息照寫，C2 草稿尚未公開、C2 將對齊本稿。除 huggingface 公開模型 config 與本稿列名的 repo 內歸檔外，不依賴外部資料。
 
 ## 1. 用途（只有這三個；寫死）
 
 1. **三模型各自的原生／重開配對基線**：在相同 60 題、每題 3 次上，分別估計 E4B、gemma-4-12B、Qwen3.8-27B 的原生單次 pi（A）通過率與 `vacant do` 重開（P）通過率。**三個模型都跑 A＋P 兩臂，27B 也跑 P**；每個模型各自一批、各自 McNemar，不得合併成一個檢定。
-2. **路由離線估算**：觸發＝「小模型 P 臂第一次嘗試驗收沒過」。一旦觸發，離線改用較大模型同題同 rep 的原生 A 結果。估計兩階段通過數、升級率，並與「直接用大模型 A」和「小模型自己重開 P」做配對差與區間。小→大組合只有三個：E4B→12B、E4B→27B、12B→27B。
-3. **一個事前判讀**：依 §8 的三腿門檻判「值得確認／不值得／未定」。本批只描述＋這一個判讀；**不宣稱產品效果**，不外推到其他模型、題庫、時限、互動使用或實際產品部署。
+2. **路由離線估算**：觸發＝「小模型 P 臂第一次嘗試驗收沒過」。一旦觸發，離線改用較大模型同題同 rep 的原生 A 結果。估計兩階段通過比例、升級率，並與「直接用大模型 A」和「小模型自己重開 P」做配對差與區間。小→大組合只有三個：E4B→12B、E4B→27B、12B→27B。
+3. **一個事前判讀**：依 §8 的三項判門判「值得做確認批／直接用較大模型／未定」。本批只描述＋這一個判讀；**不宣稱產品效果**，不外推到其他模型、題庫、時限、互動使用或實際產品部署。
 
 ## 2. 題庫、重複、排序
 
@@ -22,7 +22,7 @@
 
 `ex_all_your_base、ex_alphametics、ex_bank_account、ex_binary_search_tree、ex_camicia、ex_change、ex_complex_numbers、ex_custom_set、ex_flower_field、ex_killer_sudoku_helper、ex_knapsack、ex_largest_series_product、ex_linked_list、ex_meetup、ex_minesweeper、ex_palindrome_products、ex_pascals_triangle、ex_rail_fence_cipher、ex_rational_numbers、ex_relative_distance、ex_satellite、ex_spiral_matrix、ex_swift_scheduling、ex_tournament、ex_trinary、ex_word_search、pg_affine_cipher、pg_beer_song、pg_book_store、pg_bottle_song、pg_bowling、pg_connect、pg_dominoes、pg_dot_dsl、pg_food_chain、pg_forth、pg_go_counting、pg_grade_school、pg_grep、pg_hangman、pg_list_ops、pg_paasio、pg_phone_number、pg_pig_latin、pg_poker、pg_pov、pg_proverb、pg_react、pg_rest_api、pg_robot_name、pg_scale_generator、pg_sgf_parsing、pg_simple_linked_list、pg_transpose、pg_tree_building、pg_two_bucket、pg_variable_length_quantity、pg_wordy、pg_zebra_puzzle、pg_zipper`
 
-冒煙固定用排序前 2 題 × 1 次：`ex_all_your_base、ex_alphametics`。冒煙先做吞吐探測，再跑流程格；冒煙不做效果推論，也不得把冒煙格併入正式分母。
+冒煙固定用排序前 2 題 × 1 次：`ex_all_your_base、ex_alphametics`。冒煙先做吞吐／KV 容量探測，再跑流程格；冒煙不做效果推論，也不得把冒煙格併入正式分母。
 
 ## 3. 模型、GPU、後端、思考模式
 
@@ -30,8 +30,8 @@
 
 | 代號 | 模型／量化 | GPU | vLLM 設定 | pi provider／思考模式 |
 |---|---|---|---|---|
-| E4B | `google/gemma-4-E4B-it-qat-w4a16-ct`，served as `gemma-4-e4b-it-qat` | L4 | `ops/redo/colab/vllm_gemma4_e4b.json` | `colab-vllm-nothink`，`reasoning: off` |
-| 12B | `google/gemma-4-12B-it-qat-w4a16-ct`，served as `gemma-4-12b-it-qat` | L4 | `ops/redo/colab/vllm_gemma4_12b.json` | `colab-vllm-nothink`，`reasoning: off` |
+| E4B | `google/gemma-4-E4B-it-qat-w4a16-ct`，served as `gemma-4-e4b-it-qat` | L4 | `ops/redo/colab/vllm_gemma4_e4b_cbase.json` | `colab-vllm-nothink`，`reasoning: off` |
+| 12B | `google/gemma-4-12B-it-qat-w4a16-ct`，served as `gemma-4-12b-it-qat` | L4 | `ops/redo/colab/vllm_gemma4_12b_cbase.json` | `colab-vllm-nothink`，`reasoning: off` |
 | 27B | 優先 `Qwen/Qwen3.8-27B-FP8`；served alias `qwen38-27b` | A100 | `ops/redo/colab/vllm_qwen38_27b_fp8.json` | `colab-vllm-nothink`，`reasoning: off` |
 
 **27B 一律 vLLM；不用 GGUF／llama.cpp。** 退路只有同家族 `RedHatAI/Qwen3.8-27B-INT4` 與 `ops/redo/colab/vllm_qwen38_27b_int4.json`，而且只在 FP8 於冒煙 VM 上無法載入或 vLLM 無法 ready（例如量化格式／核心不支援或啟動 OOM）時使用。**不得換成別的模型家族**。若啟用退路，正式發射前在發射補充中記錄：FP8 失敗的完整錯誤摘要、改用 INT4 的時間、兩份 config 的 sha256；所有 27B 結果都標明實際量化，不得與 FP8 混稱。兩份 config 使用相同的 quantization-neutral served alias `qwen38-27b`，讓同一份已凍結計畫不必因退路改字；實際權重由 config 的 `model_id` 與 launch metadata 判定。
@@ -44,7 +44,17 @@
 - 因此 27B 的 pi provider 與思考模式也寫死為 `colab-vllm-nothink`／`reasoning: off`。`render_models.py` 把 pi 模型標成 `reasoning: false` 並送 `samplingParams.reasoning_effort = "none"`。27B 仍載入 vLLM 的 `hermes` tool parser 與 `qwen3` reasoning parser；後者只是在輸出真的含 `<think>` 時解析，不把本批改成思考模式。
 - 發射後交辦方必須把 VM 讀回值記入發射補充：rendered `models.json` 的 provider／reasoning 欄位、vLLM ready 檔的 `vllm_argv`、實際 `model_id`／量化；不得只引用本稿。
 
-**27B `max_model_len = 32768`（FP8 與 INT4 相同）**：公開 HF config 的 `max_position_embeddings`／`model_max_length` 是 262144，但 A100 40GB 放不下接近完整上下文的 FP8 推論。該模型 text config 為 64 層、每 4 層一層 full attention（16 層 full attention）、`num_key_value_heads=4`、`head_dim=256`；僅 full-attention KV 每 token 每序列約 `16×4×256×2(K,V)×2 bytes = 65536 bytes ≈ 64 KiB`。32768 token 的單序列 KV 約 2 GiB，2 條並行上限約 4 GiB；65536 會加倍到單序列約 4 GiB／兩序列約 8 GiB。FP8 權重本身約佔 A100 40GB 的大部分，還要留 CUDA context、vLLM runtime、activation、工具與未量化視覺模組空間。取 32768 是保守且兩個量化版本一致的值；冒煙必須證明它能 ready，不能 ready 就依退路規則處理，不得事後偷偷改上下文。INT4 雖然理論上可放更長，但為避免量化退路同時改變上下文長度，退路也固定 32768。兩份 27B config 另設 `limit_mm_per_prompt` 關閉 image／video 輸入；本批是純文字寫程式題。
+### 3.1 共同上下文 C（三個模型同一個值；規則寫死）
+
+規則：**`C = min(131072, 27B 在所選 jobs 下 vLLM 能容納的最大 max_model_len)`，下限 65536**。容量判定寫死為：對候選 jobs `j`，取 27B 在該 jobs 下探測到的 vLLM `GPU KV cache size`（tokens）除以 `j` 的整數商，作為每條並行序列可保守容納的長度；`C` 是這個每序列上限與 131072 的較小者。若 27B 在 jobs ≥ 2 時到不了 65536，**先降 27B 的 jobs（降到 1 為止）再談降 C**；連 jobs＝1 都到不了 65536 就停、回決策方。不得為了保住高 jobs 把 C 降到 65536 以下。
+
+**E4B 與 12B 也設成同一個 C**：12B 不由 262144、E4B 不由 131072 各自發揮，而是三個模型使用完全相同的 `max_model_len`。本批使用：
+
+- E4B：`ops/redo/colab/vllm_gemma4_e4b_cbase.json`（複製既有 `vllm_gemma4_e4b.json`；既有檔不改）
+- 12B：`ops/redo/colab/vllm_gemma4_12b_cbase.json`（複製既有 `vllm_gemma4_12b.json`；既有檔不改）
+- 27B：`ops/redo/colab/vllm_qwen38_27b_fp8.json`；INT4 退路 `ops/redo/colab/vllm_qwen38_27b_int4.json`
+
+四份實際用於本批的設定，`max_model_len` 都是占位字串 `TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C`；這是刻意的 fail-closed。吞吐／KV 容量探測可用未提交的臨時整數替代值啟動探測用 vLLM，但**任何冒煙或正式批都只能在同一個整數 C 與 jobs 填入、commit 之後啟動**。C 與各模型 jobs 在冒煙探測後一起填入、提交、凍結；VM 上讀回 vLLM 啟動指令的 `--max-model-len`、vLLM 0.30.0 啟動日誌的 `GPU KV cache size: N tokens` 與 `Maximum concurrency for X tokens per request: Yx` 行，寫入發射補充。解析寫死在 `ops/redo/colab/c_baseline_pick_jobs.py` 的 `parse_vllm_startup_capacity`；27B jobs 與 C 的選擇寫死在 `choose_common_context`。呼叫 `choose_common_context` 時只能放入吞吐探測未拒絕、且對應 jobs 下 vLLM 能 ready 的 jobs 層；記憶體規則可以降低 27B jobs，不得提高吞吐規則選出的 jobs。容量探測寫死：每個候選 jobs 層的 KV 容量必須是該 jobs 下實際啟動 27B vLLM 的讀回值，不得以靜態估算代替；每次探測的量化、`max_num_seqs`、候選 `max_model_len` 與 startup log sha256 都寫入發射補充。不能 ready 的 jobs 層沒有容量輸入、不得入選。
 
 ## 4. 臂、時限、wheel、agent、jobs
 
@@ -82,6 +92,7 @@
 - 每個 `(model, task, rep, arm)` 是一格；每個 `(model, task, rep)` 的 A／P 是一對。
 - `infra_void` 的格不進分母、逐一列在報告；一對裡任一臂 `infra_void`，整對不計。void 的判定在 `redo.py`，與通過與否無關。
 - 若同一批出現兩種評分方式，狀態是 `MIXED_GRADER`：不下結論，查題庫。
+- **上下文撞頂的格**：主分析照「未交出通過的成果」計為**未通過、留在分母**。判定寫死：一格的任一計入嘗試，其 pi 紀錄最後錯誤（`usage.final_error`，來自 `message_end.message.errorMessage`；也就是 redo 報告 `final_errors_counted_as_attempts` 的同一來源）含不分大小寫的 `context length exceeded`（典型原文 `400 context length exceeded`）時，該格記為 context-overflow。這不是 `infra_void`；此分類沿用 `ops/redo/redo.py` 對 `400 context length exceeded` 的既有處理（非連線類模型錯誤算嘗試、列入 `final_errors_counted_as_attempts`；selftest 的 `t_ctxlen` 固定這個行為）。另報逐模型的撞頂格數；並做一個**排除撞頂格的敏感度版本**，只描述，不改 §8 判讀。
 - 結果**全部取回本地並核對 archive 完整性後才評分**；不得在 VM 上邊跑邊看通過率，也不得看了一半的數字加 rep、換題、改時限或改模型。
 
 ## 6. 分析一：每個模型各自的 P 對 A
@@ -117,43 +128,53 @@
 
 - 若 trigger false：`TWO_STAGE = small-P final pass`，wall 只計 small P 第一次內層 agent `wall_s`。
 - 若 trigger true：`TWO_STAGE = large-A pass`（同題同 rep），wall 計 small P 第一次內層 agent `wall_s`＋large A 該格 agent wall。
-- 若 trigger UNKNOWN、small P 或 large A 任一所需來源是 void／missing，該格不納入。
+- 若 trigger UNKNOWN、small P 或 large A 任一所需來源是 void／missing，該格不納入兩階段對比。
 
-單位是**題**：每題 3 次的通過數（0–3）。若一題在任一 rep 缺格或 UNKNOWN，該題從該特定配對比較排除；不同比較的納入題集可分別不同，但都要報 n、排除題名與原因。區間用以題為群集的 paired bootstrap：percentile 95%、2000 次、seed 20261129。若 repo 既有統計碼有同語意函式，直接使用；不得寫另一套不同的區間定義。
+**分析單位是題；所有通過率差都用百分點。**對一個特定對比，先取兩邊共同完成、非 missing、非 `infra_void`、且所需 trigger 不是 UNKNOWN 的 rep；一題在該對比的通過比例＝這些共同 rep 中通過的 rep 數 ÷ 共同 rep 數。兩邊沒有任何共同完成 rep 的題，從該特定對比排除。**有效題＝該模型對兩邊都有完成格的題；在本稿的配對計算中，至少要有 1 個兩邊共同完成的 rep 才算該對比的有效題**；每個對比都要報有效題數 n、逐題共同 rep 數、排除題名與原因。不同對比的納入題集可分別不同。這裡的「完成格」指 cell 已收尾且不是 missing／`infra_void`；兩階段對比另要求 trigger 可判定。
+
+區間與檢定寫死，不因 reps 3／reps 2 改變：
+
+- 題層級 paired bootstrap：percentile 95%、**2000 次、seed 20261129**；每次以題為單位重抽。
+- 題層級配對 sign-flip 置換檢定：雙尾、**20000 次、seed 20261129**；每次在一題內隨機交換兩邊標籤。這是 §8 大模型原生對小模型原生差的 p 值來源；不再用 cell 層 McNemar 做路由門檻。
 
 對每個 s→L 報：
 
 1. trigger rate／upgrade rate：trigger true 格數 ÷ trigger 可判定格數，附 Wilson 95% 區間（只描述）。
-2. 兩階段每題平均通過數。
-3. `兩階段 − 直接大模型 A` 的每題通過數差、paired bootstrap 95% 區間。
-4. `兩階段 − 小模型自己 P` 的每題通過數差、paired bootstrap 95% 區間。
-5. `直接大模型 A − 小模型自己 P` 的每題通過數差；cell 層另做精確雙尾 McNemar（同題同 rep 配對，α＝0.05）作為 §8 的 p。
+2. 兩階段每題平均通過比例。
+3. `兩階段 − 直接大模型原生 A` 的通過率差（百分點）與題層級 bootstrap 95% 區間。
+4. `大模型原生 A − 小模型原生 A` 的通過率差（百分點）與題層級 bootstrap 95% 區間，並給題層級置換檢定 p。這是 §8 第一腿的「大對小」。
+5. `小模型自己重開 P − 兩階段` 的通過率差（百分點）與題層級 bootstrap 95% 區間；**只描述**，不進入 §8 的三項判門。27B 若因降級無 P 不影響這項，因為 P 來自小模型。
 6. 牆鐘比：以 agent-generation wall 計，`sum(two-stage wall) / sum(direct-large-A wall)`。點估計與區間都用題群集 paired bootstrap；每次重抽內先加總再相除（ratio of sums）。這裡刻意用 agent wall，不包括 harness 驗收與檔案複製 overhead，因為 P 內層第一次驗收時間沒有逐次落盤；這個 estimand 是模型生成時間比，不是端到端 VM 帳單時間比。
 
-若實際執行 §10 的 reps=2 降級，上述「每題 3 次」一律改為「每題 2 次」、通過數範圍改為 0–2；門檻數值（−0.1、0.80、0.90、p<0.05）不改。若 27B 只跑 A，涉及 27B P 的欄位標「未跑」，但 27B 作為大模型的 A 格仍可用於 E4B→27B／12B→27B 的 direct-large-A 反事實。
+若實際執行 §10 的 reps=2 降級，每題通過比例的 rep 分母自然是 2 或較少的共同完成 rep；**門檻仍用同一組百分點數值，不換算**。若 27B 只跑 A，涉及 27B P 的欄位標「未跑」，但 27B 作為大模型的 A 格仍可用於 E4B→27B／12B→27B 的 direct-large-A 反事實。
 
-## 8. 判讀門檻（數值依決策方訊息；一個事前判讀）
+## 8. 判讀門檻（決策方 2026-11-29 數值；一個事前判讀）
 
-對每一條路由 s→L，三腿如下：
+門檻一律用**通過率的百分點**定義，與每題幾次無關：reps 3 與 reps 2 版使用同一組數值，不換算。分析單位＝題（每題的通過比例）；區間用 §7.2 寫死的題層級 bootstrap，檢定用同節寫死的題層級置換檢定。三組模型對——E4B→12B、E4B→27B、12B→27B——**各自判定、不合併**。
 
-1. `兩階段 − 直接大模型 A` 的每題固定次數通過數差，95% 區間**下界 ≥ −0.1**。
-2. 牆鐘比點估計 **≤ 0.80**，且 95% 區間**上界 < 0.90**。
-3. `直接大模型 A − 小模型自己 P` 的差：點估計達門檻，且 cell 層精確雙尾 McNemar **p < 0.05**。
+有效題數寫明：每一個對比各自計算「兩邊都有完成格」的題數；完成格指 cell 已收尾且不是 missing／`infra_void`，兩階段對比另要求 trigger 可判定。三項判門涉及的對比中，**任一有效題數 < 40，該模型對一律未定**。
 
-> **凍結前缺口（不得發射正式批）**：決策方訊息寫「大對小的差點估計達門檻」，但本地找不到 C2 草稿，訊息本身沒有給這個門檻的數值。這裡**不替決策方猜**。發射前必須由決策方補入門檻 `T_Ls`（單位：每題固定次數的通過數）；未補前本稿維持草稿，正式批不得發射，第三腿只能描述不能判定。
+**「值得做確認批」**須三項同時成立：
 
-三腿全部成立時，該條路由判為：**「值得確認」**。固定句型：「在這 60 題、這些 Colab/vLLM 後端與 1800 秒上限下，s→L 的離線兩階段估算與直接用大模型 A 的通過數差沒有超過事前容忍下限，且 agent-generation wall 比達到事前門檻，大模型對小模型的差也達到事前門檻；值得用一個真正執行路由的批次確認。」
+1. `大模型原生 A − 小模型原生 A` 的通過率差，點估計 **≥ +10 個百分點**，且題層級置換檢定 **p < 0.05**。
+2. `兩階段 − 直接用大模型原生 A` 的通過率差，95% 區間下界 **≥ −5 個百分點**。
+3. 牆鐘比（兩階段 ÷ 直接大模型）點估計 **≤ 0.80**，且 95% 區間上界 **< 0.90**。
 
-若不是三腿全過，依序寫：
+**「直接用較大模型」**：牆鐘比 95% 區間下界 **≥ 0.85**，或 `兩階段 − 直接大模型原生 A` 的通過率差 95% 區間上界 **< −5 個百分點**。
 
-- **不值得**：若大模型對小模型的差有統計證據卻未達補入的效果門檻，或兩階段對直接大模型的區間上界明確低於 −0.1，或牆鐘比點估計與區間都明確高於門檻。固定句型只說「不值得用這個設計確認」，不說路由一般無效。
-- **未定**：其餘情況，包括證據不足、區間跨過門檻、缺格太多、或決策方門檻未補。固定句型只說「未定」，不得寫成「沒有效果」或「一樣好」。
+其餘一律**「未定」**。`小模型自己重開 P − 兩階段` 的差與區間必須另報，但只描述；不進入上述判定。
 
-三條路由分別判定；不得因其中一條過了就把另外兩條也說成過。
+固定句型：
+
+- 值得做確認批：「在這 60 題、這些 Colab/vLLM 後端與 1800 秒上限下，s→L 的離線兩階段估算達到事前百分點與牆鐘門檻；值得用一個真正執行路由的批次確認。」
+- 直接用較大模型：「在這個離線反事實設計下，s→L 沒有達到兩階段值得確認的事前門檻，且證據指向直接用較大模型；這不是路由一般無效的結論。」
+- 未定：「未定。」不得寫成「沒有效果」或「一樣好」。
+
+三條路由分別判定；不得因其中一條過了就把另外兩條也說成過。數值來源為決策方 2026-11-29 訊息；C2 草稿尚未公開，C2 將對齊本則。
 
 ## 9. Colab 流程閘門、預算看門、用量估算
 
-正式批之前，每個模型各一台 VM 先完成 §4.1 吞吐探測；再用固定 jobs=1 的冒煙計畫跑 2 題 × 1 次冒煙。正式計畫的 jobs 在冒煙後依探測結果填入並 commit。冒煙必過才發正式。冒煙要驗證 2026-11-24 之後的四個 Colab 流程修正：
+正式批之前，每個模型各一台 VM 先完成 §4.1 吞吐探測與 §3.1 共同上下文 KV 容量探測；用探測輸出把 jobs 與 C 填入並 commit 後，再用固定 jobs=1 的冒煙計畫跑 2 題 × 1 次冒煙。冒煙必過才發正式。冒煙要驗證 2026-11-24 之後的四個 Colab 流程修正：
 
 1. 結果 archive 排除 bulky workspace copies／`node_modules`，但保留 `cell.json`、`result.json`、logs 與 reports。
 2. 大結果 archive 會分段（預設 256 MB）、逐段下載、重組並做 sha256 驗證。
@@ -178,16 +199,16 @@
 
 - 「證明 Vacant 讓 agent 做得更好」、不帶條件的「Vacant 讓 agent 更好」、或任何產品效果宣稱。
 - 「小模型加大模型路由能省錢／省時間」作為一般結論；本批只有三個固定後端、60 題、1800 秒、離線反事實。
-- 跨模型等條件能力排名；GPU、上下文長度與量化不同。
+- 跨模型等條件能力排名；GPU、KV 容量與量化不同（本批刻意把 max_model_len 設成同一個 C，但這不代表三個後端等價）。
 - 把 UNKNOWN 當失敗、把 missing 當 0、或把未定寫成沒有效果。
 
 ## 11. 發射前補充（凍結時填，格式固定）
 
 - wheel sha256：`TODO_FILL_BEFORE_LAUNCH`
 - wheel 來源 commit：`TODO_FILL_BEFORE_LAUNCH`
-- 大對小門檻 `T_Ls`：`TODO_FILL_BEFORE_LAUNCH`（單位：每題固定次數的通過數）
+- 三模型共同上下文 C、27B jobs 的 KV 容量輸入、`choose_common_context` 完整輸出與 VM 讀回 startup log sha256：`TODO_FILL_AFTER_SMOKE_PROBE`
 - 三模型選定 jobs 與每台 probe 輸出 sha256：`TODO_FILL_AFTER_SMOKE_PROBE`
-- 撞頂率估計輸入（歸檔 counts 或 WEAK 冒煙替代）與 `c_baseline_pick_jobs.py` 完整輸出：`TODO_FILL_AFTER_SMOKE_PROBE`
+- 600 秒上限撞頂率估計輸入（歸檔 counts 或 WEAK 冒煙替代）與 `choose_jobs` 完整輸出：`TODO_FILL_AFTER_SMOKE_PROBE`
 - 27B 實際量化：`FP8 / INT4`（若 INT4，附 FP8 失敗摘要）
 - 27B VM 讀回思考設定：rendered `models.json` 的 provider／reasoning、vLLM `vllm_argv`、實際 `model_id`：`TODO_FILL_AFTER_LAUNCH`
 - 實際使用的正式計畫 sha256：`TODO_FILL_BEFORE_LAUNCH`

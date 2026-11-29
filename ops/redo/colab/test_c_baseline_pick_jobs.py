@@ -57,6 +57,47 @@ def main() -> int:
     check(parsed[0]["concurrency"] == 4, "PROBE_DONE rows take precedence over row echoes")
     check(pick.turn_counts_from_obj({"histogram": {"5": 2, "7": 1}}) == [5, 5, 7], "histogram expansion")
 
+    # Common-context rule: try higher jobs first, but never below the 65536 floor.
+    check(
+        pick.choose_common_context({1: 262144, 2: 200000}) == (100000, 2),
+        "common C uses floor(KV tokens / jobs) at the highest feasible jobs level",
+    )
+    check(
+        pick.choose_common_context({1: 262144, 2: 100000, 3: 196608}) == (65536, 3),
+        "common C lower bound 65536 is feasible and exact at jobs=3",
+    )
+    check(
+        pick.choose_common_context({1: 70000, 2: 130000}) == (70000, 1),
+        "jobs must be reduced to 1 when jobs=2 cannot reach the 65536 floor",
+    )
+    check(
+        pick.choose_common_context({1: 65535, 2: 131070}) == "STOP",
+        "STOP when even jobs=1 cannot reach the 65536 floor",
+    )
+    check(
+        pick.choose_common_context({"2": "262144"}, candidate_c=131072) == (131072, 2),
+        "string integer jobs/capacities are accepted and candidate C caps the result",
+    )
+
+    capacity_text = (
+        "Starting vLLM: vllm serve model --max-model-len 65536 --max-num-seqs 2\n"
+        "INFO 11-29 00:00:00 engine.py:123] GPU KV cache size: 200,000 tokens\n"
+        "INFO 11-29 00:00:01 engine.py:124] Maximum concurrency for 131072 tokens per request: 1.52x\n"
+    )
+    cap = pick.parse_vllm_startup_capacity(capacity_text)
+    check(cap["max_model_len"] == 65536, "parse startup command max-model-len")
+    check(cap["kv_cache_tokens"] == 200000, "parse GPU KV cache size with comma grouping")
+    check(
+        cap["maximum_concurrency"] == {"tokens_per_request": 131072, "concurrency": 1.52},
+        "parse Maximum concurrency tokens-per-request line",
+    )
+    try:
+        pick.parse_vllm_startup_capacity("no capacity lines here")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("capacity parser must fail closed when neither startup line exists")
+
     with tempfile.TemporaryDirectory() as td:
         p = pathlib.Path(td)
         (p / "probe.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")

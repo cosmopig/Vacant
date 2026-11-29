@@ -10,19 +10,122 @@ The selection rule is deliberately small and fixed:
 A concurrency with probe transport errors is not eligible because its latency was not
 measured cleanly. If nothing is eligible, selected_jobs is null: do not launch.
 
-Stdlib only. The pure function is choose_jobs(); the CLI only parses files and prints.
+Stdlib only. The pure functions are choose_jobs(), choose_common_context(), and
+parse_vllm_startup_capacity(); the CLI only parses files and prints.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import pathlib
+import re
 import sys
 from typing import Any
 
 MAX_LATENCY_S = 12.0
 CEILING_S = 600.0
 MAX_CAP_RATE = 0.35
+DEFAULT_CANDIDATE_C = 131072
+MIN_COMMON_C = 65536
+
+_KV_CACHE_RE = re.compile(r"GPU KV cache size:\s*([0-9][0-9,]*)\s*tokens", re.IGNORECASE)
+_MAX_CONCURRENCY_RE = re.compile(
+    r"Maximum concurrency for\s+([0-9][0-9,]*)\s+tokens per request:\s*([0-9]+(?:\.[0-9]+)?)x?\b",
+    re.IGNORECASE,
+)
+_MAX_MODEL_LEN_RE = re.compile(
+    r"(?:--max-model-len(?:=|\s+)|max_model_len\s*[=:]\s*)([0-9][0-9,]*)\b",
+    re.IGNORECASE,
+)
+
+
+def _int_token(text: str) -> int:
+    return int(text.replace(",", ""))
+
+
+def parse_vllm_startup_capacity(text: str) -> dict[str, Any]:
+    """Parse the vLLM 0.30.0 startup lines used as memory-capacity evidence.
+
+    The expected shapes are, for example:
+      ``--max-model-len 65536`` (or ``max_model_len=65536`` in a config dump)
+      ``GPU KV cache size: 123,456 tokens``
+      ``Maximum concurrency for 131072 tokens per request: 0.94x``
+
+    vLLM can print wrapped logger prefixes before these sentences; matching is
+    line-oriented but not anchored. If a line family appears more than once, the
+    last occurrence is the operative value and all occurrences are preserved in
+    the ``*_all`` fields for audit.
+    """
+    kv_all = [_int_token(m.group(1)) for m in _KV_CACHE_RE.finditer(text)]
+    conc_all = [
+        {"tokens_per_request": _int_token(m.group(1)), "concurrency": float(m.group(2))}
+        for m in _MAX_CONCURRENCY_RE.finditer(text)
+    ]
+    len_all = [_int_token(m.group(1)) for m in _MAX_MODEL_LEN_RE.finditer(text)]
+    if not kv_all and not conc_all and not len_all:
+        raise ValueError("no vLLM max-model-len, KV-cache, or maximum-concurrency startup lines found")
+    out: dict[str, Any] = {
+        "max_model_len": len_all[-1] if len_all else None,
+        "max_model_len_all": len_all,
+        "kv_cache_tokens": kv_all[-1] if kv_all else None,
+        "kv_cache_tokens_all": kv_all,
+        "maximum_concurrency": conc_all[-1] if conc_all else None,
+        "maximum_concurrency_all": conc_all,
+    }
+    return out
+
+
+def _positive_int(value: Any, name: str) -> int:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be a positive integer")
+    if isinstance(value, int):
+        out = value
+    elif isinstance(value, str) and value.strip().isdigit():
+        out = int(value.strip())
+    else:
+        raise ValueError(f"{name} must be a positive integer")
+    if out <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return out
+
+
+def choose_common_context(
+    kv_capacity_tokens_by_jobs: dict[Any, Any],
+    candidate_c: int = DEFAULT_CANDIDATE_C,
+    *,
+    min_c: int = MIN_COMMON_C,
+) -> tuple[int, int] | str:
+    """Return ``(C, jobs_27b)`` or ``"STOP"`` under the frozen common-context rule.
+
+    ``kv_capacity_tokens_by_jobs`` maps a candidate 27B jobs level to the total
+    KV-cache capacity in tokens reported by vLLM when probed at that level. The
+    caller should pass only jobs levels that are otherwise admissible (for
+    example, levels not rejected by the latency/ceiling probe). For each level,
+    the conservative per-sequence length is ``floor(kv_tokens / jobs)``. Levels
+    are tried from high to low; the first level whose per-sequence length reaches
+    ``min_c`` wins, with ``C = min(candidate_c, floor(kv_tokens / jobs))``. If
+    even jobs=1 cannot reach ``min_c``, return ``"STOP"``.
+    """
+    candidate = _positive_int(candidate_c, "candidate_c")
+    floor_c = _positive_int(min_c, "min_c")
+    if candidate < floor_c:
+        raise ValueError("candidate_c must be >= min_c")
+    if not isinstance(kv_capacity_tokens_by_jobs, dict) or not kv_capacity_tokens_by_jobs:
+        raise ValueError("kv_capacity_tokens_by_jobs must be a non-empty mapping")
+    capacities: dict[int, int] = {}
+    for raw_jobs, raw_capacity in kv_capacity_tokens_by_jobs.items():
+        jobs = _positive_int(raw_jobs, "jobs")
+        capacity = _positive_int(raw_capacity, "KV capacity tokens")
+        if jobs in capacities:
+            raise ValueError(f"duplicate jobs level {jobs}")
+        capacities[jobs] = capacity
+
+    for jobs in sorted(capacities, reverse=True):
+        per_sequence = capacities[jobs] // jobs
+        c = min(candidate, per_sequence)
+        if c >= floor_c:
+            return (c, jobs)
+    return "STOP"
 
 
 def parse_probe_text(text: str) -> list[dict[str, Any]]:

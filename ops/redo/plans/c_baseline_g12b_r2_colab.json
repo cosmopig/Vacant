@@ -104,7 +104,39 @@
  "analysis": {
   "alpha": 0.05,
   "test": "exact two-sided McNemar on (task, rep) pairs",
-  "routing_unit": "task-level pass count out of 2 reps; paired task-cluster bootstrap, 2000 resamples, seed 20261129; threshold numbers unchanged (-0.1, 0.80, 0.90, p<0.05)"
+  "routing_unit": "task-level pass proportion within each task; paired task-cluster bootstrap percentile 95%, 2000 resamples, seed 20261129; all routing differences reported in percentage points",
+  "routing_permutation_test": "paired task-level sign-flip permutation test, two-sided, 20000 permutations, seed 20261129",
+  "threshold_units": "percentage points of pass rate; identical numeric thresholds for reps=3 and reps=2 variants",
+  "routing_interpretation": {
+   "units": "percentage points of task-level pass rate; identical numeric thresholds for reps=3 and reps=2",
+   "task_unit": "pass proportion within each task over the rep indices completed on both sides of the contrast",
+   "bootstrap": "paired task-cluster percentile bootstrap, 2000 resamples, seed 20261129",
+   "permutation_test": "paired task-level sign-flip permutation test, two-sided, 20000 permutations, seed 20261129",
+   "valid_task": "a task with completed cells on both sides of the contrast; completed means finished, not missing, not infra_void, and trigger not UNKNOWN where trigger is required; at least one shared completed rep is required",
+   "min_valid_tasks_for_decision": 40,
+   "model_pairs": [
+    "E4B→12B",
+    "E4B→27B",
+    "12B→27B"
+   ],
+   "worth_confirmation_requires_all": [
+    "large-native-A minus small-native-A point estimate >= +10 percentage points and permutation p < 0.05",
+    "two-stage minus direct-large-native-A 95% CI lower bound >= -5 percentage points",
+    "wall-clock ratio (two-stage / direct large) point estimate <= 0.80 and 95% CI upper bound < 0.90"
+   ],
+   "direct_larger_model_if_either": [
+    "wall-clock ratio 95% CI lower bound >= 0.85",
+    "two-stage minus direct-large-native-A 95% CI upper bound < -5 percentage points"
+   ],
+   "otherwise": "undecided; any decision contrast with fewer than 40 valid tasks is always undecided",
+   "descriptive_only": "small-model-restart-P minus two-stage difference and interval; never enters the decision rule"
+  },
+  "context_overflow": {
+   "classification": "a cell is context-overflow if any counted attempt has usage.final_error containing case-insensitive \"context length exceeded\" (typically \"400 context length exceeded\"); this is the same pi message_end.message.errorMessage source summarized as final_errors_counted_as_attempts",
+   "primary_analysis": "count as not passing and keep in the denominator; never classify as infra_void solely because of this error",
+   "report": "report context-overflow cell count per model",
+   "sensitivity": "also report a version excluding context-overflow cells; descriptive only and never changes the interpretation"
+  }
  },
  "tasks": [
   "ex_all_your_base",
@@ -177,11 +209,11 @@
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "凍結前草稿；冒煙吞吐探測後由交辦方用 c_baseline_pick_jobs.py 填入 jobs、填 wheel sha256 與 VM 讀回值並 commit，之後才算凍結。",
+  "registered": "凍結前草稿；冒煙吞吐／KV 容量探測後由交辦方用 c_baseline_pick_jobs.py 填入 jobs 與三模型共同上下文 C、填 wheel sha256 與 VM 讀回值並 commit，之後才算凍結。",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
   "scope": "正式降級變體：60 題 × 2 次；只在冒煙用量估算觸發第二降級步驟時使用",
   "model": "gemma-4-12B-it QAT w4a16",
-  "backend": "Colab L4，vLLM 設定 ops/redo/colab/vllm_gemma4_12b.json，provider colab-vllm-nothink，reasoning off。",
+  "backend": "Colab L4，vLLM 設定 ops/redo/colab/vllm_gemma4_12b_cbase.json，provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入。",
   "primary": "每個模型各自 P 對 A：60 題 × 2 次＝120 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
@@ -193,13 +225,38 @@
   "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
   "known_limits": [
    "jobs 目前是故意的失敗關閉占位字串，不由人憑感覺指定；冒煙吞吐探測後依預註冊規則填入，未填入前不得發射。",
+   "共同上下文 C 目前是 fail-closed 占位；E4B、12B、27B 必須在冒煙探測後填入同一個整數 C 並 commit，未填前不得啟動冒煙或正式批。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
    "wheel sha256 是占位；交辦方發射前填入。三個模型必須使用同一顆 wheel。",
    "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。"
   ]
  },
+ "common_context": {
+  "status": "UNFROZEN_PENDING_SMOKE_MEMORY_PROBE",
+  "rule": "C=min(131072, floor(27B vLLM KV cache capacity tokens / selected 27B jobs)); hard floor 65536. If 27B at jobs>=2 cannot reach 65536, reduce 27B jobs down to 1 before discussing lowering C; if even jobs=1 cannot reach 65536, STOP and return to the decision party.",
+  "candidate_c": 131072,
+  "minimum_c": 65536,
+  "max_model_len_placeholder": "TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C",
+  "same_value_across_models": [
+   "gemma-4-e4b-it-qat",
+   "gemma-4-12b-it-qat",
+   "qwen38-27b"
+  ],
+  "config_files": {
+   "e4b": "ops/redo/colab/vllm_gemma4_e4b_cbase.json",
+   "g12b": "ops/redo/colab/vllm_gemma4_12b_cbase.json",
+   "q27b_fp8": "ops/redo/colab/vllm_qwen38_27b_fp8.json",
+   "q27b_int4_fallback": "ops/redo/colab/vllm_qwen38_27b_int4.json"
+  },
+  "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
+  "selection_function": "choose_common_context",
+  "capacity_parser": "parse_vllm_startup_capacity; parses '--max-model-len N' plus vLLM 0.30.0 lines 'GPU KV cache size: N tokens' and 'Maximum concurrency for X tokens per request: Yx'",
+  "jobs_input_rule": "Pass only throughput-admissible 27B jobs levels into choose_common_context; the memory rule may lower but never raise the throughput-selected jobs.",
+  "freeze_instruction": "After smoke throughput/memory probing, fill the same integer C into max_model_len in every listed config and fill final jobs in the launched plan variants, commit both, then treat the batch as frozen. On the VM, read back the vLLM startup command max_model_len and the KV-capacity/maximum-concurrency log lines.",
+  "memory_probe": "For each candidate 27B jobs level, KV capacity must be read back from an actual vLLM startup at that level; static estimates are not a substitute. Record quantization, max_num_seqs, candidate max_model_len, and startup-log sha256. Levels that cannot become ready have no capacity input and are inadmissible."
+ },
  "jobs_selection": {
-  "status": "UNFROZEN_PENDING_SMOKE_THROUGHPUT_PROBE",
+  "status": "UNFROZEN_PENDING_SMOKE_THROUGHPUT_AND_MEMORY_PROBE",
   "placeholder": "providers[].jobs is the fail-closed string TODO_SELECT_AFTER_SMOKE_PROBE. Do not start even the smoke batch while this string remains; redo.py would fail rather than silently choosing a number.",
   "probe": {
    "script": "ops/redo/colab/vllm_concurrency_probe.py",
@@ -276,9 +333,10 @@
     "pooled_counts_sha256_sorted_json": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8"
    },
    "if_no_archive_available": "use the turn counts observed in the 2-task smoke as a fallback and label the estimate WEAK in the launch supplement; otherwise do not treat it as equally strong evidence",
-   "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party"
+   "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party",
+   "common_context_memory_rule": "27B final jobs may be lowered by choose_common_context using per-jobs KV capacity; if even jobs=1 cannot reach common-C floor 65536, STOP and return to the decision party"
   },
-  "freeze_instruction": "after the probe, the commissioning party runs c_baseline_pick_jobs.py, replaces the placeholder with the printed integer in the plan variant actually being launched, commits that change, and only then treats the plan as frozen"
+  "freeze_instruction": "after the throughput and memory probes, the commissioning party runs c_baseline_pick_jobs.py, replaces the jobs placeholder with the selected integer and replaces max_model_len placeholders with the common integer C in the vLLM configs, commits those changes, and only then treats the plan as frozen; do not copy the smoke jobs=1 into a formal plan"
  },
  "budget": {
   "account": "first Colab account (colab) only; colab2 balance was 0.00 in the decision input",
