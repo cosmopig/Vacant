@@ -130,6 +130,7 @@ def cmd_install(args) -> int:
         done.append(n)
         cp = agent_compat(n, found.get(n))
         if cp and cp["status"] == "unsupported":
+            sys.stdout.flush()
             print(f"  WARNING {n}: {cp['message']}", file=sys.stderr)
             unsupported.append(n)
     if skipped:
