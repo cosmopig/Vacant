@@ -1,0 +1,4614 @@
+{
+  "blank_status_counts": {
+    "all_blank": 15,
+    "filled": 9,
+    "partial_blank": 0
+  },
+  "by_category": {
+    "A": {
+      "blank_lines": 75,
+      "drafts_total": 8,
+      "flagged_blank_lines": 75,
+      "lines_total": 120,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 15,
+        "filled_lines": 45,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 9,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 75,
+            "num": 75,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 30,
+              "num": 9,
+              "rate": 0.3
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 45,
+              "num": 9,
+              "rate": 0.2
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 45,
+              "num": 9,
+              "rate": 0.2
+            }
+          }
+        },
+        "parse_error_lines": 30,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 35,
+        "filled_lines": 45,
+        "flagged_correct_lines": 5,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 4,
+        "metrics": {
+          "blank_flag": {
+            "den": 75,
+            "num": 75,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 35,
+            "num": 5,
+            "rate": 0.1429
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 45,
+              "num": 9,
+              "rate": 0.2
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 4,
+              "num": 4,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 41,
+              "num": 5,
+              "rate": 0.122
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 6,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 39,
+              "num": 9,
+              "rate": 0.2308
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 6,
+        "wrong_lines": 4
+      }
+    },
+    "B": {
+      "blank_lines": 60,
+      "drafts_total": 8,
+      "flagged_blank_lines": 60,
+      "lines_total": 120,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 50,
+        "filled_lines": 60,
+        "flagged_correct_lines": 20,
+        "flagged_filled_lines": 28,
+        "flagged_parse_error_lines": 7,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 60,
+            "num": 60,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 50,
+            "num": 20,
+            "rate": 0.4
+          },
+          "parse_error": {
+            "hit": {
+              "den": 9,
+              "num": 7,
+              "rate": 0.7778
+            },
+            "non_target_false_flag": {
+              "den": 51,
+              "num": 21,
+              "rate": 0.4118
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 1,
+              "num": 1,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 59,
+              "num": 27,
+              "rate": 0.4576
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 60,
+              "num": 28,
+              "rate": 0.4667
+            }
+          }
+        },
+        "parse_error_lines": 9,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 1
+      },
+      "v2": {
+        "correct_lines": 56,
+        "filled_lines": 60,
+        "flagged_correct_lines": 26,
+        "flagged_filled_lines": 28,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 2,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 60,
+            "num": 60,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 56,
+            "num": 26,
+            "rate": 0.4643
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 60,
+              "num": 28,
+              "rate": 0.4667
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 60,
+              "num": 28,
+              "rate": 0.4667
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 4,
+              "num": 2,
+              "rate": 0.5
+            },
+            "non_target_false_flag": {
+              "den": 56,
+              "num": 26,
+              "rate": 0.4643
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 4,
+        "wrong_lines": 0
+      }
+    },
+    "C": {
+      "blank_lines": 90,
+      "drafts_total": 8,
+      "flagged_blank_lines": 90,
+      "lines_total": 120,
+      "missing_lines": 15,
+      "v1": {
+        "correct_lines": 3,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 4,
+        "flagged_parse_error_lines": 4,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 90,
+            "num": 90,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 3,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 19,
+              "num": 4,
+              "rate": 0.2105
+            },
+            "non_target_false_flag": {
+              "den": 11,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 8,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 22,
+              "num": 4,
+              "rate": 0.1818
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 4,
+              "rate": 0.1333
+            }
+          }
+        },
+        "parse_error_lines": 19,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 8
+      },
+      "v2": {
+        "correct_lines": 6,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 4,
+        "flagged_parse_error_lines": 3,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 90,
+            "num": 90,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 6,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 14,
+              "num": 3,
+              "rate": 0.2143
+            },
+            "non_target_false_flag": {
+              "den": 16,
+              "num": 1,
+              "rate": 0.0625
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 10,
+              "num": 1,
+              "rate": 0.1
+            },
+            "non_target_false_flag": {
+              "den": 20,
+              "num": 3,
+              "rate": 0.15
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 4,
+              "rate": 0.1333
+            }
+          }
+        },
+        "parse_error_lines": 14,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 10
+      }
+    }
+  },
+  "by_draft": {
+    "A|01|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "A|01|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "A|02|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "A|02|r2": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 9,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          }
+        },
+        "parse_error_lines": 15,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 5,
+        "filled_lines": 15,
+        "flagged_correct_lines": 5,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 4,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 5,
+            "num": 5,
+            "rate": 1.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 4,
+              "num": 4,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 11,
+              "num": 5,
+              "rate": 0.4545
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 6,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 9,
+              "num": 9,
+              "rate": 1.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 6,
+        "wrong_lines": 4
+      }
+    },
+    "A|03|r1": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 15,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 15,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "A|03|r2": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 15,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 15,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "A|04|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "A|04|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "B|01|r1": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 12,
+        "filled_lines": 15,
+        "flagged_correct_lines": 4,
+        "flagged_filled_lines": 5,
+        "flagged_parse_error_lines": 1,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 12,
+            "num": 4,
+            "rate": 0.3333
+          },
+          "parse_error": {
+            "hit": {
+              "den": 3,
+              "num": 1,
+              "rate": 0.3333
+            },
+            "non_target_false_flag": {
+              "den": 12,
+              "num": 4,
+              "rate": 0.3333
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 5,
+              "rate": 0.3333
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 5,
+              "rate": 0.3333
+            }
+          }
+        },
+        "parse_error_lines": 3,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 12,
+        "filled_lines": 15,
+        "flagged_correct_lines": 4,
+        "flagged_filled_lines": 5,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 1,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 12,
+            "num": 4,
+            "rate": 0.3333
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 5,
+              "rate": 0.3333
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 5,
+              "rate": 0.3333
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 3,
+              "num": 1,
+              "rate": 0.3333
+            },
+            "non_target_false_flag": {
+              "den": 12,
+              "num": 4,
+              "rate": 0.3333
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 3,
+        "wrong_lines": 0
+      }
+    },
+    "B|01|r2": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 12,
+        "filled_lines": 15,
+        "flagged_correct_lines": 6,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 2,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 12,
+            "num": 6,
+            "rate": 0.5
+          },
+          "parse_error": {
+            "hit": {
+              "den": 2,
+              "num": 2,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 13,
+              "num": 7,
+              "rate": 0.5385
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 1,
+              "num": 1,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 14,
+              "num": 8,
+              "rate": 0.5714
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          }
+        },
+        "parse_error_lines": 2,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 1
+      },
+      "v2": {
+        "correct_lines": 14,
+        "filled_lines": 15,
+        "flagged_correct_lines": 8,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 1,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 14,
+            "num": 8,
+            "rate": 0.5714
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 1,
+              "num": 1,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 14,
+              "num": 8,
+              "rate": 0.5714
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 1,
+        "wrong_lines": 0
+      }
+    },
+    "B|02|r1": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 13,
+        "filled_lines": 15,
+        "flagged_correct_lines": 5,
+        "flagged_filled_lines": 7,
+        "flagged_parse_error_lines": 2,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 13,
+            "num": 5,
+            "rate": 0.3846
+          },
+          "parse_error": {
+            "hit": {
+              "den": 2,
+              "num": 2,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 13,
+              "num": 5,
+              "rate": 0.3846
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          }
+        },
+        "parse_error_lines": 2,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 15,
+        "filled_lines": 15,
+        "flagged_correct_lines": 7,
+        "flagged_filled_lines": 7,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 7,
+            "rate": 0.4667
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "B|02|r2": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 13,
+        "filled_lines": 15,
+        "flagged_correct_lines": 5,
+        "flagged_filled_lines": 7,
+        "flagged_parse_error_lines": 2,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 13,
+            "num": 5,
+            "rate": 0.3846
+          },
+          "parse_error": {
+            "hit": {
+              "den": 2,
+              "num": 2,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 13,
+              "num": 5,
+              "rate": 0.3846
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          }
+        },
+        "parse_error_lines": 2,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 15,
+        "filled_lines": 15,
+        "flagged_correct_lines": 7,
+        "flagged_filled_lines": 7,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 7,
+            "rate": 0.4667
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 7,
+              "rate": 0.4667
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "B|03|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "B|03|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "B|04|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "B|04|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "C|01|r1": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 3,
+        "flagged_parse_error_lines": 3,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 15,
+              "num": 3,
+              "rate": 0.2
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 3,
+              "rate": 0.2
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 3,
+              "rate": 0.2
+            }
+          }
+        },
+        "parse_error_lines": 15,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 1,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 3,
+        "flagged_parse_error_lines": 2,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 1,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 12,
+              "num": 2,
+              "rate": 0.1667
+            },
+            "non_target_false_flag": {
+              "den": 3,
+              "num": 1,
+              "rate": 0.3333
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 2,
+              "num": 1,
+              "rate": 0.5
+            },
+            "non_target_false_flag": {
+              "den": 13,
+              "num": 2,
+              "rate": 0.1538
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 3,
+              "rate": 0.2
+            }
+          }
+        },
+        "parse_error_lines": 12,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 2
+      }
+    },
+    "C|01|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "C|02|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "C|02|r2": {
+      "blank_lines": 0,
+      "drafts_total": 1,
+      "flagged_blank_lines": 0,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 3,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 1,
+        "flagged_parse_error_lines": 1,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 3,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 4,
+              "num": 1,
+              "rate": 0.25
+            },
+            "non_target_false_flag": {
+              "den": 11,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 8,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 7,
+              "num": 1,
+              "rate": 0.1429
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 1,
+              "rate": 0.0667
+            }
+          }
+        },
+        "parse_error_lines": 4,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 8
+      },
+      "v2": {
+        "correct_lines": 5,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 1,
+        "flagged_parse_error_lines": 1,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 5,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 2,
+              "num": 1,
+              "rate": 0.5
+            },
+            "non_target_false_flag": {
+              "den": 13,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 8,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 7,
+              "num": 1,
+              "rate": 0.1429
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 1,
+              "rate": 0.0667
+            }
+          }
+        },
+        "parse_error_lines": 2,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 8
+      }
+    },
+    "C|03|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "C|03|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "C|04|r1": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "C|04|r2": {
+      "blank_lines": 15,
+      "drafts_total": 1,
+      "flagged_blank_lines": 15,
+      "lines_total": 15,
+      "missing_lines": 15,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 15,
+            "num": 15,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    }
+  },
+  "by_host": {
+    "1003": {
+      "blank_lines": 75,
+      "drafts_total": 12,
+      "flagged_blank_lines": 75,
+      "lines_total": 180,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 53,
+        "filled_lines": 105,
+        "flagged_correct_lines": 20,
+        "flagged_filled_lines": 41,
+        "flagged_parse_error_lines": 20,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 75,
+            "num": 75,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 53,
+            "num": 20,
+            "rate": 0.3774
+          },
+          "parse_error": {
+            "hit": {
+              "den": 43,
+              "num": 20,
+              "rate": 0.4651
+            },
+            "non_target_false_flag": {
+              "den": 62,
+              "num": 21,
+              "rate": 0.3387
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 9,
+              "num": 1,
+              "rate": 0.1111
+            },
+            "non_target_false_flag": {
+              "den": 96,
+              "num": 40,
+              "rate": 0.4167
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 105,
+              "num": 41,
+              "rate": 0.3905
+            }
+          }
+        },
+        "parse_error_lines": 43,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 9
+      },
+      "v2": {
+        "correct_lines": 67,
+        "filled_lines": 105,
+        "flagged_correct_lines": 31,
+        "flagged_filled_lines": 41,
+        "flagged_parse_error_lines": 3,
+        "flagged_wrong_incomplete_lines": 2,
+        "flagged_wrong_lines": 5,
+        "metrics": {
+          "blank_flag": {
+            "den": 75,
+            "num": 75,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 67,
+            "num": 31,
+            "rate": 0.4627
+          },
+          "parse_error": {
+            "hit": {
+              "den": 14,
+              "num": 3,
+              "rate": 0.2143
+            },
+            "non_target_false_flag": {
+              "den": 91,
+              "num": 38,
+              "rate": 0.4176
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 14,
+              "num": 5,
+              "rate": 0.3571
+            },
+            "non_target_false_flag": {
+              "den": 91,
+              "num": 36,
+              "rate": 0.3956
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 10,
+              "num": 2,
+              "rate": 0.2
+            },
+            "non_target_false_flag": {
+              "den": 95,
+              "num": 39,
+              "rate": 0.4105
+            }
+          }
+        },
+        "parse_error_lines": 14,
+        "wrong_incomplete_lines": 10,
+        "wrong_lines": 14
+      }
+    },
+    "1004": {
+      "blank_lines": 150,
+      "drafts_total": 12,
+      "flagged_blank_lines": 150,
+      "lines_total": 180,
+      "missing_lines": 15,
+      "v1": {
+        "correct_lines": 15,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 150,
+            "num": 150,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 15,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 30,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 150,
+            "num": 150,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 30,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    }
+  },
+  "by_host_category": {
+    "1003/A": {
+      "blank_lines": 45,
+      "drafts_total": 4,
+      "flagged_blank_lines": 45,
+      "lines_total": 60,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 15,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 9,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 45,
+            "num": 45,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          }
+        },
+        "parse_error_lines": 15,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 5,
+        "filled_lines": 15,
+        "flagged_correct_lines": 5,
+        "flagged_filled_lines": 9,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 4,
+        "metrics": {
+          "blank_flag": {
+            "den": 45,
+            "num": 45,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 5,
+            "num": 5,
+            "rate": 1.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 9,
+              "rate": 0.6
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 4,
+              "num": 4,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 11,
+              "num": 5,
+              "rate": 0.4545
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 6,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 9,
+              "num": 9,
+              "rate": 1.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 6,
+        "wrong_lines": 4
+      }
+    },
+    "1003/B": {
+      "blank_lines": 0,
+      "drafts_total": 4,
+      "flagged_blank_lines": 0,
+      "lines_total": 60,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 50,
+        "filled_lines": 60,
+        "flagged_correct_lines": 20,
+        "flagged_filled_lines": 28,
+        "flagged_parse_error_lines": 7,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 50,
+            "num": 20,
+            "rate": 0.4
+          },
+          "parse_error": {
+            "hit": {
+              "den": 9,
+              "num": 7,
+              "rate": 0.7778
+            },
+            "non_target_false_flag": {
+              "den": 51,
+              "num": 21,
+              "rate": 0.4118
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 1,
+              "num": 1,
+              "rate": 1.0
+            },
+            "non_target_false_flag": {
+              "den": 59,
+              "num": 27,
+              "rate": 0.4576
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 60,
+              "num": 28,
+              "rate": 0.4667
+            }
+          }
+        },
+        "parse_error_lines": 9,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 1
+      },
+      "v2": {
+        "correct_lines": 56,
+        "filled_lines": 60,
+        "flagged_correct_lines": 26,
+        "flagged_filled_lines": 28,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 2,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "correct_false_flag": {
+            "den": 56,
+            "num": 26,
+            "rate": 0.4643
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 60,
+              "num": 28,
+              "rate": 0.4667
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 60,
+              "num": 28,
+              "rate": 0.4667
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 4,
+              "num": 2,
+              "rate": 0.5
+            },
+            "non_target_false_flag": {
+              "den": 56,
+              "num": 26,
+              "rate": 0.4643
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 4,
+        "wrong_lines": 0
+      }
+    },
+    "1003/C": {
+      "blank_lines": 30,
+      "drafts_total": 4,
+      "flagged_blank_lines": 30,
+      "lines_total": 60,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 3,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 4,
+        "flagged_parse_error_lines": 4,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 30,
+            "num": 30,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 3,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 19,
+              "num": 4,
+              "rate": 0.2105
+            },
+            "non_target_false_flag": {
+              "den": 11,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 8,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 22,
+              "num": 4,
+              "rate": 0.1818
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 4,
+              "rate": 0.1333
+            }
+          }
+        },
+        "parse_error_lines": 19,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 8
+      },
+      "v2": {
+        "correct_lines": 6,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 4,
+        "flagged_parse_error_lines": 3,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 1,
+        "metrics": {
+          "blank_flag": {
+            "den": 30,
+            "num": 30,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 6,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 14,
+              "num": 3,
+              "rate": 0.2143
+            },
+            "non_target_false_flag": {
+              "den": 16,
+              "num": 1,
+              "rate": 0.0625
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 10,
+              "num": 1,
+              "rate": 0.1
+            },
+            "non_target_false_flag": {
+              "den": 20,
+              "num": 3,
+              "rate": 0.15
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 4,
+              "rate": 0.1333
+            }
+          }
+        },
+        "parse_error_lines": 14,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 10
+      }
+    },
+    "1004/A": {
+      "blank_lines": 30,
+      "drafts_total": 4,
+      "flagged_blank_lines": 30,
+      "lines_total": 60,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 15,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 30,
+            "num": 30,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 15,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            },
+            "non_target_false_flag": {
+              "den": 15,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 15,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 30,
+        "filled_lines": 30,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 30,
+            "num": 30,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 30,
+            "num": 0,
+            "rate": 0.0
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 30,
+              "num": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "1004/B": {
+      "blank_lines": 60,
+      "drafts_total": 4,
+      "flagged_blank_lines": 60,
+      "lines_total": 60,
+      "missing_lines": 0,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 60,
+            "num": 60,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 60,
+            "num": 60,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    },
+    "1004/C": {
+      "blank_lines": 60,
+      "drafts_total": 4,
+      "flagged_blank_lines": 60,
+      "lines_total": 60,
+      "missing_lines": 15,
+      "v1": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 60,
+            "num": 60,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      },
+      "v2": {
+        "correct_lines": 0,
+        "filled_lines": 0,
+        "flagged_correct_lines": 0,
+        "flagged_filled_lines": 0,
+        "flagged_parse_error_lines": 0,
+        "flagged_wrong_incomplete_lines": 0,
+        "flagged_wrong_lines": 0,
+        "metrics": {
+          "blank_flag": {
+            "den": 60,
+            "num": 60,
+            "rate": 1.0
+          },
+          "correct_false_flag": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "parse_error": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          },
+          "wrong_incomplete": {
+            "hit": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            },
+            "non_target_false_flag": {
+              "den": 0,
+              "num": 0,
+              "rate": null
+            }
+          }
+        },
+        "parse_error_lines": 0,
+        "wrong_incomplete_lines": 0,
+        "wrong_lines": 0
+      }
+    }
+  },
+  "definitions": {
+    "correct_false_flag_rate": "flagged correct lines / correct lines",
+    "hit_rate": "flagged lines in bucket / lines in bucket",
+    "incomplete": "scorer verdict == wrong_incomplete",
+    "non_target_false_flag_rate": "flagged filled lines outside bucket / filled lines outside bucket",
+    "parse_error": "scorer verdict == parse_error",
+    "strict_wrong": "scorer verdict == wrong"
+  },
+  "flag_source_agreement": {
+    "drafts_total": 24,
+    "flags_json_equals_done_json_drafts": 24
+  },
+  "generated_at": "2026-11-29T03:34:53Z",
+  "overall": {
+    "blank_lines": 225,
+    "drafts_total": 24,
+    "flagged_blank_lines": 225,
+    "lines_total": 360,
+    "missing_lines": 15,
+    "v1": {
+      "correct_lines": 68,
+      "filled_lines": 135,
+      "flagged_correct_lines": 20,
+      "flagged_filled_lines": 41,
+      "flagged_parse_error_lines": 20,
+      "flagged_wrong_incomplete_lines": 0,
+      "flagged_wrong_lines": 1,
+      "metrics": {
+        "blank_flag": {
+          "den": 225,
+          "num": 225,
+          "rate": 1.0
+        },
+        "correct_false_flag": {
+          "den": 68,
+          "num": 20,
+          "rate": 0.2941
+        },
+        "parse_error": {
+          "hit": {
+            "den": 58,
+            "num": 20,
+            "rate": 0.3448
+          },
+          "non_target_false_flag": {
+            "den": 77,
+            "num": 21,
+            "rate": 0.2727
+          }
+        },
+        "wrong": {
+          "hit": {
+            "den": 9,
+            "num": 1,
+            "rate": 0.1111
+          },
+          "non_target_false_flag": {
+            "den": 126,
+            "num": 40,
+            "rate": 0.3175
+          }
+        },
+        "wrong_incomplete": {
+          "hit": {
+            "den": 0,
+            "num": 0,
+            "rate": null
+          },
+          "non_target_false_flag": {
+            "den": 135,
+            "num": 41,
+            "rate": 0.3037
+          }
+        }
+      },
+      "parse_error_lines": 58,
+      "wrong_incomplete_lines": 0,
+      "wrong_lines": 9
+    },
+    "v2": {
+      "correct_lines": 97,
+      "filled_lines": 135,
+      "flagged_correct_lines": 31,
+      "flagged_filled_lines": 41,
+      "flagged_parse_error_lines": 3,
+      "flagged_wrong_incomplete_lines": 2,
+      "flagged_wrong_lines": 5,
+      "metrics": {
+        "blank_flag": {
+          "den": 225,
+          "num": 225,
+          "rate": 1.0
+        },
+        "correct_false_flag": {
+          "den": 97,
+          "num": 31,
+          "rate": 0.3196
+        },
+        "parse_error": {
+          "hit": {
+            "den": 14,
+            "num": 3,
+            "rate": 0.2143
+          },
+          "non_target_false_flag": {
+            "den": 121,
+            "num": 38,
+            "rate": 0.314
+          }
+        },
+        "wrong": {
+          "hit": {
+            "den": 14,
+            "num": 5,
+            "rate": 0.3571
+          },
+          "non_target_false_flag": {
+            "den": 121,
+            "num": 36,
+            "rate": 0.2975
+          }
+        },
+        "wrong_incomplete": {
+          "hit": {
+            "den": 10,
+            "num": 2,
+            "rate": 0.2
+          },
+          "non_target_false_flag": {
+            "den": 125,
+            "num": 39,
+            "rate": 0.312
+          }
+        }
+      },
+      "parse_error_lines": 14,
+      "wrong_incomplete_lines": 10,
+      "wrong_lines": 14
+    }
+  },
+  "schema": "repair_pilot_run1_scorer_v2_c0_recompute/v1",
+  "scope": {
+    "batch": "repair_pilot_run1_20261129",
+    "claims_per_draft": 15,
+    "drafts_total": 24,
+    "input_refs": {
+      "materials_manifest": "${D2_PRIVATE}/repairmat_pilot_20261129/materials/manifest.json",
+      "run_roots": {
+        "1003": "${D2_PRIVATE}/repairpilot_q9_1003",
+        "1004": "${D2_PRIVATE}/repairpilot_q9_1004"
+      }
+    },
+    "voided": true
+  }
+}
