@@ -177,6 +177,34 @@
   "manifest_n_groups": 78
  },
  "token_means_v2_1": {
+  "A/F_reference_means": {
+   "cells_first_arm": 156,
+   "cells_second_arm": 156,
+   "comparison_kind": "means_only_no_ratio",
+   "first_arm": "A",
+   "infra_void_cells_first_arm": 0,
+   "infra_void_cells_second_arm": 0,
+   "mean_tokens_first_arm": 893442.4871794871,
+   "mean_tokens_second_arm": 46263.39743589744,
+   "missing_used_tokens_first_arm": 0,
+   "missing_used_tokens_second_arm": 0,
+   "ratio": null,
+   "second_arm": "F"
+  },
+  "L-A_mean_difference": {
+   "cells_first_arm": 156,
+   "cells_second_arm": 156,
+   "comparison_kind": "mean_difference_descriptive",
+   "difference_first_minus_second": 14526.66025641025,
+   "first_arm": "L",
+   "infra_void_cells_first_arm": 0,
+   "infra_void_cells_second_arm": 0,
+   "mean_tokens_first_arm": 907969.1474358974,
+   "mean_tokens_second_arm": 893442.4871794871,
+   "missing_used_tokens_first_arm": 0,
+   "missing_used_tokens_second_arm": 0,
+   "second_arm": "A"
+  },
   "L/R": {
    "cells_L": 156,
    "cells_denominator_arm": 156,

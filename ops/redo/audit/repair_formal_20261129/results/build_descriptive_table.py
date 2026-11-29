@@ -137,6 +137,34 @@ def main() -> None:
             "missing_used_tokens_L": missing_tokens["L"],
             "missing_used_tokens_denominator_arm": missing_tokens[denominator_arm],
         }
+    token_stats["A/F_reference_means"] = {
+        "comparison_kind": "means_only_no_ratio",
+        "first_arm": "A",
+        "second_arm": "F",
+        "mean_tokens_first_arm": means["A"],
+        "mean_tokens_second_arm": means["F"],
+        "ratio": None,
+        "cells_first_arm": cell_counts["A"],
+        "cells_second_arm": cell_counts["F"],
+        "infra_void_cells_first_arm": void_counts["A"],
+        "infra_void_cells_second_arm": void_counts["F"],
+        "missing_used_tokens_first_arm": missing_tokens["A"],
+        "missing_used_tokens_second_arm": missing_tokens["F"],
+    }
+    token_stats["L-A_mean_difference"] = {
+        "comparison_kind": "mean_difference_descriptive",
+        "first_arm": "L",
+        "second_arm": "A",
+        "mean_tokens_first_arm": means["L"],
+        "mean_tokens_second_arm": means["A"],
+        "difference_first_minus_second": means["L"] - means["A"],
+        "cells_first_arm": cell_counts["L"],
+        "cells_second_arm": cell_counts["A"],
+        "infra_void_cells_first_arm": void_counts["L"],
+        "infra_void_cells_second_arm": void_counts["A"],
+        "missing_used_tokens_first_arm": missing_tokens["L"],
+        "missing_used_tokens_second_arm": missing_tokens["A"],
+    }
 
     host_tables: dict[str, Any] = {}
     for comp in ("L-S", "L-R"):
@@ -226,17 +254,25 @@ def main() -> None:
         lines.append("")
     lines.append("v2 與 v2.1 的此分層表相同。")
     lines.append("")
-    lines.append("## 3. token 均值比（used_tokens_total）")
+    lines.append("## 3. token 均值比與補充均值（used_tokens_total）")
     lines.append("")
-    lines.append("分母格數：兩個比值都是 L=156、對照臂=156；`used_tokens_total` 缺失 0 格、infra-void 0 格，因此沒有作廢格需要剔除。非基礎設施缺失／部分報告依凍結分母規則仍保留。")
+    lines.append("分母格數：表內每個臂都是 156 格；`used_tokens_total` 缺失 0 格、infra-void 0 格，因此沒有作廢格需要剔除。非基礎設施缺失／部分報告依凍結分母規則仍保留。A／F 補充列只並列兩個均值、不算比值；L−A 補充列是兩個逐格均值的差，只描述、不檢定。A／F 均值取整後分別為 893,442／46,263，與決策方核對數一致；表內保留兩位小數。")
     lines.append("")
-    lines.append("| 比值 | mean_tokens(L) | 對照臂 mean_tokens | 比值 |")
+    lines.append("| 項目 | 第一臂 mean_tokens | 第二臂 mean_tokens | 比值／差值 |")
     lines.append("|---|---:|---:|---:|")
     for comp in ("L/S", "L/R"):
         t = token_stats[comp]
         lines.append(
             f"| {comp} | {fmt_num(t['mean_tokens_L'], 2)} | {fmt_num(t['mean_tokens_denominator_arm'], 2)} | {fmt_num(t['ratio'])} |"
         )
+    t = token_stats["A/F_reference_means"]
+    lines.append(
+        f"| A／F（只列均值） | {fmt_num(t['mean_tokens_first_arm'], 2)} | {fmt_num(t['mean_tokens_second_arm'], 2)} | — |"
+    )
+    t = token_stats["L-A_mean_difference"]
+    lines.append(
+        f"| L−A（均值差） | {fmt_num(t['mean_tokens_first_arm'], 2)} | {fmt_num(t['mean_tokens_second_arm'], 2)} | {fmt_signed(t['difference_first_minus_second'], 2)} |"
+    )
     lines.append("")
     lines.append("## 4. 修復行數：改對錯值 vs 格式補齊（v2.1 transitions）")
     lines.append("")
