@@ -10,7 +10,9 @@
 
 **Study 2 (n=150 answerable, full triplets):** **Repair was not tested** — **76/76** repair firings end with **`final=={}`** (truncation/clobber) and **ESCALATE**; **`oracle_whole(final)` equals greedy draft (ONE) outcome on **150/150** tasks (`one_plus_gate_oracle_match_final_k=150`). Pre-registered McNemar **VACANT vs MAJ3**: oracle rates **73/150 vs 60/150** (+8.7 pp); **b=17, c=30, p=0.079** (**NS** at α=0.05). **b** = VACANT fail & MAJ3 ok; **c** = VACANT ok & MAJ3 fail → discordant pairs **favor VACANT** (30−17=13 = 73−60), but **cannot claim accountability**: MAJ3 is a **weak baseline** (3× T=0.7 string merge, **trails greedy-1 by 13 pp**). What was measured: **greedy-1 + frozen clause gate** → **1/150** unconditional false-release (**1/74** among shipped = **1.4%**), **76/150 ESCALATE** (on answerable tasks, ESCALATE = **withhold**, not oracle failure).
 
-**Filing / consensus (Study 1 context):** in-repo **scripted** alternate clause profiles — **not** external requesters. **No independent contract compiler for Study 2.**
+**Study 3 (n=62 failed-gate cohort, fresh seed 271):** **Implemented** patch repair. Pre-registered McNemar **VACANT_FIXED vs RESAMPLE_PATCH** shipped-correct: lenient **b=9,c=1,p=0.021** → discordant favors **RESAMPLE** (not VACANT); strict **0,0,p=1.0**. **Falsifier 1:** VACANT does **not** win under **both** oracles → **no repair advantage**. **Falsifier 2:** pooled shipped false-release **5/124 (4.0%)** ≤5%. Primary comparison **CONFOUNDED** (T/prompt differ; token cost unequal).
+
+**Filing / consensus (Study 1 context):** in-repo **scripted** alternate clause profiles — **not** external requesters. **No independent contract compiler for Study 2/3.**
 
 ---
 
@@ -130,13 +132,78 @@ cd research/trust-delivery-lift/round2/study2
 
 Both **MAJ3** and **VACANT**: **20/20 ESCALATE**, **0/20 shipped** — shared gate **withholds** on undecidable inputs (no false ship). Source: `report_metrics.json` → `unanswerable_exploratory`.
 
-### Post-hoc ablation
+### Post-hoc ablation (Study 2)
 
-**RESAMPLE3 vs VACANT_FIXED (n=40):** **skipped** (supervisor 07:05; not finished by 10:30).
+**RESAMPLE3 vs VACANT_FIXED (n=40):** **skipped** (supervisor 07:05).
 
-### Protocol deviations
+### Protocol deviations (Study 2)
 
-See `STUDY2_DEVIATIONS.md` (VACANT/MAJ3 implementation, scorer, writer restart @188 rows).
+See `STUDY2_DEVIATIONS.md`.
+
+---
+
+## Study 3 — Fixed repair mini-test (seed 271, fresh n=120)
+
+**Freeze:** `272a54489` @ **08:06 Asia/Taipei** (`round2/study3/data/FREEZE_SHA256.json`). **Complete** before **10:45** stop: **120/120** triplets, **360** arm-rows (09:31 Taipei). Reporting clarifications: `CLARIFICATIONS_REPORTING_20261129.md` (**no harness change**).
+
+### Judgment / scope
+
+| Item | Disclosure |
+|------|------------|
+| **Scope** | Answerable synthetic `s3_hold_*` only (generator seed **271**, disjoint from Study 2) |
+| **Independent contract test** | **None** — same in-repo `eval_clauses` / oracles as Study 2 |
+| **ESCALATE owner** | Human reviewer role in prereg (`owner_escalate`); harness sets `escalated=True` only |
+| **GATE_ONLY** | Descriptive **zero-repair** baseline (1 call) |
+| **Dev prompts** | Single frozen `repair_prompts.py`; **no post-freeze per-arm prompt edits** |
+
+### Arm parity (frozen `harness_study3.py` `6273390e9d842ff89dfdaff2c9cd9f8e314a01254825719a455722c6bbf551cb`)
+
+| Arm | Spec | Realized (n=120) |
+|-----|------|------------------|
+| **VACANT_FIXED** | 1 greedy + ≤2 repairs, **T=0.2**, clause+evidence patch, `max_new_tokens=400`, parse fail → keep draft | **mean calls 1.83**, **1499** tokens, **49** repair→ESCALATE, **11** call1 parse fails |
+| **RESAMPLE_PATCH** | 1 greedy + ≤2 resamples, **T=0.7**, no clause text, same merge/re-gate | **mean calls 1.82**, **1146** tokens, **40** repair→ESCALATE, **16** call1 parse fails |
+| **GATE_ONLY** | 1 call | **mean calls 1.0**, **614** tokens |
+
+**Primary label:** **CONFOUNDED** — shared `max_extra` and cap, but **different repair temperature and prompts**; realized tokens **not equal** (VACANT **+31%** vs RESAMPLE).
+
+### Primary cohort (failed-gate drafts)
+
+**n=62** tasks with call-1 contract fail (`draft_gate_pass=false` on VACANT_FIXED). **MDE (prereg):** ~**12–15 pp** at this n.
+
+**Shipped-correct McNemar (VACANT_FIXED vs RESAMPLE_PATCH):**
+
+| Oracle | b (V fail, R ok) | c (V ok, R fail) | p (exact) | Direction | Significant p<0.05? |
+|--------|------------------|------------------|-----------|-----------|---------------------|
+| **Lenient** | 9 | 1 | **0.021** | **Favors RESAMPLE** | Yes (but **not** a VACANT win) |
+| **Strict** | 0 | 0 | **1.0** | **Tie** | No |
+
+**Falsifier 1 (VACANT beats RESAMPLE on shipped-correct, both oracles):** **FAILED** — no directional win under **both**; lenient discordant favors **RESAMPLE**. **Not** a significant **VACANT lift** (direction ≠ VACANT).
+
+### False-release (lenient oracle)
+
+| Arm | All rows k/n [95% CI] | Among shipped k/n [95% CI] | Repaired-then-shipped k/n [95% CI] |
+|-----|------------------------|----------------------------|-------------------------------------|
+| VACANT_FIXED | 2/120 [0.5%, 5.9%] | 2/60 [0.9%, 11.4%] | **0/2** [0%, 65.8%] |
+| RESAMPLE_PATCH | 3/120 [0.9%, 7.1%] | 3/64 [1.6%, 12.9%] | 2/11 [5.1%, 47.7%] |
+| GATE_ONLY | 2/120 [0.5%, 5.9%] | 2/56 [1.0%, 12.1%] | — |
+
+**Falsifier 2 (prereg pooled repair arms):** **5/124** shipped = **4.0%** [1.7%, 9.1%] — **≤5%** cap. **VACANT repaired-only:** **0/2** vs 5% cap. *(Prereg pooled VACANT+RESAMPLE; per-arm rates above.)*
+
+### Censoring / execution
+
+- **Order:** bank task order; per task **GATE_ONLY → VACANT_FIXED → RESAMPLE_PATCH**
+- **Stop:** generation finished **09:31 Taipei** (before **10:45** hard stop); **0** incomplete triplets
+- **Replay:** `study3_finalize_report.py` → `data/study3_report.json` (`ca635e52…`)
+
+```bash
+cd research/trust-delivery-lift/round2/study3
+./run_study3.sh   # completed run
+../../.venv/bin/python study3_finalize_report.py \
+  --rows data/run/rows.jsonl --bank data/tasks_study3.json \
+  --out data/study3_report.json
+```
+
+**Headline (Study 3):** With **implemented** patch repair, **VACANT_FIXED does not beat RESAMPLE_PATCH** on failed-gate drafts (lenient discordant favors resample; strict 0–0). False-release stays **≤5%** on pooled shipped. **Not** evidence that clause-targeted repair beats blind field resample at 0.5B; only **2** VACANT repaired-then-shipped tasks vs **11** RESAMPLE.
 
 ---
 
@@ -154,7 +221,7 @@ Filing consensus used **in-repo scripted profiles** — report **~48%** agreemen
 
 ## Synthesis
 
-**Neither study tested repair under a working repair path.** Study 1 lacked activation; Study 2’s repair calls **always** collapsed to `{}`. Both runs support **frozen clause gating** diagnostics (false-release rates, ESCALATE) and **honest nulls** on weak baselines — **not** proof that clause-targeted accountability improves delivery at 0.5B.
+**Study 1–2:** Repair efficacy **not tested** (Study 2: broken repair path). **Study 3:** Working patch repair **ran**, but **VACANT_FIXED did not beat** equal-budget blind **RESAMPLE_PATCH** on failed-gate drafts (lenient McNemar favors resample; **p=0.021** without VACANT direction win). Across studies, **frozen gating** limits false-release (~1–4% shipped) but **does not establish** accountability lift at **0.5B** on synthetic invoice tasks.
 
 *(Removed unverified external n=44 decoding probe from headline narrative; not reproduced in this repository.)*
 

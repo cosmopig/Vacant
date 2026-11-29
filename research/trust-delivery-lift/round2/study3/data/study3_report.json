@@ -1,0 +1,156 @@
+{
+  "freeze": "data/FREEZE_SHA256.json",
+  "censoring": {
+    "execution_order": "per task_id in bank order; arms GATE_ONLY \u2192 VACANT_FIXED \u2192 RESAMPLE_PATCH (harness_study3.py)",
+    "cutoff_generation_taipei": "2026-11-29 10:45",
+    "n_rows_at_analysis": 360,
+    "n_tasks_complete_triplets": 120,
+    "n_tasks_incomplete": 0,
+    "last_complete_task_index": 119,
+    "mde_note_pp": "~12-15 on failed-gate cohort if n\u224860",
+    "cohort_failed_gate_n": 62
+  },
+  "arm_parity_from_frozen_harness": {
+    "harness_sha256": "6273390e9d842ff89dfdaff2c9cd9f8e314a01254825719a455722c6bbf551cb",
+    "VACANT_FIXED": "max_extra=2 repair; temp 0.2; clause+evidence prompt; merge_patch; parse fail\u2192break keep draft",
+    "RESAMPLE_PATCH": "max_extra=2; temp 0.7; no clause feedback; merge_patch; parse fail\u2192break keep draft",
+    "GATE_ONLY": "1 call greedy; fail\u2192ESCALATE",
+    "primary_confound_note": "VACANT vs RESAMPLE differ in repair temperature and prompt; same max_extra and cap"
+  },
+  "realized_per_arm": {
+    "GATE_ONLY": {
+      "n": 120,
+      "mean_n_calls": 1.0,
+      "mean_cpu_seconds": 8.755665996883272,
+      "mean_total_tokens": 614.1,
+      "call1_parse_fail_k": 14,
+      "repair_then_escalate_k": 0,
+      "shipped_k": 56,
+      "repaired_then_shipped_k": 0,
+      "false_release_among_all_k": 2,
+      "false_release_among_all_n": 120,
+      "false_release_among_all_rate_ci95": [
+        0.0045824685411513955,
+        0.0587371268129138
+      ],
+      "false_release_among_shipped_k": 2,
+      "false_release_among_shipped_n": 56,
+      "false_release_among_shipped_rate_ci95": [
+        0.009849218502577643,
+        0.12119005852210084
+      ],
+      "false_release_repaired_shipped_k": 0,
+      "false_release_repaired_shipped_n": 0,
+      "false_release_repaired_shipped_rate_ci95": [
+        null,
+        null
+      ]
+    },
+    "VACANT_FIXED": {
+      "n": 120,
+      "mean_n_calls": 1.8333333333333333,
+      "mean_cpu_seconds": 16.92226758496687,
+      "mean_total_tokens": 1499.5416666666667,
+      "call1_parse_fail_k": 11,
+      "repair_then_escalate_k": 49,
+      "shipped_k": 60,
+      "repaired_then_shipped_k": 2,
+      "false_release_among_all_k": 2,
+      "false_release_among_all_n": 120,
+      "false_release_among_all_rate_ci95": [
+        0.0045824685411513955,
+        0.0587371268129138
+      ],
+      "false_release_among_shipped_k": 2,
+      "false_release_among_shipped_n": 60,
+      "false_release_among_shipped_rate_ci95": [
+        0.009189126490150246,
+        0.11363987528925378
+      ],
+      "false_release_repaired_shipped_k": 0,
+      "false_release_repaired_shipped_n": 2,
+      "false_release_repaired_shipped_rate_ci95": [
+        0.0,
+        0.6576280471103807
+      ]
+    },
+    "RESAMPLE_PATCH": {
+      "n": 120,
+      "mean_n_calls": 1.8166666666666667,
+      "mean_cpu_seconds": 14.603022815499722,
+      "mean_total_tokens": 1145.9666666666667,
+      "call1_parse_fail_k": 16,
+      "repair_then_escalate_k": 40,
+      "shipped_k": 64,
+      "repaired_then_shipped_k": 11,
+      "false_release_among_all_k": 3,
+      "false_release_among_all_n": 120,
+      "false_release_among_all_rate_ci95": [
+        0.00853802009878548,
+        0.07093123740434755
+      ],
+      "false_release_among_shipped_k": 3,
+      "false_release_among_shipped_n": 64,
+      "false_release_among_shipped_rate_ci95": [
+        0.016068725432185193,
+        0.12899860788542525
+      ],
+      "false_release_repaired_shipped_k": 2,
+      "false_release_repaired_shipped_n": 11,
+      "false_release_repaired_shipped_rate_ci95": [
+        0.05136660067100062,
+        0.4769861375782449
+      ]
+    }
+  },
+  "primary_cohort_failed_gate": {
+    "n": 62,
+    "mcnemar_shipped_correct_lenient": {
+      "b_vacant_fail_resample_ok": 9,
+      "c_vacant_ok_resample_fail": 1,
+      "p_exact_two_sided": 0.021484375,
+      "n_paired": 62,
+      "direction_favors_vacant": false,
+      "direction_favors_resample": true,
+      "tie_discordant": false,
+      "significant_at_005": true,
+      "vacant_wins_direction": false,
+      "vacant_wins_both_oracles_required_for_falsifier1_pass": false
+    },
+    "mcnemar_shipped_correct_strict": {
+      "b_vacant_fail_resample_ok": 0,
+      "c_vacant_ok_resample_fail": 0,
+      "p_exact_two_sided": 1.0,
+      "n_paired": 62,
+      "direction_favors_vacant": false,
+      "direction_favors_resample": false,
+      "tie_discordant": true,
+      "significant_at_005": false,
+      "vacant_wins_direction": false,
+      "vacant_wins_both_oracles_required_for_falsifier1_pass": false
+    },
+    "falsifier_1_not_falsified_direction": false,
+    "falsifier_1_significant_lift": false
+  },
+  "falsifier_2_pooled_disclosure": {
+    "prereg_pooled_both_repair_arms": true,
+    "false_release_among_shipped_k": 5,
+    "false_release_among_shipped_n": 124,
+    "rate": 0.04032258064516129,
+    "ci95_wilson": [
+      0.017344082793805525,
+      0.09092740317007476
+    ],
+    "exceeds_5pct": false
+  },
+  "falsifier_2_vacant_repaired_only": {
+    "k": 0,
+    "n": 2,
+    "rate_ci95": [
+      0.0,
+      0.6576280471103807
+    ],
+    "exceeds_5pct": false
+  },
+  "scope": "answerable synthetic s3_hold_* only; GATE_ONLY descriptive"
+}

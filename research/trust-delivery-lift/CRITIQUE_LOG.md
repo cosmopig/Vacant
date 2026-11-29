@@ -239,6 +239,12 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 08:05 Asia/Taipei | **Supervisor VAC-1** | **ed8c2bb2/1e81d871** accepted: sign, repair untested, k/n, costs, unanswerable. **Study 3** authorized: fixed repair vs RESAMPLE_PATCH on fresh seed, freeze by **09:15 Taipei** else skip. |
 
+| 2026-11-29 09:00 Asia/Taipei | **Supervisor + Gemini (0900)** | **272a5448** freeze on time. **No harness change.** Report arm parity from frozen SHA256; split falsifier direction vs p; per-arm false-release denominators; censoring; scope. |
+
+### PRE-RUN — Study 3 reporting only (2026-11-29 09:00 Asia/Taipei)
+
+**Disclosure (pre-outcome):** Primary VACANT vs RESAMPLE share `max_extra=2` and `REPAIR_CAP=400` but differ **repair temperature (0.2 vs 0.7)** and **prompt content** (`6273390e…`); comparison may be **CONFOUNDED** if realized calls/tokens diverge. Falsifier 1 needs **both** oracles; 0–0 discordant = not a win. Falsifier 2 prereg **pooled** arms — also report **VACANT repaired-only** vs 5%. Stop **10:45 Taipei**; incomplete triplets excluded.
+
 ### PRE-RUN — Study 3 mini repair test (2026-11-29 08:05 Asia/Taipei)
 
 **Objection:** Study 3 could smuggle dev tuning into holdout if prompts change after peek.
