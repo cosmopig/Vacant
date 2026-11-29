@@ -19,12 +19,13 @@
   "enable_prompt_tokens_details": true,
   "async_scheduling": true,
   "flashinfer_sampler": 0,
-  "tool_call_parser": "hermes",
+  "tool_call_parser": "qwen3_coder",
   "reasoning_parser": "qwen3",
   "chat_template_url": null,
   "limit_mm_per_prompt": "{\"image\": 0, \"video\": 0}",
   "extra_vllm_args": [],
   "ready_timeout_s": 1200,
   "model_id": "Qwen/Qwen3.8-27B-FP8",
-  "max_model_len_placeholder_note": "Common-context placeholder for the direction-C baseline: after the smoke throughput/memory probe, replace this string with the single integer C selected under C=min(131072, floor(27B reported KV-cache tokens / selected 27B jobs)), with a hard floor of 65536. The same integer C must be committed in the E4B, 12B, and 27B configs before any smoke/formal batch launch; this string is deliberately fail-closed because vm_setup.sh requires an integer."
+  "max_model_len_placeholder_note": "Common-context placeholder for the direction-C baseline: after the smoke throughput/memory probe, replace this string with the single integer C selected under C=min(131072, floor(27B reported KV-cache tokens / selected 27B jobs)), with a hard floor of 65536. The same integer C must be committed in the E4B, 12B, and 27B configs before any smoke/formal batch launch; this string is deliberately fail-closed because vm_setup.sh requires an integer.",
+  "decision_status": "NOT_USED — 2026-11-29 decision-party ruling: FP8 is not used for the direction-C baseline; retained only as smoke evidence."
 }

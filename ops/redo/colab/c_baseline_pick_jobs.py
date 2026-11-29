@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Pick the C-baseline provider jobs value from a vLLM probe and archived turn counts.
 
-The selection rule is deliberately small and fixed:
-  * for the per-round latency gate at each probed concurrency, use the largest mean
-    latency across the two preregistered context lengths (a conservative upper envelope);
-  * for the 600 s inner-attempt ceiling-hit estimate, use the mean latency of the
-    p90-context row only (ctx_tokens=21000), then compute
+The selection rule fixed after the 2026-11-29 smoke run is deliberately small:
+  * a jobs level with probe transport errors is not eligible because its latency was
+    not measured cleanly;
+  * the 600 s inner-attempt ceiling-hit estimate uses the mean latency of the
+    p90-context row only (ctx_tokens=21000), then computes
     mean(turn_count * latency_s > 600) over the supplied archived per-attempt turn counts;
-  * choose the largest concurrency with gate latency <= 12 s and estimated hit rate <= 0.35.
-A concurrency with probe transport errors is not eligible because its latency was not
-measured cleanly. If nothing is eligible, selected_jobs is null: do not launch.
+  * if KV capacity and the common context C are supplied, a jobs level is eligible only
+    when ``kv_cache_tokens >= jobs * C``;
+  * choose the largest remaining concurrency whose estimated hit rate is <= 0.35.
+There is no per-round mean-latency hard threshold. The measured rows at both context
+lengths remain in the output as descriptions. If nothing is eligible, selected_jobs is
+null: do not launch.
 
 Stdlib only. The pure functions are choose_jobs(), choose_common_context(), and
 parse_vllm_startup_capacity(); the CLI only parses files and prints.
@@ -23,7 +26,6 @@ import re
 import sys
 from typing import Any
 
-MAX_LATENCY_S = 12.0
 CEILING_S = 600.0
 MAX_CAP_RATE = 0.35
 PROBE_CTX_TOKENS = (5000, 21000)
@@ -103,7 +105,7 @@ def choose_common_context(
     ``kv_capacity_tokens_by_jobs`` maps a candidate 27B jobs level to the total
     KV-cache capacity in tokens reported by vLLM when probed at that level. The
     caller should pass only jobs levels that are otherwise admissible (for
-    example, levels not rejected by the latency/ceiling probe). For each level,
+    example, levels not rejected by the ceiling-hit probe). For each level,
     the conservative per-sequence length is ``floor(kv_tokens / jobs)``. Levels
     are tried from high to low; the first level whose per-sequence length reaches
     ``min_c`` wins, with ``C = min(candidate_c, floor(kv_tokens / jobs))``. If
@@ -191,15 +193,25 @@ def choose_jobs(
     probe_rows: list[dict[str, Any]],
     turn_counts: list[int],
     *,
-    max_latency_s: float = MAX_LATENCY_S,
     ceiling_s: float = CEILING_S,
     max_cap_rate: float = MAX_CAP_RATE,
+    kv_cache_tokens: int | None = None,
+    common_context_c: int | None = None,
 ) -> dict[str, Any]:
-    """Pure selection function; raises ValueError on malformed input."""
+    """Pure selection function; raises ValueError on malformed input.
+
+    ``kv_cache_tokens`` and ``common_context_c`` are optional as a pair. Supplying
+    exactly one is malformed; supplying both applies the fixed memory condition
+    ``kv_cache_tokens >= jobs * common_context_c`` to every jobs level.
+    """
     if not probe_rows:
         raise ValueError("no probe rows")
     if not turn_counts:
         raise ValueError("no turn counts")
+    if (kv_cache_tokens is None) != (common_context_c is None):
+        raise ValueError("kv_cache_tokens and common_context_c must be supplied together")
+    kv = None if kv_cache_tokens is None else _positive_int(kv_cache_tokens, "kv_cache_tokens")
+    common_c = None if common_context_c is None else _positive_int(common_context_c, "common_context_c")
     counts = turn_counts_from_obj(list(turn_counts))
     by_c: dict[int, dict[int, dict[str, Any]]] = {}
     for row in probe_rows:
@@ -223,8 +235,8 @@ def choose_jobs(
                 f"got {sorted(rows_by_ctx)}"
             )
         rs = list(rows_by_ctx.values())
-        # Conservative upper envelope across the preregistered context lengths for the 12 s gate.
-        latency_gate = max(float(r["mean_s"]) for r in rs)
+        latency_by_ctx = {str(ctx): float(rows_by_ctx[ctx]["mean_s"]) for ctx in PROBE_CTX_TOKENS}
+        latency_upper = max(latency_by_ctx.values())
         # The ceiling-hit estimate is deliberately tied to the p90-context row only.
         latency_cap_basis = float(rows_by_ctx[P90_CTX_TOKENS]["mean_s"])
         errors = sum(int(r.get("errors") or 0) for r in rs)
@@ -233,33 +245,41 @@ def choose_jobs(
             raise ValueError(f"concurrency {c} has a context row with no successful probe samples")
         cap_hits = sum(1 for turns in counts if turns * latency_cap_basis > ceiling_s)
         cap_rate = cap_hits / len(counts)
-        eligible = errors == 0 and latency_gate <= max_latency_s and cap_rate <= max_cap_rate
+        kv_required = None if kv is None or common_c is None else c * common_c
+        kv_ok = None if kv_required is None else bool(kv >= kv_required)
+        eligible = errors == 0 and cap_rate <= max_cap_rate and kv_ok is not False
         levels.append({
             "jobs": c,
-            "latency_gate_basis_s": latency_gate,
+            "mean_latency_by_ctx_s": latency_by_ctx,
+            "latency_upper_envelope_s": latency_upper,
             "latency_basis_s": latency_cap_basis,
             "p90_ctx_tokens": P90_CTX_TOKENS,
-            "latency_limit_s": max_latency_s,
             "probe_samples": n,
             "probe_errors": errors,
             "cap_hit_n": cap_hits,
             "cap_denominator": len(counts),
             "cap_rate_estimate": cap_rate,
             "cap_rate_limit": max_cap_rate,
+            "kv_cache_tokens": kv,
+            "common_context_c": common_c,
+            "kv_required_tokens": kv_required,
+            "kv_ok": kv_ok,
             "eligible": eligible,
         })
     ok = [x for x in levels if x["eligible"]]
     chosen = max(ok, key=lambda x: x["jobs"]) if ok else None
     return {
         "selected_jobs": chosen["jobs"] if chosen else None,
-        "selected_latency_gate_basis_s": chosen["latency_gate_basis_s"] if chosen else None,
+        "selected_latency_upper_envelope_s": chosen["latency_upper_envelope_s"] if chosen else None,
+        "selected_mean_latency_by_ctx_s": chosen["mean_latency_by_ctx_s"] if chosen else None,
         "selected_latency_basis_s": chosen["latency_basis_s"] if chosen else None,
         "selected_cap_rate_estimate": chosen["cap_rate_estimate"] if chosen else None,
         "rule": {
             "probe_ctx_tokens": list(PROBE_CTX_TOKENS),
-            "latency_gate": "largest mean_s across the two preregistered context rows <= 12 s",
+            "latency_description": "mean_s at both probed context lengths is reported descriptively; there is no fixed per-round latency threshold",
             "cap_rate": "share of archived attempts with turn_count * p90-context-row mean_s > 600, must be <= 0.35",
             "p90_ctx_tokens": P90_CTX_TOKENS,
+            "kv_capacity": "when kv_cache_tokens and common_context_c are supplied, GPU KV cache size must be >= jobs * common_context_c",
             "errors": "any probe transport error makes that concurrency ineligible",
         },
         "levels": levels,
@@ -274,26 +294,39 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("probe_json", type=pathlib.Path, help="probe stdout or JSON containing rows")
     ap.add_argument("turn_counts_json", type=pathlib.Path, help="JSON list/object of archived per-attempt turn counts")
+    ap.add_argument("--kv-cache-tokens", type=int, help="optional GPU KV cache size in tokens; requires --common-context-c")
+    ap.add_argument("--common-context-c", type=int, help="optional common context C in tokens; requires --kv-cache-tokens")
     ap.add_argument("--json", action="store_true", help="print machine-readable JSON")
     a = ap.parse_args(argv)
+    if (a.kv_cache_tokens is None) != (a.common_context_c is None):
+        ap.error("--kv-cache-tokens and --common-context-c must be supplied together")
     rows = parse_probe_text(a.probe_json.read_text(encoding="utf-8"))
     counts = load_turn_counts(a.turn_counts_json)
-    out = choose_jobs(rows, counts)
+    out = choose_jobs(rows, counts, kv_cache_tokens=a.kv_cache_tokens, common_context_c=a.common_context_c)
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         if out["selected_jobs"] is None:
-            print("selected_jobs=NONE (no probed concurrency satisfies both rules; do not launch)")
+            print("selected_jobs=NONE (no probed concurrency satisfies the fixed rules; do not launch)")
         else:
             print(f"selected_jobs={out['selected_jobs']}")
-            print(f"selected_latency_gate_basis_s={out['selected_latency_gate_basis_s']:.3f}")
+            print(f"selected_latency_upper_envelope_s={out['selected_latency_upper_envelope_s']:.3f} (descriptive)")
             print(f"selected_latency_basis_s={out['selected_latency_basis_s']:.3f} (p90 context row)")
             print(f"selected_cap_rate_estimate={out['selected_cap_rate_estimate']:.6f}")
         for lv in out["levels"]:
+            kv_text = ""
+            if lv["kv_required_tokens"] is not None:
+                kv_text = f" kv_required={lv['kv_required_tokens']} kv_ok={lv['kv_ok']}"
             print(
-                "level jobs={jobs}: gate_latency={latency_gate_basis_s:.3f}s "
-                "p90_ctx_latency={latency_basis_s:.3f}s cap_rate={cap_rate_estimate:.6f} "
-                "errors={probe_errors} eligible={eligible}".format(**lv)
+                "level jobs={jobs}: ctx5000_mean={ctx5000:.3f}s "
+                "ctx21000_mean={ctx21000:.3f}s "
+                "upper_envelope={latency_upper_envelope_s:.3f}s "
+                "cap_rate={cap_rate_estimate:.6f} errors={probe_errors} eligible={eligible}".format(
+                    ctx5000=lv["mean_latency_by_ctx_s"]["5000"],
+                    ctx21000=lv["mean_latency_by_ctx_s"]["21000"],
+                    **lv,
+                )
+                + kv_text
             )
     return 0 if out["selected_jobs"] is not None else 1
 

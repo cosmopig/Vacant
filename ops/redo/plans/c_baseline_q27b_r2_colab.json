@@ -136,6 +136,13 @@
    "primary_analysis": "count as not passing and keep in the denominator; never classify as infra_void solely because of this error",
    "report": "report context-overflow cell count per model",
    "sensitivity": "also report a version excluding context-overflow cells; descriptive only and never changes the interpretation"
+  },
+  "backend_slow_posthoc_rule": {
+   "rule": "post-hoc backend-slowness clause fixed before launch: for each model, compute the share of P-arm inner vacant-do attempts that hit the 600 s timeout. If that share is >50%, the model conclusion sentence must add '後端過慢、多數嘗試撞時限', and that model is excluded from the routing three-way interpretation (reported descriptively only).",
+   "hit_600s_definition": "read attempt_*/logs/vacant-work/restart-*/result.json under each P cell; an inner attempt hits 600 s exactly when that restart result's attempts[] record has timed_out=true and time_limit_s=600",
+   "denominator": "inner attempts in those restart result.json records with a boolean timed_out field; missing/unparseable restart records are UNKNOWN, listed, and never counted as zero",
+   "threshold": 0.5,
+   "purpose": "prevents repeating the confirm2c failure mode in interpretation; it does not alter completed-cell inclusion or pass/fail scoring"
   }
  },
  "tasks": [
@@ -211,11 +218,11 @@
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "凍結前草稿；採分段凍結：27B 探測先決定共同上下文 C 與 27B jobs，E4B／12B 在各自實際機器探測後用同一條已凍結規則填入 jobs。規則凍結、數值後填不算凍結後更正；wheel sha256 已填；填實際量化、VM 讀回值與起訖時間並 commit 後才算凍結。",
+  "registered": "凍結前草稿；採分段凍結：27B 探測先決定共同上下文 C 與 27B jobs，E4B／12B 在各自實際機器探測後用同一條已凍結規則填入 jobs。規則凍結、數值後填不算凍結後更正；wheel sha256 已填；填實際量化、VM 讀回值與起訖時間並 commit 後才算凍結。2026-11-29 決策方裁決另加功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
   "scope": "正式降級變體：60 題 × 2 次；只在冒煙用量估算觸發第二降級步驟時使用",
-  "model": "Qwen3.8-27B（優先 FP8；僅 FP8 載不起來時用同家族 INT4 退路）",
-  "backend": "Colab A100，vLLM 設定 ops/redo/colab/vllm_qwen38_27b_fp8.json（INT4 退路 ops/redo/colab/vllm_qwen38_27b_int4.json），provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入。",
+  "model": "Qwen3.8-27B（RedHatAI/Qwen3.8-27B-INT4，INT4 W4A16；FP8 不用）",
+  "backend": "Colab A100，vLLM 設定 ops/redo/colab/vllm_qwen38_27b_int4.json，tool_call_parser qwen3_coder，provider colab-vllm-nothink，reasoning off；FP8 設定 ops/redo/colab/vllm_qwen38_27b_fp8.json 不用、僅作 2026-11-29 冒煙證據；三模型共同上下文 C 尚未填入。",
   "primary": "每個模型各自 P 對 A：60 題 × 2 次＝120 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
@@ -233,7 +240,8 @@
    "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。",
    "三台 VM 准許錯開發射：27B 先發，E4B／12B 配到機器再發；三台不共用狀態，配對是同題同 rep 的離線組合。",
    "E4B／12B 首選 L4；只有背景重試 L4 最多 2 小時仍配不到時才准退路 A100，不得用 T4 或其他機型，也不得為了快改機型。",
-   "孤兒機與配機失敗的消耗在每小時用量紀錄另列：不算進實驗格單位估算，但算進 U=155。"
+   "孤兒機與配機失敗的消耗在每小時用量紀錄另列：不算進實驗格單位估算，但算進 U=155。",
+   "正式批後端過慢事後條款：P 臂內層嘗試實際撞 600 秒比例 >50% 時，該模型結論句必加「後端過慢、多數嘗試撞時限」，且該模型不進路由三選一判讀（只描述）；撞頂由 vacant do restart result.json 的 timed_out=true 且 time_limit_s=600 判定。"
   ]
  },
  "common_context": {
@@ -250,8 +258,8 @@
   "config_files": {
    "e4b": "ops/redo/colab/vllm_gemma4_e4b_cbase.json",
    "g12b": "ops/redo/colab/vllm_gemma4_12b_cbase.json",
-   "q27b_fp8": "ops/redo/colab/vllm_qwen38_27b_fp8.json",
-   "q27b_int4_fallback": "ops/redo/colab/vllm_qwen38_27b_int4.json"
+   "q27b_int4": "ops/redo/colab/vllm_qwen38_27b_int4.json",
+   "q27b_fp8_not_used": "ops/redo/colab/vllm_qwen38_27b_fp8.json"
   },
   "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
   "selection_function": "choose_common_context",
@@ -263,7 +271,9 @@
    "c_and_q27b_jobs": "determined from the 27B throughput/KV probe, then filled and committed first",
    "small_model_jobs": "E4B and 12B jobs are determined after their own machines are allocated, using the same frozen selection rule",
    "not_post_freeze_correction": "the rule is frozen now; later numeric fills are rule outputs and do not count as post-freeze corrections"
-  }
+  },
+  "q27b_quantization_decision": "2026-11-29 decision-party ruling: RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16) is primary and FP8 is not used. Reason: A100 has no native FP8; vLLM used the degraded weight-only Marlin path and KV capacity was enough only for jobs=1. INT4 is the same quantization class as the 12B w4a16 model, making quantization conditions closer. Model identity remains Qwen3.8-27B.",
+  "q27b_tool_call_parser": "qwen3_coder"
  },
  "jobs_selection": {
   "status": "UNFROZEN_PENDING_PER_MODEL_PROBE_STAGED_FREEZE",
@@ -335,9 +345,7 @@
   },
   "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
   "selection_rule": {
-   "choose": "maximum jobs satisfying both fixed criteria",
-   "mean_round_latency_limit_s": 12,
-   "latency_gate_basis": "for each jobs level, the largest mean_s across the two preregistered CTX_TOKENS rows (upper envelope for the 12 s gate), with zero probe transport errors required",
+   "choose": "maximum jobs satisfying the fixed KV-capacity and 600 s ceiling-hit criteria",
    "ceiling_hit_latency_basis": "for each jobs level, the mean_s of the p90 context row only (ctx_tokens=21000); this is fixed for the 600 s ceiling-hit estimate and is not the cross-context maximum",
    "inner_attempt_ceiling_s": 600,
    "ceiling_hit_rate_limit": 0.35,
@@ -391,14 +399,34 @@
    },
    "if_no_archive_available": "use the turn counts observed in the 2-task smoke as a fallback and label the estimate WEAK in the launch supplement; otherwise do not treat it as equally strong evidence",
    "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party",
-   "common_context_memory_rule": "27B final jobs may be lowered by choose_common_context using per-jobs KV capacity; if even jobs=1 cannot reach common-C floor 65536, STOP and return to the decision party"
+   "common_context_memory_rule": "27B final jobs may be lowered by choose_common_context using per-jobs KV capacity; if even jobs=1 cannot reach common-C floor 65536, STOP and return to the decision party",
+   "latency_description": "mean_s at both probed context lengths (ctx_tokens=5000 and 21000) is reported descriptively; there is no per-round average-latency hard threshold",
+   "kv_capacity_condition": "when GPU KV cache tokens and common context C are supplied to choose_jobs, require kv_cache_tokens >= jobs * common_context_c",
+   "probe_error_rule": "a jobs level with any probe transport error is ineligible because its latency was not measured cleanly"
   },
-  "freeze_instruction": "staged freeze: for 27B, run the throughput and memory probes, apply c_baseline_pick_jobs.py, replace the jobs placeholder and common-C placeholders, commit, then launch 27B; for E4B/12B, wait until the actual machine is allocated, run the probe on that machine, apply the same frozen selection rule, replace the jobs placeholder, commit, then launch that model. Do not copy the smoke jobs=1 into a formal plan; numeric postfills under the unchanged rule are not post-freeze corrections",
+  "freeze_instruction": "staged freeze: for 27B, run the throughput and memory probes, apply c_baseline_pick_jobs.py with the KV-capacity/common-context arguments, replace the jobs placeholder and common-C placeholders, commit, then launch 27B; for E4B/12B, wait until the actual machine is allocated, run the probe on that machine, apply the same frozen selection rule, replace the jobs placeholder, commit, then launch that model. E4B may be frozen and launched once 27B and C are decided without waiting for 12B. Do not copy the smoke jobs=1 into a formal plan; numeric postfills under the unchanged rule are not post-freeze corrections",
   "staged_freeze": {
    "q27b": "27B jobs and common C are selected from the 27B probe and committed first",
    "e4b_g12b": "E4B/12B jobs are selected only after the actual machine type is allocated (preferred L4, or A100 solely under the fixed fallback), using the same frozen selection rule",
    "rule_frozen_now": true,
    "numeric_postfill_is_not_correction": true
+  },
+  "functional_gate": {
+   "script": "ops/redo/colab/c_baseline_functional_gate.py",
+   "required_before_launch": true,
+   "same_cell_required": [
+    "model issued a tool call, evidenced in pi JSON records by assistant content toolCall or tool_execution_start",
+    "a workspace file was written, evidenced by files.json origin/final digest differences or workspace_changed=true",
+    "acceptance tests loaded and actually ran, evidenced by acc.status=ok with acc.run>0 and discovered tests"
+   ],
+   "forbid_launch_if": [
+    "any cell has only empty-content non-error assistant message_end records",
+    "every cell is infra_void",
+    "no single cell carries all three evidence classes"
+   ],
+   "e4b_smoke_status": "PASS in the 2026-11-29 smoke facts supplied by the decision party",
+   "g12b_smoke_status": "same functional gate applies to the 12B smoke before launch",
+   "q27b_smoke_status": "27B FP8 failed; exactly one 27B smoke rerun is allowed with INT4 W4A16 and qwen3_coder. If INT4 cannot load or this gate fails, stop and return to the decision party without further setting changes"
   }
  },
  "budget": {
@@ -442,16 +470,22 @@
  },
  "launch_schedule": {
   "staggered_launch_allowed": true,
-  "launch_order": "27B launches first; E4B and 12B launch when their respective machines are allocated and their jobs values have been filled and committed",
+  "launch_order": "27B launches first after its INT4 rerun smoke passes; E4B may freeze and launch once 27B and common C are decided, its own jobs are filled, and the fill is committed, without waiting for 12B; 12B independently launches after its own machine allocation, probe, jobs fill, commit, and smoke gate",
   "same_across_models": "same preregistration, same common context C, same wheel, same tasks and reps; only the start times differ",
   "state_sharing": "none across the three VMs; pairing is offline by same task and rep, so staggered starts do not affect pairing",
-  "actual_times_recorded_in": "preregistration §11.2 (not in this frozen plan)"
+  "actual_times_recorded_in": "preregistration §11.2 (not in this frozen plan)",
+  "e4b_need_not_wait_for_g12b": true
  },
  "machine_allocation": {
   "planned_machine_type": "A100",
   "fallback_allowed": false,
   "machine_type_rule": "A100 only; never T4 or any other machine type",
-  "actual_values_recorded_in": "preregistration §11.1/§11.2 launch supplement (not in this frozen plan)"
+  "actual_values_recorded_in": "preregistration §11.1/§11.2 launch supplement (not in this frozen plan)",
+  "vllm_config": "ops/redo/colab/vllm_qwen38_27b_int4.json",
+  "quantization": "RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16); FP8 not used",
+  "tool_call_parser": "qwen3_coder",
+  "fp8_config_status": "ops/redo/colab/vllm_qwen38_27b_fp8.json is retained only as smoke evidence and must not be used for the formal batch",
+  "q27b_rerun_rule": "redo the 27B smoke once with INT4/qwen3_coder; if INT4 cannot load or the functional gate fails, stop and return to the decision party without further setting changes"
  },
  "colab_session_cleanup": {
   "known_colab_failure": "an allocation request can report Service Unavailable while a machine was actually assigned, leaving an orphan session burning units",

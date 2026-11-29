@@ -12,63 +12,107 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import c_baseline_pick_jobs as pick  # noqa: E402
 
+HISTOGRAM_606 = {
+    "2": 2, "3": 2, "4": 20, "5": 102, "6": 42, "7": 44, "8": 39, "9": 51,
+    "10": 33, "11": 42, "12": 33, "13": 31, "14": 32, "15": 25, "16": 22,
+    "17": 26, "18": 12, "19": 6, "20": 11, "21": 9, "22": 2, "23": 7,
+    "24": 3, "25": 3, "26": 4, "27": 2, "31": 1,
+}
+E4B_CTX5000 = [9.4, 12.1, 13.5, 15.7, 20.0, 24.2]
+E4B_CTX21000 = [19.5, 31.5, 43.4, 55.6, 79.0, 98.2]
+Q27B_FP8_CTX5000 = [12.7, 16.1, 21.3, 24.8, 33.1, 41.2]
+Q27B_FP8_CTX21000 = [24.0, 52.8, 90.7, 111.6, 162.1, 210.4]
+LEVELS = [1, 2, 3, 4, 6, 8]
+
 
 def check(cond: bool, msg: str) -> None:
     if not cond:
         raise AssertionError(msg)
 
 
+def probe_rows(ctx5000: list[float], ctx21000: list[float]) -> list[dict]:
+    rows = []
+    for jobs, fast, slow in zip(LEVELS, ctx5000, ctx21000):
+        rows.append({"ctx_tokens": 5000, "concurrency": jobs, "n": 2, "errors": 0, "mean_s": fast})
+        rows.append({"ctx_tokens": 21000, "concurrency": jobs, "n": 2, "errors": 0, "mean_s": slow})
+    return rows
+
+
+def counts() -> list[int]:
+    return pick.turn_counts_from_obj({"histogram": HISTOGRAM_606})
+
+
 def main() -> int:
-    rows = [
-        {"ctx_tokens": 5000, "concurrency": 1, "n": 2, "errors": 0, "mean_s": 8.0},
-        {"ctx_tokens": 21000, "concurrency": 1, "n": 2, "errors": 0, "mean_s": 9.0},
+    # E4B smoke probe numbers from the 2026-11-29 decision input. There is no 12 s
+    # gate anymore: jobs=3 is the maximum level whose estimated 600 s hit rate is <=35%.
+    e4b = pick.choose_jobs(probe_rows(E4B_CTX5000, E4B_CTX21000), counts())
+    check(e4b["selected_jobs"] == 3, f"E4B smoke numbers must select jobs 3, got {e4b['selected_jobs']}")
+    expected_rates = {1: 0.002, 2: 0.069, 3: 0.272, 4: 0.447, 6: 0.650, 8: 0.723}
+    for lv in e4b["levels"]:
+        want = expected_rates[lv["jobs"]]
+        check(abs(lv["cap_rate_estimate"] - want) < 0.001,
+              f"E4B jobs {lv['jobs']} cap rate {lv['cap_rate_estimate']} != smoke estimate {want}")
+    lv3 = next(x for x in e4b["levels"] if x["jobs"] == 3)
+    check(lv3["mean_latency_by_ctx_s"] == {"5000": 13.5, "21000": 43.4},
+          "both probed latency rows must remain in the descriptive output")
+    check(abs(lv3["latency_upper_envelope_s"] - 43.4) < 1e-9,
+          "upper-envelope latency is descriptive output, not a gate")
+
+    # 27B FP8 smoke numbers plus the observed A100 KV capacity and C=65536: jobs=1.
+    q27 = pick.choose_jobs(
+        probe_rows(Q27B_FP8_CTX5000, Q27B_FP8_CTX21000), counts(),
+        kv_cache_tokens=72817, common_context_c=65536,
+    )
+    check(q27["selected_jobs"] == 1, f"27B FP8 smoke numbers must select jobs 1, got {q27['selected_jobs']}")
+    q_lv1 = next(x for x in q27["levels"] if x["jobs"] == 1)
+    q_lv2 = next(x for x in q27["levels"] if x["jobs"] == 2)
+    check(q_lv1["kv_required_tokens"] == 65536 and q_lv1["kv_ok"] is True, "jobs=1 must fit KV=72817 at C=65536")
+    check(q_lv2["kv_required_tokens"] == 131072 and q_lv2["kv_ok"] is False, "jobs=2 must not fit KV=72817 at C=65536")
+
+    # Isolate the KV condition from the ceiling-hit rule: with artificially fast rows,
+    # jobs=2 would otherwise pass but must be rejected when 2*C exceeds KV capacity.
+    fast_rows = [
+        {"ctx_tokens": 5000, "concurrency": 1, "n": 2, "errors": 0, "mean_s": 1.0},
+        {"ctx_tokens": 21000, "concurrency": 1, "n": 2, "errors": 0, "mean_s": 1.0},
+        {"ctx_tokens": 5000, "concurrency": 2, "n": 2, "errors": 0, "mean_s": 1.0},
+        {"ctx_tokens": 21000, "concurrency": 2, "n": 2, "errors": 0, "mean_s": 1.0},
+    ]
+    kv_only = pick.choose_jobs(fast_rows, [1], kv_cache_tokens=72817, common_context_c=65536)
+    check(kv_only["selected_jobs"] == 1, "KV capacity alone must reject jobs=2 when 2*C exceeds capacity")
+    no_kv = pick.choose_jobs(fast_rows, [1])
+    check(no_kv["selected_jobs"] == 2, "omitting the optional KV pair preserves the uncapped memory condition")
+    try:
+        pick.choose_jobs(fast_rows, [1], kv_cache_tokens=72817)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("supplying KV capacity without common context C must fail closed")
+
+    # Strict > 600 accounting: 40 turns at 15 s is exactly 600 and does not hit; 41 does.
+    strict_rows = [
         {"ctx_tokens": 5000, "concurrency": 2, "n": 2, "errors": 0, "mean_s": 10.0},
-        {"ctx_tokens": 21000, "concurrency": 2, "n": 2, "errors": 0, "mean_s": 15.0},
-        {"ctx_tokens": 5000, "concurrency": 3, "n": 2, "errors": 0, "mean_s": 11.0},
-        {"ctx_tokens": 21000, "concurrency": 3, "n": 2, "errors": 0, "mean_s": 11.5},
+        {"ctx_tokens": 21000, "concurrency": 2, "n": 2, "errors": 0, "mean_s": 9.0},
+        {"ctx_tokens": 5000, "concurrency": 4, "n": 2, "errors": 0, "mean_s": 10.0},
+        {"ctx_tokens": 21000, "concurrency": 4, "n": 2, "errors": 0, "mean_s": 15.0},
     ]
-    counts = [5, 10, 20, 30]
-    out = pick.choose_jobs(rows, counts)
-    # c=3: the 12 s gate uses the worst context row (11.5), and in this fixture the
-    # p90-context row is also 11.5. It is the maximum eligible level.
-    check(out["selected_jobs"] == 3, f"expected jobs 3, got {out['selected_jobs']}")
-    check(abs(out["selected_latency_gate_basis_s"] - 11.5) < 1e-9, "latency gate must use the worst context row")
-    check(abs(out["selected_latency_basis_s"] - 11.5) < 1e-9, "ceiling latency basis must use the p90 context row")
-    check(out["selected_cap_rate_estimate"] == 0.0, "cap rate should be zero in fixture")
+    strict = pick.choose_jobs(strict_rows, [10, 40, 41])
+    lv4 = next(x for x in strict["levels"] if x["jobs"] == 4)
+    check(lv4["cap_hit_n"] == 1 and abs(lv4["cap_rate_estimate"] - 1 / 3) < 1e-9,
+          "strict > 600 cap accounting")
 
-    # At c=4 with p90-context latency 15, a 40-turn attempt does not hit 600
-    # (40*15=600 exactly); strict > means 41 does.
-    rows2 = [dict(r, concurrency=2) for r in rows[:2]] + [dict(r, concurrency=4) for r in rows[2:4]]
-    out2 = pick.choose_jobs(rows2, [10, 40, 41])
-    lv4 = next(x for x in out2["levels"] if x["jobs"] == 4)
-    check(lv4["cap_hit_n"] == 1 and abs(lv4["cap_rate_estimate"] - 1 / 3) < 1e-9, "strict > 600 cap accounting")
-
-    # The 12 s gate and the ceiling-hit estimate are deliberately different when
-    # the median-context row is slower than the p90-context row: the gate still uses
-    # the upper envelope (11.8), but the cap estimate uses only the p90 row (10.0).
-    decoupled = [
-        {"ctx_tokens": 5000, "concurrency": 1, "n": 2, "errors": 0, "mean_s": 11.8},
-        {"ctx_tokens": 21000, "concurrency": 1, "n": 2, "errors": 0, "mean_s": 10.0},
-    ]
-    outd = pick.choose_jobs(decoupled, [59])
-    lvd = outd["levels"][0]
-    check(abs(lvd["latency_gate_basis_s"] - 11.8) < 1e-9, "gate must remain the upper envelope")
-    check(abs(lvd["latency_basis_s"] - 10.0) < 1e-9, "cap estimate must use the p90-context row")
-    check(lvd["cap_hit_n"] == 0 and lvd["eligible"], "59 turns x 10 s must not hit the 600 s ceiling")
-
-    # Errors make a level ineligible; if the only remaining level is slower than 12 s,
-    # the launcher must fail closed with selected_jobs=None.
+    # Errors make a level ineligible; if every remaining level exceeds the cap-rate
+    # rule, selected_jobs is null and the CLI exits nonzero.
     bad = [
-        {"ctx_tokens": 5000, "concurrency": 1, "n": 1, "errors": 0, "mean_s": 12.5},
-        {"ctx_tokens": 21000, "concurrency": 1, "n": 1, "errors": 0, "mean_s": 13.0},
-        {"ctx_tokens": 5000, "concurrency": 2, "n": 1, "errors": 1, "mean_s": 8.0},
-        {"ctx_tokens": 21000, "concurrency": 2, "n": 1, "errors": 0, "mean_s": 8.0},
+        {"ctx_tokens": 5000, "concurrency": 1, "n": 1, "errors": 0, "mean_s": 700.0},
+        {"ctx_tokens": 21000, "concurrency": 1, "n": 1, "errors": 0, "mean_s": 700.0},
+        {"ctx_tokens": 5000, "concurrency": 2, "n": 1, "errors": 1, "mean_s": 1.0},
+        {"ctx_tokens": 21000, "concurrency": 2, "n": 1, "errors": 0, "mean_s": 1.0},
     ]
-    out3 = pick.choose_jobs(bad, [1])
-    check(out3["selected_jobs"] is None, "error/slow levels must fail closed")
+    out_bad = pick.choose_jobs(bad, [1])
+    check(out_bad["selected_jobs"] is None, "error/cap-failing levels must fail closed")
 
     try:
-        pick.choose_jobs(decoupled[:1], [1])
+        pick.choose_jobs(strict_rows[:1], [1])
     except ValueError:
         pass
     else:
@@ -123,15 +167,31 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as td:
         p = pathlib.Path(td)
+        rows = probe_rows(E4B_CTX5000, E4B_CTX21000)
         (p / "probe.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
-        (p / "turns.json").write_text(json.dumps({"turn_counts": counts}), encoding="utf-8")
+        (p / "turns.json").write_text(json.dumps({"histogram": HISTOGRAM_606}), encoding="utf-8")
         r = subprocess.run(
             [sys.executable, str(HERE / "c_baseline_pick_jobs.py"), str(p / "probe.json"), str(p / "turns.json"), "--json"],
             capture_output=True, text=True,
         )
         check(r.returncode == 0, f"CLI failed: {r.stderr}")
         cli = json.loads(r.stdout)
-        check(cli["selected_jobs"] == 3, "CLI JSON selected jobs")
+        check(cli["selected_jobs"] == 3, "CLI JSON selected jobs for E4B numbers")
+        r = subprocess.run(
+            [
+                sys.executable, str(HERE / "c_baseline_pick_jobs.py"), str(p / "probe.json"), str(p / "turns.json"),
+                "--kv-cache-tokens", "72817", "--common-context-c", "65536", "--json",
+            ],
+            capture_output=True, text=True,
+        )
+        cli2 = json.loads(r.stdout) if r.stdout.strip().startswith("{") else {}
+        check(r.returncode == 0 and cli2.get("selected_jobs") == 1, "CLI accepts the paired KV arguments and applies the KV rule")
+        r = subprocess.run(
+            [sys.executable, str(HERE / "c_baseline_pick_jobs.py"), str(p / "probe.json"), str(p / "turns.json"),
+             "--kv-cache-tokens", "72817"],
+            capture_output=True, text=True,
+        )
+        check(r.returncode == 2, "CLI rejects KV capacity without common context C")
 
     print("c_baseline_pick_jobs self-test: PASS")
     return 0
