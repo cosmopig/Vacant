@@ -144,6 +144,14 @@ elif [ -n "$CHAT_TEMPLATE_URL" ]; then
   TEMPLATE_LOCAL="${WORK_DIR}/chat_template_${MODEL_FAMILY}.jinja"
 fi
 
+# 2026-11-29 27B smoke failure: vLLM CUDA-graph memory profiling JIT could not
+# find ninja because the isolated venv's bin directory was not on PATH.
+# Keep venv tools visible to vLLM subprocesses before any install/download/serve step.
+case ":${PATH}:" in
+  *":${VLLM_VENV}/bin:"*) ;;
+  *) export PATH="${VLLM_VENV}/bin:${PATH}" ;;
+esac
+
 # Build exact vllm serve argv array (preserving quoting for extra_vllm_args).
 VLLM_ARGS=(
   "${VLLM_VENV}/bin/vllm" serve "$LOCAL_MODEL_DIR"
@@ -188,6 +196,7 @@ fmt_cmd() {
 
 if [ "$DRY_RUN" = "1" ]; then
   echo "[dry-run] vm_setup.sh config=${CONFIG} work_dir=${WORK_DIR} ready_file=${READY_FILE}"
+  echo "[dry-run] export PATH=${VLLM_VENV}/bin:\$PATH"
   if [ "$SKIP_INSTALL" = "0" ]; then
     echo "[dry-run] mkdir -p $(printf '%q' "$WORK_DIR") $(printf '%q' "$OPT_DIR") $(printf '%q' "$MODELS_CACHE_DIR")"
     echo "[dry-run] install Node ${NODE_VERSION} -> ${OPT_DIR}/node (symlink into /usr/local/bin)"
