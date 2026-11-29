@@ -945,7 +945,7 @@ class ExpTRun:
                     c0_wall=c0_wall,
                     c0_flags=c0_flags_initial,
                 )
-            elif arm == "F":
+            elif arm in ("F", "FP"):
                 self._run_first_round_evidence_cell(
                     live=live,
                     snap=snap,
@@ -958,6 +958,7 @@ class ExpTRun:
                     claims=claims,
                     prov=prov,
                     c0_flags=c0_flags_initial,
+                    arm=arm,
                 )
             else:
                 self._run_arm_cell(
@@ -2100,6 +2101,7 @@ class ExpTRun:
         claims: list[dict[str, Any]],
         prov: dict[str, Any],
         c0_flags: dict[str, Any],
+        arm: str = "F",
     ) -> None:
         """Arm F: inject the exact same label-anchored evidence snippets & field specs into Round 1 (no feedback loop)."""
         cell_err: Exception | None = None
@@ -2115,32 +2117,39 @@ class ExpTRun:
             t_arm_start = time.time()
 
             try:
-                # Extract label-anchored snippets from c0's egress page pool (same pool & window as L/R).
-                rec_snap = FB.open_recorder(snap / "vh", snap / "ws")
-                egress_pages = FB.load_egress_plain_pages(
-                    rec_snap,
-                    fetched_urls=c0_flags.get("fetched_urls"),
-                    frozen_site_dir=frozen_site,
-                )
+                # F injects c0-derived snippets; FP is self-fetching and deliberately does not read c0.
+                if arm == "F":
+                    rec_snap = FB.open_recorder(snap / "vh", snap / "ws")
+                    egress_pages = FB.load_egress_plain_pages(
+                        rec_snap,
+                        fetched_urls=c0_flags.get("fetched_urls"),
+                        frozen_site_dir=frozen_site,
+                    )
+                else:
+                    egress_pages = []
 
                 # Start from a clean template.md (fresh Round 1, NOT c0's report).
                 self._setup_live_fresh(live, set_id)
                 verify_frozen_site(frozen_site, site_shas)
-                self.set_route(host, frozen_site, arm="F", rep=rep, round_idx=1)
+                self.set_route(host, frozen_site, arm=arm, rep=rep, round_idx=1)
                 rec_f = FB.open_recorder(live / "vh", live / "ws")
                 assert rec_f is not None
                 rec_f.checkpoint("F_r1_start")
                 actor_toks = self._actor_tokens(prov, rec_f)
 
                 base_prompt = self.write_prompt(set_id, rep)
-                f_prompt, w, snippets_by_claim = FB.render_F_first_round_prompt(
-                    base_prompt,
-                    claims,
-                    egress_pages,
-                    field_specs=self.field_specs,
-                    window_chars=self.snippet_window_chars,
-                    actor_tokens=actor_toks,
-                )
+                if arm == "F":
+                    f_prompt, w, snippets_by_claim = FB.render_F_first_round_prompt(
+                        base_prompt,
+                        claims,
+                        egress_pages,
+                        field_specs=self.field_specs,
+                        window_chars=self.snippet_window_chars,
+                        actor_tokens=actor_toks,
+                    )
+                else:
+                    f_prompt = FB.assert_ks1_clean(base_prompt.rstrip() + "\n\n" + FB.FPRIME_PROCESS_PROMPT, actor_toks)
+                    w, snippets_by_claim = 0, {}
 
                 r_out = adir / "round_1"
                 r_out.mkdir(parents=True, exist_ok=True)
@@ -2154,10 +2163,11 @@ class ExpTRun:
                     "flagged_count": 0,
                     "fetched_urls": [pg["url"] for pg in egress_pages],
                     "record_based": False,
-                    "first_round_evidence": True,
+                    "first_round_evidence": arm == "F",
+                    "self_fetching_snippet_workflow": arm == "FP",
                 }
                 FB.feedback_event(
-                    book, ident, arm="F", round_idx=1, decision="first_round_with_evidence",
+                    book, ident, arm=arm, round_idx=1, decision="first_round_with_evidence" if arm == "F" else "self_fetching_snippet_workflow",
                     feedback_text=f_prompt, evidence=ev, withheld=w,
                     extra={"snippet_window_chars": self.snippet_window_chars,
                            "snippets_located_count": sum(1 for v in snippets_by_claim.values() if v)},
@@ -2185,7 +2195,7 @@ class ExpTRun:
                 stop_reason = "stop_token_budget" if token_budget_exceeded else "first_round_complete"
                 if token_budget_exceeded:
                     FB.feedback_event(
-                        book, ident, arm="F", round_idx=1, decision="stop_token_budget",
+                        book, ident, arm=arm, round_idx=1, decision="stop_token_budget",
                         feedback_text=None, evidence=ev, withheld=0,
                         extra={"used_tokens": used_tokens, "token_budget": self.token_budget,
                                "overshoot": token_budget_overshoot},
@@ -2200,7 +2210,7 @@ class ExpTRun:
                     "orig_set": self.sets_meta[set_id]["orig_set"],
                     "domain": self.sets_meta[set_id]["domain"],
                     "rep": rep,
-                    "arm": "F",
+                    "arm": arm,
                     "provider": prov["provider"],
                     "model": prov["model"],
                     "infra_void": False,
@@ -2208,6 +2218,8 @@ class ExpTRun:
                     "row_lock_enabled": False,
                     "snippet_window_chars": self.snippet_window_chars,
                     "snippets_located_count": sum(1 for v in snippets_by_claim.values() if v),
+                    "snippet_file_exists": (live / "ws" / "snippets.md").is_file(),
+                    "snippet_file_bytes": (live / "ws" / "snippets.md").stat().st_size if (live / "ws" / "snippets.md").is_file() else 0,
                     "token_budget": self.token_budget,
                     "used_tokens_total": used_tokens,
                     "token_budget_exceeded": token_budget_exceeded,
@@ -2238,7 +2250,7 @@ class ExpTRun:
                 write_json(adir / "cell.json", cell_doc)
                 write_json(adir / "done.json", {"ts": now_iso(), "stop_reason": stop_reason, "rounds_run": 1})
                 self.log(
-                    f"{set_id} r{rep} F stop={stop_reason} snippets={cell_doc['snippets_located_count']}/{len(claims)} "
+                    f"{set_id} r{rep} {arm} stop={stop_reason} snippets={cell_doc['snippets_located_count']}/{len(claims)} "
                     f"tokens={used_tokens} wall={cell_doc['total_wall_s']}s"
                 )
                 cell_err = None
@@ -2256,7 +2268,7 @@ class ExpTRun:
                     "orig_set": self.sets_meta[set_id]["orig_set"],
                     "domain": self.sets_meta[set_id]["domain"],
                     "rep": rep,
-                    "arm": "F",
+                    "arm": arm,
                     "provider": prov["provider"],
                     "model": prov["model"],
                     "infra_void": True,

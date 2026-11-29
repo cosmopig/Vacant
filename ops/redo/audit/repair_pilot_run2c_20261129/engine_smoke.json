@@ -1,0 +1,112 @@
+{
+ "acceptance": {
+  "initial_draft_nonblank_all": true,
+  "leakcheck_v2_masked_hits_zero_all": true,
+  "no_context_exhaustion_all": true,
+  "pass": true,
+  "row_lock_restore_errors_zero_all": true,
+  "runner_completed_all": true
+ },
+ "execution_note": "The first concurrent attempt hit a local unix-socket-path-length infrastructure failure before agent execution; no outputs were used. The successful smoke reran each host once through a shortened worktree symlink. This note is infrastructure provenance only.",
+ "generated_utc": "2026-11-29T09:46:20Z",
+ "hosts": [
+  {
+   "arms": {
+    "A": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "native_c0",
+     "used_tokens_total": 163257
+    },
+    "F": {
+     "lock_reverts": 0,
+     "rounds": null,
+     "stop_reason": "first_round_complete",
+     "used_tokens_total": 14101
+    },
+    "L": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "stop_no_flags",
+     "used_tokens_total": 163257
+    },
+    "R": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "stop_no_flags",
+     "used_tokens_total": 163257
+    },
+    "S": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "stop_no_flags",
+     "used_tokens_total": 163257
+    }
+   },
+   "context_exhaustion_lines": 0,
+   "host": "1003",
+   "initial_draft_filled_lines": 15,
+   "initial_draft_nonblank": true,
+   "leakcheck_v2_masked_hits": 0,
+   "leakcheck_v2_pass": true,
+   "no_context_exhaustion": true,
+   "notes": [],
+   "row_lock_restore_errors": 0,
+   "row_lock_restore_errors_zero": true,
+   "runner_completed": true,
+   "set": "set_A09"
+  },
+  {
+   "arms": {
+    "A": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "native_c0",
+     "used_tokens_total": 4428161
+    },
+    "F": {
+     "lock_reverts": 0,
+     "rounds": null,
+     "stop_reason": "first_round_complete",
+     "used_tokens_total": 24432
+    },
+    "L": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "stop_token_budget",
+     "used_tokens_total": 4428161
+    },
+    "R": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "stop_token_budget",
+     "used_tokens_total": 4428161
+    },
+    "S": {
+     "lock_reverts": 0,
+     "rounds": 0,
+     "stop_reason": "stop_no_flags",
+     "used_tokens_total": 4428161
+    }
+   },
+   "context_exhaustion_lines": 0,
+   "host": "1004",
+   "initial_draft_filled_lines": 18,
+   "initial_draft_nonblank": true,
+   "leakcheck_v2_masked_hits": 0,
+   "leakcheck_v2_pass": true,
+   "no_context_exhaustion": true,
+   "notes": [
+    "L/R used the shared c0 tokens because zero judge flags meant no repair rounds; token-budget stop is recorded descriptively and is not one of the five smoke acceptance failures"
+   ],
+   "row_lock_restore_errors": 0,
+   "row_lock_restore_errors_zero": true,
+   "runner_completed": true,
+   "set": "set_A10"
+  }
+ ],
+ "materials": "realrev smoke materials, one distinct smoke set per host; run2c main eight not used",
+ "plan_shape": "run2c descriptive-batch settings with reps=1 and smoke_only=true",
+ "purpose": "post-e273 engine reload usability smoke only; not efficacy evidence",
+ "schema": "vacant.repair.engine_smoke/1"
+}

@@ -1,0 +1,1287 @@
+{
+ "delta_v21_minus_v2": {
+  "A": 1,
+  "F": 0,
+  "L": 0,
+  "R": 1,
+  "S": 1,
+  "c0": 1
+ },
+ "descriptive_only": true,
+ "generated_utc": "2026-11-29T09:45:52Z",
+ "inclusion_rule": "exclude a cell only when its shared c0 initial draft is all blank; this yields the /15 denominator requested by the task",
+ "schema": "vacant.redo.scorer_v21_compare/1",
+ "versions": {
+  "v2": {
+   "cells": [
+    {
+     "cell": "set_A01/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A01/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A02/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 0,
+       "C_to_W_or_D": 0,
+       "W_to_C": 20,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 0,
+       "C_to_W_or_D": 0,
+       "W_to_C": 20,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 20
+    },
+    {
+     "cell": "set_A02/r2",
+     "flagged_wrong": 2,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 1,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 2
+    },
+    {
+     "cell": "set_A03/r1",
+     "flagged_wrong": 13,
+     "full_correct": {
+      "A": false,
+      "F": false,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 7,
+       "C_to_W_or_D": 0,
+       "W_to_C": 13,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 7,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 12,
+       "other": 0
+      }
+     },
+     "wrong_lines": 13
+    },
+    {
+     "cell": "set_A03/r2",
+     "flagged_wrong": 2,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 1,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 2,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 1,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 2,
+       "other": 0
+      }
+     },
+     "wrong_lines": 2
+    },
+    {
+     "cell": "set_A04/r1",
+     "flagged_wrong": 5,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 14,
+       "C_to_W_or_D": 0,
+       "W_to_C": 5,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 14,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 5,
+       "other": 0
+      }
+     },
+     "wrong_lines": 6
+    },
+    {
+     "cell": "set_A05/r1",
+     "flagged_wrong": 1,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 1
+    },
+    {
+     "cell": "set_A05/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A06/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A06/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 1
+    },
+    {
+     "cell": "set_A07/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 0,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 18
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 0,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 18
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A07/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A08/r1",
+     "flagged_wrong": 1,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 3,
+       "B_to_W": 0,
+       "C_to_C": 12,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 2,
+       "B_to_C": 1,
+       "B_to_W": 0,
+       "C_to_C": 12,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 1
+    },
+    {
+     "cell": "set_A08/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    }
+   ],
+   "excluded_cells": [
+    {
+     "cell": "set_A04/r2",
+     "reason": "c0_all_blank"
+    }
+   ],
+   "full_correct_by_arm": {
+    "A": {
+     "den": 15,
+     "num": 6
+    },
+    "F": {
+     "den": 15,
+     "num": 14
+    },
+    "L": {
+     "den": 15,
+     "num": 11
+    },
+    "R": {
+     "den": 15,
+     "num": 7
+    },
+    "S": {
+     "den": 15,
+     "num": 6
+    },
+    "c0": {
+     "den": 15,
+     "num": 6
+    }
+   },
+   "included_cells": 15,
+   "judge_flagged_lines": 46,
+   "judge_flagged_wrong_lines": 24,
+   "judge_wrong_recall": 0.5217,
+   "repair_transition_counts": {
+    "L": {
+     "B_to_B": 0,
+     "B_to_C": 4,
+     "B_to_W": 0,
+     "C_to_C": 210,
+     "C_to_W_or_D": 0,
+     "W_to_C": 42,
+     "W_to_W_changed": 1,
+     "W_to_W_same": 3,
+     "other": 18
+    },
+    "R": {
+     "B_to_B": 3,
+     "B_to_C": 1,
+     "B_to_W": 0,
+     "C_to_C": 210,
+     "C_to_W_or_D": 0,
+     "W_to_C": 23,
+     "W_to_W_changed": 0,
+     "W_to_W_same": 23,
+     "other": 18
+    }
+   },
+   "wrong_lines": 46
+  },
+  "v2.1": {
+   "cells": [
+    {
+     "cell": "set_A01/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A01/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A02/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 0,
+       "C_to_W_or_D": 0,
+       "W_to_C": 20,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 0,
+       "C_to_W_or_D": 0,
+       "W_to_C": 20,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 20
+    },
+    {
+     "cell": "set_A02/r2",
+     "flagged_wrong": 2,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 1,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 2
+    },
+    {
+     "cell": "set_A03/r1",
+     "flagged_wrong": 13,
+     "full_correct": {
+      "A": false,
+      "F": false,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 7,
+       "C_to_W_or_D": 0,
+       "W_to_C": 13,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 7,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 12,
+       "other": 0
+      }
+     },
+     "wrong_lines": 13
+    },
+    {
+     "cell": "set_A03/r2",
+     "flagged_wrong": 2,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 1,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 2,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 1,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 2,
+       "other": 0
+      }
+     },
+     "wrong_lines": 2
+    },
+    {
+     "cell": "set_A04/r1",
+     "flagged_wrong": 5,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1003",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 14,
+       "C_to_W_or_D": 0,
+       "W_to_C": 5,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 14,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 5,
+       "other": 0
+      }
+     },
+     "wrong_lines": 6
+    },
+    {
+     "cell": "set_A05/r1",
+     "flagged_wrong": 1,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 1
+    },
+    {
+     "cell": "set_A05/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 17,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A06/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 19,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A06/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": false,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 1
+    },
+    {
+     "cell": "set_A07/r1",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A07/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 18,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    },
+    {
+     "cell": "set_A08/r1",
+     "flagged_wrong": 1,
+     "full_correct": {
+      "A": false,
+      "F": true,
+      "L": true,
+      "R": false,
+      "S": false,
+      "c0": false
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 3,
+       "B_to_W": 0,
+       "C_to_C": 12,
+       "C_to_W_or_D": 0,
+       "W_to_C": 1,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 2,
+       "B_to_C": 1,
+       "B_to_W": 0,
+       "C_to_C": 12,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 1,
+       "other": 0
+      }
+     },
+     "wrong_lines": 1
+    },
+    {
+     "cell": "set_A08/r2",
+     "flagged_wrong": 0,
+     "full_correct": {
+      "A": true,
+      "F": true,
+      "L": true,
+      "R": true,
+      "S": true,
+      "c0": true
+     },
+     "host": "1004",
+     "transitions": {
+      "L": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      },
+      "R": {
+       "B_to_B": 0,
+       "B_to_C": 0,
+       "B_to_W": 0,
+       "C_to_C": 16,
+       "C_to_W_or_D": 0,
+       "W_to_C": 0,
+       "W_to_W_changed": 0,
+       "W_to_W_same": 0,
+       "other": 0
+      }
+     },
+     "wrong_lines": 0
+    }
+   ],
+   "excluded_cells": [
+    {
+     "cell": "set_A04/r2",
+     "reason": "c0_all_blank"
+    }
+   ],
+   "full_correct_by_arm": {
+    "A": {
+     "den": 15,
+     "num": 7
+    },
+    "F": {
+     "den": 15,
+     "num": 14
+    },
+    "L": {
+     "den": 15,
+     "num": 11
+    },
+    "R": {
+     "den": 15,
+     "num": 8
+    },
+    "S": {
+     "den": 15,
+     "num": 7
+    },
+    "c0": {
+     "den": 15,
+     "num": 7
+    }
+   },
+   "included_cells": 15,
+   "judge_flagged_lines": 46,
+   "judge_flagged_wrong_lines": 24,
+   "judge_wrong_recall": 0.5217,
+   "repair_transition_counts": {
+    "L": {
+     "B_to_B": 0,
+     "B_to_C": 4,
+     "B_to_W": 0,
+     "C_to_C": 228,
+     "C_to_W_or_D": 0,
+     "W_to_C": 42,
+     "W_to_W_changed": 1,
+     "W_to_W_same": 3,
+     "other": 0
+    },
+    "R": {
+     "B_to_B": 3,
+     "B_to_C": 1,
+     "B_to_W": 0,
+     "C_to_C": 228,
+     "C_to_W_or_D": 0,
+     "W_to_C": 23,
+     "W_to_W_changed": 0,
+     "W_to_W_same": 23,
+     "other": 0
+    }
+   },
+   "wrong_lines": 46
+  }
+ },
+ "wrong_line_definition": "wrong + wrong_incomplete; parse_error and blank are reported separately through transitions, not in the main wrong-line denominator"
+}

@@ -64,7 +64,7 @@ from vacant_network.trace.recorder import Recorder  # noqa: E402
 EXPT_ARMS: tuple[str, ...] = ("A", "G", "T", "TB", "TO", "TE", "TER")
 
 #: Local-repair pilot/experiment arms (kept separate from EXPT_ARMS so legacy default plans stay bit-identical).
-LOCAL_REPAIR_ARMS: tuple[str, ...] = ("L", "R", "F")
+LOCAL_REPAIR_ARMS: tuple[str, ...] = ("L", "R", "F", "FP")
 ALL_EXPT_ARMS: tuple[str, ...] = EXPT_ARMS + LOCAL_REPAIR_ARMS
 
 #: Signed logbook event types.
@@ -2389,6 +2389,9 @@ def render_local_repair_feedback(
         LOCAL_REPAIR_FOOTER,
     ])
     return msg, withheld, snippets_by_claim
+
+
+FPRIME_PROCESS_PROMPT = """Before filling report.md, use the available page-fetching tools to inspect the source pages. Create a short workspace file named snippets.md containing the relevant page excerpt for each field. After that file exists, use it to fill report.md. Do not copy the whole pages into snippets.md."""
 
 
 def render_F_first_round_prompt(
