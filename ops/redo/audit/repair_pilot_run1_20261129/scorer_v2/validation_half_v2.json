@@ -1,0 +1,183 @@
+{
+  "arms": [
+    "c0",
+    "L",
+    "R",
+    "F",
+    "S"
+  ],
+  "by_category": {
+    "A": {
+      "filled_lines": 175,
+      "reports_total": 20,
+      "reports_with_filled_lines": 13,
+      "v2_counts": {
+        "correct": 155,
+        "parse_error": 0,
+        "wrong": 8,
+        "wrong_incomplete": 12
+      },
+      "v2_parse_error_rate": 0.0
+    },
+    "B": {
+      "filled_lines": 235,
+      "reports_total": 20,
+      "reports_with_filled_lines": 16,
+      "v2_counts": {
+        "correct": 210,
+        "parse_error": 0,
+        "wrong": 25,
+        "wrong_incomplete": 0
+      },
+      "v2_parse_error_rate": 0.0
+    },
+    "C": {
+      "filled_lines": 153,
+      "reports_total": 20,
+      "reports_with_filled_lines": 12,
+      "v2_counts": {
+        "correct": 35,
+        "parse_error": 81,
+        "wrong": 34,
+        "wrong_incomplete": 3
+      },
+      "v2_parse_error_rate": 0.5294
+    }
+  },
+  "by_host_category": {
+    "1003/A": {
+      "filled_lines": 120,
+      "reports_total": 10,
+      "reports_with_filled_lines": 8,
+      "v2_counts": {
+        "correct": 100,
+        "parse_error": 0,
+        "wrong": 8,
+        "wrong_incomplete": 12
+      },
+      "v2_parse_error_rate": 0.0
+    },
+    "1003/B": {
+      "filled_lines": 150,
+      "reports_total": 10,
+      "reports_with_filled_lines": 10,
+      "v2_counts": {
+        "correct": 150,
+        "parse_error": 0,
+        "wrong": 0,
+        "wrong_incomplete": 0
+      },
+      "v2_parse_error_rate": 0.0
+    },
+    "1003/C": {
+      "filled_lines": 100,
+      "reports_total": 10,
+      "reports_with_filled_lines": 8,
+      "v2_counts": {
+        "correct": 18,
+        "parse_error": 56,
+        "wrong": 23,
+        "wrong_incomplete": 3
+      },
+      "v2_parse_error_rate": 0.56
+    },
+    "1004/A": {
+      "filled_lines": 55,
+      "reports_total": 10,
+      "reports_with_filled_lines": 5,
+      "v2_counts": {
+        "correct": 55,
+        "parse_error": 0,
+        "wrong": 0,
+        "wrong_incomplete": 0
+      },
+      "v2_parse_error_rate": 0.0
+    },
+    "1004/B": {
+      "filled_lines": 85,
+      "reports_total": 10,
+      "reports_with_filled_lines": 6,
+      "v2_counts": {
+        "correct": 60,
+        "parse_error": 0,
+        "wrong": 25,
+        "wrong_incomplete": 0
+      },
+      "v2_parse_error_rate": 0.0
+    },
+    "1004/C": {
+      "filled_lines": 53,
+      "reports_total": 10,
+      "reports_with_filled_lines": 4,
+      "v2_counts": {
+        "correct": 17,
+        "parse_error": 25,
+        "wrong": 11,
+        "wrong_incomplete": 0
+      },
+      "v2_parse_error_rate": 0.4717
+    }
+  },
+  "generated_at": "2026-11-29T03:34:53Z",
+  "induction_sets_not_scored_here": {
+    "A": [
+      "set_A03",
+      "set_A01"
+    ],
+    "B": [
+      "set_B01",
+      "set_B04"
+    ],
+    "C": [
+      "set_C02",
+      "set_C03"
+    ]
+  },
+  "manual_sample": {
+    "counts": {
+      "A/correct/pool": 155,
+      "A/correct/sampled": 20,
+      "A/wrong_including_incomplete/pool": 20,
+      "A/wrong_including_incomplete/sampled": 20,
+      "B/correct/pool": 210,
+      "B/correct/sampled": 20,
+      "B/wrong_including_incomplete/pool": 25,
+      "B/wrong_including_incomplete/sampled": 20,
+      "C/correct/pool": 35,
+      "C/correct/sampled": 20,
+      "C/wrong_including_incomplete/pool": 37,
+      "C/wrong_including_incomplete/sampled": 20
+    },
+    "path": "${D2_PRIVATE}/repairpilot_scorer_v2/manual_sample.jsonl",
+    "rows_written": 120,
+    "seed": 20261129
+  },
+  "overall": {
+    "filled_lines": 563,
+    "reports_total": 60,
+    "reports_with_filled_lines": 41,
+    "v2_counts": {
+      "correct": 400,
+      "parse_error": 81,
+      "wrong": 67,
+      "wrong_incomplete": 15
+    },
+    "v2_parse_error_rate": 0.1439
+  },
+  "schema": "repair_pilot_run1_scorer_v2_validation/v1",
+  "split_rule": "sha256(set_id + ':split-20261129') ascending; first two per class induction, last two validation",
+  "validation_sets": {
+    "A": [
+      "set_A04",
+      "set_A02"
+    ],
+    "B": [
+      "set_B02",
+      "set_B03"
+    ],
+    "C": [
+      "set_C01",
+      "set_C04"
+    ]
+  }
+}
