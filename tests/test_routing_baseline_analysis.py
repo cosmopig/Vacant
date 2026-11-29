@@ -363,6 +363,13 @@ def test_switch_timing_fail_closed():
         RA.load_switch_timing({"switches": [{"host": "1003", "to_model": "m27", "unload_s": 1, "load_s": "x",
                                              "first_long_request_s": 1}]})
     with pytest.raises(ValueError):
+        RA.load_switch_timing({"switches": [{"host": "1003", "to_model": "m27", "unload_s": -1, "load_s": None,
+                                             "first_long_request_s": 1}]})
+    with pytest.raises(ValueError, match="duplicate"):
+        RA.load_switch_timing({"switches": [
+            {"host": "1003", "to_model": "m27", "unload_s": 1, "load_s": None, "first_long_request_s": 1},
+            {"host": "1003", "to_model": "m27", "unload_s": 1, "load_s": 1, "first_long_request_s": 1}]})
+    with pytest.raises(ValueError):
         RA.load_switch_timing({"switches": [{"host": "9999", "to_model": "m27", "unload_s": 1, "load_s": 1,
                                              "first_long_request_s": 1}]})
     ok = RA.load_switch_timing({"switches": [{"host": "1003", "to_model": "m27", "unload_s": 1, "load_s": 2,
