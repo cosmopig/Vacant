@@ -1,0 +1,7 @@
+{
+ "schema": "vacant.prereg_post_freeze_correction/1",
+ "prereg_file_sha256_after": "7c092ef13b861e9beba56be55bc9c8735b1337282a7c6ec9bd18bc02354653c3",
+ "correction_section_sha256": "eee7222def3f1b230827ecd249980a0e8e937975bc016c2685e25d0765c16618",
+ "formal_cells_executed_at_correction": 0,
+ "freeze_json_unchanged": true
+}
