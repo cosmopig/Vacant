@@ -366,19 +366,19 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 
 | 後填值 | 值 | 填入時間 UTC | 提交 sha |
 |---|---|---|---|
-| 三模型共同上下文 C | `131072` | `2026-11-29T23:32:28Z` | `THIS_STAGE1_COMMIT` |
-| 27B jobs | `3` | `2026-11-29T23:32:28Z` | `THIS_STAGE1_COMMIT` |
+| 三模型共同上下文 C | `131072` | `2026-11-29T23:32:28Z` | `eb5e7c6f66362562530de6a8ea34f688ac65f46d` |
+| 27B jobs | `3` | `2026-11-29T23:32:28Z` | `eb5e7c6f66362562530de6a8ea34f688ac65f46d` |
 | E4B jobs | `3`（正式啟動 KV 條件仍待讀回） | `2026-11-29T20:10:57Z` | `be528fd2571fdd505333f90b1dc3901537311a67` |
 | 12B jobs | `1` | `2026-11-29T20:10:57Z` | `be528fd2571fdd505333f90b1dc3901537311a67` |
 | 12B 分片數與片計畫 | `TODO_FILL_AFTER_ALLOCATION` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
 | 12B 各片 VM 讀回一致性 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
-| 27B 改機原因／時間（若退 L4） | 未退 L4；A100 2026-11-29 22:20:45Z 配到 | `2026-11-29T23:32:28Z` | `THIS_STAGE1_COMMIT` |
+| 27B 改機原因／時間（若退 L4） | 未退 L4；A100 2026-11-29 22:20:45Z 配到 | `2026-11-29T23:32:28Z` | `eb5e7c6f66362562530de6a8ea34f688ac65f46d` |
 | 27B 實際量化 | `RedHatAI/Qwen3.8-27B-INT4`（compressed-tensors INT4 W4A16） | `2026-11-29T17:52:31Z` | `2156363f385bf2e2d174f0f5c37bfd4ad40f812a` |
 | E4B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
 | 12B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
 | 27B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
 
-這張表內的數值是 §9.1 分段凍結下的規則輸出或 VM 讀回值；填入與提交不改選取規則，**不算凍結後更正**。`THIS_STAGE1_COMMIT` 是刻意符號，不是占位：git commit 雜湊包含本檔內容，無法在同一個 commit 內嵌入自己的 sha；收尾報告與後續發射補充引用本段凍結時必須使用該次提交的實際 sha。
+這張表內的數值是 §9.1 分段凍結下的規則輸出或 VM 讀回值；填入與提交不改選取規則，**不算凍結後更正**。`eb5e7c6f66362562530de6a8ea34f688ac65f46d` 是刻意符號，不是占位：git commit 雜湊包含本檔內容，無法在同一個 commit 內嵌入自己的 sha；收尾報告與後續發射補充引用本段凍結時必須使用該次提交的實際 sha。
 
 ### 11.4 每小時用量紀錄欄位（非實驗消耗另列）
 
