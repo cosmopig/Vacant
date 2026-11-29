@@ -1,11 +1,38 @@
 {
  "annex": {
-  "annex_final_file_sha256": "fcef6a845d70f2460d7eb6e07e8e3234503d68d0f25561098ec61357dc91460d",
+  "annex_final_file_sha256": "1b77b90c5f046591cc34dbfe55ab2a4204107012ff6fb1560c6d5c9ca912d895",
   "annex_final_file_sha256_note": "literal sha256 of the committed file bytes, including the embedded freeze fingerprint",
-  "annex_sha256": "84180177a5f04b4dfae5e134d670a7c470bd6caf166dc2b7cedfcdf71a7d995d",
-  "annex_sha256_method": "sha256 of UTF-8 file bytes after replacing the 64-hex value in the annex freeze line with 64 zero characters; this avoids the self-reference fixed-point problem",
+  "annex_sha256": "fd471ff4a281cea22cbc1e2a8be8b283d89e510e3f688bde777016827f77eefc",
+  "annex_sha256_method": "sha256 of UTF-8 file bytes after replacing only the 64-hex value in the current-version annex freeze line with 64 zero characters; the prior embedded freeze fingerprint is treated as ordinary content",
   "path": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md"
  },
+ "annex_versions": [
+  {
+   "annex": {
+    "annex_final_file_sha256": "fcef6a845d70f2460d7eb6e07e8e3234503d68d0f25561098ec61357dc91460d",
+    "annex_final_file_sha256_note": "literal sha256 of the committed file bytes, including the embedded freeze fingerprint",
+    "annex_sha256": "84180177a5f04b4dfae5e134d670a7c470bd6caf166dc2b7cedfcdf71a7d995d",
+    "annex_sha256_method": "sha256 of UTF-8 file bytes after replacing the 64-hex value in the annex freeze line with 64 zero characters; this avoids the self-reference fixed-point problem",
+    "path": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md"
+   },
+   "generated_utc": "2026-11-29T04:47:23Z",
+   "note": "superseded by version 2 on 2026-11-29; retained for audit",
+   "version": 1
+  },
+  {
+   "annex": {
+    "annex_final_file_sha256": "1b77b90c5f046591cc34dbfe55ab2a4204107012ff6fb1560c6d5c9ca912d895",
+    "annex_final_file_sha256_note": "literal sha256 of the committed file bytes, including the embedded freeze fingerprint",
+    "annex_sha256": "fd471ff4a281cea22cbc1e2a8be8b283d89e510e3f688bde777016827f77eefc",
+    "annex_sha256_method": "sha256 of UTF-8 file bytes after replacing only the 64-hex value in the current-version annex freeze line with 64 zero characters; the prior embedded freeze fingerprint is treated as ordinary content",
+    "path": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md"
+   },
+   "generated_utc": "2026-11-29T07:26:21Z",
+   "note": "current record; mirrors the top-level annex field for backward compatibility",
+   "version": 2
+  }
+ ],
+ "current_annex_version": 2,
  "frozen_terms": {
   "freeze_statement": "pilot results may trigger eliminations and calibrate B_cap only under pre-written rules; thresholds must not be changed retroactively",
   "judge_discrimination_gate": "precedes all mechanism interpretation",
@@ -19,7 +46,7 @@
    "E4"
   ]
  },
- "generated_utc": "2026-11-29T04:47:23Z",
+ "generated_utc": "2026-11-29T07:26:21Z",
  "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
  "prompt_answer_leak_check": {
   "comparisons": 330,
