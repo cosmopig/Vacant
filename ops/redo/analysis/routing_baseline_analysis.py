@@ -342,13 +342,15 @@ def scan_roots(roots: Sequence[Path], sets: Sequence[str], claims_by_set: Mappin
 
 def load_switch_timing(obj: Mapping[str, Any]) -> dict[tuple[str, str], float]:
     """換模型量測：``{"switches": [{"host": "1003", "to_model": "m12", "unload_s": .., "load_s": ..,
-    "first_long_request_s": ..}, ...]}``。S＝三項之和。缺項或非數值就丟 ValueError（fail-closed）。"""
+    "first_long_request_s": ..}, ...]}``。S＝三項之和。任一項為 null 視為該筆缺（走「S 缺→未定」）；非數值、負值、未知主機或重複就丟 ValueError。"""
     out: dict[tuple[str, str], float] = {}
     for item in obj.get("switches") or []:
         host, to = str(item.get("host")), str(item.get("to_model"))
         if host not in HOSTS or to not in ("m12", "m27"):
             raise ValueError("switch timing has unknown host or to_model")
         parts = [item.get(k) for k in ("unload_s", "load_s", "first_long_request_s")]
+        if any(p is None for p in parts):
+            continue  # 量測缺項＝該切換的 S 缺：analyze 判「未定」，不補值
         if not all(isinstance(p, (int, float)) and not isinstance(p, bool) and p >= 0 for p in parts):
             raise ValueError("switch timing component missing or invalid")
         if (host, to) in out:
