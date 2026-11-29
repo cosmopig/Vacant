@@ -132,6 +132,15 @@ def test_sequence_gaps_allowed(tmp_path):
     assert sorted(seqs) == sorted(fin["completion_sequences"])
 
 
+def test_single_parity_rejected(tmp_path):
+    mat = make_materials(tmp_path)
+    fin = json.loads((mat / "finalize.json").read_text())
+    fin["completion_sequences"] = [2 * q for q in fin["completion_sequences"]]
+    (mat / "finalize.json").write_text(json.dumps(fin))
+    with pytest.raises(ValueError, match="both hosts"):
+        build(tmp_path, materials=mat)
+
+
 def test_main_writes_files(tmp_path):
     mat = make_materials(tmp_path)
     out = tmp_path / "out"

@@ -65,6 +65,8 @@ def load_sequences(materials_dir: Path, manifest: Mapping[str, Any]) -> list[dic
     if len(set(seqs)) != len(seqs) or any(s <= 0 for s in seqs):
         raise ValueError("completion sequences must be unique positive integers")
     rows = [{"set": n, "sequence": s, "host": HOSTS[bool(s % 2)]} for n, s in zip(names, seqs)]
+    if {r["host"] for r in rows} != set(HOST_ORDER):
+        raise ValueError("both hosts must receive at least one group (runner reads an empty set list as all sets)")
     return sorted(rows, key=lambda r: r["sequence"])
 
 
