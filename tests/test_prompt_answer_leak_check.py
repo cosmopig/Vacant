@@ -266,3 +266,100 @@ def test_manifest_is_resolved_per_run_root_not_one_shared_manifest(tmp_path):
     assert out["raw_hits"] == 0
     assert out["hits"] == 0
     assert out["pass"] is True
+
+
+def _write_numeric_manifest(path: pathlib.Path) -> dict[str, str]:
+    values = {
+        "c01": "717171 (606060)",
+        "c02": "numeric synthetic",
+        "c03": "2050",
+    }
+    path.write_text(json.dumps({
+        "schema": "synthetic-repair-materials/test",
+        "sets": [{
+            "set": "set_01",
+            "claims": [{"id": cid} for cid in sorted(values)],
+            "truth": [values],
+        }],
+    }), encoding="utf-8")
+    return values
+
+
+def _write_numeric_run_json(run_root: pathlib.Path, manifest: pathlib.Path) -> None:
+    run_root.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    (run_root / "RUN.json").write_text(json.dumps({
+        "schema": "synthetic-run/test",
+        "plan_body": {
+            "materials": [{
+                "dir": str(manifest.parent),
+                "manifest_sha256": digest,
+                "sets": ["set_01"],
+            }],
+        },
+    }), encoding="utf-8")
+
+
+def test_formal_numeric_set_shape_is_accepted_and_short_numeric_shape_rejected(tmp_path):
+    mod = _load()
+    manifest = tmp_path / "manifest.json"
+    _write_numeric_manifest(manifest)
+    answers, stats = mod.load_answer_values(manifest)
+    assert sorted(answers) == ["set_01"]
+    assert stats["sets"] == 1
+
+    bad = tmp_path / "bad-manifest.json"
+    bad.write_text(json.dumps({
+        "sets": [{"set": "set_1", "truth": [{"c01": "x"}]}],
+    }), encoding="utf-8")
+    try:
+        mod.load_answer_values(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("short numeric set id must fail closed")
+
+
+def test_formal_numeric_c0_and_tb_prompts_are_scanned_clean_positive(tmp_path):
+    mod = _load()
+    manifest = tmp_path / "manifest.json"
+    _write_numeric_manifest(manifest)
+    root = tmp_path / "runroot"
+    _write_numeric_run_json(root, manifest)
+    c0 = root / "cells" / "set_01" / "r1" / "c0" / "run"
+    c0.mkdir(parents=True)
+    (c0 / "prompt.txt").write_text("clean c0 base prompt\n", encoding="utf-8")
+    tb = root / "cells" / "set_01" / "r1" / "TB" / "round_1" / "run"
+    tb.mkdir(parents=True)
+    (tb / "prompt.txt").write_text("clean blank-only feedback prompt\n", encoding="utf-8")
+
+    out = mod.scan_root("formal", root)
+    assert out["path_shape_errors"] == 0
+    assert out["rounds"] == 2
+    assert out["comparisons"] == 6
+    assert out["by_arm"]["c0"]["comparisons"] == 3
+    assert out["by_arm"]["TB"]["comparisons"] == 3
+    assert out["hits"] == 0
+    assert out["pass"] is True
+
+
+def test_formal_numeric_answer_hit_in_c0_or_tb_fails_closed(tmp_path):
+    mod = _load()
+    for location in ("c0", "TB"):
+        case = tmp_path / location
+        case.mkdir()
+        manifest = case / "manifest.json"
+        values = _write_numeric_manifest(manifest)
+        root = case / "runroot"
+        _write_numeric_run_json(root, manifest)
+        if location == "c0":
+            prompt_dir = root / "cells" / "set_01" / "r1" / "c0" / "run"
+        else:
+            prompt_dir = root / "cells" / "set_01" / "r1" / "TB" / "round_1" / "run"
+        prompt_dir.mkdir(parents=True)
+        (prompt_dir / "prompt.txt").write_text("bad prompt contains " + values["c01"] + "\n", encoding="utf-8")
+
+        out = mod.scan_root("formal", root)
+        assert out["hits"] == 1
+        assert out["pass"] is False
+        assert out["by_arm"][location]["hits"] == 1

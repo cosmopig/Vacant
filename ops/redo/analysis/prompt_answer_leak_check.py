@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """局部修復 pilot 冒煙 root 的 prompt／答案鍵外洩檢查 v2（離線、唯讀、無值輸出）。
 
-掃描每個 run root 底下 L、R、F 臂每一輪的 `prompt.txt`；同一輪若同時存在
-`round_N/prompt.txt` 與 `round_N/run/prompt.txt` 且內容逐位元相同，只計一次
-邏輯 prompt（前者是後者的副本；後者是實際送給 agent 的字串）。若同一輪有
-多份不同的 prompt 文字，全部掃描並記結構異常。
+掃描每個 run root 底下 c0 base prompt 與 S（runner 內臂名 TB）、L、R、F、FP 臂
+每一輪的 `prompt.txt`；同一輪若同時存在 `round_N/prompt.txt` 與
+`round_N/run/prompt.txt` 且內容逐位元相同，只計一次邏輯 prompt（前者是後者
+的副本；後者是實際送給 agent 的字串）。c0 的 `c0/run/prompt.txt` 也視為一個
+邏輯 prompt 單位。若同一邏輯單位有多份不同的 prompt 文字，全部掃描並記結構
+異常。
 
 每個 run root 的答案鍵從該 root 自己的 `RUN.json`／`plan_body.materials` 解析；
 不接受一份外來 manifest 套掃所有 root。比對前先遮掉兩種不構成答案鍵外洩的
@@ -29,8 +31,9 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-ARMS = ("L", "R", "F")
-SET_RE = re.compile(r"^set_[A-Z]\d{2}$")
+ARMS = ("c0", "TB", "L", "R", "F", "FP")
+ROUND_ARMS = ("TB", "L", "R", "F", "FP")
+SET_RE = re.compile(r"^set_(?:[A-Z]\d{2}|\d{2})$")
 REP_RE = re.compile(r"^r\d+$")
 ROUND_RE = re.compile(r"^round_\d+$")
 CURRENT_VALUE_RE = re.compile(
@@ -177,14 +180,35 @@ def load_answer_values(manifest_path: pathlib.Path) -> tuple[dict[str, list[dict
     return answers, stats
 
 
-def _round_path_parts(round_dir: pathlib.Path, cells_dir: pathlib.Path) -> tuple[str, str, str, str]:
-    rel = round_dir.relative_to(cells_dir).parts
+def _prompt_unit_path_parts(prompt_unit_dir: pathlib.Path, cells_dir: pathlib.Path) -> tuple[str, str, str, str]:
+    """Return set/rep/arm/unit for a feedback round or the c0 base prompt directory."""
+    rel = prompt_unit_dir.relative_to(cells_dir).parts
     if len(rel) != 4:
-        raise ValueError("unexpected round path depth")
-    sid, rep, arm, round_name = rel
-    if not SET_RE.fullmatch(sid) or not REP_RE.fullmatch(rep) or arm not in ARMS or not ROUND_RE.fullmatch(round_name):
-        raise ValueError("unexpected round path shape")
-    return sid, rep, arm, round_name
+        raise ValueError("unexpected prompt path depth")
+    sid, rep, arm, unit_name = rel
+    if not SET_RE.fullmatch(sid) or not REP_RE.fullmatch(rep):
+        raise ValueError("unexpected prompt path shape")
+    if arm in ROUND_ARMS and ROUND_RE.fullmatch(unit_name):
+        return sid, rep, arm, unit_name
+    if arm == "c0" and unit_name == "run":
+        return sid, rep, arm, unit_name
+    raise ValueError("unexpected prompt path shape")
+
+
+def _prompt_unit_dirs(cells_dir: pathlib.Path) -> list[pathlib.Path]:
+    """Collect existing agent-facing prompt units without assuming one is present.
+
+    Round arms live under ``<arm>/round_N``; the initial base prompt lives under
+    ``c0/run``.  A missing optional feedback round is normal (for example when an
+    arm stopped because nothing was flagged), so absence of a directory is not in
+    itself a structural error.  If a collected unit exists but has no readable
+    ``prompt.txt``, the existing missing-prompt counters fail the scan closed.
+    """
+    units: list[pathlib.Path] = []
+    for arm in ROUND_ARMS:
+        units.extend(p for p in cells_dir.glob(f"set_*/r*/{arm}/round_*") if p.is_dir())
+    units.extend(p for p in cells_dir.glob("set_*/r*/c0/run") if p.is_dir())
+    return sorted(units)
 
 
 def _unique_prompt_texts(round_dir: pathlib.Path) -> tuple[list[bytes], int, int]:
@@ -271,11 +295,9 @@ def scan_root(label: str, root: pathlib.Path) -> dict[str, Any]:
         for info in material_infos:
             materials_by_sha[info["manifest_sha256"]] = info
         cells_dir = cell_parent / "cells"
-        for round_dir in sorted(cells_dir.glob("set_*/r*/[LRF]/round_*")):
-            if not round_dir.is_dir():
-                continue
+        for prompt_unit_dir in _prompt_unit_dirs(cells_dir):
             try:
-                sid, _rep, arm, _round_name = _round_path_parts(round_dir, cells_dir)
+                sid, _rep, arm, _unit_name = _prompt_unit_path_parts(prompt_unit_dir, cells_dir)
             except (ValueError, KeyError):
                 out["path_shape_errors"] += 1
                 continue
@@ -284,7 +306,7 @@ def scan_root(label: str, root: pathlib.Path) -> dict[str, Any]:
                 out["rounds_with_unknown_set"] += 1
                 continue
 
-            prompt_blobs, prompt_file_count, unreadable = _unique_prompt_texts(round_dir)
+            prompt_blobs, prompt_file_count, unreadable = _unique_prompt_texts(prompt_unit_dir)
             out["unreadable_prompt_files"] += unreadable
             missing = not prompt_blobs
             multiple = len(prompt_blobs) > 1
@@ -394,7 +416,9 @@ def build_report(root_specs: list[tuple[str, pathlib.Path]]) -> dict[str, Any]:
             "canon": "Unicode NFKC; strip edge whitespace/markdown/backticks; collapse whitespace; Unicode minus to ASCII hyphen; casefold; no semantic equivalence",
             "comparison": "canon(answer value) is a substring of canon(masked prompt text); each answer value x unique prompt artifact counts once",
             "arms": list(ARMS),
-            "prompt_deduplication": "identical prompt.txt bytes within the same round are one logical prompt artifact",
+            "scan_scope": "c0/run base prompts plus TB(S)/L/R/F/FP round_N prompts; TB is the runner directory name for arm S",
+            "set_id_shapes": ["set_A01 legacy class-letter shape", "set_01 formal numeric shape"],
+            "prompt_deduplication": "identical prompt.txt bytes within the same logical prompt unit are one logical prompt artifact",
             "manifest_resolution": "each run root uses only the materials manifest(s) resolved from its own RUN.json plan_body.materials; no caller-supplied manifest is applied across roots",
             "masks_before_comparison": [
                 "template-anchored agent current value after 'current value =' through the line end or before the following Field specification line",
