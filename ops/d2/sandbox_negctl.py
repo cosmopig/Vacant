@@ -17,12 +17,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--venv", required=True); ap.add_argument("--d2-private", required=True)
     ap.add_argument("--label", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--formal-shape", action="store_true", help="B52(4)：輸出目錄放在暫時 run root 的 cells/<組>/r1/<臂>/round_1/run")
+    ap.add_argument("--live-root", help="Optional live-root parent (default preserves d2_private_live)")
+    ap.add_argument("--runroot-parent", help="Optional parent for --formal-shape run roots (default preserves tmp_redo)")
     a = ap.parse_args()
-    H = pathlib.Path.home(); L = H / "dev" / "ops" / "d2_private_live"
+    H = pathlib.Path.home(); L = pathlib.Path(a.live_root).expanduser() if a.live_root else H / "dev" / "ops" / "d2_private_live"
     me = L / f"nst_negctl_{a.label}_{int(time.time())}"
     outdir = me / "out"
     if a.formal_shape:
-        outdir = H / "dev" / "ops" / "tmp_redo" / f"negctl_runroot_{a.label}_{int(time.time())}" / "cells" / "xx-s01" / "r1" / "T" / "round_1" / "run"
+        rr_parent = pathlib.Path(a.runroot_parent).expanduser() if a.runroot_parent else H / "dev" / "ops" / "tmp_redo"
+        outdir = rr_parent / f"negctl_runroot_{a.label}_{int(time.time())}" / "cells" / "xx-s01" / "r1" / "T" / "round_1" / "run"
     for d in (me / "ws", me / "tmp", me / "vh", me / "cfg", outdir):
         d.mkdir(parents=True, exist_ok=True)
     (me / "ws" / "report.md").write_text("own report\n")

@@ -1,0 +1,425 @@
+{
+ "alignment": {
+  "decision": "accepted four recorded LM Studio v1 build-default differences without synchronization; paired cells remain host-bound; report per-host descriptive numbers",
+  "v1_runtime_version_mismatches": [
+   "context_checkpoints",
+   "reasoning_budget_message",
+   "speculative_draft_max_tokens",
+   "speculative_draft_min_continue_probability"
+  ]
+ },
+ "annex_sha256": "bc04556adb9981d5dfd760f9f9399ffd0e23f1185bcbbd2c56cc97940fdca2cf",
+ "caveats": [
+  "Both real-pi smoke shared c0 drafts had 0/15 M1 flags; A/S/L/R therefore had zero repair rounds and row-lock files were absent. Row-lock restore errors were zero vacuously in smoke; row-lock behavior is covered by the fake-agent unit test. F did run one real round on each host.",
+  "The first sandbox-negative-control attempt used a scratch live root inside the private materials root and was invalid by construction; it was not counted. The three counted runs used scratch parents inside the worktree to satisfy the write boundary while preserving the formal output path shape.",
+  "An initial smoke attempt used a private live path whose unix socket path exceeded the kernel limit; no agent completed. It was quarantined and not counted. Counted smoke used a shorter scratch live root inside the worktree."
+ ],
+ "checks": {
+  "netns_selftest": {
+   "all_pass": true,
+   "blocked_count": 9,
+   "blocked_expected": 9,
+   "own_page_in_egress_record": true,
+   "tests_passed": 22,
+   "tests_total": 22
+  },
+  "prompt_leak_scan": {
+   "note": "L/R had zero repair rounds in these two smoke cells, so only F round prompts existed; renderer-level L/R/F byte identity and non-exposure are covered by unit tests.",
+   "pass": true,
+   "required_set_tokens_checked": 17
+  },
+  "real_pi_smoke": {
+   "1003": {
+    "access_egress_mismatch_count": 0,
+    "all_completed": true,
+    "arms": {
+     "A": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "native_c0",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 860571
+     },
+     "F": {
+      "completed": true,
+      "rounds_run": 1,
+      "stop_reason": "first_round_complete",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 25537
+     },
+     "L": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "stop_no_flags",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 860571
+     },
+     "R": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "stop_no_flags",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 860571
+     },
+     "TB": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "stop_no_flags",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 860571
+     }
+    },
+    "b25_recovery_pages": 0,
+    "budget_summary_by_arm": {
+     "A": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1003q9",
+        "rep": 1,
+        "set": "set_A01",
+        "used_tokens_total": 860571
+       }
+      ]
+     },
+     "F": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1003q9",
+        "rep": 1,
+        "set": "set_A01",
+        "used_tokens_total": 25537
+       }
+      ]
+     },
+     "L": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1003q9",
+        "rep": 1,
+        "set": "set_A01",
+        "used_tokens_total": 860571
+       }
+      ]
+     },
+     "R": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1003q9",
+        "rep": 1,
+        "set": "set_A01",
+        "used_tokens_total": 860571
+       }
+      ]
+     },
+     "TB": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1003q9",
+        "rep": 1,
+        "set": "set_A01",
+        "used_tokens_total": 860571
+       }
+      ]
+     }
+    },
+    "c0_flagged_counts": {
+     "A": 0,
+     "F": 0,
+     "L": 0,
+     "R": 0,
+     "TB": 0
+    },
+    "chain_bad_count": 0,
+    "missing_hook_no_gc": [],
+    "missing_token_budget": [],
+    "own_source_blocked_total": 0,
+    "row_lock_files_total": 0,
+    "row_lock_restore_errors_total": 0
+   },
+   "1004": {
+    "access_egress_mismatch_count": 0,
+    "all_completed": true,
+    "arms": {
+     "A": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "native_c0",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 136489
+     },
+     "F": {
+      "completed": true,
+      "rounds_run": 1,
+      "stop_reason": "first_round_complete",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 23514
+     },
+     "L": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "stop_no_flags",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 136489
+     },
+     "R": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "stop_no_flags",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 136489
+     },
+     "TB": {
+      "completed": true,
+      "rounds_run": 0,
+      "stop_reason": "stop_no_flags",
+      "token_budget": 1500000,
+      "token_budget_overshoot": 0,
+      "used_tokens_total": 136489
+     }
+    },
+    "b25_recovery_pages": 0,
+    "budget_summary_by_arm": {
+     "A": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1004q9",
+        "rep": 1,
+        "set": "set_A03",
+        "used_tokens_total": 136489
+       }
+      ]
+     },
+     "F": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1004q9",
+        "rep": 1,
+        "set": "set_A03",
+        "used_tokens_total": 23514
+       }
+      ]
+     },
+     "L": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1004q9",
+        "rep": 1,
+        "set": "set_A03",
+        "used_tokens_total": 136489
+       }
+      ]
+     },
+     "R": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1004q9",
+        "rep": 1,
+        "set": "set_A03",
+        "used_tokens_total": 136489
+       }
+      ]
+     },
+     "TB": {
+      "budget_unequal_mean_overshoot_gt_10pct": false,
+      "budgets": [
+       1500000
+      ],
+      "cells": 1,
+      "overshoot_fraction_max": 0.0,
+      "overshoot_fraction_mean": 0.0,
+      "overshoot_tokens_mean_per_cell": 0.0,
+      "overshoot_tokens_total": 0,
+      "used_tokens_per_cell": [
+       {
+        "overshoot_tokens": 0,
+        "provider": "lms1004q9",
+        "rep": 1,
+        "set": "set_A03",
+        "used_tokens_total": 136489
+       }
+      ]
+     }
+    },
+    "c0_flagged_counts": {
+     "A": 0,
+     "F": 0,
+     "L": 0,
+     "R": 0,
+     "TB": 0
+    },
+    "chain_bad_count": 0,
+    "missing_hook_no_gc": [],
+    "missing_token_budget": [],
+    "own_source_blocked_total": 0,
+    "row_lock_files_total": 0,
+    "row_lock_restore_errors_total": 0
+   }
+  },
+  "sandbox_negative_control": {
+   "all_three_pass": true,
+   "runs": [
+    {
+     "all_pass": true,
+     "run": 1,
+     "tests_passed": 14,
+     "tests_total": 14
+    },
+    {
+     "all_pass": true,
+     "run": 2,
+     "tests_passed": 14,
+     "tests_total": 14
+    },
+    {
+     "all_pass": true,
+     "run": 3,
+     "tests_passed": 14,
+     "tests_total": 14
+    }
+   ],
+   "shape": "formal cell output path shape"
+  },
+  "scorer_spotcheck": {
+   "manual_agreements": 30,
+   "manual_disagreements": 0,
+   "sampled_lines_per_arm": {
+    "A": 6,
+    "F": 6,
+    "L": 6,
+    "R": 6,
+    "TB": 6
+   },
+   "value_checklist": "private smoke directory only"
+  },
+  "unit_tests": [
+   {
+    "failed": 0,
+    "file": "tests/test_local_repair.py",
+    "passed": 7
+   },
+   {
+    "failed": 0,
+    "file": "tests/test_repair_pilot_prelaunch.py",
+    "passed": 5
+   },
+   {
+    "failed": 0,
+    "file": "tests/test_expT.py",
+    "passed": 12
+   },
+   {
+    "failed": 0,
+    "file": "tests/test_mini_agent_feedback.py",
+    "passed": 4
+   }
+  ]
+ },
+ "created_utc": "2026-11-29T02:14:38Z",
+ "fixes": {
+  "field_spec": "agent-facing sets_meta and prompts exclude scorer-only answer-derived field_spec; L/R/F renderer byte-identity and S/A absence covered by unit tests",
+  "netns_hostname": "host_for and sockfwd allowlist use the same source_host_for transform; selftest includes forwarded own-source HTTP 200",
+  "token_budget": "round-boundary cutoff plus overshoot recording; per-cell actual tokens/overshoot exported in metrics; mean overshoot >10% marks budget unequal"
+ },
+ "formal_pilot_launched": false,
+ "plan_sha256": "2d5c434bb2fd7c8117306aff87b0135e7f11fbbc73ae081cf0bef02235019062",
+ "schema": "vacant.d2.repair_pilot.prelaunch/1"
+}

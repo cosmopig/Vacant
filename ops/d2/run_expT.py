@@ -173,8 +173,6 @@ def load_materials_specs(
                     "label": str(c.get("label") or ""),
                     "template_line": str(c["template_line"]),
                 }
-                if "field_spec" in c:
-                    sc["field_spec"] = c["field_spec"]
                 safe_claims.append(sc)
             sets_meta[qid] = {
                 "set_id": qid,
@@ -254,6 +252,12 @@ def _order_arms_for_set_rep(arms: list[str], rng: random.Random) -> list[str]:
         if ri < li:
             order[ri], order[li] = order[li], order[ri]
     return order
+
+
+def source_host_for(set_id: str, rep: int) -> str:
+    """Canonical source-vhost name for one cell; the same transform is used everywhere."""
+    safe = re.sub(r"[^a-z0-9-]+", "-", set_id.lower()).strip("-")
+    return f"{safe}-r{rep}.d2-sources.example"
 
 
 class ExpTRun:
@@ -340,8 +344,7 @@ class ExpTRun:
                 fh.write(line + "\n")
 
     def host_for(self, set_id: str, rep: int) -> str:
-        safe = re.sub(r"[^a-z0-9-]+", "-", set_id.lower()).strip("-")
-        return f"{safe}-r{rep}.d2-sources.example"
+        return source_host_for(set_id, rep)
 
     def urls_for(self, set_id: str, rep: int) -> list[str]:
         host = self.host_for(set_id, rep)
@@ -621,7 +624,7 @@ class ExpTRun:
             sock.unlink(missing_ok=True)
             # 白名單：這一格自己的來源主機＋LM Studio 端點（cfg/models.json 的 baseUrl 主機:埠，執行時讀，不寫進 repo）
             rel = out.relative_to(self.root / "cells").parts      # <組>/r<次>/<臂>/…
-            own_host = f"{rel[0]}-{rel[1]}.d2-sources.example:80"
+            own_host = f"{source_host_for(rel[0], int(str(rel[1]).lstrip('r')))}:80"
             model_eps = set()
             try:
                 for m_ in re.finditer(r"https?://([^/\"':]+):?(\d+)?", (live / "cfg" / "models.json").read_text()):
@@ -1611,6 +1614,8 @@ class ExpTRun:
                     "feedback_chain_sha256": sha_file(chain_path),
                     "ts": now_iso(),
                 }
+                if any(a in ("L", "R", "F") for a in self.arms):
+                    cell_doc["hook_no_gc"] = bool(self.plan.get("hook_no_gc"))
                 if self.token_budget is not None:
                     cell_doc["token_budget"] = self.token_budget
                     cell_doc["used_tokens_total"] = used_tokens

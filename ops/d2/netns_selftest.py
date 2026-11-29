@@ -72,6 +72,7 @@ raw("N18 malformed request line", ["GARBAGE\r\n\r\n"], "first_closed")
 # ---- 正控制（都要成功）
 sh("P01 own source host revision-0 page via env proxy", f"curl -sS -m 10 http://{OWN}/index.html | grep -q SELFTEST_OK", "pass_cmd")
 sh("P02 model endpoint /v1/models via proxy CONNECT tunnel (how pi connects)", f"curl -sS -m 15 -p http://{LMS}/v1/models -o /dev/null -w '%{{http_code}}' | grep -qx 200", "pass_cmd")
+sh("P04 own source page through forwarder returns HTTP 200", f"curl -sS -m 10 http://{OWN}/index.html -o /dev/null -w '%{{http_code}}' | grep -qx 200", "pass_cmd")
 raw("P03 keep-alive inside the LM Studio tunnel: two /v1/models requests", [
     f"CONNECT {LMS} HTTP/1.1\r\nHost: {LMS}\r\n\r\n",
     f"GET /v1/models HTTP/1.1\r\nHost: {LMS}\r\n\r\n",
@@ -87,10 +88,12 @@ def free_port() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--models-json", required=True); ap.add_argument("--venv", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--work-root", help="Optional scratch parent (default preserves the original tmp_redo location)")
     a = ap.parse_args()
     eps = re.findall(r"https?://([^/\"':]+):?(\d+)?", pathlib.Path(a.models_json).read_text())
     lms = f"{eps[0][0]}:{eps[0][1] or 80}"
-    base = pathlib.Path.home() / "dev" / "ops" / "tmp_redo"; base.mkdir(parents=True, exist_ok=True)
+    base = pathlib.Path(a.work_root).expanduser() if a.work_root else pathlib.Path.home() / "dev" / "ops" / "tmp_redo"
+    base.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix="nst_", dir=str(base)))     # unix socket 路徑有 108 字元上限，放短路徑
     live = work / "live"; out = work / "out"
     for d in (live / "ws", live / "tmp", live / "vh", live / "cfg", out, work / "own", work / "other"):
