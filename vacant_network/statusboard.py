@@ -29,6 +29,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import pathlib
@@ -36,7 +37,7 @@ import re
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from . import __version__
 from .intake.statepaths import state_dir
@@ -401,10 +402,12 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._host_ok():
             self._json({"error": "only served to localhost"}, 403)
             return
-        path = urlparse(self.path).path
+        url = urlparse(self.path)
+        path = url.path
         try:
             if path in ("/", "/index.html"):
-                self._send(200, _PAGE.encode("utf-8"), "text/html; charset=utf-8")
+                q = parse_qs(url.query).get("lang", [""])[0]
+                self._send(200, page(q).encode("utf-8"), "text/html; charset=utf-8")
             elif path == "/api/overview":
                 self._json(overview())
             elif path.startswith("/api/project/"):
@@ -424,6 +427,45 @@ class _Handler(BaseHTTPRequestHandler):
     do_PUT = do_DELETE = do_PATCH = do_POST
 
 
+_ZH_RUN = re.compile(r"[\u4e00-\u9fff][^<>'\"`${}]*")
+# Exact pieces of _PAGE whose generic run translation would read wrong (same Chinese, two meanings,
+# or a fragment glued to a number). Applied before the run map.
+_EN_EXACT = {
+    "off:['關閉','bad']": "off:['Off','bad']",
+    "+' 輪）'": "+')'",
+}
+_PUNCT = {"（": " (", "）": ")", "：": ": ", "，": ", ", "。": ".", "；": ";", "「": "\u201c",
+          "」": "\u201d", "、": ", "}
+
+
+@functools.lru_cache(maxsize=2)
+def _render(code: str) -> str:
+    if code == "zh":
+        return _PAGE
+    from .statusboard_en import EN
+
+    def one(m: "re.Match[str]") -> str:
+        run = m.group(0)
+        core = run.strip()
+        return run.replace(core, EN.get(core, core)) if core else run
+    html = _PAGE
+    for zh, en in _EN_EXACT.items():
+        html = html.replace(zh, en)
+    html = _ZH_RUN.sub(one, html)
+    for zh, en in _PUNCT.items():
+        html = html.replace(zh, en)
+    return html.replace('<html lang="zh-Hant">', '<html lang="en">')
+
+
+def page(want: str = "") -> str:
+    """The dashboard HTML in the reader's language: `?lang=en|zh` (zh-TW etc. count as zh), else
+    the locale (VACANT_LANG > LC_ALL > LC_MESSAGES > LANG; English unless it says zh). Only the page
+    chrome is translated; delivery notes and findings come from the record as written."""
+    from .i18n import lang
+    w = (want or "").strip().lower().replace("_", "-").split("-")[0]
+    return _render(w if w in ("en", "zh") else lang())
+
+
 def make_server(port: int = DEFAULT_PORT) -> ThreadingHTTPServer:
     """只綁 127.0.0.1。port=0 ⇒ 系統挑（測試用）。"""
     srv = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
@@ -436,11 +478,15 @@ def main(argv: list[str] | None = None) -> int:
     import sys
     import webbrowser
 
+    from .i18n import t as _t
+
     ap = argparse.ArgumentParser(prog="vacant dashboard",
-                                 description="在本機看 Vacant 的每一個狀態（只讀；只開在 127.0.0.1）")
-    ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"埠（預設 {DEFAULT_PORT}）")
-    ap.add_argument("--open", action="store_true", help="啟動後用瀏覽器打開")
-    ap.add_argument("--json", action="store_true", help="不起伺服器，印一次總覽 JSON 就結束")
+                                 description=_t("Everything Vacant recorded, on this machine (read-only; 127.0.0.1 only)",
+                                                "在本機看 Vacant 的每一個狀態（只讀；只開在 127.0.0.1）"))
+    ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=_t(f"port (default {DEFAULT_PORT})", f"埠（預設 {DEFAULT_PORT}）"))
+    ap.add_argument("--open", action="store_true", help=_t("open it in a browser", "啟動後用瀏覽器打開"))
+    ap.add_argument("--json", action="store_true", help=_t("print the overview as JSON once, no server",
+                                                              "不起伺服器，印一次總覽 JSON 就結束"))
     args = ap.parse_args(argv)
     if args.json:
         print(json.dumps(overview(), ensure_ascii=False, indent=2, default=str))
@@ -496,6 +542,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--muted);font-size:12px}
 .scroll{overflow-x:auto}
+.scroll table{min-width:640px}
+th{white-space:nowrap}
 .nw{word-break:normal;white-space:nowrap}
 tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;word-break:break-all}
@@ -505,7 +553,8 @@ button{font:inherit;background:var(--chip);color:var(--ink);border:1px solid var
 ul.f{margin:4px 0 0 18px;padding:0}
 </style></head><body>
 <header><h1>Vacant 儀表板</h1><span id="hdr" class="muted small"></span>
-<span class="muted small" style="margin-left:auto">只讀 · 只在本機 · 每 3 秒更新</span></header>
+<span class="muted small" style="margin-left:auto">只讀 · 只在本機 · 每 3 秒更新</span>
+<span class="small"><a href="?lang=en">EN</a> · <a href="?lang=zh">&#20013;&#25991;</a></span></header>
 <main>
 <section id="sec-install"><h2>安裝</h2><div id="install" class="empty">讀取中…</div></section>
 <section id="sec-projects"><h2>專案（agent 在這些資料夾裡做事時，Vacant 有記錄）</h2><div id="projects" class="empty">讀取中…</div></section>

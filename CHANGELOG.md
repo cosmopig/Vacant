@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+Usability pass from a fresh-install walkthrough (fresh wheel, fresh HOME, pi 1.7.0 and OpenCode 1.19.6 on a
+small local model).
+
+- **Headless runs say when something is still open.** `pi -p` and `opencode run` have no screen, so a delivery
+  check that gave up after two rounds left nothing visible while the model's own stdout could claim success. Both
+  bridges now print one line on stderr, `[vacant] N delivery item(s) not verified — see …/delivery.md`; stdout is
+  untouched and `VACANT_QUIET=1` turns it off.
+- **`opencode run` gets the check at its end.** It ends at its first idle, so it was never checked. It now sends
+  its final answer at session end and the same check runs once, for the person only, even when the agent never
+  called a tool. Nothing is sent to the agent.
+- **`vacant demo` shows the zero-config send-back** (scripted agent, real hook entry point, throwaway HOME, under
+  a second). The old demos are `vacant demo gate` / `vacant demo eco`. Bare `vacant` prints the command overview;
+  the model-proxy menu is still `vacant on`.
+- **English first, Chinese when the locale says zh** (`VACANT_LANG` > `LC_ALL` > `LC_MESSAGES` > `LANG`) for the
+  demos, `selftest`, `on` and the dashboard (`?lang=en|zh` and a toggle in its header). Delivery notes stay as
+  written.
+- **`vacant adapters`** shows version compatibility, whether the Python the hook points to still exists, and when
+  the delivery check last actually ran ("never" after real use means the hook is not firing).
+- **`--artifact` takes the id `vacant submit` prints**: the 12 characters shown, or any unique prefix of 8+.
+  `vacant submit FILE` explains that submit checks the whole project instead of failing with an argparse error.
+- **Dashboard** tables scroll instead of crushing on narrow screens.
+- **README** is now a short English start-here (繁體中文 / 日本語 alongside); the full READMEs moved verbatim to
+  `docs/README_FULL.{zh-TW,en,ja}.md` with absolute links.
+
 ## 0.9.1 — 2026-10-12
 
 - **`vacant dashboard`: one local page for everything Vacant is doing.** After `vacant install` there was no way to

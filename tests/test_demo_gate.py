@@ -161,7 +161,8 @@ def test_eco_demo_is_untouched():
     """`vacant demo` 不給 kind ⇒ 還是舊的 §11 生態對照實驗。"""
     from vacant_network.cli import build_parser
 
-    assert build_parser().parse_args(["demo"]).kind == "eco"
+    assert build_parser().parse_args(["demo"]).kind == "send-back"
+    assert build_parser().parse_args(["demo", "eco"]).kind == "eco"
     assert build_parser().parse_args(["demo", "gate"]).kind == "gate"
 
 

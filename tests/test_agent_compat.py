@@ -95,7 +95,7 @@ def test_release_with_a_file_path_explains_what_artifact_means(tmp_path, monkeyp
     (tmp_path / "report.md").write_text("x")
     assert main(["release", "--artifact", "report.md"]) == 2
     err = capsys.readouterr().err
-    assert "is a file path" in err and "vacant submit" in err and "artifact_sha256" in err
+    assert "is a file path" in err and "vacant submit" in err
 
 
 def test_nested_dist_package_json_does_not_hide_pi(tmp_path):
@@ -122,7 +122,7 @@ def test_empty_or_huge_artifact_values_get_the_plain_error(tmp_path, monkeypatch
     monkeypatch.chdir(tmp_path)
     assert main(["release", "--artifact", ""]) == 2
     assert main(["release", "--artifact", "x" * 5000]) == 2
-    assert "not a full artifact id" in capsys.readouterr().err
+    assert "not an artifact id" in capsys.readouterr().err
 
 
 def test_help_subcommand_routes_to_that_commands_help(capsys):
@@ -131,3 +131,27 @@ def test_help_subcommand_routes_to_that_commands_help(capsys):
         main(["help", "install"])
     assert e.value.code == 0
     assert "--agents" in capsys.readouterr().out
+
+
+def test_adapters_reports_missing_hook_python_and_last_check(tmp_path, monkeypatch, capsys):
+    import time
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("VACANT_HOME", str(tmp_path / "vh"))
+    for k in ("PI_CODING_AGENT_DIR", "XDG_CONFIG_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME"):
+        monkeypatch.delenv(k, raising=False)
+    assert acli.main(["install", "--agents", "pi", "--force"]) == 0
+    ext = home / ".pi" / "agent" / "extensions" / "vacant.ts"
+    st = acli.status()["pi"]
+    assert st["hook_python"]["exists"] is True and st["last_check"] is None
+    ev = tmp_path / "vh" / "intake" / "hooks" / "events.jsonl"
+    ev.parent.mkdir(parents=True, exist_ok=True)
+    ev.write_text(json.dumps({"ts": time.time() - 120, "agent": "pi", "event": "stop", "kind": "stop"}) + "\n")
+    ext.write_text(ext.read_text().replace(st["hook_python"]["path"], "/nonexistent/venv/bin/python"))
+    capsys.readouterr()
+    acli.main(["adapters"])
+    out = capsys.readouterr().out
+    assert "last delivery check: 2 min ago" in out
+    assert "hook python: MISSING (/nonexistent/venv/bin/python)" in out
+    assert "run `vacant install` again" in out

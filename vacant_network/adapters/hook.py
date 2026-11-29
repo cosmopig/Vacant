@@ -159,7 +159,25 @@ def render(agent: str, ev: HookEvent, d: HookDecision) -> tuple[str, str, int]:
     out = {"action": d.action, "reason": d.reason}
     if ev.kind == "stop" and d.action != "continue" and d.record.get("user_message"):
         out["note"] = d.record["user_message"]   # pi／OpenCode 的橋接自己決定要不要顯示（有介面才顯示）
+    if ev.kind in ("stop", "session_end") and d.action != "continue":
+        line = headline(d.record)
+        if line:
+            out["headline"] = line   # 沒有畫面（pi -p、opencode run）時，橋接把這一行印到 stderr
     return json.dumps(out), "", 0
+
+
+def headline(record: dict[str, Any]) -> str | None:
+    """One line for a run with no UI: how many delivery items are still open, and where the note is.
+    `None` when nothing is open (then a headless run prints nothing, as before)."""
+    from ..i18n import t
+    z = record.get("zero") or {}
+    e = record.get("ended") or {}
+    n = int(z.get("left_open") or e.get("findings") or e.get("missing") or 0)
+    path = z.get("note_path") or e.get("note_path")
+    if n <= 0 or not path:
+        return None
+    return t(f"[vacant] {n} delivery item(s) not verified — see {path}",
+             f"[vacant] 有 {n} 項交付沒有通過檢查——見 {path}")
 
 
 def _log(name: str, rec: dict[str, Any]) -> None:
@@ -352,6 +370,10 @@ def _said_done_unchecked(payload: dict[str, Any]) -> bool:
     但交件前檢查沒跑到（上限在自己的回合結束處理器裡中止時，pi 不進 `agent_before_settle`；v3.2）。"""
     if payload.get("final_answer") is not True:
         return False
+    if payload.get("headless_end") is True:
+        # a non-interactive run (`opencode run`) ends at its first idle: the stop check could never
+        # send anything back there, so the same check runs once at the end, for the person only
+        return True
     turn, budget = _budget_of(payload)
     # 用超過寫明的上限＝沒有人在執行它（v3.1）：只有剛好用完才算（v3.4，2026-09-26 審查）
     return payload.get("aborted") is True or (budget is not None and turn is not None and turn == budget)
@@ -366,7 +388,8 @@ def _zero_ended(agent: str, payload: dict[str, Any], ev: HookEvent, mode: str) -
     try:
         record = zerostop.ended(agent, ev.session_id, ev.cwd, mode=mode, turn=turn, budget=budget,
                                 final_answer=late, aborted=payload.get("aborted") is True,
-                                final_text=zerostop.final_text_of(payload) if late else None)
+                                final_text=zerostop.final_text_of(payload) if late else None,
+                                headless=payload.get("headless_end") is True)
     except Exception as e:  # noqa: BLE001
         _log("errors.jsonl", {"agent": agent, "event": "session_end",
                               "error": f"zero-config ended note: {type(e).__name__}: {e}"[:500]})

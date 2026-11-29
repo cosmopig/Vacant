@@ -277,7 +277,7 @@ def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
     rec.append("review", event)
     note = _write_note(rec, key, res, sess, mode, left_open=left, rounds_used=used, context=how)
     record: dict[str, Any] = {"zero": {"ran": True, "rounds_used": used,
-                                       "left_open": len(left)}}
+                                       "left_open": len(left), "note_path": str(rec.dir / "delivery.md")}}
     if note and res.get("deliverables"):
         record["user_message"] = note
     return "allow", "", record
@@ -562,7 +562,8 @@ def _write(md: pathlib.Path, text: str, data: dict[str, Any]) -> None:
 # ── ended before the agent said it was done (v3) ────────────────────
 def ended(agent: str, session_id: str | None, cwd: str | None, *, mode: str,
           turn: Any = None, budget: Any = None, final_answer: bool = False,
-          final_text: str | None = None, runner: Any = None, aborted: bool = False) -> dict[str, Any]:
+          final_text: str | None = None, runner: Any = None, aborted: bool = False,
+          headless: bool = False) -> dict[str, Any]:
     """這一跑被中止（pi 回報：回合上限或人按 Esc）、而且這個要求最後沒有一次放行的交件前檢查：
     寫交件說明給人（只寫檔：工作階段結束時已經沒有畫面可以顯示）。不送任何東西給模型。任何錯誤都不擋。
     最後一次檢查是「退回」（只剩一回合時退回缺檔、接著被上限切斷）也寫（v3.1）。
@@ -580,14 +581,16 @@ def ended(agent: str, session_id: str | None, cwd: str | None, *, mode: str,
     key = f"{agent}:{session}"
     ev = Evidence(rec, platform=agent, session=session)
     start, texts, steps = ev.window()
-    if not steps:
+    if not steps and not (final_answer and headless):
+        # a headless run whose agent answered without a single tool call still gets the check:
+        # "said done, the requested file does not exist" is exactly the case to report
         return {"ended": {"why": "no steps in this request"}}
     evs = [e for e in rec.events() if e.get("session") == key and int(e.get("seq") or 0) > start]
     reviews = [e for e in evs if e.get("type") == "review"]
     if any(e.get("type") == "ended" for e in evs) or (reviews and reviews[-1].get("action") != "continue"):
         return {"ended": {"why": "the delivery check let it through (or the note exists)"}}
     nudges = [e for e in evs if e.get("type") == "nudge"]
-    asked = ev.asked_outputs(texts, steps[0].pre_index or ev.tr.initial)   # v3.7：含說明檔裡寫的交付物
+    asked = ev.asked_outputs(texts, (steps[0].pre_index if steps else None) or ev.tr.initial)   # v3.7：含說明檔裡寫的交付物
     _s2, missing = missing_outputs(rec, agent, session)
     miss = {rel for rel, _ in missing}
     try:
@@ -603,6 +606,9 @@ def ended(agent: str, session_id: str | None, cwd: str | None, *, mode: str,
         said = ("The delivery check had sent it back; the agent then said it was done again" +
                 (f" on the last of the stated {budget_i} model turns" if at_cap and budget_i else "") +
                 ", and the run stopped before the check could look again.")
+    elif final_answer and headless:
+        said = ("The agent said it was done in a non-interactive run, where nothing can be sent "
+                "back to it.")
     elif final_answer:
         said = ("The agent said it was done on the last of the stated "
                 f"{budget_i} model turns; the run stopped there, before the delivery check could send "
@@ -648,7 +654,7 @@ def ended(agent: str, session_id: str | None, cwd: str | None, *, mode: str,
                          "final_answer": final_answer, "checked": False,
                          **({"error": error} if error else {})})
     screen = [head] + lines[1:3] + [f"Note: {md}"]
-    return {"ended": {"missing": len(miss), "nudges": len(nudges)},
+    return {"ended": {"missing": len(miss), "nudges": len(nudges), "note_path": str(md)},
             "user_message": "\n".join(screen[:NOTE_MAX_LINES])}
 
 
@@ -689,7 +695,7 @@ def _check_after_end(rec: Recorder, agent: str, session_id: str | None, key: str
                          "missing": missing, "nudges": len(nudges), "final_answer": final_answer,
                          "checked": True, "findings": [_compact(f) for f in findings][:30]})
     return {"ended": {"final_answer": final_answer, "checked": True, "findings": len(findings),
-                      "nudges": len(nudges)},
+                      "nudges": len(nudges), "note_path": str(rec.dir / "delivery.md")},
             "user_message": note}, None
 
 
