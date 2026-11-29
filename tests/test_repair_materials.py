@@ -361,3 +361,70 @@ def test_no_network_client_calls_in_offline_modules():
         assert "urlopen" not in text
         assert "requests." not in text
         assert "socket." not in text
+
+
+def test_formal_pipeline_processes_completed_set_and_rejects_exclusion_overlap(tmp_path, monkeypatch):
+    from ops.redo.repair_materials import formal_materials as FM
+
+    fetch = tmp_path / "fetch"
+    materials = tmp_path / "materials"
+    set_name = "set_01"
+    site = fetch / "sets" / set_name / "cycle_0" / "site"
+    site.mkdir(parents=True)
+    filenames = ["a.html", "b.html", "c.html"]
+    revisions = {}
+    for i, filename in enumerate(filenames, 1):
+        site.joinpath(filename).write_text(FOOTBALL_HTML, encoding="utf-8")
+        revisions[filename] = {"title": f"Synthetic Player {i}", "revid": 100 + i, "timestamp": "2026-01-01T00:00:00Z"}
+    journal = {
+        "written_utc": "2026-11-29T10:00:00Z",
+        "entry": {"set": set_name, "pages": filenames, "revisions": [revisions], "claims": []},
+    }
+    resume = fetch / ".resume"
+    resume.mkdir()
+    (resume / f"{set_name}.json").write_text(json.dumps(journal), encoding="utf-8")
+    excluded = tmp_path / "excluded.json"
+    excluded.write_text(json.dumps({"titles": ["Other Title"]}), encoding="utf-8")
+    monkeypatch.setattr(FM, "EXCLUDED_TITLES_SHA256_PREFIX", hashlib.sha256(excluded.read_bytes()).hexdigest())
+
+    result = FM.process_set(fetch_root=fetch, materials_root=materials, set_name=set_name, exclusion_path=excluded)
+    assert result["passed"] is True
+    assert result["checks"]["synthetic_controls_v21"]["passed"] is True
+    assert (materials / set_name / "manifest.json").is_file()
+
+    excluded.write_text(json.dumps({"titles": ["Synthetic Player 1"]}), encoding="utf-8")
+    monkeypatch.setattr(FM, "EXCLUDED_TITLES_SHA256_PREFIX", hashlib.sha256(excluded.read_bytes()).hexdigest())
+    bad = FM.process_set(fetch_root=fetch, materials_root=materials / "second", set_name=set_name, exclusion_path=excluded)
+    assert bad["passed"] is False
+    assert "exclusion_zero_overlap" in bad["reject_reasons"]
+    lines = (materials / "second" / "rejected.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+
+
+def test_formal_finalize_orders_by_completion_sequence(tmp_path, monkeypatch):
+    from ops.redo.repair_materials import formal_materials as FM
+
+    fetch = tmp_path / "fetch"
+    materials = tmp_path / "materials"
+    excluded = tmp_path / "excluded.json"
+    excluded.write_text(json.dumps({"titles": []}), encoding="utf-8")
+    monkeypatch.setattr(FM, "EXCLUDED_TITLES_SHA256_PREFIX", hashlib.sha256(excluded.read_bytes()).hexdigest())
+    for seq in (2, 1):
+        set_name = f"set_{seq:02d}"
+        site = fetch / "sets" / set_name / "cycle_0" / "site"
+        site.mkdir(parents=True)
+        revisions = {}
+        filenames = ["a.html", "b.html", "c.html"]
+        for i, filename in enumerate(filenames, 1):
+            site.joinpath(filename).write_text(FOOTBALL_HTML, encoding="utf-8")
+            revisions[filename] = {"title": f"Synthetic Player {seq}-{i}", "revid": seq * 100 + i, "timestamp": "2026-01-01T00:00:00Z"}
+        resume = fetch / ".resume"
+        resume.mkdir(exist_ok=True)
+        journal = {"written_utc": "2026-11-29T10:00:00Z", "entry": {"set": set_name, "pages": filenames, "revisions": [revisions], "claims": []}}
+        (resume / f"{set_name}.json").write_text(json.dumps(journal), encoding="utf-8")
+        result = FM.process_set(fetch_root=fetch, materials_root=materials, set_name=set_name, exclusion_path=excluded)
+        assert result["passed"] is True
+    final = FM.finalize(fetch_root=fetch, materials_root=materials, cutoff="2026-11-29T18:00:00Z")
+    assert final["completion_sequences"] == [1, 2]
+    assert final["n_sets"] == 2
+    assert (materials / "final" / "manifest.sha256").is_file()
