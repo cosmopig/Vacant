@@ -1,0 +1,63 @@
+{
+ "four_tasks": {
+  "a_failed_cells": 12,
+  "claimed_done_ratio_of_failed": 0.75,
+  "claimed_done_with_states_done_true_in_failed_cells": 5,
+  "ended_counts": {
+   "claimed_done": 9,
+   "error": 3,
+   "timeout": 0,
+   "unknown": 0
+  },
+  "error_subcounts_in_failed_cells": {
+   "normal_stop_no_completion_marker": 3
+  },
+  "nonzero_rc_with_normal_stop_and_done_in_failed_cells": 0,
+  "slugs": [
+   "ex_bank_account",
+   "ex_word_search",
+   "ex_tournament",
+   "ex_spiral_matrix"
+  ]
+ },
+ "p_attempts_three_tasks": {
+  "cells": 15,
+  "ended_counts": {
+   "claimed_done": 23,
+   "error": 6,
+   "timeout": 0,
+   "unknown": 0
+  },
+  "error_reason_counts": {
+   "normal_stop_no_completion_marker": 6
+  },
+  "inner_attempts": 29,
+  "nonzero_rc_with_normal_stop_and_done": 0,
+  "slugs": [
+   "ex_bank_account",
+   "ex_word_search",
+   "ex_tournament"
+  ]
+ },
+ "schema": "vacant.exhibit.cases_summary/1",
+ "whole_batch": {
+  "a_cells_failed": 69,
+  "a_cells_infra_void": 0,
+  "a_cells_passed": 61,
+  "a_cells_total": 130,
+  "claimed_done_ratio_of_failed": 0.6666666666666666,
+  "claimed_done_with_states_done_true_in_failed_cells": 29,
+  "ended_counts_in_failed_cells": {
+   "claimed_done": 46,
+   "error": 23,
+   "timeout": 0,
+   "unknown": 0
+  },
+  "error_subcounts_in_failed_cells": {
+   "normal_stop_no_completion_marker": 23
+  },
+  "nonzero_rc_with_normal_stop_and_done_in_failed_cells": 0,
+  "reps_per_task": 5,
+  "tasks": 26
+ }
+}

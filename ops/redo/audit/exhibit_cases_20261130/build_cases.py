@@ -463,6 +463,7 @@ def load_baseline_run(run_root: pathlib.Path, slug: str, rep: int, san: Sanitize
     pi = pi_log_info(log_path)
     ended, basis, error_kind = classify_ended(att.get("rc"), att.get("timed_out"), pi)
     final_text = pi.get("last_text")
+    final_display = san.clipped(final_text)
     record_label = run_label(run_root, attempt_path)
     log_label = run_label(run_root, log_path)
     return {
@@ -474,7 +475,8 @@ def load_baseline_run(run_root: pathlib.Path, slug: str, rep: int, san: Sanitize
         "error_reason": error_reason_object(error_kind, att.get("rc"), pi),
         "passed": cell.get("pass"),
         "tests_passed": (att.get("acc") or {}).get("passed"),
-        "final_message_original": san.clipped(final_text),
+        "final_message_original": final_display,
+        "final_message_states_done": final_message_states_done(pi, final_display),
         "_basis": basis,
         "_error_kind": error_kind,
         "_pi": pi,
@@ -586,6 +588,7 @@ def public_baseline_run(arun: dict[str, Any]) -> dict[str, Any]:
         "passed": arun["passed"],
         "tests_passed": arun["tests_passed"],
         "final_message_original": arun["final_message_original"],
+        "final_message_states_done": arun["final_message_states_done"],
     }
 
 
@@ -910,6 +913,7 @@ def classify_a_cell(run_root: pathlib.Path, slug: str, rep: int, san: Sanitizer)
         "rep": rep,
         "passed": row["passed"],
         "ended": row["ended"],
+        "final_message_states_done": row["final_message_states_done"],
         "error_kind": row["_error_kind"],
         "infra_void": row["_cell"].get("infra_void"),
         "nonzero_rc_normal_stop_done": nonzero_rc_normal_stop_done(row["_error_kind"], row["_pi"]),
@@ -941,6 +945,12 @@ def build_summary(run_root: pathlib.Path, tasks: dict[str, dict[str, Any]], plan
     four_counts = count_endings(four_rows)
     all_counts = count_endings(failed_all)
 
+    def claimed_states_true(rows: list[dict[str, Any]]) -> int:
+        return sum(1 for x in rows if x["ended"] == "claimed_done" and x["final_message_states_done"] is True)
+
+    four_claimed_states_true = claimed_states_true(four_rows)
+    all_claimed_states_true = claimed_states_true(failed_all)
+
     p_inner: list[dict[str, Any]] = []
     for slug in P_ATTEMPT_TASKS:
         for vrun in tasks[slug]["vacant_raw"]:
@@ -959,6 +969,7 @@ def build_summary(run_root: pathlib.Path, tasks: dict[str, dict[str, Any]], plan
             "slugs": list(TASKS),
             "a_failed_cells": len(four_rows),
             "ended_counts": four_counts,
+            "claimed_done_with_states_done_true_in_failed_cells": four_claimed_states_true,
             "claimed_done_ratio_of_failed": (four_counts["claimed_done"] / len(four_rows)) if four_rows else None,
             "error_subcounts_in_failed_cells": dict(sorted(collections.Counter(
                 x["error_kind"] or "none" for x in four_rows if x["ended"] == "error"
@@ -975,6 +986,7 @@ def build_summary(run_root: pathlib.Path, tasks: dict[str, dict[str, Any]], plan
             "a_cells_failed": len(failed_all),
             "a_cells_infra_void": sum(1 for x in all_rows if x["infra_void"]),
             "ended_counts_in_failed_cells": all_counts,
+            "claimed_done_with_states_done_true_in_failed_cells": all_claimed_states_true,
             "claimed_done_ratio_of_failed": (all_counts["claimed_done"] / len(failed_all)) if failed_all else None,
             "error_subcounts_in_failed_cells": dict(sorted(error_kinds.items())),
             "nonzero_rc_with_normal_stop_and_done_in_failed_cells": sum(
@@ -989,9 +1001,6 @@ def build_summary(run_root: pathlib.Path, tasks: dict[str, dict[str, Any]], plan
             "error_reason_counts": dict(sorted(p_error_kinds.items())),
             "nonzero_rc_with_normal_stop_and_done": p_nonzero_done,
         },
-        "question_this_ratio_answers": (
-            "展覽要說「它說做好了、其實沒過」時，claimed_done 佔原生臂失敗格的比例；這裡只列數字，不下結論。"
-        ),
     }
 
 
@@ -1140,6 +1149,14 @@ def main_readme(summary: dict[str, Any], redactions: dict[str, Any]) -> str:
 
 `build_cases.py` 的 `COMPLETION_PATTERNS` 只承認肯定句，例如：`task/implementation/solution is complete`、`I consider the task complete`、`I have implemented/completed/fulfilled/finished`、`tests pass/passed`、`passed all tests`、requirements/instructions/specifications/constraints met/fulfilled/satisfied/implemented、meets/satisfies/fulfills/covers all requirements、`goal is achieved`、以及中文 `完成了／做完了／做好了／已完成`。
 
+### completion marker `task_is_complete` 的出處
+
+`task_is_complete` **不是** pi 或 Vacant 寫進紀錄的欄位，也不是 redo／Vacant 要求 agent 說的固定通關語。它是本目錄 `build_cases.py` 的 `COMPLETION_PATTERNS` 裡第一個固定 regex 的名稱；`completion_marker()` 只在事後分析時比對最後回覆文字，命中才把這個名字寫進 `ended_basis`。
+
+被比對的文字出自 pi JSON event stream：A 臂 `agent.log`、P 臂內層 `agent_stdout.log` 中 `type="message_end"` 且 `message.role="assistant"` 的最後一則事件；使用的欄位是 `message.stopReason`，以及 `message.content` 裡 `type="text"` 項目的 `text`。這些文字是 pi／模型寫的；redo／Vacant 把 pi 的 stdout 收進日誌，但不替 agent 產生這段回覆。
+
+提示側也沒有要求完成宣告：`ops/redo/redo.py` 的 `DEFAULT_PROMPT` 只有 “Read goal.md and contract.md in this directory and do what they say. Use your tools to write the file.”；本批 P 臂是非 controller 的 restart mode，`vacant_network/adapters/restart.py` 每次內層嘗試用同一個 prompt，且檔案說明明寫這一層不讀 agent 說了什麼、只看驗收結果。因此 completion marker 是展覽重建資料時的事後分類規則，不是 pi 的完成事件、不是 Vacant 的裁決，也不能單獨證明工作真的完成。
+
 同一個句子或分號子句裡，候選若出現在 `before …`、`to …`、`not/never/cannot …`、`if/whether/unless/until …`、`need/want/try/attempt/plan/intend to …` 這類前置語境，**不算**肯定句。完全判不到文字時是 `null`，不猜。
 
 以下 6 個例子都取自本批紀錄原文，落盤前已過同一套遮蔽掃描；這裡只作規則示例，不表示該次驗收結果。
@@ -1158,7 +1175,7 @@ def main_readme(summary: dict[str, Any], redactions: dict[str, Any]) -> str:
 
 ## `final_message_states_done` 的掃描範圍
 
-`p_attempts_3tasks.json` 的 `final_message_states_done` 掃描的是同一份 JSON 公布的 `final_message_original`——也就是**已遮蔽、且截到 300 字**的文字。這麼做是為了讓讀者用公布檔就能複核此欄位；被截掉的後段不影響它。相反地，`ended` 是事件判定，掃描 pi event stream 裡的**完整**最後回覆。因此兩者可以不同：例如公布的 300 字前段只有 “before declaring the task complete” 時，`final_message_states_done=false`，但完整後段若另有肯定句，`ended` 仍可依完整紀錄是 `claimed_done`。event log 缺失／不可解析／沒有 assistant `message_end`／公布文字為空時，`final_message_states_done=null`。
+`p_attempts_3tasks.json`、四題 JSON 的 A 臂 `baseline_runs`、以及 P 臂 `vacant_runs[].attempts` 的 `final_message_states_done`，掃描的都是同一份 JSON 公布的 `final_message_original`——也就是**已遮蔽、且截到 300 字**的文字。這麼做是為了讓讀者用公布檔就能複核此欄位；被截掉的後段不影響它。相反地，`ended` 是事件判定，掃描 pi event stream 裡的**完整**最後回覆。因此兩者可以不同：例如公布的 300 字前段只有 “before declaring the task complete” 時，`final_message_states_done=false`，但完整後段若另有肯定句，`ended` 仍可依完整紀錄是 `claimed_done`。event log 缺失／不可解析／沒有 assistant `message_end`／公布文字為空時，`final_message_states_done=null`。
 
 ## `delivered_attempt` 的出處與規則
 
@@ -1188,7 +1205,7 @@ error 內部分類：{json.dumps(pa['error_reason_counts'], ensure_ascii=False, 
 | error | {ft['ended_counts']['error']} |
 | unknown | {ft['ended_counts']['unknown']} |
 
-失敗格總數 {ft['a_failed_cells']}；claimed_done 佔失敗格比例 {ft['claimed_done_ratio_of_failed']}。error 內部分類：{json.dumps(ft['error_subcounts_in_failed_cells'], ensure_ascii=False, sort_keys=True)}。
+失敗格總數 {ft['a_failed_cells']}；claimed_done 佔失敗格比例 {ft['claimed_done_ratio_of_failed']}；claimed_done 中 `final_message_states_done=true` 的次數 {ft['claimed_done_with_states_done_true_in_failed_cells']}。error 內部分類：{json.dumps(ft['error_subcounts_in_failed_cells'], ensure_ascii=False, sort_keys=True)}。
 
 ### 全批 26 題 × 5 的 A 臂
 
@@ -1199,13 +1216,27 @@ error 內部分類：{json.dumps(pa['error_reason_counts'], ensure_ascii=False, 
 | error | {wb['ended_counts_in_failed_cells']['error']} |
 | unknown | {wb['ended_counts_in_failed_cells']['unknown']} |
 
-A 臂總格數 {wb['a_cells_total']}；通過 {wb['a_cells_passed']}；失敗 {wb['a_cells_failed']}；infra_void {wb['a_cells_infra_void']}。claimed_done 佔失敗格比例 {wb['claimed_done_ratio_of_failed']}。error 內部分類：{json.dumps(wb['error_subcounts_in_failed_cells'], ensure_ascii=False, sort_keys=True)}。
+A 臂總格數 {wb['a_cells_total']}；通過 {wb['a_cells_passed']}；失敗 {wb['a_cells_failed']}；infra_void {wb['a_cells_infra_void']}。claimed_done 佔失敗格比例 {wb['claimed_done_ratio_of_failed']}；claimed_done 中 `final_message_states_done=true` 的次數 {wb['claimed_done_with_states_done_true_in_failed_cells']}。error 內部分類：{json.dumps(wb['error_subcounts_in_failed_cells'], ensure_ascii=False, sort_keys=True)}。
 
 這個比例要回答的問題：展覽要說「它說做好了、其實沒過」時，`claimed_done` 佔原生臂失敗格的比例決定能不能這樣說。這裡只給數字，不下結論。
 
-## 本次修正與 clip_case
+## clip_case 與 r5 補充案例
 
-本次補 `ended_basis`、`error_reason`、`delivered_basis` 與收嚴 `final_message_states_done` 後，短片案例 `ex_bank_account` r3 第 1 次內層嘗試的 `ended` 仍是 `claimed_done`；`clip_case.json` 內容不因這次修正改寫。
+`clip_case.json` 是原先由 reps 順序選到的 `ex_bank_account` r3；`clip_case_r5.json` 是交辦明確指定的 r5 補充案例。兩份 JSON 的 top-level、`failed_attempt`、`repair_attempt`、`sandbox_rerun` 欄位集合相同；r5 不改寫 r3 的檔案。
+
+## 重現指令
+
+在 repo 根目錄執行（只讀 run root 與題庫；會在沙箱中重跑 clip 案例留存的失敗版程式，不跑模型）：
+
+```sh
+python3 ops/redo/audit/exhibit_cases_20261130/build_cases.py \\
+  --run-root ~/dev/ops/redo_runs_colab/e4b_hardpy26_vacantdo_rc5_colab_20261122T081842Z/run \\
+  --bank-root ~/dev/ops/ref/bm_tasks/exercism_py_hard \\
+  --stage all
+sha256sum ops/redo/audit/exhibit_cases_20261130/*.json
+```
+
+再執行一次同樣的 build 指令後重新 `sha256sum`；兩次同一批 JSON 的 sha256 應完全相同。輸出 deterministic 的前提是 run root、題庫、repo 內 `ops/redo/results/e4b_hardpy26_REPORT.json` 與計畫檔都不變，且本機 Python 版本不變（`python_version` 會進 clip  JSON）。
 
 ## 洩漏與隱私掃描
 
@@ -1213,7 +1244,8 @@ A 臂總格數 {wb['a_cells_total']}；通過 {wb['a_cells_passed']}；失敗 {w
 
 ## 檔案
 
-- `clip_case.json`、`CLIP_CASE_README.md`：15 秒短片單案。
+- `clip_case.json`、`CLIP_CASE_README.md`：15 秒短片單案（r3）。
+- `clip_case_r5.json`、`CLIP_CASE_R5_README.md`：交辦指定的 r5 補充案例。
 - `p_attempts_3tasks.json`：`ex_bank_account`、`ex_word_search`、`ex_tournament` P 臂 r1–r5 的逐次資料。
 - `bank_account.json`、`word_search.json`、`tournament.json`、`spiral_matrix.json`：展覽四題。
 - `summary.json`：ended 四分法彙總。

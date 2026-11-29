@@ -135,6 +135,20 @@ class EvidenceFieldsTest(unittest.TestCase):
         self.assertEqual(basis["value"], 3)
         self.assertIn("highest passed count", basis["selection_rule"])
 
+    def test_public_baseline_run_carries_final_message_states_done(self):
+        row = {
+            "rep": 1,
+            "ended": "claimed_done",
+            "ended_basis": ["basis"],
+            "error_reason": None,
+            "passed": False,
+            "tests_passed": 3,
+            "final_message_original": "The task is complete.",
+            "final_message_states_done": True,
+        }
+        public = bc.public_baseline_run(row)
+        self.assertIs(public["final_message_states_done"], True)
+
 
 class ClipR5SelectionTest(unittest.TestCase):
     def test_selects_exact_r5_first_failed_attempt_and_first_accepted_repair(self):

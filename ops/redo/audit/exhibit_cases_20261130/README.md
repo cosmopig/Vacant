@@ -33,6 +33,14 @@
 
 `build_cases.py` 的 `COMPLETION_PATTERNS` 只承認肯定句，例如：`task/implementation/solution is complete`、`I consider the task complete`、`I have implemented/completed/fulfilled/finished`、`tests pass/passed`、`passed all tests`、requirements/instructions/specifications/constraints met/fulfilled/satisfied/implemented、meets/satisfies/fulfills/covers all requirements、`goal is achieved`、以及中文 `完成了／做完了／做好了／已完成`。
 
+### completion marker `task_is_complete` 的出處
+
+`task_is_complete` **不是** pi 或 Vacant 寫進紀錄的欄位，也不是 redo／Vacant 要求 agent 說的固定通關語。它是本目錄 `build_cases.py` 的 `COMPLETION_PATTERNS` 裡第一個固定 regex 的名稱；`completion_marker()` 只在事後分析時比對最後回覆文字，命中才把這個名字寫進 `ended_basis`。
+
+被比對的文字出自 pi JSON event stream：A 臂 `agent.log`、P 臂內層 `agent_stdout.log` 中 `type="message_end"` 且 `message.role="assistant"` 的最後一則事件；使用的欄位是 `message.stopReason`，以及 `message.content` 裡 `type="text"` 項目的 `text`。這些文字是 pi／模型寫的；redo／Vacant 把 pi 的 stdout 收進日誌，但不替 agent 產生這段回覆。
+
+提示側也沒有要求完成宣告：`ops/redo/redo.py` 的 `DEFAULT_PROMPT` 只有 “Read goal.md and contract.md in this directory and do what they say. Use your tools to write the file.”；本批 P 臂是非 controller 的 restart mode，`vacant_network/adapters/restart.py` 每次內層嘗試用同一個 prompt，且檔案說明明寫這一層不讀 agent 說了什麼、只看驗收結果。因此 completion marker 是展覽重建資料時的事後分類規則，不是 pi 的完成事件、不是 Vacant 的裁決，也不能單獨證明工作真的完成。
+
 同一個句子或分號子句裡，候選若出現在 `before …`、`to …`、`not/never/cannot …`、`if/whether/unless/until …`、`need/want/try/attempt/plan/intend to …` 這類前置語境，**不算**肯定句。完全判不到文字時是 `null`，不猜。
 
 以下 6 個例子都取自本批紀錄原文，落盤前已過同一套遮蔽掃描；這裡只作規則示例，不表示該次驗收結果。
@@ -51,7 +59,7 @@
 
 ## `final_message_states_done` 的掃描範圍
 
-`p_attempts_3tasks.json` 的 `final_message_states_done` 掃描的是同一份 JSON 公布的 `final_message_original`——也就是**已遮蔽、且截到 300 字**的文字。這麼做是為了讓讀者用公布檔就能複核此欄位；被截掉的後段不影響它。相反地，`ended` 是事件判定，掃描 pi event stream 裡的**完整**最後回覆。因此兩者可以不同：例如公布的 300 字前段只有 “before declaring the task complete” 時，`final_message_states_done=false`，但完整後段若另有肯定句，`ended` 仍可依完整紀錄是 `claimed_done`。event log 缺失／不可解析／沒有 assistant `message_end`／公布文字為空時，`final_message_states_done=null`。
+`p_attempts_3tasks.json`、四題 JSON 的 A 臂 `baseline_runs`、以及 P 臂 `vacant_runs[].attempts` 的 `final_message_states_done`，掃描的都是同一份 JSON 公布的 `final_message_original`——也就是**已遮蔽、且截到 300 字**的文字。這麼做是為了讓讀者用公布檔就能複核此欄位；被截掉的後段不影響它。相反地，`ended` 是事件判定，掃描 pi event stream 裡的**完整**最後回覆。因此兩者可以不同：例如公布的 300 字前段只有 “before declaring the task complete” 時，`final_message_states_done=false`，但完整後段若另有肯定句，`ended` 仍可依完整紀錄是 `claimed_done`。event log 缺失／不可解析／沒有 assistant `message_end`／公布文字為空時，`final_message_states_done=null`。
 
 ## `delivered_attempt` 的出處與規則
 
@@ -81,7 +89,7 @@ error 內部分類：{"normal_stop_no_completion_marker": 6}。
 | error | 3 |
 | unknown | 0 |
 
-失敗格總數 12；claimed_done 佔失敗格比例 0.75。error 內部分類：{"normal_stop_no_completion_marker": 3}。
+失敗格總數 12；claimed_done 佔失敗格比例 0.75；claimed_done 中 `final_message_states_done=true` 的次數 5。error 內部分類：{"normal_stop_no_completion_marker": 3}。
 
 ### 全批 26 題 × 5 的 A 臂
 
@@ -92,21 +100,36 @@ error 內部分類：{"normal_stop_no_completion_marker": 6}。
 | error | 23 |
 | unknown | 0 |
 
-A 臂總格數 130；通過 61；失敗 69；infra_void 0。claimed_done 佔失敗格比例 0.6666666666666666。error 內部分類：{"normal_stop_no_completion_marker": 23}。
+A 臂總格數 130；通過 61；失敗 69；infra_void 0。claimed_done 佔失敗格比例 0.6666666666666666；claimed_done 中 `final_message_states_done=true` 的次數 29。error 內部分類：{"normal_stop_no_completion_marker": 23}。
 
 這個比例要回答的問題：展覽要說「它說做好了、其實沒過」時，`claimed_done` 佔原生臂失敗格的比例決定能不能這樣說。這裡只給數字，不下結論。
 
-## 本次修正與 clip_case
+## clip_case 與 r5 補充案例
 
-本次補 `ended_basis`、`error_reason`、`delivered_basis` 與收嚴 `final_message_states_done` 後，短片案例 `ex_bank_account` r3 第 1 次內層嘗試的 `ended` 仍是 `claimed_done`；`clip_case.json` 內容不因這次修正改寫。
+`clip_case.json` 是原先由 reps 順序選到的 `ex_bank_account` r3；`clip_case_r5.json` 是交辦明確指定的 r5 補充案例。兩份 JSON 的 top-level、`failed_attempt`、`repair_attempt`、`sandbox_rerun` 欄位集合相同；r5 不改寫 r3 的檔案。
+
+## 重現指令
+
+在 repo 根目錄執行（只讀 run root 與題庫；會在沙箱中重跑 clip 案例留存的失敗版程式，不跑模型）：
+
+```sh
+python3 ops/redo/audit/exhibit_cases_20261130/build_cases.py \
+  --run-root ~/dev/ops/redo_runs_colab/e4b_hardpy26_vacantdo_rc5_colab_20261122T081842Z/run \
+  --bank-root ~/dev/ops/ref/bm_tasks/exercism_py_hard \
+  --stage all
+sha256sum ops/redo/audit/exhibit_cases_20261130/*.json
+```
+
+再執行一次同樣的 build 指令後重新 `sha256sum`；兩次同一批 JSON 的 sha256 應完全相同。輸出 deterministic 的前提是 run root、題庫、repo 內 `ops/redo/results/e4b_hardpy26_REPORT.json` 與計畫檔都不變，且本機 Python 版本不變（`python_version` 會進 clip  JSON）。
 
 ## 洩漏與隱私掃描
 
-`final_message_original` 與測試輸出引文先整段掃 URL、email、IPv4、金鑰樣式、絕對 POSIX 路徑、localhost／internal-like hostname，命中換成 `[已遮蔽]`，再截到 300 字；因此欄名雖叫 original，公布的是「原文經固定遮蔽與截斷」。本批全部輸出遮蔽 4 次；依樣式：{"absolute_path": 4}。不列遮蔽原文。輸出落盤前對 JSON bytes 做 repo 級掃描（家目錄絕對路徑、IP、email、金鑰樣式）；命中會讓 build 失敗。
+`final_message_original` 與測試輸出引文先整段掃 URL、email、IPv4、金鑰樣式、絕對 POSIX 路徑、localhost／internal-like hostname，命中換成 `[已遮蔽]`，再截到 300 字；因此欄名雖叫 original，公布的是「原文經固定遮蔽與截斷」。本批全部輸出遮蔽 5 次；依樣式：{"absolute_path": 5}。不列遮蔽原文。輸出落盤前對 JSON bytes 做 repo 級掃描（家目錄絕對路徑、IP、email、金鑰樣式）；命中會讓 build 失敗。
 
 ## 檔案
 
-- `clip_case.json`、`CLIP_CASE_README.md`：15 秒短片單案。
+- `clip_case.json`、`CLIP_CASE_README.md`：15 秒短片單案（r3）。
+- `clip_case_r5.json`、`CLIP_CASE_R5_README.md`：交辦指定的 r5 補充案例。
 - `p_attempts_3tasks.json`：`ex_bank_account`、`ex_word_search`、`ex_tournament` P 臂 r1–r5 的逐次資料。
 - `bank_account.json`、`word_search.json`、`tournament.json`、`spiral_matrix.json`：展覽四題。
 - `summary.json`：ended 四分法彙總。
