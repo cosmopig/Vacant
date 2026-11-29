@@ -241,6 +241,18 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 09:00 Asia/Taipei | **Supervisor + Gemini (0900)** | **272a5448** freeze on time. **No harness change.** Report arm parity from frozen SHA256; split falsifier direction vs p; per-arm false-release denominators; censoring; scope. |
 
+### PRE-RUN — Final REPORT polish (2026-11-29 10:05 Asia/Taipei)
+
+**Objection:** Primary cohort conditioning on VACANT call-1 while arms diverge at call-1 misread as shared draft; strict FR omitted → synthesis overclaims "1–4%".
+
+**Survival:** No new runs; exploratory tables only; McNemar (a,b,c,d); lenient vs strict FR paired in prose; per-arm CI upper bounds honest.
+
+**Verdict:** Post-hoc scripts on existing rows; push before 11:40.
+
+| 2026-11-29 10:05 Asia/Taipei | **Supervisor + Gemini (08cd1035)** | Selection bias disclosure; strict FR; falsifier CI wording; McNemar labels. |
+
+**Agent self-critique (10:05 polish):** Earlier REPORT tied Study 3 call-1 parity to a shared greedy draft — wrong given per-arm `generate()`. Synthesis quoted **~1–4%** false-release without **lenient-oracle** qualifier and without **strict** shipped rates (~**85%** in Study 3 exploratory). Falsifier 2 pooled **4.0%** was easy to misread as a tight CI; per-arm upper **~11–13%** must be explicit. **Fix:** `CRITIQUE_LOG` first, then REPORT + exploratory JSON only (no harness/prereg touch).
+
 ### PRE-RUN — Study 3 reporting only (2026-11-29 09:00 Asia/Taipei)
 
 **Disclosure (pre-outcome):** Primary VACANT vs RESAMPLE share `max_extra=2` and `REPAIR_CAP=400` but differ **repair temperature (0.2 vs 0.7)** and **prompt content** (`6273390e…`); comparison may be **CONFOUNDED** if realized calls/tokens diverge. Falsifier 1 needs **both** oracles; 0–0 discordant = not a win. Falsifier 2 prereg **pooled** arms — also report **VACANT repaired-only** vs 5%. Stop **10:45 Taipei**; incomplete triplets excluded.
