@@ -412,7 +412,7 @@ def score_cell(
     rounds_run = int(cell_doc.get("rounds_run") or 0)
     fb_sent = int(cell_doc.get("feedback_sent_count") if cell_doc.get("feedback_sent_count") is not None else rounds_run)
 
-    return {
+    out = {
         "set": cell_doc["set"],
         "domain": set_truth["domain"],
         "rep": int(cell_doc["rep"]),
@@ -468,6 +468,13 @@ def score_cell(
         "chain_error": chain_error,
         "lines": line_rows,
     }
+    if "token_budget" in cell_doc:
+        out["token_budget"] = cell_doc.get("token_budget")
+        out["used_tokens_total"] = cell_doc.get("used_tokens_total")
+        out["token_budget_exceeded"] = bool(cell_doc.get("token_budget_exceeded"))
+        out["token_budget_overshoot"] = int(cell_doc.get("token_budget_overshoot") or 0)
+        out["provider"] = cell_doc.get("provider")
+    return out
 
 
 def summarize_arm(
@@ -575,7 +582,7 @@ def summarize_arm(
     chains_ok = sum(1 for c in chains_checked if c["chain_ok"] is True)
     chains_bad = sum(1 for c in chains_checked if c["chain_ok"] is False)
 
-    return {
+    out = {
         "cells_total": len(cells),
         "scored_cells": n_scored,
         "infra_void_cells": n_void,
@@ -681,6 +688,30 @@ def summarize_arm(
         "chains_ok": chains_ok,
         "chains_bad": chains_bad,
     }
+    budgeted = [c for c in scored if c.get("token_budget") is not None]
+    if budgeted:
+        overs = [int(c.get("token_budget_overshoot") or 0) for c in budgeted]
+        caps = [int(c.get("token_budget") or 0) for c in budgeted]
+        fracs = [(o / cap) if cap else 0.0 for o, cap in zip(overs, caps)]
+        mean_frac = sum(fracs) / len(fracs) if fracs else 0.0
+        out["token_budget"] = {
+            "cells": len(budgeted),
+            "budgets": sorted(set(caps)),
+            "used_tokens_per_cell": [
+                {
+                    "set": c["set"], "rep": c["rep"], "provider": c.get("provider"),
+                    "used_tokens_total": c.get("used_tokens_total"),
+                    "overshoot_tokens": int(c.get("token_budget_overshoot") or 0),
+                }
+                for c in budgeted
+            ],
+            "overshoot_tokens_total": sum(overs),
+            "overshoot_tokens_mean_per_cell": round(sum(overs) / len(overs), 1) if overs else 0.0,
+            "overshoot_fraction_mean": round(mean_frac, 6),
+            "overshoot_fraction_max": round(max(fracs), 6) if fracs else 0.0,
+            "budget_unequal_mean_overshoot_gt_10pct": bool(mean_frac > 0.10),
+        }
+    return out
 
 
 def _cluster_boot_ci(
@@ -1387,6 +1418,20 @@ def format_report(res: dict[str, Any]) -> str:
             f"  {arm:<4} {a['scored_cells']:>5} {pps:>8} {fpr:>8} {c2w:>9} {b2w:>7} "
             f"{sfix:>8} {cls:>6} {tok:>9} {wll:>8} {h_usd:>8} {chk:>7}"
         )
+
+    budget_lines = []
+    for arm in res["arms"]:
+        tb = (res["by_arm"][arm] or {}).get("token_budget")
+        if tb:
+            tag = "預算不等" if tb["budget_unequal_mean_overshoot_gt_10pct"] else "budget within 10% mean overshoot"
+            budget_lines.append(
+                f"  {arm:<4} {tag}: mean_overshoot={tb['overshoot_fraction_mean'] * 100:.2f}% "
+                f"({tb['overshoot_tokens_mean_per_cell']:.0f} tokens/cell, cells={tb['cells']})"
+            )
+    if budget_lines:
+        lines.append("")
+        lines.append("Equal-Budget Token Overshoot (round-boundary cutoff; per-cell detail in JSON):")
+        lines.extend(budget_lines)
 
     lines.append("")
     lines.append("Error Breakdown (Before c0 -> After final):")

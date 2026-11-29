@@ -1708,19 +1708,28 @@ _TRAILING_DISAMBIG_RE = re.compile(r"\s*\(\d+\)\s*$")
 _LEADING_YEARS_ARROW_RE = re.compile(r"^(?:[0-9]{4}(?:[–—-](?:[0-9]{4})?)?\s*)?(?:→\s*)?")
 
 
+AGENT_FIELD_SPEC_SAFE_MAPPING_KEYS: tuple[str, ...] = ("description", "spec", "format", "format_requirement")
+
+
+def _agent_safe_field_spec_from_mapping(spec: Mapping[str, Any]) -> str | None:
+    """Extract only the free-text abstract description/format keys from a plan field-spec mapping."""
+    for key in AGENT_FIELD_SPEC_SAFE_MAPPING_KEYS:
+        val = spec.get(key)
+        if isinstance(val, str) and val.strip():
+            return " ".join(val.split())
+    return None
+
+
 def format_field_spec(
     claim: Mapping[str, Any],
     field_specs: Mapping[str, Any] | None = None,
 ) -> str:
-    """Resolve a deterministic, KS-1-clean field specification string for a claim."""
-    raw = claim.get("field_spec")
-    if isinstance(raw, str) and raw.strip():
-        return " ".join(raw.split())
-    if isinstance(raw, Mapping):
-        parts = [f"{k}={v}" for k, v in raw.items() if v is not None and str(v).strip()]
-        if parts:
-            return "; ".join(parts)
+    """Resolve the deterministic answer-free field specification shown to agents.
 
+    Manifest ``claim['field_spec']`` is answer-derived scorer-only data and is deliberately
+    never read here.  Agent-facing text comes only from the plan's abstract ``field_specs``
+    or from the static abstract defaults below.
+    """
     lab = str(claim.get("label") or "").strip()
     lab_clean = _TRAILING_DISAMBIG_RE.sub("", lab).strip()
     is_football = "apps (goals)" in lab.lower()
@@ -1732,12 +1741,9 @@ def format_field_spec(
                 if isinstance(v, str) and v.strip():
                     return " ".join(v.split())
                 if isinstance(v, Mapping):
-                    desc = v.get("description") or v.get("spec")
-                    if isinstance(desc, str) and desc.strip():
-                        return " ".join(desc.split())
-                    parts = [f"{k}={val}" for k, val in v.items() if k != "required_regex" and val is not None]
-                    if parts:
-                        return "; ".join(parts)
+                    desc = _agent_safe_field_spec_from_mapping(v)
+                    if desc:
+                        return desc
 
     if is_football:
         return DEFAULT_FIELD_SPECS["__football_apps_goals__"]

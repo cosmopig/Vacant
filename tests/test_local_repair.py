@@ -440,6 +440,7 @@ elif "lines in report.md without values" in prompt:
     # Verify TB (S) tracked token_budget cleanly
     assert tb_cell["token_budget"] == 100_000
     assert tb_cell["token_budget_exceeded"] is False
+    assert tb_cell["hook_no_gc"] is True
 
 
 def test_token_budget_cutoff_stops_repair_when_cap_reached(tmp_path: pathlib.Path):
@@ -542,3 +543,4 @@ def test_legacy_arms_bit_identical_schema_when_token_budget_omitted(tmp_path: pa
         assert "token_budget" not in c
         assert "row_lock_enabled" not in c
         assert "unauthorized_edits_total" not in c
+        assert "hook_no_gc" not in c

@@ -9,6 +9,8 @@
 
 - **唯一目的**：在 12 組 × 2 份共享初稿（24 配對格；兩台各跑 6 組、每類 2 組）上，(1) **淘汰明顯無效的機制**，(2) **量測組間變異（SD）**以決定正式批次組數，(3) **量測每格 token 與牆鐘花費**以校準正式批次的固定等預算上限 `B_cap`（暫定試跑上限 `1,500,000` token），並抽核真實模型輸出上的評分器效度。
 - **不作任何成效主張**：12 組對 10pp 效果的檢定力僅 0.12–0.35（95% 區間全寬 24–42pp）。**本 pilot 禁止計算或發表推論性 p 值，禁止宣告任何臂「有效」「顯著優於」「無差異／等價」，亦不得將這 12 組併入正式確認批次。**
+- **雙機版本差異的處置（決策方裁決）**：`host_alignment.json` 記錄的 4 項 LM Studio v1 build-default 差異**不同步、不改版本**，照實保留在計畫 `alignment` 欄；因每一個（組、rep）配對格的五臂都綁在同一台主機，臂間比較不跨版本，pilot 仍須另報分台（1003／1004）描述數字。
+- **等預算截止（決策方書面核可）**：本 pilot 採「回合邊界截止＋記超支」，不實施單輪中硬切；報告每臂每格實際 token 與超支量，任一臂平均超支 `>10%` 時標示「預算不等」。**正式批次發射前待辦：補單輪硬切。**
 
 ## 二、只報描述（固定欄位，全部指派格進分母）
 
@@ -35,8 +37,8 @@
 - [ ] **程式碼必修擋門（審讀發現，未修禁跑冒煙與 pilot）**：
   1. 封堵 `run_expT.py:176-177`／`expT_feedback.py:1716-1722` 的答案外洩：現況會把 `manifest.json` 內答案衍生的 `claim["field_spec"]`（含 `Traded as` 股票代號、`ISIN` 碼及每題 `period`/`scale`/`currency`/`precision`）直接印進 L／R／F 提示；須改為只讀無答案抽象欄位規格（`plan.field_specs`／`DEFAULT_FIELD_SPECS`），並補單元測試鎖死；
   2. 修復 `run_expT.py:624` 的 `bwrap_netns` 白名單底線問題：`own_host` 須比照 `host_for()`（`:343`）將 `set_A01`..`set_C04` 的 `_` 轉為 `-`，否則 `sockfwd.py` 會 403 擋掉所有來源頁；
-  3. 補單輪中 `B_cap` 即時截止（或由決策方書面核准 pilot 僅採回合邊界截止＋敏感度回滾）並於修改提交後更新計畫檔 `prereg.code_sha256`。
+  3. 等預算已依決策方書面核可採 pilot「回合邊界截止＋記超支」；每臂每格報實際 token 與超支量，任一臂平均超支 `>10%` 標「預算不等」。正式批次發射前仍須補單輪中 `B_cap` 即時硬切；修改提交後更新計畫檔 `prereg.code_sha256`。
 - [ ] **雙機對齊與設定核簽**：發射前重跑 `GET /api/v0/models` 與 `GET /api/v1/models` 確認 1003／1004 皆僅載入 `qwen/qwen3.5-9b`（`ctx=65536`、`parallel=2`、`flash_attention=true`、`offload_kv_cache_to_gpu=true`），核對 `~/dev/ops/agentcfg/repairpilot/models.json` 與 `extensions/vacant.ts` sha256，並由決策方確認 `host_alignment.json` 記錄之 4 項 `v1` LM Studio 版本預設差異（`context_checkpoints` 等）是否可接受或須先同步版本。
 - [ ] **自我測試（零模型呼叫）**：`pytest tests/test_local_repair.py tests/test_expT.py`（含新增防洩與底線白名單測試）、`expT_feedback.py check-ks1`、`expT_b36_spec_test.py`、`expT_b53_spec_test.py`、`expT_b54_test.py`、`expT_b55_spec_test.py`、`expT_b61_test.py`、`expT_ctx_test.py` 全過；核對 `repair_pilot_materials_20261129` 有效性稽核通過（`passed: true`）。
-- [ ] **負控制（斷網沙箱與資源）**：跑 `ops/d2/netns_selftest.py`（N01–N18＋P01–P03，21/21 全過、白名單攔 9 筆）；對兩台正式 root 各跑 `ops/d2/sandbox_negctl.py --formal-shape`（N1–N10 全過，確認 `/`、`/tmp`、`~` 為 `tmpfs`，留存遮罩 `/proc/self/mountinfo`）；確認 `df -h /` 可用 ≥ 4 GB、`ulimit -f 1048576`（1 GiB）、`VACANT_HOOK_NO_GC=1` 與 `_disk_guard` 啟用；每台 root 跑完評分前重跑事後正式負控制（B56(2)(d)／B58(2)）。
+- [ ] **負控制（斷網沙箱與資源）**：跑 `ops/d2/netns_selftest.py`（N01–N18＋P01–P04，22/22 全過、白名單攔 9 筆）；對兩台正式 root 各跑 `ops/d2/sandbox_negctl.py --formal-shape`（N1–N10 全過，確認 `/`、`/tmp`、`~` 為 `tmpfs`，留存遮罩 `/proc/self/mountinfo`）；確認 `df -h /` 可用 ≥ 4 GB、`ulimit -f 1048576`（1 GiB）、`VACANT_HOOK_NO_GC=1` 與 `_disk_guard` 啟用；每台 root 跑完評分前重跑事後正式負控制（B56(2)(d)／B58(2)）。
 - [ ] **冒煙測試（真 `pi` 經 `bwrap_netns` 沙箱、每臂各 1 格）**：以隔離冒煙 root（不污染 12 組 pilot 結果）使用真 `pi` 經 `bwrap_netns` 沙箱跑通 **A、S（`TB`）、L、R、F 每臂各 1 格**；驗收 `net_blocked.jsonl` 0 筆誤擋來源頁、出口對 `access.jsonl` 吻合（B54）、B25 補回頁＝0、`row_lock.json` 鎖行 0 失誤、L／R／F 的 `prompt.txt` 無任何答案值外洩且過 KS-1、`feedback_chain.ndjson` Ed25519 驗證全過、`cell.json` 記錄 `VACANT_HOOK_NO_GC=1` 與 `token_budget`；最終提交前過 `~/dev/ops/ctl/leakcheck.sh` 並獲決策方與審查方簽字。
