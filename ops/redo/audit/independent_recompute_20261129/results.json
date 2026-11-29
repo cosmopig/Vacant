@@ -562,7 +562,7 @@
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "redo1.control_pass",
       "recomputed": 84,
       "recorded": 84,

@@ -554,13 +554,19 @@ def main():
         for field, path in fields:
             if field in rep_field:
                 recomputed = r["per_rep_crosscheck"][rep_field[field]]
-                entries.append(entry(
-                    "paired_batches",
-                    f"{batch}.{field}",
-                    recomputed,
-                    r[field],
-                    f"{src}:{path}（記載）；sum(per_rep.*.{rep_field[field]})（重算，仍非逐對原始資料）",
-                ))
+                matches = recomputed == r[field]
+                if field in ("control_pass", "treatment_pass"):
+                    total_field = "control_total" if field == "control_pass" else "treatment_total"
+                    if r["per_rep_crosscheck"]["pairs"] != r[total_field]:
+                        matches = None
+                entries.append({
+                    "group": "paired_batches",
+                    "name": f"{batch}.{field}",
+                    "recomputed": recomputed,
+                    "recorded": r[field],
+                    "source": f"{src}:{path}（記載）；sum(per_rep.*.{rep_field[field]})（重算，仍非逐對原始資料）",
+                    "matches": matches,
+                })
             else:
                 entries.append({
                     "group": "paired_batches",
