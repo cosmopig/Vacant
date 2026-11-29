@@ -109,6 +109,8 @@ def install_status() -> dict[str, Any]:
         states = [c.get("state") for c in s.get("config", [])]
         if not s.get("installed"):
             health = "not_installed"
+        elif (s.get("compat") or {}).get("status") == "unsupported":
+            health = "unsupported_version"  # 掛鉤在，但這個 agent 版本不發交件檢查要的事件
         elif states and all(x == "present" for x in states):
             health = "ok"
         else:
@@ -116,7 +118,8 @@ def install_status() -> dict[str, Any]:
         meta = ((raw or {}).get("agents") or {}).get(name) or {}
         rows.append({"name": name, "binary": s.get("binary"), "installed": bool(s.get("installed")),
                      "health": health, "config": s.get("config", []),
-                     "installed_at": meta.get("installed_at")})
+                     "installed_at": meta.get("installed_at"),
+                     "compat": s.get("compat")})
     return {
         "version": __version__,
         "vacant_home": str(state_dir()),
@@ -519,7 +522,7 @@ const ago=ms=>{if(!ms)return'—';const s=(Date.now()-ms)/1000;if(s<60)return Ma
   if(s<3600)return Math.round(s/60)+' 分鐘前';if(s<86400)return Math.round(s/3600)+' 小時前';return Math.round(s/86400)+' 天前'};
 const tsS=t=>t?ago(t*1000):'—';
 const MODE={evidence:['開啟（交件前檢查）','ok'],observe:['只記錄、不退回','warn'],off:['關閉','bad']};
-const HEALTH={ok:['掛鉤正常','ok'],drift:['掛鉤被移除或改過','bad'],not_installed:['沒裝','muted']};
+const HEALTH={ok:['掛鉤正常','ok'],unsupported_version:['此版本不會跑交件檢查（請升級）','bad'],drift:['掛鉤被移除或改過','bad'],not_installed:['沒裝','muted']};
 const ACT={allow:'放行',continue:'退回',deny:'擋下',block:'擋下',ask:'問人'};
 const STATE={present:'在',missing:'不見了',modified:'被改過',unreadable:'讀不到'};
 let SEL=null;
