@@ -1,0 +1,173 @@
+{
+ "schema": "vacant.d2.expT.plan/2",
+ "id": "cweb12b_smoke_1003",
+ "status": "REGISTERED — smoke-gate artifact; decision-maker launch only",
+ "seed": 20261129,
+ "arms": [
+  "A"
+ ],
+ "arm_aliases": {},
+ "reps": 1,
+ "max_rounds": 2,
+ "agent_timeout_s": 600,
+ "budget_s": 1800,
+ "token_budget": 1600000,
+ "token_budget_note": "Formal fixed per-cell equal-budget ceiling B_cap = 1,600,000, copied from the formal batch; with arms=[\"A\"] no feedback rounds are run, but the setting is retained for runner/configuration comparability.",
+ "snippet_window_chars": 250,
+ "r_stratified": true,
+ "detector": {
+  "option": "M1",
+  "definition": "D1 (blank/missing) OR D2 (field structure check) OR D3 (B24 F1 not-in-fetched-pages, without F3); 0 extra model tokens"
+ },
+ "field_specs": {
+  "__football_apps_goals__": "Ordered non-negative integer pair '<apps> (<goals>)' for the specified period and club; both integers are required.",
+  "Founded": "Historical founding date matching page granularity (year, month year, or full date); omit relative age text ('years ago').",
+  "Traded as": "Complete set of all listed '<Exchange>: <Ticker>' pairs; omit stock-index component notes.",
+  "ISIN": "Complete set of all listed 12-character alphanumeric ISO 6166 ISIN codes.",
+  "Revenue": "Monetary amount including currency, scale word (million/billion/trillion), and period if stated.",
+  "Operating income": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period if stated.",
+  "Net income": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period if stated.",
+  "Total assets": "Monetary amount including currency, scale word, and period if stated.",
+  "Total equity": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period if stated.",
+  "Number of employees": "Integer headcount (and period if stated on the page).",
+  "launched (prose)": "Exact launch date as stated in the page prose.",
+  "arrived (prose)": "Exact arrival date as stated in the page prose.",
+  "entered orbit (prose)": "Exact orbit-insertion date as stated in the page prose.",
+  "returned (prose)": "Exact return date as stated in the page prose.",
+  "ended (prose)": "Exact mission-end date as stated in the page prose.",
+  "completed (prose)": "Exact completion date as stated in the page prose.",
+  "distance (prose)": "Numeric distance with scale word (if any) and physical unit as stated in the page prose.",
+  "duration (prose)": "Numeric duration with time unit as stated in the page prose.",
+  "mass (prose)": "Numeric mass with scale word (if any) and physical unit as stated in the page prose.",
+  "period (prose)": "Numeric orbital or mission period with time unit as stated in the page prose.",
+  "speed (prose)": "Numeric speed with physical unit as stated in the page prose.",
+  "velocity (prose)": "Numeric velocity with physical unit as stated in the page prose."
+ },
+ "no_tool_mention": true,
+ "private_live": "${D2_PRIVATE_LIVE}",
+ "haiku_full_root": null,
+ "egress": {
+  "mode": "per-worker proxy, OS-assigned port"
+ },
+ "server": {
+  "port": 0
+ },
+ "providers": [
+  {
+   "name": "lms1003",
+   "provider": "lms1003g12",
+   "model": "gemma-4-12b-it-qat",
+   "thinking": "off requested (reasoning_effort none copied from the formal agentcfg); server readback required before launch",
+   "ctx": 262144,
+   "parallel": 2,
+   "jobs": 2,
+   "sets": [
+    "set_01"
+   ]
+  }
+ ],
+ "vacant_python": "${D2_VENV_PYTHON}",
+ "agentcfg": {
+  "dir": "${D2_CWEB12B_AGENTCFG_DIR}",
+  "copy": [
+   "models.json"
+  ],
+  "models_json_sha256": "e61411bbc77c82b65d9fa080188f66063147c892f823bd60cacb212fb6f6da83",
+  "note": "12B fixed 262144-context e273-derived configuration; directory is private, read-only, and supplies models.json only. The runner expands environment variables in this path."
+ },
+ "product_version": {
+  "commit": "auto/redo ae3db0086 (Vacant wheel used by the formal batch; harness runner is the committed checkout)",
+  "wheel": "${D2_VACANT_WHEEL}",
+  "wheel_sha256": "fccf569cd9cf75b8df595465c44c45e0a8d9a6a4604fbc9e9b9e0ba5ddbf554e",
+  "venv": "${D2_VENV} (non-editable install)",
+  "hooks": "`vacant install --agents pi --mode observe` using the same non-editable venv as the formal batch"
+ },
+ "materials": [
+  {
+   "dir": "${D2_PRIVATE}/realrev_formal_20261129/materials_formal_v2/final",
+   "manifest_sha256": "599baf580ad15b21c32398b6536bca1e0049c3c0e8181459daffa50c4517b5ec",
+   "finalize_sha256": "5b8d902e9cf9353fb176a173cf1431f930e653c3b7673cc6b3c5c01df79f7ea1",
+   "sets": [
+    "set_01"
+   ]
+  }
+ ],
+ "alignment": {
+  "loaded_context_length": 262144,
+  "parallel": 2,
+  "engine": "cuda12-avx2@2.73.0 (decision-supplied; server readback required before launch)",
+  "agentcfg_models_json": "${D2_CWEB12B_AGENTCFG_DIR}/models.json",
+  "agentcfg_models_json_sha256": "e61411bbc77c82b65d9fa080188f66063147c892f823bd60cacb212fb6f6da83",
+  "decision": "12B reuse baseline uses the fixed 262144 e273-derived agent configuration; host pairing remains descriptive and host-bound. Endpoint values stay only in the private agentcfg."
+ },
+ "safety": {
+  "hook_no_gc": true,
+  "flag_matching": "b24",
+  "agent_sandbox": "bwrap_netns",
+  "ulimit_f_blocks_512b": 1048576,
+  "ulimit_f_note": "1 GiB per-file limit enforced in ops/d2/bwrap_expT_agent.sh (ulimit -f 1048576); SIGXFSZ recorded as fsize_limit_hit model behavior (B44).",
+  "disk_guard": {
+   "enabled": true,
+   "pause_below_gib": 4.0,
+   "resume_at_gib": 4.5,
+   "pause_note_location": "runner hardcoded operator ops ctl directory; absolute home path deliberately not recorded in git",
+   "auto_delete": false
+  }
+ },
+ "purpose": "Smoke gate for the direction-C web-extraction 12B reuse baseline: sequence-1 group only, rep r1 only, single native c0/A draft. This file does not authorize formal launch.",
+ "prereg": {
+  "status": "REGISTERED",
+  "registered": "2026-11-29 — direction-C web-extraction 12B reuse baseline; smoke gate required before formal launch",
+  "prereg": "decisions/prereg/PREREG_20261129_C_WEB_BASELINE_12B_REUSE.md",
+  "code_sha256": {
+   "ops/d2/run_expT.py": "1737379e8eeccd01a3ff93c44cc0e442f26fcb8c025a9b835466b59c8641f9ab",
+   "ops/d2/bwrap_expT_agent.sh": "b87019e76f726faed43737f048742d9e7b0be420e57a4284c2ea8a88b2a3a995",
+   "ops/d2/sockfwd.py": "ad4a932114d0712e307235db149948ee5900d9319ddc19f2efb580040b1e4b52",
+   "ops/d2/netns_selftest.py": "1d8c2d5000e37087f1b3ae7c172bdb9160102fb587f8f153f07b4abafaf73c10",
+   "ops/d2/expT_feedback.py": "8cec6ac8f6cdae2ea8ec94daf38eae2a53096f51b0b85cada6c7799c4bc1d3d4",
+   "ops/d2/expT_metrics.py": "a0ee2fb48964bb91e1f2992257d60faf22077b86b5d7a57ac620fefe2f717cb4",
+   "ops/d2/score_d2.py": "a226c618822438b8fc2e4a3b85987f21e2458ea82f7e8e3e61dcb222a66775da",
+   "ops/d2/source_server.py": "e9195157ea40f5a06bfc473f8c9ff7db21d913d1c7b1d1329b7808d4f1d70f26",
+   "ops/redo/repair_materials/scorer_v2.py": "3b796b3a0515833d275406752355b4e71d5cf59b634f9102c61392fdf46712ce",
+   "ops/redo/analysis/routing_baseline_analysis.py": "a63fda8ee6a9c65d3e294aeaa8c9e5b786af79ecb237e948f5b631359a1b2d48",
+   "ops/redo/analysis/formal_analysis.py": "a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3",
+   "vacant_network/trace/sources.py": "2b412d04358b6a88193cfbf5e17a82c14205f38d44e2e3f2413da533a9906d0c"
+  },
+  "scorer_version": "v2.1",
+  "sensitivity_scorer_version": "v2",
+  "score_after_batch_complete": true,
+  "formal_analysis_sha256_required": "a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3",
+  "analysis_sha256": "a63fda8ee6a9c65d3e294aeaa8c9e5b786af79ecb237e948f5b631359a1b2d48"
+ },
+ "agent_sandbox": "bwrap_netns",
+ "roots": "one root: cweb12b_smoke_1003 (pass with the runner root option; do not share roots concurrently)",
+ "flag_matching": "b24",
+ "hook_no_gc": true,
+ "scoring": {
+  "scorer_version": "v2.1",
+  "sensitivity_scorer_version": "v2",
+  "scorer": "ops/redo/repair_materials/scorer_v2.py",
+  "scorer_sha256": "3b796b3a0515833d275406752355b4e71d5cf59b634f9102c61392fdf46712ce",
+  "rules": "ops/redo/review/SCORER_V2_RULES_20261129.md",
+  "rules_sha256": "0eae94972e77cd5564b9c9cab8f411e95a510785a96e47c730ab2aa1dbaa7f10",
+  "analysis": "ops/redo/analysis/routing_baseline_analysis.py",
+  "analysis_sha256": "a63fda8ee6a9c65d3e294aeaa8c9e5b786af79ecb237e948f5b631359a1b2d48",
+  "score_after_batch_complete": true,
+  "note": "Smoke is a function gate only and is never analyzed. Formal outputs are scored only after the 12B batch is complete; reuse-baseline inference is limited by the preregistration caveats."
+ },
+ "scope": "football career-table pages only",
+ "runner_memory_max": "4G",
+ "cweb12b": {
+  "host": "1003",
+  "root_name": "cweb12b_smoke_1003",
+  "completion_sequences": [
+   1
+  ],
+  "assignment_rule": "formal-batch reuse: completion sequence odd -> 1003, even -> 1004",
+  "reused_formal_batch": true,
+  "formal_9b_c0_roots": "16 existing roots named repairformal_w01..w08_q9_{1003,1004} under ${D2_PRIVATE}; 9B is not rerun",
+  "arm_semantics": "arms=[\"A\"] is the minimal runner-supported form: the runner executes one shared c0 draft, then A only records native_c0 and performs no additional model rounds",
+  "smoke": true,
+  "smoke_gate_required_before_formal": false
+ }
+}
