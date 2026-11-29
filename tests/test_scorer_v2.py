@@ -16,6 +16,7 @@ from ops.redo.repair_materials.scorer_v2 import (  # noqa: E402
     WRONG,
     WRONG_INCOMPLETE,
     compare_answer_v2,
+    compare_answer_v21,
 )
 
 
@@ -271,3 +272,21 @@ def test_e13_quantity_conversion_controls(candidate, expected):
 def test_closed_boundary_narratives_and_statuses_stay_parse_error(candidate):
     ans = DATE_DAY if "September" in candidate or candidate in {"ongoing", "In progress"} else QUANTITY_HOURS
     assert v(ans, candidate) == PARSE_ERROR
+
+
+@pytest.mark.parametrize("candidate", ["38, (7)", "38,(7)"])
+def test_e14_integer_pair_comma_positive_v21(candidate):
+    assert compare_answer_v21(PAIR, candidate)["verdict"] == CORRECT
+
+
+@pytest.mark.parametrize("candidate,expected", [
+    ("7, (38)", WRONG),
+    ("38,", WRONG_INCOMPLETE),
+    ("38, (7) 1", PARSE_ERROR),
+])
+def test_e14_integer_pair_comma_controls_v21(candidate, expected):
+    assert compare_answer_v21(PAIR, candidate)["verdict"] == expected
+
+
+def test_e14_original_v2_remains_selectable_parse_error():
+    assert v(PAIR, "38, (7)") == PARSE_ERROR

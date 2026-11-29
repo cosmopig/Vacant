@@ -114,22 +114,25 @@ def _strip_paired_bold(text: str) -> str | None:
     return text.replace("**", "")
 
 
-def compare_integer_pair(expected: dict[str, Any], candidate: str) -> dict[str, Any]:
-    rule = "E1/E2 integer_pair"
+def compare_integer_pair(expected: dict[str, Any], candidate: str, *, scorer_version: str = "v2") -> dict[str, Any]:
+    rule = "E1/E2 integer_pair" if scorer_version == "v2" else "E1/E2/E14 integer_pair"
     cleaned = strip_answer_artifacts(candidate)
     cleaned = _strip_paired_bold(cleaned)
     if cleaned is None:
         return _parse_error("integer_pair_markdown", rule)
     cleaned = normalize_ws(cleaned)
 
-    m = re.fullmatch(r"(\d+)\s*(?:and\s*)?\((\d+)\)", cleaned, flags=re.I)
+    if scorer_version == "v2.1":
+        m = re.fullmatch(r"(\d+)\s*,?\s*(?:and\s*)?\((\d+)\)", cleaned, flags=re.I)
+    else:
+        m = re.fullmatch(r"(\d+)\s*(?:and\s*)?\((\d+)\)", cleaned, flags=re.I)
     missing: list[str] = []
     if m:
         got_apps = int(m.group(1))
         got_goals = int(m.group(2))
     else:
         mg = re.fullmatch(r"\((\d+)\)", cleaned)
-        ma = re.fullmatch(r"(\d+)", cleaned)
+        ma = re.fullmatch(r"(\d+),?", cleaned) if scorer_version == "v2.1" else re.fullmatch(r"(\d+)", cleaned)
         if mg:
             got_apps = None
             got_goals = int(mg.group(1))
@@ -480,14 +483,16 @@ def compare_quantity(expected: dict[str, Any], candidate: str) -> dict[str, Any]
     return _finish(mismatches, missing, rule)
 
 
-def compare_answer_v2(answer: dict[str, Any], candidate: str) -> dict[str, Any]:
+def compare_answer_v2(answer: dict[str, Any], candidate: str, *, scorer_version: str = "v2") -> dict[str, Any]:
+    if scorer_version not in {"v2", "v2.1"}:
+        raise ValueError(f"unknown scorer_version: {scorer_version!r}")
     candidate = candidate.strip()
     if not candidate:
         return _parse_error("empty", "common")
     kind = answer.get("kind")
     expected = answer.get("components") or {}
     if kind == "integer_pair":
-        return compare_integer_pair(expected, candidate)
+        return compare_integer_pair(expected, candidate, scorer_version=scorer_version)
     if kind == "money":
         return compare_money(expected, candidate)
     if kind == "date":
@@ -501,6 +506,10 @@ def compare_answer_v2(answer: dict[str, Any], candidate: str) -> dict[str, Any]:
     return _parse_error("unknown_answer_kind", "common")
 
 
+def compare_answer_v21(answer: dict[str, Any], candidate: str) -> dict[str, Any]:
+    return compare_answer_v2(answer, candidate, scorer_version="v2.1")
+
+
 compare_answer = compare_answer_v2
 
 __all__ = [
@@ -510,5 +519,6 @@ __all__ = [
     "PARSE_ERROR",
     "compare_answer",
     "compare_answer_v2",
+    "compare_answer_v21",
     "strip_answer_artifacts",
 ]
