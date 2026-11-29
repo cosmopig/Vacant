@@ -42,3 +42,18 @@
 - [ ] **自我測試（零模型呼叫）**：`pytest tests/test_local_repair.py tests/test_expT.py`（含新增防洩與底線白名單測試）、`expT_feedback.py check-ks1`、`expT_b36_spec_test.py`、`expT_b53_spec_test.py`、`expT_b54_test.py`、`expT_b55_spec_test.py`、`expT_b61_test.py`、`expT_ctx_test.py` 全過；核對 `repair_pilot_materials_20261129` 有效性稽核通過（`passed: true`）。
 - [ ] **負控制（斷網沙箱與資源）**：跑 `ops/d2/netns_selftest.py`（N01–N18＋P01–P04，22/22 全過、白名單攔 9 筆）；對兩台正式 root 各跑 `ops/d2/sandbox_negctl.py --formal-shape`（N1–N10 全過，確認 `/`、`/tmp`、`~` 為 `tmpfs`，留存遮罩 `/proc/self/mountinfo`）；確認 `df -h /` 可用 ≥ 4 GB、`ulimit -f 1048576`（1 GiB）、`VACANT_HOOK_NO_GC=1` 與 `_disk_guard` 啟用；每台 root 跑完評分前重跑事後正式負控制（B56(2)(d)／B58(2)）。
 - [ ] **冒煙測試（真 `pi` 經 `bwrap_netns` 沙箱、每臂各 1 格）**：以隔離冒煙 root（不污染 12 組 pilot 結果）使用真 `pi` 經 `bwrap_netns` 沙箱跑通 **A、S（`TB`）、L、R、F 每臂各 1 格**；驗收 `net_blocked.jsonl` 0 筆誤擋來源頁、出口對 `access.jsonl` 吻合（B54）、B25 補回頁＝0、`row_lock.json` 鎖行 0 失誤、L／R／F 的 `prompt.txt` 無任何答案值外洩且過 KS-1、`feedback_chain.ndjson` Ed25519 驗證全過、`cell.json` 記錄 `VACANT_HOOK_NO_GC=1` 與 `token_budget`；最終提交前過 `~/dev/ops/ctl/leakcheck.sh` 並獲決策方與審查方簽字。
+
+---
+
+## 五、第一批（2026-11-29 02:19–02:56Z）作廢
+
+- **作廢範圍與性質**：第一批 12 組 × 2 份 `c0` 初稿及其後續臂結果全部設定作廢。原因：兩台在上下文 65,536 下發生大量 `Context size has been exceeded`；`pi` 的 bash 工具對超過 50 KiB 的輸出去頭留尾，agent 多輪重讀後耗盡上下文，造成大量整份或部分空白初稿。**本批不回答任何預註冊問題，不計算成效、淘汰條件或推論統計；只作描述性紀錄與機制診斷。**
+- **紀錄保存**：兩個第一批 run root、執行 log、凍結教材與所有中間檔全部保留，不刪改、不覆寫；後續重發必須使用新的 run root。
+- **作廢決定時間**：2026-11-29 約 02:30Z。決策方裁決為讓已在跑的批次跑完、不中途停；02:56Z 跑完後僅供離線描述與修復依據。
+- **重發前變更**：
+  1. 兩台模型上下文同設 131,072，發射前讀回確認；
+  2. 冒煙擋門新增兩條：每台至少一份「有填且有被標錯行」的初稿並走完 L 與 R 修復回合；空白初稿比例 `>20%` 不發射。冒煙組不得是 pilot 12 組。
+- **分析新增分層**：
+  1. 空白初稿單獨一層：「補空白」與「修錯行」分開報；
+  2. 截尾事件數按初稿／輪記錄，並按「題組含 `>50 KiB` 頁」×主機分層；
+  3. `lock_reverts` 報成違反鎖行比率；L 與 R 差很多時分臂報。
