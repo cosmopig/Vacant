@@ -1,0 +1,328 @@
+{
+ "alignment": {
+  "loaded_context_length": 131072,
+  "report": "ops/redo/audit/repair_pilot_plan_20261129/host_alignment_131k.json",
+  "sha256": "d75c7c015cb766e5d2ac9cdacd139f48d7ef98d9cc9ece4c7a36ff6c87fe80c9",
+  "verdict": "ALIGNED_131072"
+ },
+ "annex": {
+  "path": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md",
+  "run2_section_commit": "ffd1241f2",
+  "sha256": "1a7c507f4ebdf93c17cf8443be099e82bf14bda71a06584c0e83373a2ecf425c"
+ },
+ "blank_definition": {
+  "all_blank": "zero filled template lines in c0 report",
+  "any_blank": "at least one unfilled template line in c0 report",
+  "note": "For the single smoke host both interpretations give blank fraction 2/2 = 1.0, so the gate outcome is invariant to the unresolved definition."
+ },
+ "caveats": [
+  "Host 1004 smoke was not started because the stop rule was triggered by host 1003; therefore no host-1004 smoke token/truncation measurements exist.",
+  "Row-lock restore-error count on host 1003 was zero, but the row-lock cases were all-blank drafts rather than the required filled-wrong-line case.",
+  "No pilot 12-set materials were used in smoke materials; the smoke selection excluded both the base exclusion list and pilot title/entity entries.",
+  "The formal run-2 root names were not used and the formal run-2 pilot was not launched."
+ ],
+ "diagnostic_summary": {
+  "host_1003": "Both smoke c0 drafts remained entirely blank. Each ended after repeated LM Studio server errors reporting context exhaustion; cumulative c0 input tokens were 197776 and 471776 across calls, above the 131072 loaded context because totals are cumulative. The agents had fetched source pages, but the final write/compile step did not complete.",
+  "interpretation": "This is a smoke-gate failure of the run-2 configuration as executed, not evidence about repair efficacy. No L/R repair result may be interpreted because gate d did not establish a filled flagged-wrong-line case."
+ },
+ "formal_plan": {
+  "commit": "ce092061a63edd2bafecc8baaa62cc870a48a2dd",
+  "load_check": "passed via run_expT.ExpTRun construction before smoke",
+  "path": "ops/d2/plans/repair_pilot_run2_qwen9b.json",
+  "sha256": "3c204e48b0bbe2444423676b9bfe80f695d27b8df195543321e1fa0fc8466e8a"
+ },
+ "gates": {
+  "a_unit_tests": {
+   "failed": 0,
+   "files": [
+    "tests/test_local_repair.py",
+    "tests/test_repair_pilot_prelaunch.py",
+    "tests/test_scorer_v2.py",
+    "tests/test_expT.py"
+   ],
+   "pass": true,
+   "passed": 95
+  },
+  "b_sandbox_negative_control": {
+   "note": "Three initial scratch invocations used relative paths and were invalid by construction because the sandboxed path strings did not resolve to the test cell; they were not counted. The counted runs used absolute scratch paths.",
+   "pass": true,
+   "valid_runs_passed": 3,
+   "valid_runs_total": 3
+  },
+  "c_netns_selftest": {
+   "blocked_count": 9,
+   "own_page_in_egress_record": true,
+   "own_source_page_status_200": true,
+   "pass": true,
+   "tests_passed": 22,
+   "tests_total": 22
+  },
+  "d_filled_flagged_wrong_line_and_real_LR_rounds": {
+   "1003": {
+    "pass": false,
+    "qualifying_cells": [],
+    "reason": "both c0 drafts were all-blank, so there were no filled wrong lines; L and R did execute one repair round per cell, but not the required nonblank/flagged-wrong case"
+   },
+   "1004": {
+    "pass": false,
+    "reason": "smoke stopped after host 1003 failed gates d/e",
+    "status": "not_run"
+   }
+  },
+  "e_blank_draft_fraction_at_most_20pct": {
+   "1003": {
+    "all_blank_drafts": 2,
+    "all_blank_fraction": 1.0,
+    "any_blank_fraction": 1.0,
+    "drafts_total": 2,
+    "pass": false
+   },
+   "1004": {
+    "pass": false,
+    "reason": "smoke stopped after host 1003 failed gates d/e",
+    "status": "not_run"
+   }
+  },
+  "f_row_lock_restore_errors_zero": {
+   "1003": {
+    "pass": true,
+    "restore_errors_total": 0,
+    "row_lock_files_total": 4
+   },
+   "1004": {
+    "pass": false,
+    "reason": "smoke stopped after host 1003 failed gates d/e",
+    "status": "not_run"
+   }
+  },
+  "g_truncation_and_context_exhaustion_recorded": {
+   "1003": {
+    "c0_truncation_events_bytes_total": 4,
+    "context_exhausted_drafts": 2,
+    "drafts_total": 2,
+    "pass": true
+   },
+   "1004": {
+    "pass": false,
+    "reason": "smoke stopped after host 1003 failed gates d/e",
+    "status": "not_run"
+   }
+  },
+  "overall": {
+   "blocking_gates": [
+    "d",
+    "e"
+   ],
+   "decision": "STOP: do not launch formal run-2 pilot",
+   "host": "1003",
+   "pass": false
+  }
+ },
+ "generated_utc": "2026-11-29T04:01:04Z",
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private 24-hex directory names.",
+ "schema": "vacant.repair.prelaunch_run2/1",
+ "scope": "prelaunch preparation and smoke gate only; formal run-2 pilot was not launched",
+ "smoke_materials": {
+  "claims": 60,
+  "classes": {
+   "A": 2,
+   "B": 2
+  },
+  "effective_excluded_count": 363,
+  "effective_excluded_titles_sha256": "5f7de24c99f1a5dbf0fe727c5916fb52df3389d529f9befe0b356ee80aecf6e7",
+  "kind_counts": {
+   "date": 4,
+   "identifier_set": 7,
+   "integer_pair": 30,
+   "money": 19
+  },
+  "manifest_sha256": "d031d6808d6ec016953204cde748cfc264109c62c139261c8b86c740f2e57c7c",
+  "network": {
+   "api_domain": "en.wikipedia.org",
+   "api_path": "/w/api.php",
+   "cache_hits": 28,
+   "network_requests": 42
+  },
+  "pages": 12,
+  "pilot_manifest_sha256_excluded": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+  "private_smoke_plan_sha256": "14993ca41f18e9e9506f0f9d1fc0fa6e43f0bd88d5ca912aabe4a4a82764a03d",
+  "sets": 4,
+  "validity_passed": true,
+  "validity_summary_sha256": "40f0d0fe01513c2b009a952956a7859beffc494794bf158e577d1aa9b1f96391"
+ },
+ "smoke_results": {
+  "1003": {
+   "access": {
+    "access_egress_mismatch_count": 0,
+    "chain_bad_count": 0,
+    "own_source_blocked_total": 0
+   },
+   "all_arm_cells_completed": true,
+   "arm_totals": {
+    "A": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 0,
+     "token_cells": 2,
+     "used_tokens_total_sum": 671524
+    },
+    "F": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 46994
+    },
+    "L": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 717025
+    },
+    "R": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 715023
+    },
+    "TB": {
+     "cells": 2,
+     "completed": 2,
+     "repair_round_context_exhausted_cells": 0,
+     "repair_round_truncation_events_bytes": 0,
+     "rounds_run_total": 2,
+     "token_cells": 2,
+     "used_tokens_total_sum": 1255563
+    }
+   },
+   "c0": {
+    "all_blank_drafts": 2,
+    "blank_fraction": 1.0,
+    "context_exhausted_drafts": 2,
+    "drafts_total": 2,
+    "truncation_events_bytes_total": 4
+   },
+   "c0_drafts": [
+    {
+     "all_blank": true,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 198785
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 23963
+      },
+      "L": {
+       "rounds_run": 1,
+       "sent_back_count": 15,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 226686
+      },
+      "R": {
+       "rounds_run": 1,
+       "sent_back_count": 15,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 224486
+      },
+      "TB": {
+       "rounds_run": 1,
+       "sent_back_count": 15,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 411502
+      }
+     },
+     "blank_lines": 15,
+     "c0_calls": 8,
+     "c0_errors": 4,
+     "c0_final_error_context_exceeded": true,
+     "c0_input_tokens": 197776,
+     "c0_output_tokens": 1009,
+     "cell": "set_A01/r1",
+     "context_size_exceeded": true,
+     "filled_lines": 0,
+     "truncation_events_bytes": 1
+    },
+    {
+     "all_blank": true,
+     "arms": {
+      "A": {
+       "rounds_run": 0,
+       "sent_back_count": 0,
+       "stop_reason": "native_c0",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 472739
+      },
+      "F": {
+       "rounds_run": 1,
+       "sent_back_count": 0,
+       "stop_reason": "first_round_complete",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 23031
+      },
+      "L": {
+       "rounds_run": 1,
+       "sent_back_count": 15,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 490339
+      },
+      "R": {
+       "rounds_run": 1,
+       "sent_back_count": 15,
+       "stop_reason": "stop_yoked_rounds_matched",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 490537
+      },
+      "TB": {
+       "rounds_run": 1,
+       "sent_back_count": 15,
+       "stop_reason": "stop_no_flags",
+       "token_budget_overshoot": 0,
+       "used_tokens_total": 844061
+      }
+     },
+     "blank_lines": 15,
+     "c0_calls": 11,
+     "c0_errors": 4,
+     "c0_final_error_context_exceeded": true,
+     "c0_input_tokens": 471776,
+     "c0_output_tokens": 963,
+     "cell": "set_B01/r1",
+     "context_size_exceeded": true,
+     "filled_lines": 0,
+     "truncation_events_bytes": 3
+    }
+   ],
+   "row_lock": {
+    "files_total": 4,
+    "restore_errors_total": 0
+   },
+   "runner_rc": 0
+  },
+  "1004": {
+   "reason": "stop rule after host 1003 gate failure",
+   "status": "not_run"
+  }
+ }
+}
