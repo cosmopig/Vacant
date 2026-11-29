@@ -1,0 +1,201 @@
+{
+ "id": "c_baseline_g12b_colab",
+ "schema": "vacant.redo.plan/1",
+ "seed": 20261129,
+ "bank": "/srv/redo/bank",
+ "bank_candidates": [],
+ "arms": {
+  "A": {
+   "policy": "single",
+   "attempt_timeout_s": 1800
+  },
+  "P": {
+   "policy": "single",
+   "attempt_timeout_s": 1900,
+   "agent": {
+    "argv": [
+     "/opt/redo/rc_venv/bin/vacant",
+     "do",
+     "pi",
+     "--prompt",
+     "{prompt}",
+     "--timeout",
+     "1800",
+     "--attempt-timeout",
+     "600",
+     "--",
+     "--session-dir",
+     "{logs}/sessions",
+     "--provider",
+     "{provider}",
+     "--model",
+     "{model}"
+    ],
+    "env": {
+     "PI_SKIP_VERSION_CHECK": "1",
+     "VACANT_WORK": "{logs}/vacant-work"
+    },
+    "usage": "none",
+    "config_dir": {
+     "env": "PI_CODING_AGENT_DIR",
+     "from": "~/.pi/agent",
+     "copy": [
+      "models.json"
+     ]
+    }
+   }
+  }
+ },
+ "pair": [
+  "A",
+  "P"
+ ],
+ "attempt_timeout_s": 1800,
+ "agent": {
+  "argv": [
+   "pi",
+   "-p",
+   "--mode",
+   "json",
+   "--session-dir",
+   "{logs}/sessions",
+   "--provider",
+   "{provider}",
+   "--model",
+   "{model}",
+   "{prompt}"
+  ],
+  "env": {
+   "PI_SKIP_VERSION_CHECK": "1"
+  },
+  "config_dir": {
+   "env": "PI_CODING_AGENT_DIR",
+   "from": "~/.pi/agent",
+   "copy": [
+    "models.json"
+   ]
+  },
+  "log_drop_re": "\"type\":\"message_update\"",
+  "usage": "pi_json"
+ },
+ "providers": [
+  {
+   "name": "colab",
+   "provider": "colab-vllm-nothink",
+   "model": "gemma-4-12b-it-qat",
+   "jobs": 2,
+   "health_url": "http://127.0.0.1:8000/v1/models",
+   "health_contains": "gemma-4-12b-it-qat"
+  }
+ ],
+ "acceptance": {
+  "kind": "workspace_tests",
+  "patterns": [
+   "*_test.py",
+   "test_*.py"
+  ],
+  "timeout_s": 120
+ },
+ "grader": {
+  "timeout_s": 240,
+  "suite_timeout_s": 60,
+  "visible_equals_grader": true
+ },
+ "analysis": {
+  "alpha": 0.05,
+  "test": "exact two-sided McNemar on (task, rep) pairs",
+  "routing_unit": "task-level pass count out of 3 reps; paired task-cluster bootstrap, 2000 resamples, seed 20261129"
+ },
+ "tasks": [
+  "ex_all_your_base",
+  "ex_alphametics",
+  "ex_bank_account",
+  "ex_binary_search_tree",
+  "ex_camicia",
+  "ex_change",
+  "ex_complex_numbers",
+  "ex_custom_set",
+  "ex_flower_field",
+  "ex_killer_sudoku_helper",
+  "ex_knapsack",
+  "ex_largest_series_product",
+  "ex_linked_list",
+  "ex_meetup",
+  "ex_minesweeper",
+  "ex_palindrome_products",
+  "ex_pascals_triangle",
+  "ex_rail_fence_cipher",
+  "ex_rational_numbers",
+  "ex_relative_distance",
+  "ex_satellite",
+  "ex_spiral_matrix",
+  "ex_swift_scheduling",
+  "ex_tournament",
+  "ex_trinary",
+  "ex_word_search",
+  "pg_affine_cipher",
+  "pg_beer_song",
+  "pg_book_store",
+  "pg_bottle_song",
+  "pg_bowling",
+  "pg_connect",
+  "pg_dominoes",
+  "pg_dot_dsl",
+  "pg_food_chain",
+  "pg_forth",
+  "pg_go_counting",
+  "pg_grade_school",
+  "pg_grep",
+  "pg_hangman",
+  "pg_list_ops",
+  "pg_paasio",
+  "pg_phone_number",
+  "pg_pig_latin",
+  "pg_poker",
+  "pg_pov",
+  "pg_proverb",
+  "pg_react",
+  "pg_rest_api",
+  "pg_robot_name",
+  "pg_scale_generator",
+  "pg_sgf_parsing",
+  "pg_simple_linked_list",
+  "pg_transpose",
+  "pg_tree_building",
+  "pg_two_bucket",
+  "pg_variable_length_quantity",
+  "pg_wordy",
+  "pg_zebra_puzzle",
+  "pg_zipper"
+ ],
+ "reps": 3,
+ "product_wheel": {
+  "source": "auto/redo HEAD at launch; built by the commissioning party and uploaded with launch_batch.sh --extra-wheel",
+  "sha256": "TODO_FILL_BEFORE_LAUNCH",
+  "install_target": "/opt/redo/rc_venv",
+  "same_wheel_across_models": true
+ },
+ "prereg": {
+  "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
+  "registered": "凍結前草稿；發射前由交辦方填入 wheel sha256、補齊決策方門檻缺項並 commit。",
+  "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
+  "scope": "正式：60 題 × 3 次",
+  "model": "gemma-4-12B-it QAT w4a16",
+  "backend": "Colab L4，vLLM 設定 ops/redo/colab/vllm_gemma4_12b.json，provider colab-vllm-nothink，reasoning off。",
+  "primary": "每個模型各自 P 對 A：60 題 × 3 次＝180 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
+  "states": {
+   "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
+   "UNRESOLVED": "完成但 p ≥ 0.05（不論方向），或 A 接近天花板／地板。只記方向與大小；不是負結果。",
+   "CONTRADICTS": "b > c 且 p < 0.05。不下任何正向效果結論；停下來回報。",
+   "INCOMPLETE": "還沒跑完。只能續跑，不能看了一半的數字改計畫。",
+   "MIXED_GRADER": "同一批裡出現兩種評分方式。不下結論，查題庫。"
+  },
+  "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
+  "known_limits": [
+   "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
+   "jobs 2：同一批兩臂受同樣壅塞；三個模型的 GPU／上下文長度不同，模型間數字只描述，不做等條件能力排名。",
+   "wheel sha256 是占位；交辦方發射前填入。三個模型必須使用同一顆 wheel。",
+   "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。"
+  ]
+ }
+}
