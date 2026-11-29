@@ -1,0 +1,516 @@
+{
+  "schema": "vacant.repair.host_alignment/1",
+  "generated_utc": "2026-11-29T01:43:59Z",
+  "hosts": [
+    "1003",
+    "1004"
+  ],
+  "target_model": "qwen/qwen3.5-9b",
+  "unloaded_prior_model": {
+    "model_id": "gemma-4-12b-it-qat",
+    "confirmed_unloaded": {
+      "1003": true,
+      "1004": true
+    }
+  },
+  "load_request_sent": {
+    "endpoint": "POST /api/v1/models/load",
+    "identical_payload_both_hosts": true,
+    "payload": {
+      "model": "qwen/qwen3.5-9b",
+      "context_length": 65536,
+      "eval_batch_size": 512,
+      "flash_attention": true,
+      "offload_kv_cache_to_gpu": true,
+      "parallel": 2,
+      "echo_load_config": true
+    },
+    "kv_cache_type_note": "LM Studio /api/v1/models/load exposes offload_kv_cache_to_gpu (set true on both); neither host reports KV cache quantization fields in readback config (default unquantized KV cache on GPU on both)."
+  },
+  "lmstudio_v0_readback": {
+    "endpoint": "GET /api/v0/models",
+    "listed_and_loaded_counts": {
+      "1003": {
+        "total_listed": 1,
+        "loaded": 1
+      },
+      "1004": {
+        "total_listed": 7,
+        "loaded": 1
+      }
+    },
+    "list_scope_note": "1003 /api/v0/models lists loaded models only (1 item); 1004 lists all installed models including not-loaded (7 items, 1 loaded).",
+    "loaded_model_by_host": {
+      "1003": {
+        "id": "qwen/qwen3.5-9b",
+        "object": "model",
+        "type": "vlm",
+        "publisher": "qwen",
+        "arch": "qwen35",
+        "compatibility_type": "gguf",
+        "quantization": "Q4_K_M",
+        "state": "loaded",
+        "max_context_length": 262144,
+        "loaded_context_length": 65536,
+        "capabilities": [
+          "tool_use"
+        ]
+      },
+      "1004": {
+        "id": "qwen/qwen3.5-9b",
+        "object": "model",
+        "type": "vlm",
+        "publisher": "qwen",
+        "arch": "qwen35",
+        "compatibility_type": "gguf",
+        "quantization": "Q4_K_M",
+        "state": "loaded",
+        "max_context_length": 262144,
+        "loaded_context_length": 65536,
+        "capabilities": [
+          "tool_use"
+        ]
+      }
+    },
+    "field_comparison": {
+      "arch": {
+        "1003": "qwen35",
+        "1004": "qwen35",
+        "match": true
+      },
+      "capabilities": {
+        "1003": [
+          "tool_use"
+        ],
+        "1004": [
+          "tool_use"
+        ],
+        "match": true
+      },
+      "compatibility_type": {
+        "1003": "gguf",
+        "1004": "gguf",
+        "match": true
+      },
+      "id": {
+        "1003": "qwen/qwen3.5-9b",
+        "1004": "qwen/qwen3.5-9b",
+        "match": true
+      },
+      "loaded_context_length": {
+        "1003": 65536,
+        "1004": 65536,
+        "match": true
+      },
+      "max_context_length": {
+        "1003": 262144,
+        "1004": 262144,
+        "match": true
+      },
+      "object": {
+        "1003": "model",
+        "1004": "model",
+        "match": true
+      },
+      "publisher": {
+        "1003": "qwen",
+        "1004": "qwen",
+        "match": true
+      },
+      "quantization": {
+        "1003": "Q4_K_M",
+        "1004": "Q4_K_M",
+        "match": true
+      },
+      "state": {
+        "1003": "loaded",
+        "1004": "loaded",
+        "match": true
+      },
+      "type": {
+        "1003": "vlm",
+        "1004": "vlm",
+        "match": true
+      }
+    },
+    "all_fields_match": true,
+    "mismatches": []
+  },
+  "lmstudio_v1_readback": {
+    "endpoint": "GET /api/v1/models",
+    "loaded_instance_id_by_host": {
+      "1003": "qwen/qwen3.5-9b",
+      "1004": "qwen/qwen3.5-9b"
+    },
+    "model_metadata_comparison": {
+      "architecture": {
+        "1003": "qwen35",
+        "1004": "qwen35",
+        "match": true
+      },
+      "capabilities": {
+        "1003": {
+          "vision": true,
+          "trained_for_tool_use": true,
+          "reasoning": {
+            "allowed_options": [
+              "off",
+              "on"
+            ],
+            "default": "on"
+          }
+        },
+        "1004": {
+          "vision": true,
+          "trained_for_tool_use": true,
+          "reasoning": {
+            "allowed_options": [
+              "off",
+              "on"
+            ],
+            "default": "on"
+          }
+        },
+        "match": true
+      },
+      "description": {
+        "1003": null,
+        "1004": null,
+        "match": true
+      },
+      "display_name": {
+        "1003": "Qwen3.5 9B",
+        "1004": "Qwen3.5 9B",
+        "match": true
+      },
+      "format": {
+        "1003": "gguf",
+        "1004": "gguf",
+        "match": true
+      },
+      "key": {
+        "1003": "qwen/qwen3.5-9b",
+        "1004": "qwen/qwen3.5-9b",
+        "match": true
+      },
+      "max_context_length": {
+        "1003": 262144,
+        "1004": 262144,
+        "match": true
+      },
+      "params_string": {
+        "1003": "9B",
+        "1004": "9B",
+        "match": true
+      },
+      "publisher": {
+        "1003": "qwen",
+        "1004": "qwen",
+        "match": true
+      },
+      "quantization": {
+        "1003": {
+          "name": "Q4_K_M",
+          "bits_per_weight": 4
+        },
+        "1004": {
+          "name": "Q4_K_M",
+          "bits_per_weight": 4
+        },
+        "match": true
+      },
+      "selected_variant": {
+        "1003": "qwen/qwen3.5-9b@q4_k_m",
+        "1004": "qwen/qwen3.5-9b@q4_k_m",
+        "match": true
+      },
+      "size_bytes": {
+        "1003": 6548927711,
+        "1004": 6548927711,
+        "match": true
+      },
+      "type": {
+        "1003": "llm",
+        "1004": "llm",
+        "match": true
+      },
+      "variants": {
+        "1003": [
+          "qwen/qwen3.5-9b@q4_k_m"
+        ],
+        "1004": [
+          "qwen/qwen3.5-9b@q4_k_m"
+        ],
+        "match": true
+      }
+    },
+    "model_metadata_all_match": true,
+    "model_metadata_mismatches": [],
+    "active_load_params_comparison": {
+      "context_length": {
+        "1003": 65536,
+        "1004": 65536,
+        "match": true
+      },
+      "eval_batch_size": {
+        "1003": 512,
+        "1004": 512,
+        "match": true
+      },
+      "physical_batch_size": {
+        "1003": 512,
+        "1004": 512,
+        "match": true
+      },
+      "parallel": {
+        "1003": 2,
+        "1004": 2,
+        "match": true
+      },
+      "flash_attention": {
+        "1003": true,
+        "1004": true,
+        "match": true
+      },
+      "offload_kv_cache_to_gpu": {
+        "1003": true,
+        "1004": true,
+        "match": true
+      },
+      "speculative_draft_mtp": {
+        "1003": false,
+        "1004": false,
+        "match": true
+      },
+      "speculative_draft_simple": {
+        "1003": false,
+        "1004": false,
+        "match": true
+      },
+      "speculative_draft_model": {
+        "1003": "",
+        "1004": "",
+        "match": true
+      },
+      "speculative_draft_min_tokens": {
+        "1003": 0,
+        "1004": 0,
+        "match": true
+      }
+    },
+    "active_load_params_all_match": true,
+    "active_load_params_mismatches": [],
+    "all_config_fields_comparison": {
+      "context_checkpoints": {
+        "1003": 32,
+        "1004": "<ABSENT>",
+        "match": false
+      },
+      "context_length": {
+        "1003": 65536,
+        "1004": 65536,
+        "match": true
+      },
+      "eval_batch_size": {
+        "1003": 512,
+        "1004": 512,
+        "match": true
+      },
+      "flash_attention": {
+        "1003": true,
+        "1004": true,
+        "match": true
+      },
+      "offload_kv_cache_to_gpu": {
+        "1003": true,
+        "1004": true,
+        "match": true
+      },
+      "parallel": {
+        "1003": 2,
+        "1004": 2,
+        "match": true
+      },
+      "physical_batch_size": {
+        "1003": 512,
+        "1004": 512,
+        "match": true
+      },
+      "reasoning_budget_message": {
+        "1003": "",
+        "1004": "<ABSENT>",
+        "match": false
+      },
+      "speculative_draft_max_tokens": {
+        "1003": 3,
+        "1004": 16,
+        "match": false
+      },
+      "speculative_draft_min_continue_probability": {
+        "1003": 0,
+        "1004": 0.75,
+        "match": false
+      },
+      "speculative_draft_min_tokens": {
+        "1003": 0,
+        "1004": 0,
+        "match": true
+      },
+      "speculative_draft_model": {
+        "1003": "",
+        "1004": "",
+        "match": true
+      },
+      "speculative_draft_mtp": {
+        "1003": false,
+        "1004": false,
+        "match": true
+      },
+      "speculative_draft_simple": {
+        "1003": false,
+        "1004": false,
+        "match": true
+      }
+    },
+    "all_config_fields_match": false,
+    "runtime_version_mismatches": [
+      "context_checkpoints",
+      "reasoning_budget_message",
+      "speculative_draft_max_tokens",
+      "speculative_draft_min_continue_probability"
+    ],
+    "runtime_version_mismatch_notes": {
+      "context_checkpoints": "Present on 1003 (32), absent on 1004; newer vs older LM Studio build schema difference (not settable via standard v1 load payload; prompt-cache checkpoint count).",
+      "reasoning_budget_message": "Present on 1003 (empty string), absent on 1004; newer vs older LM Studio build schema difference.",
+      "speculative_draft_max_tokens": "1003=3 vs 1004=16; inactive because speculative_draft_mtp=false, speculative_draft_simple=false, speculative_draft_model=\"\" on both hosts.",
+      "speculative_draft_min_continue_probability": "1003=0 vs 1004=0.75; inactive because speculative decoding is disabled on both hosts.",
+      "echo_load_config_prompt_template": "In POST /api/v1/models/load response, 1003 also echoed the GGUF jinja prompt_template inside load_config while 1004 did not."
+    }
+  },
+  "agentcfg_models_json": {
+    "path": "~/dev/ops/agentcfg/repairpilot/models.json",
+    "sha256": "12aa62079e47571e76131949d7997b33f97589fb04fc0794d57532ccbcc39013",
+    "extensions_vacant_ts_path": "~/dev/ops/agentcfg/repairpilot/extensions/vacant.ts",
+    "extensions_vacant_ts_sha256": "161205d95d2a29c751d40a3aec6f79e4526cf99ef19a4cdf40a3b92bb716ad11",
+    "extensions_matches_d2v52_install_json": true,
+    "providers_compared": {
+      "1003": "lms1003q9",
+      "1004": "lms1004q9"
+    },
+    "excluded_endpoint_fields": [
+      "baseUrl"
+    ],
+    "endpoint_scheme_port_path_match_distinct_hosts": true,
+    "stripped_provider_objects": {
+      "1003": {
+        "api": "openai-completions",
+        "apiKey": "lmstudio",
+        "compat": {
+          "supportsDeveloperRole": false,
+          "supportsReasoningEffort": false
+        },
+        "models": [
+          {
+            "id": "qwen/qwen3.5-9b",
+            "name": "qwen3.5-9b-nothink",
+            "contextWindow": 65536,
+            "maxTokens": 8192,
+            "samplingParams": {
+              "reasoning_effort": "none"
+            }
+          }
+        ]
+      },
+      "1004": {
+        "api": "openai-completions",
+        "apiKey": "lmstudio",
+        "compat": {
+          "supportsDeveloperRole": false,
+          "supportsReasoningEffort": false
+        },
+        "models": [
+          {
+            "id": "qwen/qwen3.5-9b",
+            "name": "qwen3.5-9b-nothink",
+            "contextWindow": 65536,
+            "maxTokens": 8192,
+            "samplingParams": {
+              "reasoning_effort": "none"
+            }
+          }
+        ]
+      }
+    },
+    "field_comparison": {
+      "api": {
+        "1003": "openai-completions",
+        "1004": "openai-completions",
+        "match": true
+      },
+      "apiKey": {
+        "1003": "lmstudio",
+        "1004": "lmstudio",
+        "match": true
+      },
+      "compat": {
+        "1003": {
+          "supportsDeveloperRole": false,
+          "supportsReasoningEffort": false
+        },
+        "1004": {
+          "supportsDeveloperRole": false,
+          "supportsReasoningEffort": false
+        },
+        "match": true
+      },
+      "models[0].contextWindow": {
+        "1003": 65536,
+        "1004": 65536,
+        "match": true
+      },
+      "models[0].id": {
+        "1003": "qwen/qwen3.5-9b",
+        "1004": "qwen/qwen3.5-9b",
+        "match": true
+      },
+      "models[0].maxTokens": {
+        "1003": 8192,
+        "1004": 8192,
+        "match": true
+      },
+      "models[0].name": {
+        "1003": "qwen3.5-9b-nothink",
+        "1004": "qwen3.5-9b-nothink",
+        "match": true
+      },
+      "models[0].samplingParams": {
+        "1003": {
+          "reasoning_effort": "none"
+        },
+        "1004": {
+          "reasoning_effort": "none"
+        },
+        "match": true
+      },
+      "models_count": {
+        "1003": 1,
+        "1004": 1,
+        "match": true
+      }
+    },
+    "all_non_endpoint_fields_match": true,
+    "mismatches": [],
+    "context_window_matches_loaded_context_length": true
+  },
+  "summary": {
+    "v0_loaded_model_all_match": true,
+    "v1_model_metadata_all_match": true,
+    "v1_active_load_params_all_match": true,
+    "v1_all_config_fields_match": false,
+    "agentcfg_non_endpoint_all_match": true,
+    "context_window_eq_loaded_ctx": true,
+    "gemma_unloaded_both_hosts": true,
+    "verdict": "ALIGNED_WITH_V1_BUILD_DEFAULT_NOTE",
+    "verdict_detail": "All GET /api/v0/models fields (11/11), all GET /api/v1/models model metadata fields (14/14), all active v1 load parameters (10/10: context_length=65536, eval_batch_size=512, physical_batch_size=512, parallel=2, flash_attention=true, offload_kv_cache_to_gpu=true, speculative flags off), and all non-endpoint repairpilot/models.json fields (9/9, contextWindow=65536) match identically across 1003 and 1004. Four extra v1 config fields differ due to LM Studio build/runtime defaults (context_checkpoints=32 vs absent, reasoning_budget_message=\"\" vs absent, and inactive speculative_draft_max_tokens/min_continue_probability defaults); recorded without alteration for pre-launch review."
+  }
+}
