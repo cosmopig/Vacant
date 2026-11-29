@@ -83,7 +83,7 @@
    "name": "colab",
    "provider": "colab-vllm-nothink",
    "model": "gemma-4-e4b-it-qat",
-   "jobs": "TODO_SELECT_AFTER_SMOKE_PROBE",
+   "jobs": 3,
    "health_url": "http://127.0.0.1:8000/v1/models",
    "health_contains": "gemma-4-e4b-it-qat"
   }
@@ -218,11 +218,11 @@
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "凍結前草稿；採分段凍結：27B 探測先決定共同上下文 C 與 27B jobs，E4B／12B 在各自實際機器探測後用同一條已凍結規則填入 jobs。規則凍結、數值後填不算凍結後更正；wheel sha256 已填；填實際量化、VM 讀回值與起訖時間並 commit 後才算凍結。2026-11-29 決策方裁決另加功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。",
+  "registered": "凍結前草稿；採分段凍結：27B 探測先決定共同上下文 C 與 27B jobs，E4B／12B 在各自實際機器探測後用同一條已凍結規則填入 jobs。規則凍結、數值後填不算凍結後更正；wheel sha256 已填；填實際量化、VM 讀回值與起訖時間並 commit 後才算凍結。2026-11-29 決策方裁決另加功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。 2026-11-29 addendum: E4B hit-rate jobs=3 is recorded, but KV was not obtained and must be reread against the real common C before launch; E4B must not launch on a hypothetical C.",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
   "scope": "正式降級變體：60 題 × 2 次；只在冒煙用量估算觸發第二降級步驟時使用",
   "model": "gemma-4-E4B-it QAT w4a16",
-  "backend": "Colab 首選 L4；只有 L4 背景重試最多 2 小時仍配不到時依預註冊 §9.2 退路 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_e4b_cbase.json，provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入。",
+  "backend": "Colab 首選 L4；只有固定退路條件成立時才用 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_e4b_cbase.json，provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入，C 定案前不得發射。",
   "primary": "每個模型各自 P 對 A：60 題 × 2 次＝120 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
@@ -233,14 +233,14 @@
   },
   "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
   "known_limits": [
-   "jobs 目前是故意的失敗關閉占位字串，不由人憑感覺指定；27B jobs 由 27B 探測先填，E4B／12B jobs 由各自實際機器探測後依同一條凍結規則填入；未填入前該模型不得發射。",
-   "共同上下文 C 目前是 fail-closed 占位；C 與 27B jobs 由 27B 探測先填入並 commit。E4B／12B 使用同一個 C，其 jobs 之後按同一條凍結規則分段填入；這不是凍結後更正。",
+   "E4B jobs 已依 2026-11-29 L4 冒煙撞頂率輸出填 3；但 KV 未取得，正式啟動時必須從 vLLM 日誌補讀，若 KV < jobs×C 照同一條凍結規則下修；C 定案前不得發射。",
+   "共同上下文 C 目前是 fail-closed 占位；C 與 27B jobs 由 27B 實際執行機探測填入並 commit。E4B 使用同一個 C，不得以假設 C 開跑；這不是凍結後更正。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
    "三個模型必須使用同一顆 wheel；wheel sha256 與來源 commit 記在 product_wheel。",
    "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。",
-   "三台 VM 准許錯開發射：27B 先發，E4B／12B 配到機器再發；三台不共用狀態，配對是同題同 rep 的離線組合。",
-   "E4B／12B 首選 L4；只有背景重試 L4 最多 2 小時仍配不到時才准退路 A100，不得用 T4 或其他機型，也不得為了快改機型。",
-   "孤兒機與配機失敗的消耗在每小時用量紀錄另列：不算進實驗格單位估算，但算進 U=155。",
+   "執行 VM 准許錯開；12B 首選 L4 分片（3 片優先、2 片備用），分片只是執行切分，分析合併後照原 60 題計畫。所有 VM 不共用狀態，配對是同題同 rep 的離線組合。",
+   "E4B 首選 L4；只有背景重試 L4 最多 2 小時仍配不到時才准退路 A100，不得用 T4 或其他機型，也不得為了快改機型。",
+   "孤兒機、配機失敗與本方預算看門誤停的消耗在每小時用量紀錄的非實驗欄另列：不算進實驗格單位估算，但算進 U=155。",
    "正式批後端過慢事後條款：P 臂內層嘗試實際撞 600 秒比例 >50% 時，該模型結論句必加「後端過慢、多數嘗試撞時限」，且該模型不進路由三選一判讀（只描述）；撞頂由 vacant do restart result.json 的 timed_out=true 且 time_limit_s=600 判定。"
   ]
  },
@@ -276,8 +276,8 @@
   "q27b_tool_call_parser": "qwen3_coder"
  },
  "jobs_selection": {
-  "status": "UNFROZEN_PENDING_PER_MODEL_PROBE_STAGED_FREEZE",
-  "placeholder": "providers[].jobs is the fail-closed string TODO_SELECT_AFTER_SMOKE_PROBE. Do not start even the smoke batch while this string remains; redo.py would fail rather than silently choosing a number.",
+  "status": "FILLED_HIT_RATE_SELECTION_PENDING_COMMON_C_AND_KV_CONFIRMATION",
+  "placeholder": "The original fail-closed jobs placeholder has been replaced by the 2026-11-29 L4 smoke hit-rate selection jobs=3. This is not launch authorization: common context C is still unfilled, E4B KV capacity was not obtained in the smoke because the colab exec readback failed, and formal launch must reread KV from the vLLM startup log. If KV < jobs x C, lower jobs under the same frozen rule before filling/launching.",
   "probe": {
    "script": "ops/redo/colab/vllm_concurrency_probe.py",
    "run_once_per_vm_before_batch": true,
@@ -404,12 +404,13 @@
    "kv_capacity_condition": "when GPU KV cache tokens and common context C are supplied to choose_jobs, require kv_cache_tokens >= jobs * common_context_c",
    "probe_error_rule": "a jobs level with any probe transport error is ineligible because its latency was not measured cleanly"
   },
-  "freeze_instruction": "staged freeze: for 27B, run the throughput and memory probes, apply c_baseline_pick_jobs.py with the KV-capacity/common-context arguments, replace the jobs placeholder and common-C placeholders, commit, then launch 27B; for E4B/12B, wait until the actual machine is allocated, run the probe on that machine, apply the same frozen selection rule, replace the jobs placeholder, commit, then launch that model. E4B may be frozen and launched once 27B and C are decided without waiting for 12B. Do not copy the smoke jobs=1 into a formal plan; numeric postfills under the unchanged rule are not post-freeze corrections",
+  "freeze_instruction": "E4B jobs=3 is filled from the 2026-11-29 L4 smoke hit-rate output, but E4B must not launch before the real common context C is fixed. At formal vLLM startup, read back KV; if KV < jobs x C, lower jobs according to the same frozen rule, commit the numeric postfill, then launch. Do not use a hypothetical C.",
   "staged_freeze": {
    "q27b": "27B jobs and common C are selected from the 27B probe and committed first",
    "e4b_g12b": "E4B/12B jobs are selected only after the actual machine type is allocated (preferred L4, or A100 solely under the fixed fallback), using the same frozen selection rule",
    "rule_frozen_now": true,
-   "numeric_postfill_is_not_correction": true
+   "numeric_postfill_is_not_correction": true,
+   "e4b": "hit-rate output jobs=3 is recorded now; KV/common-C confirmation or downgrade remains a required numeric postfill before launch"
   },
   "functional_gate": {
    "script": "ops/redo/colab/c_baseline_functional_gate.py",
@@ -427,6 +428,49 @@
    "e4b_smoke_status": "PASS in the 2026-11-29 smoke facts supplied by the decision party",
    "g12b_smoke_status": "same functional gate applies to the 12B smoke before launch",
    "q27b_smoke_status": "27B FP8 failed; exactly one 27B smoke rerun is allowed with INT4 W4A16 and qwen3_coder. If INT4 cannot load or this gate fails, stop and return to the decision party without further setting changes"
+  },
+  "smoke_20261129": {
+   "machine_type": "L4",
+   "window_utc": "16:45-17:24Z",
+   "functional_gate": "PASS",
+   "cell_wall_s": [
+    37.7,
+    77.0,
+    39.9,
+    248.4
+   ],
+   "kv_readback": "NOT_OBTAINED: the colab exec readback command returned an error; formal launch must read KV from the vLLM startup log",
+   "probe_mean_s_by_jobs": {
+    "ctx5000": {
+     "1": 9.4,
+     "2": 12.1,
+     "3": 13.5,
+     "4": 15.7,
+     "6": 20.0,
+     "8": 24.2
+    },
+    "ctx21000": {
+     "1": 19.5,
+     "2": 31.5,
+     "3": 43.4,
+     "4": 55.6,
+     "6": 79.0,
+     "8": 98.2
+    }
+   },
+   "archive_turn_counts_n": 606,
+   "archive_turn_counts_sha256": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8",
+   "cap_rate_estimate_by_jobs": {
+    "1": 0.00165,
+    "2": 0.069307,
+    "3": 0.272277,
+    "4": 0.447195,
+    "6": 0.650165,
+    "8": 0.722772
+   },
+   "hit_rate_selected_jobs_without_kv": 3,
+   "selection_output_status": "jobs=3 is the hit-rate-only output; final use is conditional on KV >= jobs x common_context_c",
+   "kv_downgrade_rule": "if the startup-log KV capacity is below jobs x C, choose the largest lower jobs level satisfying both the <=35% hit-rate rule and the KV rule"
   }
  },
  "budget": {
@@ -449,18 +493,18 @@
     "total_units_counted_toward_U",
     "note"
    ],
-   "non_experiment_units_rule": "orphan machines and allocation-failure consumption are recorded in a separate column; they are not included in experiment-cell unit estimates but do count toward U=155"
+   "non_experiment_units_rule": "orphan machines, allocation-failure consumption, and the commissioning party's budget-watchdog mistaken stop are recorded in a separate column; they are not included in experiment-cell unit estimates but do count toward U=155"
   }
  },
  "scale_rule": {
   "estimate_once_after_smoke": true,
-  "formula": "estimated_units = sum over the three VMs of (actual-machine-type units/hour) x (estimated hours on that VM); estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600. If E4B/12B use A100 under the fixed fallback, A100 unit prices must be used in the honest recalculation.",
+  "formula": "estimated_units = sum over all actual execution VMs of (actual-machine-type units/hour) x (estimated hours on that VM); without sharding, estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600. For 12B sharding, compute each shard separately from that shard's cell count and sum the shard VM-hours; with identical per-cell wall time and jobs, sharding parallelizes wall-clock time but does not reduce total VM-hours or units. If E4B/12B use A100 under the fixed fallback, A100 unit prices must be used in the honest recalculation.",
   "if_over_155": [
    "step 1: 27B degrades to A-arm only, using c_baseline_q27b_aonly_colab.json",
    "step 2 if still over: all three models use 2 reps per task (c_baseline_{e4b,g12b,q27b}_r2_colab.json); if 27B was already degraded, use c_baseline_q27b_aonly_r2_colab.json for 27B",
    "if still over: stop and return to the decision party"
   ],
-  "forbidden": "no other degradation: do not reduce task count or reps for only one model; machine-type changes are forbidden except the prewritten E4B/12B L4-to-A100 fallback, and T4 or any other machine type is forbidden",
+  "forbidden": "no other degradation: do not reduce task count or reps for only one model; machine-type changes are forbidden except the prewritten fallbacks, T4 or any other machine type is forbidden; never raise the 600 s inner-attempt ceiling; never reduce reps only for 12B",
   "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 5 safety margin, and must not inspect any results",
   "a100_fallback_budget": "A100 has a higher unit price; if the fixed fallback is used, recompute the estimate with the actual machine type. U=155 and the degradation order still constrain the batch."
  },
@@ -470,11 +514,13 @@
  },
  "launch_schedule": {
   "staggered_launch_allowed": true,
-  "launch_order": "27B launches first after its INT4 rerun smoke passes; E4B may freeze and launch once 27B and common C are decided, its own jobs are filled, and the fill is committed, without waiting for 12B; 12B independently launches after its own machine allocation, probe, jobs fill, commit, and smoke gate",
+  "launch_order": "27B has priority while A100 allocation is scarce and launches only after its INT4 rerun smoke passes; E4B and 12B must not launch before common context C is fixed from real 27B readback, and a hypothetical C is forbidden. After C is fixed, E4B may freeze and launch once its jobs are confirmed or lowered under the KV rule and the fill is committed, without waiting for 12B. 12B launches only after C is fixed, using the preferred concurrent L4 shard plans when shard-capable VMs are available, the two-shard backup when exactly two are available, or the single-GPU A100 fallback; its shard VMs may run concurrently.",
   "same_across_models": "same preregistration, same common context C, same wheel, same tasks and reps; only the start times differ",
   "state_sharing": "none across the three VMs; pairing is offline by same task and rep, so staggered starts do not affect pairing",
   "actual_times_recorded_in": "preregistration §11.2 (not in this frozen plan)",
-  "e4b_need_not_wait_for_g12b": true
+  "e4b_need_not_wait_for_g12b": true,
+  "c_final_required_before_e4b_g12b_launch": true,
+  "hypothetical_common_c_forbidden": true
  },
  "machine_allocation": {
   "planned_machine_type": "L4 preferred; A100 only under the fixed fallback",
@@ -488,7 +534,9 @@
   "budget_rule": "A100 unit price is higher; recompute usage honestly with the actual machine type, still under U=155 and the fixed degradation order",
   "not_a_speed_substitution": "do not move an already allocated L4 run to A100 merely for speed",
   "forbidden": "T4 or any machine type other than L4/A100 is forbidden",
-  "actual_values_recorded_in": "preregistration §11.1/§11.2 launch supplement (not in this frozen plan)"
+  "actual_values_recorded_in": "preregistration §11.1/§11.2 launch supplement (not in this frozen plan)",
+  "c_final_required_before_launch": true,
+  "kv_readback_rule": "E4B KV was not obtained in smoke; read the formal vLLM startup log and lower jobs if KV < jobs x C"
  },
  "colab_session_cleanup": {
   "known_colab_failure": "an allocation request can report Service Unavailable while a machine was actually assigned, leaving an orphan session burning units",
@@ -505,6 +553,6 @@
  },
  "post_fill_record": {
   "record_location": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md §11.3",
-  "rule": "common context C, 27B jobs, E4B jobs, 12B jobs, 27B actual quantization, and each model's VM readback values must be recorded with fill time UTC and commit sha. These values are outputs of the frozen rule or readbacks, not post-freeze corrections."
+  "rule": "common context C, 27B jobs, E4B jobs, 12B jobs, 27B actual quantization, each model's VM readback values, the actual 12B shard count/plans and per-shard readback consistency, and any 27B machine-change reason/time must be recorded with fill time UTC and commit sha. These values are outputs of the frozen rule or readbacks, not post-freeze corrections."
  }
 }

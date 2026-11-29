@@ -20,6 +20,8 @@ HISTOGRAM_606 = {
 }
 E4B_CTX5000 = [9.4, 12.1, 13.5, 15.7, 20.0, 24.2]
 E4B_CTX21000 = [19.5, 31.5, 43.4, 55.6, 79.0, 98.2]
+G12B_CTX5000 = [16.7, 23.0, 27.4, 33.4, 45.7, 57.2]
+G12B_CTX21000 = [44.3, 74.0, 104.3, 134.7, 197.2, 255.4]
 Q27B_FP8_CTX5000 = [12.7, 16.1, 21.3, 24.8, 33.1, 41.2]
 Q27B_FP8_CTX21000 = [24.0, 52.8, 90.7, 111.6, 162.1, 210.4]
 LEVELS = [1, 2, 3, 4, 6, 8]
@@ -57,6 +59,16 @@ def main() -> int:
           "both probed latency rows must remain in the descriptive output")
     check(abs(lv3["latency_upper_envelope_s"] - 43.4) < 1e-9,
           "upper-envelope latency is descriptive output, not a gate")
+
+    # 12B smoke probe numbers from the 2026-11-29 decision input: jobs=1 is the
+    # only level under the 35% ceiling-hit limit; jobs=2 already reaches 58.6%.
+    g12b = pick.choose_jobs(probe_rows(G12B_CTX5000, G12B_CTX21000), counts())
+    check(g12b["selected_jobs"] == 1, f"12B smoke numbers must select jobs 1, got {g12b['selected_jobs']}")
+    g12b_expected_rates = {1: 0.272, 2: 0.586, 3: 0.792, 4: 0.960, 6: 0.993, 8: 0.997}
+    for lv in g12b["levels"]:
+        want = g12b_expected_rates[lv["jobs"]]
+        check(abs(lv["cap_rate_estimate"] - want) < 0.001,
+              f"12B jobs {lv['jobs']} cap rate {lv['cap_rate_estimate']} != smoke estimate {want}")
 
     # 27B FP8 smoke numbers plus the observed A100 KV capacity and C=65536: jobs=1.
     q27 = pick.choose_jobs(
