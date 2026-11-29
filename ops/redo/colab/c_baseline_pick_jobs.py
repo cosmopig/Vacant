@@ -2,11 +2,12 @@
 """Pick the C-baseline provider jobs value from a vLLM probe and archived turn counts.
 
 The selection rule is deliberately small and fixed:
-  * for each probed concurrency, use the largest mean per-round latency across the
-    probed context lengths (a conservative upper envelope);
-  * estimate the 600 s inner-attempt ceiling-hit rate as
+  * for the per-round latency gate at each probed concurrency, use the largest mean
+    latency across the two preregistered context lengths (a conservative upper envelope);
+  * for the 600 s inner-attempt ceiling-hit estimate, use the mean latency of the
+    p90-context row only (ctx_tokens=21000), then compute
     mean(turn_count * latency_s > 600) over the supplied archived per-attempt turn counts;
-  * choose the largest concurrency with latency <= 12 s and estimated hit rate <= 0.35.
+  * choose the largest concurrency with gate latency <= 12 s and estimated hit rate <= 0.35.
 A concurrency with probe transport errors is not eligible because its latency was not
 measured cleanly. If nothing is eligible, selected_jobs is null: do not launch.
 
@@ -25,6 +26,8 @@ from typing import Any
 MAX_LATENCY_S = 12.0
 CEILING_S = 600.0
 MAX_CAP_RATE = 0.35
+PROBE_CTX_TOKENS = (5000, 21000)
+P90_CTX_TOKENS = 21000
 DEFAULT_CANDIDATE_C = 131072
 MIN_COMMON_C = 65536
 
@@ -198,30 +201,44 @@ def choose_jobs(
     if not turn_counts:
         raise ValueError("no turn counts")
     counts = turn_counts_from_obj(list(turn_counts))
-    by_c: dict[int, list[dict[str, Any]]] = {}
+    by_c: dict[int, dict[int, dict[str, Any]]] = {}
     for row in probe_rows:
-        c = int(row["concurrency"])
-        if c <= 0:
-            raise ValueError(f"invalid concurrency {c}")
+        c = _positive_int(row.get("concurrency"), "concurrency")
+        ctx = _positive_int(row.get("ctx_tokens"), "ctx_tokens")
+        if ctx not in PROBE_CTX_TOKENS:
+            raise ValueError(f"probe ctx_tokens {ctx} is not one of the preregistered lengths {PROBE_CTX_TOKENS}")
         if row.get("mean_s") is None:
-            raise ValueError(f"concurrency {c} missing mean_s")
-        by_c.setdefault(c, []).append(row)
+            raise ValueError(f"concurrency {c} ctx {ctx} missing mean_s")
+        rows_for_c = by_c.setdefault(c, {})
+        if ctx in rows_for_c:
+            raise ValueError(f"duplicate probe row for concurrency {c} ctx {ctx}")
+        rows_for_c[ctx] = row
 
     levels = []
     for c in sorted(by_c):
-        rs = by_c[c]
-        # Conservative upper envelope across the preregistered context lengths.
-        latency = max(float(r["mean_s"]) for r in rs)
+        rows_by_ctx = by_c[c]
+        if set(rows_by_ctx) != set(PROBE_CTX_TOKENS):
+            raise ValueError(
+                f"concurrency {c} must have exactly one row for each preregistered ctx {PROBE_CTX_TOKENS}; "
+                f"got {sorted(rows_by_ctx)}"
+            )
+        rs = list(rows_by_ctx.values())
+        # Conservative upper envelope across the preregistered context lengths for the 12 s gate.
+        latency_gate = max(float(r["mean_s"]) for r in rs)
+        # The ceiling-hit estimate is deliberately tied to the p90-context row only.
+        latency_cap_basis = float(rows_by_ctx[P90_CTX_TOKENS]["mean_s"])
         errors = sum(int(r.get("errors") or 0) for r in rs)
         n = sum(int(r.get("n") or 0) for r in rs)
-        if n <= 0:
-            raise ValueError(f"concurrency {c} has no successful probe samples")
-        cap_hits = sum(1 for turns in counts if turns * latency > ceiling_s)
+        if any(int(r.get("n") or 0) <= 0 for r in rs):
+            raise ValueError(f"concurrency {c} has a context row with no successful probe samples")
+        cap_hits = sum(1 for turns in counts if turns * latency_cap_basis > ceiling_s)
         cap_rate = cap_hits / len(counts)
-        eligible = errors == 0 and latency <= max_latency_s and cap_rate <= max_cap_rate
+        eligible = errors == 0 and latency_gate <= max_latency_s and cap_rate <= max_cap_rate
         levels.append({
             "jobs": c,
-            "latency_basis_s": latency,
+            "latency_gate_basis_s": latency_gate,
+            "latency_basis_s": latency_cap_basis,
+            "p90_ctx_tokens": P90_CTX_TOKENS,
             "latency_limit_s": max_latency_s,
             "probe_samples": n,
             "probe_errors": errors,
@@ -235,11 +252,14 @@ def choose_jobs(
     chosen = max(ok, key=lambda x: x["jobs"]) if ok else None
     return {
         "selected_jobs": chosen["jobs"] if chosen else None,
+        "selected_latency_gate_basis_s": chosen["latency_gate_basis_s"] if chosen else None,
         "selected_latency_basis_s": chosen["latency_basis_s"] if chosen else None,
         "selected_cap_rate_estimate": chosen["cap_rate_estimate"] if chosen else None,
         "rule": {
-            "latency": "largest mean_s across probed context lengths <= 12 s",
-            "cap_rate": "share of archived attempts with turn_count * latency_basis_s > 600, must be <= 0.35",
+            "probe_ctx_tokens": list(PROBE_CTX_TOKENS),
+            "latency_gate": "largest mean_s across the two preregistered context rows <= 12 s",
+            "cap_rate": "share of archived attempts with turn_count * p90-context-row mean_s > 600, must be <= 0.35",
+            "p90_ctx_tokens": P90_CTX_TOKENS,
             "errors": "any probe transport error makes that concurrency ineligible",
         },
         "levels": levels,
@@ -266,11 +286,13 @@ def main(argv: list[str] | None = None) -> int:
             print("selected_jobs=NONE (no probed concurrency satisfies both rules; do not launch)")
         else:
             print(f"selected_jobs={out['selected_jobs']}")
-            print(f"selected_latency_basis_s={out['selected_latency_basis_s']:.3f}")
+            print(f"selected_latency_gate_basis_s={out['selected_latency_gate_basis_s']:.3f}")
+            print(f"selected_latency_basis_s={out['selected_latency_basis_s']:.3f} (p90 context row)")
             print(f"selected_cap_rate_estimate={out['selected_cap_rate_estimate']:.6f}")
         for lv in out["levels"]:
             print(
-                "level jobs={jobs}: latency={latency_basis_s:.3f}s cap_rate={cap_rate_estimate:.6f} "
+                "level jobs={jobs}: gate_latency={latency_gate_basis_s:.3f}s "
+                "p90_ctx_latency={latency_basis_s:.3f}s cap_rate={cap_rate_estimate:.6f} "
                 "errors={probe_errors} eligible={eligible}".format(**lv)
             )
     return 0 if out["selected_jobs"] is not None else 1

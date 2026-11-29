@@ -270,21 +270,68 @@
     8
    ],
    "ctx_tokens": [
-    1000,
-    4000
+    5000,
+    21000
    ],
    "rounds": 2,
    "max_tokens": 400,
-   "ctx_basis": "Archived P inner assistant input tokens for the two task families were median 773 and p90 3454 (pooled n=6139); probe lengths 1000 and 4000 are the rounded median and p90. The long tail above p90 is not called typical, but using the p90 row in the upper-envelope rule is deliberately conservative."
+   "ctx_basis": "Archived P inner assistant message_end usage rows from the two task-family runs were rechecked. Valid pooled rows n=6139 exclude 11 stopReason=error rows whose usage was all zero. In 6139/6139 valid rows, usage.totalTokens = usage.input + usage.cacheRead + usage.output and usage.cacheWrite=0; therefore usage.input is uncached input tokens, and per-round total context (including cache hits, excluding that round's output) is usage.input + usage.cacheRead, equivalently usage.totalTokens - usage.output. Pooled total-context median 4841 and p90 21253; uncached usage.input median 773 and p90 3454 (p90 uses the same nearest-index convention as ops/redo/analysis/turn_latency.py). Per batch: E4B hardpy26 n=2799 total-context median 5717/p90 28771, uncached median 775/p90 3629; confirm2c polyglot n=3340 total-context median 4319.5/p90 18251, uncached median 714/p90 3336. Probe lengths 5000 and 21000 are the pooled total-context median and p90 rounded to thousands. vllm_concurrency_probe.py salts every request to avoid prefix cache; because real runs benefit from prefix caching, this makes the probe conservative deliberately.",
+   "token_usage_fields": {
+    "source": "P-arm inner restart attempt agent_stdout.log; type=message_end rows with message.role=assistant; valid rows exclude stopReason=error rows with all-zero usage",
+    "valid_pooled_n": 6139,
+    "excluded_error_rows": 11,
+    "uncached_input_tokens_field": "usage.input",
+    "cache_hit_input_tokens_field": "usage.cacheRead",
+    "cache_write_field_observed": "usage.cacheWrite was 0 in all valid rows",
+    "total_context_formula": "usage.input + usage.cacheRead (verified equal to usage.totalTokens - usage.output in 6139/6139 valid rows)",
+    "p90_method": "nearest-index convention used by ops/redo/analysis/turn_latency.py",
+    "pooled": {
+     "total_context": {
+      "median": 4841,
+      "p90": 21253
+     },
+     "uncached_input": {
+      "median": 773,
+      "p90": 3454
+     }
+    },
+    "per_batch": {
+     "e4b_hardpy26_vacantdo_rc5_colab": {
+      "n": 2799,
+      "total_context": {
+       "median": 5717,
+       "p90": 28771
+      },
+      "uncached_input": {
+       "median": 775,
+       "p90": 3629
+      }
+     },
+     "confirm2c_vacantdo_rel092_pi_gemma12b_colab": {
+      "n": 3340,
+      "total_context": {
+       "median": 4319.5,
+       "p90": 18251
+      },
+      "uncached_input": {
+       "median": 714,
+       "p90": 3336
+      }
+     }
+    },
+    "rounding": "CTX_TOKENS [5000, 21000] are pooled total-context median/p90 rounded to the nearest thousand",
+    "probe_cache_bias": "the probe salts every request to avoid prefix cache; real runs have prefix cache hits, so the probe is deliberately conservative"
+   }
   },
   "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
   "selection_rule": {
    "choose": "maximum jobs satisfying both fixed criteria",
    "mean_round_latency_limit_s": 12,
-   "latency_basis": "for each jobs level, the largest mean_s across the probed CTX_TOKENS rows (upper envelope), with zero probe transport errors required",
+   "latency_gate_basis": "for each jobs level, the largest mean_s across the two preregistered CTX_TOKENS rows (upper envelope for the 12 s gate), with zero probe transport errors required",
+   "ceiling_hit_latency_basis": "for each jobs level, the mean_s of the p90 context row only (ctx_tokens=21000); this is fixed for the 600 s ceiling-hit estimate and is not the cross-context maximum",
    "inner_attempt_ceiling_s": 600,
    "ceiling_hit_rate_limit": 0.35,
-   "ceiling_hit_estimate": "using archived per-attempt turn-count distribution, share with turn_count * latency_basis_s > 600",
+   "ceiling_hit_estimate": "using archived per-attempt turn-count distribution, share with turn_count * p90_context_row_mean_s > 600",
    "archive_turn_counts": {
     "batches": [
      {
@@ -340,22 +387,25 @@
  },
  "budget": {
   "account": "first Colab account (colab) only; colab2 balance was 0.00 in the decision input",
-  "batch_cap_units": 140,
+  "batch_cap_units": 155,
   "reserved_for_step2_web_extraction_27b_units": 48,
-  "balance_floor_units": 20,
+  "balance_floor_units": 5,
   "reference_balance_at_decision": 208.24,
-  "watchdog": "start ops/redo/colab/ops_scripts/colab_budget_watch.py for the colab account before smoke with --floor set to (balance measured at launch time - 140)",
-  "at_cap": "cells already completed and retrieved count as-is; incomplete cells are neither rerun nor imputed, and the report lists the incomplete count"
+  "watchdog": "batch spend cap U=155 means the watchdog threshold is (balance measured at launch time - 155); the account-level hard floor is 5. Start the account budget watchdog before smoke with hard floor 5 and batch spend cap 155, and record the exact command, launch balance, and threshold in the launch supplement. Do not launch through the existing ops_scripts/colab_launch.sh wrapper or copy colab_queue.json defaults unchanged: their first-account floor/cap defaults are not this batch's values; the actual command or queue copy must explicitly use hard floor 5 and cap 155",
+  "at_cap": "cells already completed and retrieved count as-is; incomplete cells are neither rerun nor imputed, and the report lists the incomplete count",
+  "safety_margin_units": 5,
+  "safety_margin_note": "the 5-unit safety margin exists only so results can be retrieved before shutdown; it is not a reserved budget allocation",
+  "balance_arithmetic": "208.24 - 155 - 48 ≈ 5"
  },
  "scale_rule": {
   "estimate_once_after_smoke": true,
   "formula": "estimated_units = sum over the three VMs of (VM units/hour) x (estimated hours on that VM); estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600",
-  "if_over_140": [
+  "if_over_155": [
    "step 1: 27B degrades to A-arm only, using c_baseline_q27b_aonly_colab.json",
    "step 2 if still over: all three models use 2 reps per task (c_baseline_{e4b,g12b,q27b}_r2_colab.json); if 27B was already degraded, use c_baseline_q27b_aonly_r2_colab.json for 27B",
    "if still over: stop and return to the decision party"
   ],
   "forbidden": "no other degradation: do not reduce task count or reps for only one model, and do not change machine type",
-  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 20 floor, and must not inspect any results"
+  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 5 safety margin, and must not inspect any results"
  }
 }

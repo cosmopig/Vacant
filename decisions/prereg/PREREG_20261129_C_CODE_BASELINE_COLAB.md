@@ -1,5 +1,9 @@
 # PREREG 2026-11-29 — 方向 C：三模型寫程式題配對基線批（Colab；凍結前草稿）
 
+## 變更紀錄
+
+- 2026-11-29 決策方轉述使用者：第一帳號地板 20 取消；U 140→155、安全餘量 5。
+
 > 狀態：**凍結前草稿，不得直接發射正式批**。本稿只寫事前規則。發射前交辦方必須：
 > （i）每台 VM 先跑吞吐／KV 容量探測，用 `ops/redo/colab/c_baseline_pick_jobs.py` 選出 jobs 與三模型共同上下文 C、填入計畫與 vLLM 設定並 commit；
 > （ii）填入實際 wheel sha256；（iii）填入 27B 實際量化與 VM 讀回值；
@@ -71,13 +75,17 @@
 每台 VM 在冒煙流程開始時先跑一次既有 `ops/redo/colab/vllm_concurrency_probe.py`：
 
 - `LEVELS = [1,2,3,4,6,8]`；
-- `CTX_TOKENS = [1000,4000]`。依據：兩個題族歸檔 P 內層 assistant input token 的 pooled 分佈（n=6139）中位數 773、p90 3454；1000／4000 是四捨五入後的典型中位與典型高段。超過 p90 的尾巴不稱為典型，但選擇規則使用上包絡，已經偏保守；
+- `CTX_TOKENS = [5000,21000]`。依據不是舊稿的 `usage.input` 單欄，而是重新讀同兩批歸檔的每輪總上下文。欄位核查寫死：
+  - 來源：兩批 archive 中 P 內層 restart attempt 的 `agent_stdout.log`，只取 `type=message_end` 且 `message.role=assistant` 的列；舊稿同款的 pooled n=6139 是排除 11 筆 `stopReason=error` 且 usage 全 0 的錯誤列後的有效列數。
+  - 逐列算式在 6139/6139 有效列成立：`usage.totalTokens = usage.input + usage.cacheRead + usage.output`；`usage.cacheWrite` 在全部有效列都是 0。因此本稿把 **`usage.input` 讀作未快取輸入 tokens**，把 **每輪總上下文 tokens（含快取命中、不含當輪輸出）**定為 `usage.input + usage.cacheRead`（等價 `usage.totalTokens − usage.output`）。
+  - pooled（n=6139；p90 用 `ops/redo/analysis/turn_latency.py` 同款最近索引取法）：每輪總上下文 median 4841、p90 21253；未快取 `usage.input` median 773、p90 3454。分批數字：E4B hardpy26（n=2799）總上下文 median 5717、p90 28771，未快取 median 775、p90 3629；confirm2c polyglot（n=3340）總上下文 median 4319.5、p90 18251，未快取 median 714、p90 3336。
+  - 5000／21000 是 pooled 每輪總上下文 median 4841／p90 21253 四捨五入到千。`vllm_concurrency_probe.py` 每個請求加 salt 避免前綴快取；這讓探測比真跑（真跑有大量前綴快取）偏保守，**這是刻意的**；
 - `ROUNDS = 2`、`MAX_TOKENS = 400`；MODEL 填該 VM 的 served alias。
 
 選擇規則寫死：用新增 `ops/redo/colab/c_baseline_pick_jobs.py`，吃探測輸出 JSON＋歸檔每次嘗試回合數，選滿足下列兩條的**最大** jobs：
 
 1. 每輪平均延遲 ≤ 12 秒。多個 context 長度時，程式取該 jobs 層各 context row 的最大 `mean_s` 作為上包絡；該層有 probe transport error 就不合格。
-2. 600 秒內層上限的撞頂率預估 ≤ 35%。預估方法寫死：用既有歸檔的 hardpy26／polyglot 同題 pi 跑的**每次 P 內層嘗試回合數**分佈，逐個計算 `回合數 × 該 jobs 的 latency_basis_s > 600` 的比例。
+2. 600 秒內層上限的撞頂率預估 ≤ 35%。預估方法寫死：用既有歸檔的 hardpy26／polyglot 同題 pi 跑的**每次 P 內層嘗試回合數**分佈，逐個計算 `回合數 × 該 jobs 的 p90-context row mean_s > 600` 的比例；這裡的每輪延遲**固定取 p90 上下文（ctx_tokens=21000）那一列的平均延遲**，不是各 context row 的最大值。
 
 本稿寫死的歸檔來源是兩批，合起來正好覆蓋 26 個 hardpy 與 34 個 polyglot 題族：
 
@@ -181,15 +189,15 @@
 3. 帳號級預算看門存在並運作。
 4. keepalive／session-loss 處理是連續三次確認 miss 才宣告 session gone，且有週期快照可支撐 VM-loss recovery。
 
-**預算（決策方定，數值寫死）**：只用第一個帳號 `colab`；colab2 餘額 0.00。 本批上限 **U＝140 單位**；替第二步（網頁擷取 27B）保留 **R＝48**；地板 20 不變（208.24 − 140 − 48 ≈ 20）。**看門門檻＝發射時餘額 − 140**。交辦方在冒煙前用既有 `ops/redo/colab/ops_scripts/colab_budget_watch.py --floor <發射時餘額−140>` 實作。到頂時：已完成且取回的格照算，未完成的不補、不插補，報告列未完成數。
+**預算（決策方定，數值寫死）**：只用第一個帳號 `colab`；colab2 餘額 0.00。 本批上限 **U＝155 單位**；替第二步（網頁擷取 27B）保留 **R＝48**；**安全餘量 5 單位**只為停機前能把結果取回，**不是保留額度**（208.24 − 155 − 48 ≈ 5）。**看門門檻＝發射時餘額 − 155**；帳號級看門的硬地板是 **5**。交辦方在冒煙前啟動帳號級預算看門，把硬地板設為 5、把本批花費上限設為 155，並在發射補充記錄發射時餘額、門檻與實際指令。既有 `ops/redo/colab/ops_scripts/colab_launch.sh` 與 `ops/redo/colab/colab_queue.json` 仍寫著舊的第一帳號地板／上限預設；本批**不得照那些預設啟動**，實際發射命令或佇列副本必須明確使用硬地板 5、上限 155。到頂時：已完成且取回的格照算，未完成的不補、不插補，報告列未完成數。
 
-**規模規則（降級順序寫死）**：冒煙後估一次。估算公式寫死：`估計單位＝三台 VM 各自的 單位/小時 × 估計時數 相加`；`估計時數＝冒煙每格平均牆鐘秒 × 該模型正式格數 ÷ 選定 jobs ÷ 3600`。若估計單位超過 U＝140：
+**規模規則（降級順序寫死）**：冒煙後估一次。估算公式寫死：`估計單位＝三台 VM 各自的 單位/小時 × 估計時數 相加`；`估計時數＝冒煙每格平均牆鐘秒 × 該模型正式格數 ÷ 選定 jobs ÷ 3600`。若估計單位超過 U＝155：
 
 1. 第一步：**27B 改回只跑 A 臂**，使用 `ops/redo/plans/c_baseline_q27b_aonly_colab.json`；27B 的 P 最不需要。
 2. 仍超過，第二步：**三模型一起改每題 2 次**，使用 `ops/redo/plans/c_baseline_e4b_r2_colab.json`、`c_baseline_g12b_r2_colab.json`、`c_baseline_q27b_r2_colab.json`；若 27B 在第一步已降，27B 改用 `c_baseline_q27b_aonly_r2_colab.json`。
 3. 再超過：停、回決策方。
 
-**不得用別的方式降**：不得只降某個模型的題數或次數、不得換機型。27B A-only 計畫為配合既有 paired-harness schema，`pair` 寫 `["A","A"]`，但 `arms` 只有 A；這只是 schema 編碼，實際不會跑 P 格，也不得有第二個臂。若使用者之後補了 colab2，**尚未開始的 27B 部分**可移到 colab2（同計畫、同 jobs），並可把 27B 的 P 臂補回（用原本含 P 的 27B 計畫的 P 臂）；移轉條件只看 colab2 餘額是否 ≥ 該部分估算單位＋20 地板，不看任何結果。
+**不得用別的方式降**：不得只降某個模型的題數或次數、不得換機型。27B A-only 計畫為配合既有 paired-harness schema，`pair` 寫 `["A","A"]`，但 `arms` 只有 A；這只是 schema 編碼，實際不會跑 P 格，也不得有第二個臂。若使用者之後補了 colab2，**尚未開始的 27B 部分**可移到 colab2（同計畫、同 jobs），並可把 27B 的 P 臂補回（用原本含 P 的 27B 計畫的 P 臂）；移轉條件只看 colab2 餘額是否 ≥ 該部分估算單位＋5 安全餘量，不看任何結果。
 
 用量紀律：正式跑期間每小時記一次用量。VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，並在結果記一筆中斷；不得以重跑覆蓋中斷紀錄。所有結果先取回並通過 archive sha256／完整性檢查，之後才評分。
 
