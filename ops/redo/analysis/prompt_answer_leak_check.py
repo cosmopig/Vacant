@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""局部修復 pilot 冒煙 root 的 prompt／答案鍵外洩檢查（離線、唯讀、無值輸出）。
+"""局部修復 pilot 冒煙 root 的 prompt／答案鍵外洩檢查 v2（離線、唯讀、無值輸出）。
 
 掃描每個 run root 底下 L、R、F 臂每一輪的 `prompt.txt`；同一輪若同時存在
 `round_N/prompt.txt` 與 `round_N/run/prompt.txt` 且內容逐位元相同，只計一次
 邏輯 prompt（前者是後者的副本；後者是實際送給 agent 的字串）。若同一輪有
 多份不同的 prompt 文字，全部掃描並記結構異常。
+
+每個 run root 的答案鍵從該 root 自己的 `RUN.json`／`plan_body.materials` 解析；
+不接受一份外來 manifest 套掃所有 root。比對前先遮掉兩種不構成答案鍵外洩的
+模板內容：agent 自己的 `current value = ...`（到 `. Field specification` 前或行尾）
+與 `Evidence snippet (...): ...` 行內提供的頁面片段。遮罩前的原始命中數另行列出
+供對照；`hits` 一律指遮罩後命中。
 
 `canon` 在這裡是表面形式正規化，不做語義等值：Unicode NFKC、去掉頭尾空白與
 markdown/backtick、連續空白壓成一個空格、Unicode minus 視同 ASCII hyphen、
@@ -16,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import unicodedata
@@ -26,6 +33,14 @@ ARMS = ("L", "R", "F")
 SET_RE = re.compile(r"^set_[A-Z]\d{2}$")
 REP_RE = re.compile(r"^r\d+$")
 ROUND_RE = re.compile(r"^round_\d+$")
+CURRENT_VALUE_RE = re.compile(
+    r"(?im)^(?P<prefix>[^\n]*?current value\s*=\s*)(?P<current>[^\n]*?)(?=\.\s*\n\s*Field specification:|\n|$)"
+)
+EVIDENCE_SNIPPET_RE = re.compile(
+    r"(?im)^(?P<prefix>\s*Evidence snippet\s*\([^\n]*?\):\s*)(?P<snippet>[^\n]*)"
+)
+MASK_CURRENT = "<masked-agent-current-value>"
+MASK_SNIPPET = "<masked-provided-page-snippet>"
 
 
 def utc_now() -> str:
@@ -47,6 +62,88 @@ def canon(value: Any) -> str:
     s = s.strip().strip("`*").strip()
     s = re.sub(r"\s+", " ", s)
     return s.casefold()
+
+
+def mask_non_leak_template_content(text: str) -> str:
+    """Mask agent-reported current values and provided evidence-snippet bodies.
+
+    The masks are deliberately template-anchored.  Field specifications, claim
+    labels, instructions, and all other explanatory text remain visible to the
+    substring check, so an answer key appearing there is still a hit.
+    """
+    text = CURRENT_VALUE_RE.sub(lambda m: m.group("prefix") + MASK_CURRENT, text)
+    text = EVIDENCE_SNIPPET_RE.sub(lambda m: m.group("prefix") + MASK_SNIPPET, text)
+    return text
+
+
+def _material_dir(raw: Any) -> pathlib.Path:
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("materials entry has no dir")
+    return pathlib.Path(os.path.expanduser(os.path.expandvars(raw)))
+
+
+def _sha256_or_none(path: pathlib.Path) -> str | None:
+    try:
+        return sha256_file(path)
+    except OSError:
+        return None
+
+
+def load_run_root_answers(run_root: pathlib.Path) -> tuple[dict[str, list[dict[str, str]]], list[dict[str, Any]]]:
+    """Resolve this run root's own materials manifest(s) from RUN.json.
+
+    Returns combined answer values plus value-free per-manifest metadata.  Any
+    mismatch or unreadable file raises ValueError; callers fail closed and count
+    the structural error rather than falling back to another root's manifest.
+    """
+    run_path = run_root / "RUN.json"
+    try:
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("unreadable RUN.json") from exc
+    plan = run.get("plan_body")
+    if not isinstance(plan, dict):
+        raise ValueError("RUN.json has no plan_body object")
+    materials = plan.get("materials")
+    if not isinstance(materials, list) or not materials:
+        raise ValueError("plan_body has no materials list")
+
+    combined: dict[str, list[dict[str, str]]] = {}
+    infos: list[dict[str, Any]] = []
+    for index, material in enumerate(materials):
+        if not isinstance(material, dict):
+            raise ValueError("materials entry must be an object")
+        manifest_path = _material_dir(material.get("dir")) / "manifest.json"
+        actual_sha = _sha256_or_none(manifest_path)
+        if actual_sha is None:
+            raise ValueError("materials manifest unreadable")
+        expected_sha = material.get("manifest_sha256")
+        if isinstance(expected_sha, str) and expected_sha and actual_sha != expected_sha:
+            raise ValueError("materials manifest sha256 mismatch")
+        answers, stats = load_answer_values(manifest_path)
+        planned_sets = material.get("sets")
+        if isinstance(planned_sets, list) and planned_sets:
+            allowed = {str(x) for x in planned_sets}
+            answers = {sid: rows for sid, rows in answers.items() if sid in allowed}
+            stats = {
+                "sets": len(answers),
+                "answer_values": sum(len(rows) for rows in answers.values()),
+                "empty_canonical_values": sum(1 for rows in answers.values() for row in rows if not row["canon"]),
+            }
+        for sid, rows in answers.items():
+            bucket = combined.setdefault(sid, [])
+            seen = {(row["claim_id"], row["canon"]) for row in bucket}
+            for row in rows:
+                key = (row["claim_id"], row["canon"])
+                if key not in seen:
+                    bucket.append(row)
+                    seen.add(key)
+        infos.append({
+            "index": index,
+            "manifest_sha256": actual_sha,
+            **stats,
+        })
+    return combined, infos
 
 
 def load_answer_values(manifest_path: pathlib.Path) -> tuple[dict[str, list[dict[str, str]]], dict[str, int]]:
@@ -113,12 +210,14 @@ def empty_arm_counts() -> dict[str, int]:
         "comparisons": 0,
         "hits": 0,
         "hit_prompt_artifacts": 0,
+        "raw_hits": 0,
+        "raw_hit_prompt_artifacts": 0,
         "rounds_missing_prompt": 0,
         "rounds_with_multiple_distinct_prompt_texts": 0,
     }
 
 
-def scan_root(label: str, root: pathlib.Path, answers: dict[str, list[dict[str, str]]]) -> dict[str, Any]:
+def scan_root(label: str, root: pathlib.Path) -> dict[str, Any]:
     """Scan one smoke root read-only and return value-free aggregate counts.
 
     `root` may be a run root containing `cells/`, or the smoke container that
@@ -136,11 +235,15 @@ def scan_root(label: str, root: pathlib.Path, answers: dict[str, list[dict[str, 
         "comparisons": 0,
         "hits": 0,
         "hit_prompt_artifacts": 0,
+        "raw_hits": 0,
+        "raw_hit_prompt_artifacts": 0,
         "rounds_missing_prompt": 0,
         "rounds_with_multiple_distinct_prompt_texts": 0,
         "unreadable_prompt_files": 0,
         "rounds_with_unknown_set": 0,
         "path_shape_errors": 0,
+        "material_errors": 0,
+        "materials": [],
         "by_arm": {arm: empty_arm_counts() for arm in ARMS},
     }
     if not root.is_dir():
@@ -158,7 +261,15 @@ def scan_root(label: str, root: pathlib.Path, answers: dict[str, list[dict[str, 
     out["cells_dir_present"] = bool(cell_parents)
     out["run_roots_scanned"] = len(cell_parents)
 
+    materials_by_sha: dict[str, dict[str, Any]] = {}
     for cell_parent in cell_parents:
+        try:
+            answers, material_infos = load_run_root_answers(cell_parent)
+        except ValueError:
+            out["material_errors"] += 1
+            continue
+        for info in material_infos:
+            materials_by_sha[info["manifest_sha256"]] = info
         cells_dir = cell_parent / "cells"
         for round_dir in sorted(cells_dir.glob("set_*/r*/[LRF]/round_*")):
             if not round_dir.is_dir():
@@ -186,25 +297,36 @@ def scan_root(label: str, root: pathlib.Path, answers: dict[str, list[dict[str, 
                 target["rounds_with_multiple_distinct_prompt_texts"] += int(multiple)
 
             for blob in prompt_blobs:
-                prompt_canon = canon(blob.decode("utf-8", errors="replace"))
+                prompt_text = blob.decode("utf-8", errors="replace")
+                raw_prompt_canon = canon(prompt_text)
+                prompt_canon = canon(mask_non_leak_template_content(prompt_text))
                 hits_here = 0
+                raw_hits_here = 0
                 for value in values:
                     cv = value["canon"]
                     if not cv:
                         continue
                     out["comparisons"] += 1
                     out["by_arm"][arm]["comparisons"] += 1
-                    if cv in prompt_canon:
-                        hits_here += 1
+                    raw_hit = cv in raw_prompt_canon
+                    masked_hit = cv in prompt_canon
+                    raw_hits_here += int(raw_hit)
+                    hits_here += int(masked_hit)
+                out["raw_hits"] += raw_hits_here
+                out["by_arm"][arm]["raw_hits"] += raw_hits_here
+                out["raw_hit_prompt_artifacts"] += int(raw_hits_here > 0)
+                out["by_arm"][arm]["raw_hit_prompt_artifacts"] += int(raw_hits_here > 0)
                 out["hits"] += hits_here
                 out["by_arm"][arm]["hits"] += hits_here
                 out["hit_prompt_artifacts"] += int(hits_here > 0)
                 out["by_arm"][arm]["hit_prompt_artifacts"] += int(hits_here > 0)
 
+    out["materials"] = [materials_by_sha[key] for key in sorted(materials_by_sha)]
     structural_errors = (
         out["unreadable_prompt_files"]
         + out["rounds_with_unknown_set"]
         + out["path_shape_errors"]
+        + out["material_errors"]
         + out["rounds_missing_prompt"]
         + out["rounds_with_multiple_distinct_prompt_texts"]
     )
@@ -222,11 +344,14 @@ def merge_totals(roots: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "comparisons",
         "hits",
         "hit_prompt_artifacts",
+        "raw_hits",
+        "raw_hit_prompt_artifacts",
         "rounds_missing_prompt",
         "rounds_with_multiple_distinct_prompt_texts",
         "unreadable_prompt_files",
         "rounds_with_unknown_set",
         "path_shape_errors",
+        "material_errors",
         "structural_errors",
     )
     totals = {key: 0 for key in keys}
@@ -254,23 +379,32 @@ def parse_root_spec(spec: str) -> tuple[str, pathlib.Path]:
     return label, pathlib.Path(raw_path).expanduser()
 
 
-def build_report(manifest_path: pathlib.Path, root_specs: list[tuple[str, pathlib.Path]]) -> dict[str, Any]:
-    answers, answer_stats = load_answer_values(manifest_path)
-    roots = [scan_root(label, path, answers) for label, path in root_specs]
+def build_report(root_specs: list[tuple[str, pathlib.Path]]) -> dict[str, Any]:
+    roots = []
+    for label, path in root_specs:
+        # Answers are resolved inside scan_root from each encountered RUN.json;
+        # no shared caller-supplied answer set exists in this version.
+        roots.append(scan_root(label, path))
     totals = merge_totals(roots)
     return {
-        "schema": "vacant.repair.prompt_answer_leak_check/1",
+        "schema": "vacant.repair.prompt_answer_leak_check/2",
         "generated_utc": utc_now(),
         "pass": totals["pass"],
         "method": {
             "canon": "Unicode NFKC; strip edge whitespace/markdown/backticks; collapse whitespace; Unicode minus to ASCII hyphen; casefold; no semantic equivalence",
-            "comparison": "canon(answer value) is a substring of canon(prompt text); each answer value x unique prompt artifact counts once",
+            "comparison": "canon(answer value) is a substring of canon(masked prompt text); each answer value x unique prompt artifact counts once",
             "arms": list(ARMS),
             "prompt_deduplication": "identical prompt.txt bytes within the same round are one logical prompt artifact",
+            "manifest_resolution": "each run root uses only the materials manifest(s) resolved from its own RUN.json plan_body.materials; no caller-supplied manifest is applied across roots",
+            "masks_before_comparison": [
+                "template-anchored agent current value after 'current value =' through the line end or before the following Field specification line",
+                "template-anchored body of provided 'Evidence snippet (...)' lines",
+            ],
+            "raw_hits": "unmasked substring-hit count reported only as a control; pass/fail uses masked hits",
         },
-        "materials": {
-            "manifest_sha256": sha256_file(manifest_path),
-            **answer_stats,
+        "prior_report_invalid": {
+            "report": "ops/redo/audit/repair_pilot_plan_20261129/prompt_leak_check.json",
+            "reason": "the v1 scan applied the pilot 12-set materials manifest to smoke roots even though the smoke runs used different materials under the same set labels; therefore its hit counts were not a valid leakage measurement",
         },
         "roots": roots,
         "totals": totals,
@@ -280,19 +414,19 @@ def build_report(manifest_path: pathlib.Path, root_specs: list[tuple[str, pathli
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--materials-manifest", required=True, type=pathlib.Path)
     parser.add_argument("--root", action="append", required=True, type=parse_root_spec,
                         help="LABEL=PATH; label is the only root identifier written to output")
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
 
-    report = build_report(args.materials_manifest, args.root)
+    report = build_report(args.root)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     summary = {
         "pass": report["pass"],
         "comparisons": report["totals"]["comparisons"],
         "hits": report["totals"]["hits"],
+        "raw_hits": report["totals"]["raw_hits"],
         "structural_errors": report["totals"]["structural_errors"],
     }
     print(json.dumps(summary, ensure_ascii=False, sort_keys=True))

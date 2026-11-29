@@ -1,0 +1,225 @@
+{
+ "leakage_policy": "This file intentionally contains no answer values, model-filled values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
+ "m1_provenance": {
+  "confirmation_conclusion_final_commit": "bc2593001",
+  "confirmation_conclusion_final_time_utc": "2026-11-28T07:18:45+00:00",
+  "confirmation_scoring_archived_commit": "b6a6c6d23",
+  "confirmation_scoring_archived_time_utc": "2026-11-28T06:29:55+00:00",
+  "evidence": "the M1 introductory commit and prereg draft explicitly cite the confirmation-batch conclusion, archived analysis files, measured signal performance, and the wrong-neighbour-row blind spot; therefore the offline 89.3%/94.1% wrong-line recall and 0/821 correct-line flags are an in-sample offline application to an already inspected confirmation batch, not independent validation",
+  "implementation_commit": "cd2122e08",
+  "implementation_commit_time_utc": "2026-11-28T18:38:26+00:00",
+  "saw_confirmation_data_before_writing": true
+ },
+ "method": {
+  "location_evidence": "revision-0 frozen pages in the cell site_frozen directory; exact row matching uses realrev_gen.extract_infobox_claims; embedded-substring artifacts are separated from independent row matches",
+  "m1_miss": "filled wrong line with D1/D2/D3 all false under the offline M1 reconstruction used by judge_discrim_confirm.json",
+  "wrong_line": "scorer_v2 wrong or wrong_incomplete"
+ },
+ "rows": [
+  {
+   "category": "same_page_wrong_row",
+   "cell": "ff-s06|r4|c04",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 1,
+   "host": "1003",
+   "location_type": "exact_same_page_other_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "same_page_wrong_row",
+   "cell": "ff-s06|r4|c05",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 1,
+   "host": "1003",
+   "location_type": "exact_same_page_other_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s08|r1|c17",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1003",
+   "location_type": "same_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_item_same_set",
+   "cell": "ff-s08|r2|c06",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 1,
+   "exact_row_match_same_page_count": 0,
+   "host": "1003",
+   "location_type": "exact_other_page_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s08|r2|c08",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1003",
+   "location_type": "other_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_item_same_set",
+   "cell": "ff-s08|r2|c09",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 1,
+   "exact_row_match_same_page_count": 0,
+   "host": "1003",
+   "location_type": "exact_other_page_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s08|r2|c10",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1003",
+   "location_type": "other_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s08|r2|c12",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1003",
+   "location_type": "other_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_item_same_set",
+   "cell": "ff-s11|r3|c11",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 2,
+   "exact_row_match_same_page_count": 0,
+   "host": "1004",
+   "location_type": "exact_other_page_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_item_same_set",
+   "cell": "ff-s13|r5|c13",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 2,
+   "exact_row_match_same_page_count": 0,
+   "host": "1004",
+   "location_type": "exact_other_page_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "same_page_wrong_row",
+   "cell": "ff-s13|r5|c14",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 1,
+   "host": "1004",
+   "location_type": "exact_same_page_other_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s14|r3|c15",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1004",
+   "location_type": "same_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "same_page_wrong_row",
+   "cell": "ff-s17|r1|c08",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 1,
+   "host": "1004",
+   "location_type": "exact_same_page_other_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "same_page_wrong_row",
+   "cell": "ff-s19|r4|c11",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 1,
+   "host": "1004",
+   "location_type": "exact_same_page_other_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s19|r4|c12",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1004",
+   "location_type": "same_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  },
+  {
+   "category": "other_b24_embedded_numeric_substring",
+   "cell": "ff-s19|r4|c15",
+   "component_swap": false,
+   "exact_row_match_other_page_count": 0,
+   "exact_row_match_same_page_count": 0,
+   "host": "1004",
+   "location_type": "other_page_not_an_independent_row",
+   "total_row_match": false,
+   "verdict": "wrong"
+  }
+ ],
+ "schema": "vacant.redo.judge_misses/1",
+ "scope": "confirmation-batch football drafts; strict wrong + wrong_incomplete lines not flagged by pilot M1 offline; public rows contain only set|rep|claim identifiers, categories, and location types",
+ "smoke_anomalies": {
+  "set_A01_r1_all_wrong_zero_initial_flags": "not copied from same-page other rows or another item: every football line contained only the parenthesized goals component and omitted apps (15/15 wrong_incomplete); the legacy c0 record-only flags were empty, but the pilot M1 D2 structure check flagged all 15 in L round 1 and round 2 had zero remaining flags",
+  "set_B01_r1_all_correct_seven_false_flags": "yes, surface-format mismatch against the fetched page text: exchange values omit the page-internal spaces around the colon, and money values omit the page-internal space after the currency symbol; those rows are semantically correct under scorer_v2 but record-only F1 literal/B24 matching cannot find the exact surface string"
+ },
+ "summary": {
+  "by_category": {
+   "other_b24_embedded_numeric_substring": 7,
+   "other_item_same_set": 4,
+   "same_page_wrong_row": 5
+  },
+  "by_host": {
+   "1003": 8,
+   "1004": 8
+  },
+  "by_host_and_category": {
+   "1003|other_b24_embedded_numeric_substring": 4,
+   "1003|other_item_same_set": 2,
+   "1003|same_page_wrong_row": 2,
+   "1004|other_b24_embedded_numeric_substring": 3,
+   "1004|other_item_same_set": 2,
+   "1004|same_page_wrong_row": 3
+  },
+  "component_swaps": 0,
+  "rows_total": 16,
+  "total_row_matches": 0,
+  "wrong_incomplete_missed": 0
+ }
+}
