@@ -69,7 +69,7 @@
 
 ### 7.1 觸發的逐格重建
 
-對小模型 s 的每個 P 格，從取回 archive 中的外層 cell 目錄找 `logs/vacant-work/restart-*/result.json`：
+對小模型 s 的每個 P 格，從取回 archive 中的外層 cell 目錄找 `attempt_*/logs/vacant-work/restart-*/result.json`（P 臂是外層 single，正常只有 `attempt_1`；glob 仍寫成 `attempt_*` 以免把目錄配置誤記成固定字串）：
 
 - 必須恰好找到一份可解析的 restart `result.json`；`attempts` 必須非空，且第一次記錄是 `attempt == 1`。
 - `trigger(s, task, rep) = true` 若且唯若第一次內層嘗試的 `accept` 是 JSON `false`。
