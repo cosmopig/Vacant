@@ -1,0 +1,209 @@
+{
+ "schema": "vacant.d2.expT.plan/2",
+ "id": "repairformal_w02_q9_1004",
+ "status": "DRAFT — DO NOT LAUNCH (formal wave plan generated mechanically; freeze/sign-off required)",
+ "seed": 20261129,
+ "arms": [
+  "A",
+  "TB",
+  "L",
+  "R",
+  "F"
+ ],
+ "arm_aliases": {
+  "S": "TB"
+ },
+ "reps": 2,
+ "max_rounds": 2,
+ "agent_timeout_s": 600,
+ "budget_s": 1800,
+ "token_budget": 1600000,
+ "token_budget_note": "Formal fixed per-cell equal-budget ceiling B_cap from ops/redo/audit/repair_formal_20261129/b_cap.json; round-boundary cutoff with overshoot recorded.",
+ "snippet_window_chars": 250,
+ "r_stratified": true,
+ "detector": {
+  "option": "M1",
+  "definition": "D1 (blank/missing) OR D2 (field structure check) OR D3 (B24 F1 not-in-fetched-pages, without F3); 0 extra model tokens"
+ },
+ "field_specs": {
+  "__football_apps_goals__": "Ordered non-negative integer pair '<apps> (<goals>)' for the specified period and club; both integers are required.",
+  "Founded": "Historical founding date matching page granularity (year, month year, or full date); omit relative age text ('years ago').",
+  "Traded as": "Complete set of all listed '<Exchange>: <Ticker>' pairs; omit stock-index component notes.",
+  "ISIN": "Complete set of all listed 12-character alphanumeric ISO 6166 ISIN codes.",
+  "Revenue": "Monetary amount including currency, scale word (million/billion/trillion), and period if stated.",
+  "Operating income": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period if stated.",
+  "Net income": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period if stated.",
+  "Total assets": "Monetary amount including currency, scale word, and period if stated.",
+  "Total equity": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period if stated.",
+  "Number of employees": "Integer headcount (and period if stated on the page).",
+  "launched (prose)": "Exact launch date as stated in the page prose.",
+  "arrived (prose)": "Exact arrival date as stated in the page prose.",
+  "entered orbit (prose)": "Exact orbit-insertion date as stated in the page prose.",
+  "returned (prose)": "Exact return date as stated in the page prose.",
+  "ended (prose)": "Exact mission-end date as stated in the page prose.",
+  "completed (prose)": "Exact completion date as stated in the page prose.",
+  "distance (prose)": "Numeric distance with scale word (if any) and physical unit as stated in the page prose.",
+  "duration (prose)": "Numeric duration with time unit as stated in the page prose.",
+  "mass (prose)": "Numeric mass with scale word (if any) and physical unit as stated in the page prose.",
+  "period (prose)": "Numeric orbital or mission period with time unit as stated in the page prose.",
+  "speed (prose)": "Numeric speed with physical unit as stated in the page prose.",
+  "velocity (prose)": "Numeric velocity with physical unit as stated in the page prose."
+ },
+ "no_tool_mention": true,
+ "private_live": "~/dev/ops/d2_private_live",
+ "haiku_full_root": null,
+ "egress": {
+  "mode": "per-worker proxy, OS-assigned port"
+ },
+ "server": {
+  "port": 0
+ },
+ "providers": [
+  {
+   "name": "lms1004",
+   "provider": "lms1004q9",
+   "model": "qwen/qwen3.5-9b",
+   "thinking": "off (reasoning_effort none)",
+   "ctx": 262144,
+   "parallel": 2,
+   "jobs": 2,
+   "sets": [
+    "set_12",
+    "set_14",
+    "set_16",
+    "set_18",
+    "set_20"
+   ]
+  }
+ ],
+ "vacant_python": "~/dev/ops/d2v52_venv/bin/python",
+ "agentcfg": {
+  "dir": "~/dev/ops/agentcfg/repairpilot262k_e273",
+  "copy": [
+   "models.json"
+  ],
+  "models_json_sha256": "0e7d5975b2f574080846b888f90508bf69d03c0cd9c1ea4c2a2e833c83924efe",
+  "note": "formal fixed 262144-context e273 configuration; directory is read-only and supplies models.json only"
+ },
+ "product_version": {
+  "commit": "auto/redo ae3db0086",
+  "wheel": "~/dev/ops/d2_release/ae3db0086/vacant_network-0.9.2-py3-none-any.whl",
+  "wheel_sha256": "fccf569cd9cf75b8df595465c44c45e0a8d9a6a4604fbc9e9b9e0ba5ddbf554e",
+  "venv": "~/dev/ops/d2v52_venv (non-editable install)",
+  "hooks": "`vacant install --agents pi --mode observe` using d2v52_venv"
+ },
+ "materials": [
+  {
+   "dir": "${D2_PRIVATE}/realrev_formal_20261129/materials_formal_v2/final",
+   "manifest_sha256": "71666a1735000108c89eb0f0c7a9008ba07d8bcac0981bcb26a39db7df51575d",
+   "sets": [
+    "set_12",
+    "set_14",
+    "set_16",
+    "set_18",
+    "set_20"
+   ]
+  }
+ ],
+ "alignment": {
+  "loaded_context_length": 262144,
+  "agentcfg_models_json": "~/dev/ops/agentcfg/repairpilot262k_e273/models.json",
+  "agentcfg_models_json_sha256": "0e7d5975b2f574080846b888f90508bf69d03c0cd9c1ea4c2a2e833c83924efe",
+  "decision": "formal waves use the fixed 262144 e273 agent configuration; host pairing remains descriptive and host-bound"
+ },
+ "safety": {
+  "hook_no_gc": true,
+  "flag_matching": "b24",
+  "agent_sandbox": "bwrap_netns",
+  "ulimit_f_blocks_512b": 1048576,
+  "ulimit_f_note": "1 GiB per-file limit enforced in ops/d2/bwrap_expT_agent.sh (ulimit -f 1048576); SIGXFSZ recorded as fsize_limit_hit model behavior (B44).",
+  "disk_guard": {
+   "enabled": true,
+   "pause_below_gib": 4.0,
+   "resume_at_gib": 4.5,
+   "pause_note_pattern": "~/dev/ops/ctl/DISK_PAUSE_<root>.json",
+   "auto_delete": false
+  }
+ },
+ "purpose": "DRAFT formal local-repair wave. Arms A/S(TB)/L/R/F; two shared initial drafts per set; host assignment is completion-sequence parity only. This file does not authorize launch.",
+ "prereg": {
+  "status": "DRAFT",
+  "registered": "DRAFT 2026-11-29 — not yet frozen or signed; do not launch until pre-launch blockers are resolved and DRAFT status is removed.",
+  "draft_prereg": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR.md",
+  "pilot_annex": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md",
+  "materials_audit": "ops/redo/audit/repair_pilot_materials_20261129/README.md",
+  "code_sha256": {
+   "ops/d2/run_expT.py": "6fccf7f7e049df2dd0100306606075d404e1adafb73ea7b9c898408d332d46a2",
+   "ops/d2/bwrap_expT_agent.sh": "b87019e76f726faed43737f048742d9e7b0be420e57a4284c2ea8a88b2a3a995",
+   "ops/d2/sockfwd.py": "ad4a932114d0712e307235db149948ee5900d9319ddc19f2efb580040b1e4b52",
+   "ops/d2/netns_selftest.py": "1d8c2d5000e37087f1b3ae7c172bdb9160102fb587f8f153f07b4abafaf73c10",
+   "ops/d2/expT_feedback.py": "e6bedcc2ab305f86c716fcc90144de6be22719e16febcc7c3d732537f230502c",
+   "ops/d2/expT_reflag.py": "c83935d4b27bc9248b602ee36401e7a29bbaf06b99177a1470e627dfe5de9972",
+   "ops/d2/expT_metrics.py": "a0ee2fb48964bb91e1f2992257d60faf22077b86b5d7a57ac620fefe2f717cb4",
+   "ops/d2/expTc_select.py": "88f743f4b8810a60547c936f43659f53eb11c0852be46ec5a91db93ee1328987",
+   "ops/d2/expTc_confirm_analysis.py": "8bc4f331e25f237e3e45d018a550f0f5a802a67c45e9b9ba8592ff089a609cb5",
+   "ops/d2/expT_flagcheck.py": "5a390ddb0dee8024b895a24f4e575e8fe8eeed92811595846c64a313c61344b4",
+   "ops/d2/expT_b25.py": "c3a29eebcfa424e58428599775f10310eeb9adcd0806bd2f2ff9b951c551c64e",
+   "ops/d2/expTc_prelaunch.py": "045b1895f1e6d80444f08f34725d462759ae62b7346384b960afca18f5fd4cd9",
+   "ops/d2/score_d2.py": "a226c618822438b8fc2e4a3b85987f21e2458ea82f7e8e3e61dcb222a66775da",
+   "ops/d2/scan_leak.py": "1dc9a271da8991a0fb27bf5fa1eea1369278901771b296ae7dd699d892dd8ca3",
+   "ops/d2/source_server.py": "e9195157ea40f5a06bfc473f8c9ff7db21d913d1c7b1d1329b7808d4f1d70f26",
+   "vacant_network/trace/sources.py": "2b412d04358b6a88193cfbf5e17a82c14205f38d44e2e3f2413da533a9906d0c",
+   "vacant_network/trace/locate.py": "ef7e8cc8b0e3ffb7e375eebcfe7a826de6c4c900658b5b2a5a08bb2dbe87bf7b",
+   "vacant_network/trace/blame.py": "0815cfc5314f1e9338f61e43880faeec35b05da6fb1b956ac73e746936f997c8",
+   "vacant_network/trace/evidence.py": "1c5bee96529e492cc3e93a085f7dfc61b2f06ab2c4c6c52aad661d9342ec573c",
+   "ops/d2/expT_digitadj.py": "3184680987709760b737524689d8270341c7fa800e17a10d7ffd2e84ee94afef",
+   "ops/d2/expT_b36_spec_test.py": "6a7e1567f711835fb161df6898b7e0be30747c587db9dc32d9a7ce6c531e8b8c",
+   "ops/d2/sandbox_negctl.py": "0a9a86355a15dd60b69b54e1ec6d2b9e991376f2f20f61c461368beca33d9550",
+   "ops/redo/repair_materials/validity.py": "a2bafbb9ce8edf2c2dd9fc2e7a3afbee2e883ac35f6a47d9982775c0e53b3938",
+   "ops/redo/repair_materials/freezer.py": "289eb59e96bf35c07f0381c965036a5146ca2533df465ecdff9686fd30176519",
+   "ops/redo/repair_materials/scorer_v2.py": "7f0a18f36ce13ae26b84180b227ae2518339d161aef7f4ce449fcec909546155"
+  },
+  "sandbox_note": "bwrap_netns (Appendix B supplement B13): --unshare-net; only the egress proxy port is forwarded in via a unix socket with a per-request allowlist (own source host:80, LM Studio inference paths). Self-test ops/d2/netns_selftest.py and formal-shape ops/d2/sandbox_negctl.py must pass before launch.",
+  "hook_no_gc_note": "VACANT_HOOK_NO_GC=1 for every agent run (hook_no_gc: true); B25 verification still required before scoring.",
+  "prelaunch_blockers": [
+   "RUN2C-GATE: smoke uses four mutually exclusive football sets; every arm completes on both hosts; each host has at least one nonblank c0 with at least one flagged filled wrong line and truly completes L and R repair rounds.",
+   "RUN2C-GATE: blank c0 fraction <=20% per host; row-lock restore errors 0; truncation/context exhaustion recorded; prompt leak scan v2 masked hits 0.",
+   "RUN2C-GATE: unit tests, sandbox negative control 3/3, and netns selftest pass or any deviation is explicitly recorded as a stop.",
+   "RUN2C-GATE: formal run2c batch must not be launched by this preparation task."
+  ],
+  "scorer_version": "v2.1",
+  "run2_annex_section": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md#六第二批a-b-兩類-8-組範圍判讀順序與替代訊號",
+  "annex_freeze": {
+   "path": "ops/redo/audit/repair_pilot_plan_20261129/annex_freeze.json",
+   "annex_final_file_sha256": "fcef6a845d70f2460d7eb6e07e8e3234503d68d0f25561098ec61357dc91460d",
+   "annex_sha256": "84180177a5f04b4dfae5e134d670a7c470bd6caf166dc2b7cedfcdf71a7d995d"
+  },
+  "sensitivity_scorer_version": "v2",
+  "score_after_batch_complete": true
+ },
+ "agent_sandbox": "bwrap_netns",
+ "roots": "one root for this host wave: repairformal_w02_q9_1004 (pass with the runner root option; do not share roots concurrently)",
+ "flag_matching": "b24",
+ "hook_no_gc": true,
+ "scoring": {
+  "scorer_version": "v2.1",
+  "sensitivity_scorer_version": "v2",
+  "scorer": "ops/redo/repair_materials/scorer_v2.py",
+  "scorer_sha256": "3b796b3a0515833d275406752355b4e71d5cf59b634f9102c61392fdf46712ce",
+  "rules": "ops/redo/review/SCORER_V2_RULES_20261129.md",
+  "rules_sha256": "0eae94972e77cd5564b9c9cab8f411e95a510785a96e47c730ab2aa1dbaa7f10",
+  "score_after_batch_complete": true,
+  "note": "No formal output is scored before the full batch has completed; v2.1 is primary and v2 is the parallel sensitivity scorer."
+ },
+ "scope": "football career-table pages only",
+ "runner_memory_max": "4G",
+ "wave": {
+  "wave": 2,
+  "host": "1004",
+  "root_name": "repairformal_w02_q9_1004",
+  "completion_sequences": [
+   12,
+   14,
+   16,
+   18,
+   20
+  ],
+  "assignment_rule": "completion sequence odd -> 1003, even -> 1004; wave k contains sequences 10(k-1)+1..10k"
+ }
+}
