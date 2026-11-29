@@ -8,9 +8,9 @@
 
 **Study 1 (invoice v1):** **Repair was not tested** (**0%** `n_calls>1`, **0%** ESCALATE). Measured **contract coverage** on a check-blind spec: **25%** silent false-release among visible-pass deliveries (**32/128** shipped-with-visible-pass rows in sensitivity slice; all oracle gaps on **`vendor`**). Pre-registered McNemar **VACANT vs MAJ3**: **a=39,b=0,c=1,d=14,p=1.0** (fenced **n=54**); one discordant pair favoring VACANT, **not significant**. **Not** a delivery-accuracy lift.
 
-**Study 2 (n=150 answerable, full triplets):** **Repair was not tested** — **76/76** repair firings end with **`final=={}`** (truncation/clobber) and **ESCALATE**; **`oracle_whole(final)` equals greedy draft (ONE) outcome on **150/150** tasks (`one_plus_gate_oracle_match_final_k=150`). Pre-registered McNemar **VACANT vs MAJ3**: oracle rates **73/150 vs 60/150** (+8.7 pp); **a=43, b=17, c=30, d=60, p=0.079** (**NS** at α=0.05). Discordant pairs favor VACANT, but **cannot claim accountability**: MAJ3 is a **weak baseline** (3× T=0.7 string merge, **trails greedy-1 by 13 pp**). **Lenient-oracle** false-release among shipped **1/74 (1.4%)** VACANT; **strict-oracle** among same shipped **61/74 (82.4%)** — gate PASS ≠ strict whole-invoice correctness. **76/150 ESCALATE** (withhold, not oracle failure). Live primary harness pinned at commit **`8a20fa5dc`** (on-disk `harness_study2.py` SHA `fd3535aa…`).
+**Study 2 (n=150 answerable, full triplets):** **Repair was not tested** — **76/76** repair firings end with **`final=={}`** (truncation/clobber) and **ESCALATE**; **`oracle_whole(final)` equals greedy draft (ONE) outcome on **150/150** tasks (`one_plus_gate_oracle_match_final_k=150`). Pre-registered McNemar **VACANT vs MAJ3**: oracle rates **73/150 vs 60/150** (+8.7 pp); **a=43, b=17, c=30, d=60, p=0.079** (**NS** at α=0.05). Discordant pairs favor VACANT, but **cannot claim accountability**: MAJ3 is a **weak baseline** (3× T=0.7 string merge, **trails greedy-1 by 8.7 pp** [13/150 tasks]). **Lenient-oracle** false-release among shipped **1/74 (1.4%)** VACANT; **strict-oracle** among same shipped **61/74 (82.4%)** — gate PASS ≠ strict whole-invoice correctness. **76/150 ESCALATE** (withhold, not oracle failure). Live primary harness pinned at commit **`8a20fa5dc`** (on-disk `harness_study2.py` SHA `fd3535aa…`).
 
-**Study 3 (n=62 failed-gate cohort, fresh seed 271):** **Implemented** patch repair. Pre-registered McNemar **VACANT_FIXED vs RESAMPLE_PATCH** shipped-correct: lenient **a=1,b=9,c=1,d=51,p=0.021** → favors **RESAMPLE**; strict **a=0,b=0,c=0,d=62,p=1.0**. **Falsifier 1:** VACANT does **not** win under **both** oracles. **Falsifier 2 (prereg):** per-arm **lenient** shipped FR only — VACANT **2/60**, RESAMPLE **3/64** (upper CI **11–13%**; **do not** rule out **>5%**); **RESAMPLE repaired-only 2/11** [5.1%, 47.7%]. Primary **CONFOUNDED**; exploratory **n=120** tables in body.
+**Study 3 (n=62 failed-gate cohort, fresh seed 271):** **Implemented** patch repair. Pre-registered McNemar **VACANT_FIXED vs RESAMPLE_PATCH** shipped-correct: lenient **a=1,b=9,c=1,d=51,p=0.021** → favors **RESAMPLE**; strict **a=0,b=0,c=0,d=62,p=1.0** — **exploratory** both-call-1-fail intersection (**n=59**) lenient **p=0.125** (**NS**), not a VACANT win. **Falsifier 1:** VACANT does **not** win under **both** oracles. **Falsifier 2 (prereg):** per-arm **lenient** shipped FR only — VACANT **2/60**, RESAMPLE **3/64** (upper CI **11–13%**; **do not** rule out **>5%**); **RESAMPLE repaired-only 2/11** [5.1%, 47.7%]. Primary **CONFOUNDED** (shared call cap, not equal realized cost); exploratory **n=120** in body.
 
 **Filing / consensus (Study 1 context):** in-repo **scripted** alternate clause profiles — **not** external requesters. **No independent contract compiler for Study 2/3.**
 
@@ -89,12 +89,12 @@ cd research/trust-delivery-lift/round2/study2
 
 | Arm | Oracle ok (lenient) | Shipped k/n | False-release **lenient** k/n (all) | False-release **lenient** k/n (shipped) | False-release **strict** k/n (shipped) | ESCALATE k/n | Mean CPU s | Mean tokens |
 |-----|----------------------|-------------|-------------------------------------|----------------------------------------|----------------------------------------|--------------|------------|-------------|
-| **ONE (greedy draft\*)** | **73/150** | 74†/150 | 1/150 | 1/74 (1.4%) | **0/74 (0%)** | 76/150 | 8.40‡ / 16.94§ | 619‡ / 1262§ |
+| **ONE (greedy draft\*)** | **73/150** | 74†/150 | 1/150 | 1/74 (1.4%) | **61/74 (82.4%)**†† | 76/150 | 8.40‡ / 16.94§ | 619‡ / 1262§ |
 | MAJ3 | 60/150 | 62/150 | 2/150 | 2/62 (3.2%) | **51/62 (82.3%)** | 88/150 | 32.63 | 1875 |
 | SELF_REFINE | 73/150 | 74/150 | 1/150 | 1/74 (1.4%) | **64/74 (86.5%)** | 76/150 | 23.79 | 1541 |
 | VACANT | 73/150 | 74/150 | 1/150 | 1/74 (1.4%) | **61/74 (82.4%)** | 76/150 | 16.94 | 1262 |
 
-\*ONE lenient oracle from **VACANT call-1** (`draft_oracle_success`); ONE **ungated** would ship **74/150** if contract-pass only (`exploratory_one_costs.json`). †ONE shipped = VACANT shipped. ‡**EXPLORATORY** call-1-only mean CPU ~**8.40 s**, ~**619** tokens. §Full VACANT arm mean (includes no-op repair scheduling). **Strict** FR = `checks_study2_strict.oracle_whole` on shipped finals (0-CPU rescore).
+\*ONE lenient oracle from **VACANT call-1** (`draft_oracle_success`); ONE **ungated** would ship **74/150** if contract-pass only (`exploratory_one_costs.json`). †ONE shipped = VACANT shipped (all repair attempts **ESCALATE**; **`final` equals greedy draft**). ††ONE strict FR = same shipped finals as VACANT (**61/74** strict rescore). ‡**EXPLORATORY** call-1-only mean CPU ~**8.40 s**, ~**619** tokens. §Full VACANT arm mean (includes no-op repair scheduling). **Strict** FR = `checks_study2_strict.oracle_whole` on shipped finals (0-CPU rescore).
 
 **McNemar (exact, two-sided):**
 
@@ -201,7 +201,7 @@ Source: `study3_exploratory_full.py` → `data/exploratory_full_n120.json`.
 | Arm | shipped | lenient OK/shipped | strict OK/shipped | ESCALATE | lenient FR/shipped | strict FR/shipped | mean calls | mean tokens | mean CPU s |
 |-----|---------|-------------------|-------------------|----------|-------------------|-------------------|------------|-------------|------------|
 | GATE_ONLY | 56 | 54 | 9 | 64 | 2 | 47 | 1.00 | 614 | 8.76 |
-| VACANT_FIXED | 60 | 58 | 9 | 60 | 2 | 51 | 1.83 | 1500 | 16.92 |
+| VACANT_FIXED | 60 | 58 | 9 | 60 | 2 | 51 | 1.83 | 1499.5 | 16.92 |
 | RESAMPLE_PATCH | 64 | 61 | 9 | 56 | 3 | 55 | 1.82 | 1146 | 14.60 |
 
 **McNemar shipped-correct, full n=120 (exploratory):**
@@ -209,9 +209,11 @@ Source: `study3_exploratory_full.py` → `data/exploratory_full_n120.json`.
 | Oracle | (a) both ok | (b) V fail R ok | (c) V ok R fail | (d) both fail | p |
 |--------|------------|-----------------|-----------------|---------------|---|
 | Lenient | 51 | 10 | 7 | 52 | 0.629 |
-| Strict | 9 | 1 | 1 | 109 | 1.0 |
+| Strict | 8 | 1 | 1 | 110 | 1.0 |
 
-**Intersection cohort** (both arms call-1 gate fail on same task): **n=59**. Lenient **a=1,b=6,c=1,d=51,p=0.125**; strict **a=0,b=0,c=0,d=59,p=1.0**.
+Per-arm **strict OK/shipped** = **9** each (`exploratory_full_n120.json`); paired McNemar **(a)=8** concordant strict wins on the **same** tasks (**V ok** = **a+c** = **9**, **R ok** = **a+b** = **9**).
+
+**Intersection cohort** (both arms call-1 gate fail on same task): **n=59**. Lenient **a=1,b=6,c=1,d=51,p=0.125** (**NS**); strict **a=0,b=0,c=0,d=59,p=1.0**. *(Prereg primary lenient **p=0.021** favors RESAMPLE; intersection exploratory caveats conditioning.)*
 
 ### Censoring / execution
 
@@ -227,7 +229,7 @@ cd research/trust-delivery-lift/round2/study3
   --out data/study3_report.json
 ```
 
-**Headline (Study 3):** With **implemented** patch repair, **VACANT_FIXED does not beat RESAMPLE_PATCH** on the **prereg primary** failed-gate cohort (lenient discordant favors resample; strict 0–0). **Lenient** false-release per arm remains low pointwise but **CIs do not** exclude **>5%**. **Not** evidence that clause-targeted repair beats blind resample at 0.5B (**RESAMPLE repaired-only 2/11** lenient FR vs **0/2** VACANT).
+**Headline (Study 3):** With **implemented** patch repair, **VACANT_FIXED does not beat RESAMPLE_PATCH** on the **prereg primary** failed-gate cohort (lenient discordant favors resample, **p=0.021**; exploratory both-call-1-fail **n=59**, **p=0.125 NS**). **Lenient** false-release per arm remains low pointwise but **CIs do not** exclude **>5%**. **Not** evidence that clause-targeted repair beats blind resample at 0.5B under a **CONFOUNDED** shared-cap design (**RESAMPLE repaired-only 2/11** lenient FR vs **0/2** VACANT).
 
 ---
 
@@ -245,7 +247,7 @@ Filing consensus used **in-repo scripted profiles** — report **~48%** agreemen
 
 ## Synthesis
 
-**Study 1–2:** Repair efficacy **not tested** (Study 2: broken repair path). **Study 3:** Working patch repair **ran**, but **VACANT_FIXED did not beat** equal-budget blind **RESAMPLE_PATCH** on failed-gate drafts (lenient McNemar favors resample; **p=0.021** without VACANT direction win). Across studies, **frozen gating** limits **lenient-oracle** false-release among shipped (**~1–3%** point estimates in Studies 2–3) while **strict-oracle** false-release among the same shipped rows is **~83–86%** (contract PASS ≠ whole-invoice string oracle). That pattern **does not establish** accountability lift at **0.5B** on synthetic invoice tasks.
+**Study 1–2:** Repair efficacy **not tested** (Study 2: broken repair path). **Study 3:** Working patch repair **ran**, but **VACANT_FIXED did not beat** **RESAMPLE_PATCH** on the prereg failed-gate cohort (shared **call cap**, **CONFOUNDED** T/prompt/tokens; lenient McNemar favors resample **p=0.021**; exploratory both-call-1-fail intersection **p=0.125 NS**). Across studies, **frozen gating** limits **lenient-oracle** false-release among shipped (**~1–3%** point estimates) while **strict-oracle** false-release among shipped rows is **~82–87%** (Study 2: **51/62–64/74** MAJ3–SELF_REFINE) and **~84–86%** (Study 3: **47/56–55/64** GATE–RESAMPLE) — contract PASS ≠ whole-invoice string oracle. That pattern **does not establish** accountability lift at **0.5B** on synthetic invoice tasks.
 
 *(Removed unverified external n=44 decoding probe from headline narrative; not reproduced in this repository.)*
 

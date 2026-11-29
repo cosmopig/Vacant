@@ -253,6 +253,12 @@ Record of external (Gemini) critiques and responses.
 
 **Agent self-critique (10:05 polish):** Earlier REPORT tied Study 3 call-1 parity to a shared greedy draft — wrong given per-arm `generate()`. Synthesis quoted **~1–4%** false-release without **lenient-oracle** qualifier and without **strict** shipped rates (~**85%** in Study 3 exploratory). Falsifier 2 pooled **4.0%** was easy to misread as a tight CI; per-arm upper **~11–13%** must be explicit. **Fix:** `CRITIQUE_LOG` first, then REPORT + exploratory JSON only (no harness/prereg touch).
 
+### FINAL text-only pass (2026-11-29 11:03 Asia/Taipei, base **99805012d**)
+
+**Gemini:** zero-discretion OK; four internal inconsistencies. **Verified:** (1) ONE strict **0/74** in REPORT vs **61/74** on VACANT shipped finals (rescore); `exploratory_one_costs.json` used draft-only field. (2) per-arm strict OK **9/ship** matches rows; McNemar strict **a=8** not 9 (paired recount on `rows.jsonl`). (3) MAJ3 trail **8.7 pp** not 13 pp. (4) drop **equal-budget**; add exploratory intersection **p=0.125** caveat; strict FR bands **~82–87%** (S2) / **~84–86%** (S3).
+
+**Verdict:** REPORT wording only; stop after push.
+
 ### PRE-RUN — Study 3 reporting only (2026-11-29 09:00 Asia/Taipei)
 
 **Disclosure (pre-outcome):** Primary VACANT vs RESAMPLE share `max_extra=2` and `REPAIR_CAP=400` but differ **repair temperature (0.2 vs 0.7)** and **prompt content** (`6273390e…`); comparison may be **CONFOUNDED** if realized calls/tokens diverge. Falsifier 1 needs **both** oracles; 0–0 discordant = not a win. Falsifier 2 prereg **pooled** arms — also report **VACANT repaired-only** vs 5%. Stop **10:45 Taipei**; incomplete triplets excluded.
