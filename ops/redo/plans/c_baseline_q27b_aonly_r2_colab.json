@@ -167,7 +167,7 @@
  "reps": 2,
  "product_wheel": {
   "source": "auto/redo HEAD at launch; built by the commissioning party and uploaded with launch_batch.sh --extra-wheel",
-  "sha256": "TODO_FILL_BEFORE_LAUNCH",
+  "sha256": "7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390", "source_commit": "e008aae64", "file": "vacant_network-0.9.2-py3-none-any.whl",
   "install_target": "/opt/redo/rc_venv",
   "same_wheel_across_models": true
  },
