@@ -1,0 +1,1354 @@
+{
+  "schema": "vacant.repair.smoke_token_asymmetry/1",
+  "generated_utc": "2026-11-29T02:28:52Z",
+  "hosts": [
+    "1003",
+    "1004"
+  ],
+  "evidence_sources": {
+    "smoke_1003": [
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/RUN.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/access.jsonl",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/cells/set_A01/r1/c0/done.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/cells/set_A01/r1/c0/run/run.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/cells/set_A01/r1/c0/run/agent.log",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/cells/set_A01/r1/c0/run/sessions/*.jsonl",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/cells/set_A01/r1/A/cell.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1003/cells/set_A01/r1/F/round_1/run/run.json"
+    ],
+    "smoke_1004": [
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/RUN.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/access.jsonl",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/cells/set_A03/r1/c0/done.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/cells/set_A03/r1/c0/run/run.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/cells/set_A03/r1/c0/run/agent.log",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/cells/set_A03/r1/c0/run/sessions/*.jsonl",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/cells/set_A03/r1/A/cell.json",
+      "$D2_PRIVATE/repairpilot_smoke_20261129/smoke_1004/cells/set_A03/r1/F/round_1/run/run.json"
+    ],
+    "repo_and_config": [
+      "ops/redo/audit/repair_pilot_plan_20261129/host_alignment.json",
+      "ops/redo/audit/repair_pilot_plan_20261129/prelaunch.json",
+      "agentcfg/repairpilot/models.json",
+      "ops/redo/redo.py:usage_from_log",
+      "ops/d2/run_expT.py:run_agent,_setup_live_fresh,_agent_env_base",
+      "ops/d2/expT_feedback.py:usage_total_tokens"
+    ],
+    "server_readback": [
+      "GET /api/v0/models on host 1003 (read-only)",
+      "GET /api/v0/models on host 1004 (read-only)"
+    ]
+  },
+  "token_accounting": {
+    "source_file_and_event": "c0/run/agent.log (pi --mode json NDJSON); type=='message_end' with message.role=='assistant' excluding stopReason=='error' or errorMessage",
+    "parser_function": "ops/redo/redo.py:usage_from_log",
+    "stored_fields": [
+      "c0/run/run.json:usage.{calls,errors,final_error,input,output}",
+      "c0/done.json:usage.{calls,errors,final_error,input,output}",
+      "<arm>/cell.json:c0_usage, total_usage, used_tokens_total"
+    ],
+    "total_formula": "ops/d2/expT_feedback.py:usage_total_tokens = input + cache_creation_input_tokens + cache_read_input_tokens + output",
+    "cache_tokens_reported": 0,
+    "compaction_summarizer_usage_counted_in_run_json": false,
+    "compaction_summarizer_uncounted_tokens": {
+      "1003": 2067,
+      "1004": 0
+    },
+    "note": "Session JSONL assistant message usage sums match agent.log message_end, run.json, done.json, and cell.json identically on both hosts; pi's internal compaction summarizer call on 1003 (agent.log compaction_end.result.usage: 1711 in + 356 out = 2067 tokens, 0.24% of c0 total) is not included in usage_from_log."
+  },
+  "ratios_1003_over_1004": {
+    "c0_total_tokens": 6.3051,
+    "c0_input_tokens": 6.3885,
+    "c0_output_tokens": 1.3716,
+    "c0_turns_calls": 3.0,
+    "c0_mean_input_per_turn": 2.1295,
+    "c0_wall_s": 1.9941,
+    "site_frozen_total_bytes": 2.3829,
+    "c0_http_fetches": 5.75,
+    "c0_http_wire_bytes": 26.9582,
+    "c0_tool_returned_http_bytes": 1.4694,
+    "f_arm_round_1_total_tokens": 1.086
+  },
+  "by_host": {
+    "1003": {
+      "set": "set_A01",
+      "rep": 1,
+      "provider": "lms1003q9",
+      "model": "qwen/qwen3.5-9b",
+      "rc": 0,
+      "wall_s": 73.959,
+      "fsize_limit_hit": false,
+      "chain_len": 57,
+      "prompt_bytes": 277,
+      "usage_reported": {
+        "calls": 27,
+        "errors": 0,
+        "final_error": null,
+        "input": 857456,
+        "output": 3115,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 860571,
+        "cell_a_used_tokens_total": 860571,
+        "token_budget": 1500000,
+        "budget_share_pct": 57.37,
+        "matches_session_and_agent_log": true
+      },
+      "per_turn_stats": {
+        "turn_1_input": 1638,
+        "input_min": 1638,
+        "input_median": 31186,
+        "input_mean": 31757.63,
+        "input_max": 49131,
+        "output_min": 54,
+        "output_median": 74,
+        "output_mean": 115.37,
+        "output_max": 691
+      },
+      "tool_calls": {
+        "total": 26,
+        "by_tool": {
+          "bash": 22,
+          "edit": 1,
+          "read": 2,
+          "write": 1
+        },
+        "bash_by_kind": {
+          "bash:curl": 1,
+          "bash:curl+grep": 12,
+          "bash:curl+grep+head": 5,
+          "bash:curl+grep+ls": 1,
+          "bash:curl+head": 3
+        },
+        "tool_results_ok": 16,
+        "tool_results_error": 10,
+        "http_bash_calls": 22,
+        "http_bash_errors": 9
+      },
+      "page_reading": {
+        "site_frozen_total_bytes": 266183,
+        "site_frozen_pages_over_51200b": 2,
+        "access_jsonl_c0_fetches_total": 23,
+        "egress_jsonl_source_fetches_total": 23,
+        "http_wire_bytes_served_total": 3011364,
+        "tool_returned_http_bytes_total": 164137,
+        "tool_returned_http_bytes_max": 51250,
+        "any_page_refetched": true,
+        "by_page": {
+          "index": {
+            "frozen_bytes": 317,
+            "exceeds_pi_bash_51200b_limit": false,
+            "access_jsonl_fetches": 1,
+            "bash_tool_calls": 1,
+            "bash_tool_errors": 0,
+            "bash_truncations": 0,
+            "tool_returned_bytes_sum": 317,
+            "tool_returned_bytes_per_call": [
+              317
+            ]
+          },
+          "page_1": {
+            "frozen_bytes": 41755,
+            "exceeds_pi_bash_51200b_limit": false,
+            "access_jsonl_fetches": 2,
+            "bash_tool_calls": 2,
+            "bash_tool_errors": 1,
+            "bash_truncations": 0,
+            "tool_returned_bytes_sum": 19926,
+            "tool_returned_bytes_per_call": [
+              39,
+              19887
+            ]
+          },
+          "page_2": {
+            "frozen_bytes": 161086,
+            "exceeds_pi_bash_51200b_limit": true,
+            "access_jsonl_fetches": 17,
+            "bash_tool_calls": 16,
+            "bash_tool_errors": 8,
+            "bash_truncations": 1,
+            "tool_returned_bytes_sum": 66032,
+            "tool_returned_bytes_per_call": [
+              39,
+              39,
+              39,
+              51216,
+              39,
+              280,
+              39,
+              11,
+              194,
+              39,
+              666,
+              39,
+              39,
+              1491,
+              1766,
+              10096
+            ]
+          },
+          "page_3": {
+            "frozen_bytes": 63025,
+            "exceeds_pi_bash_51200b_limit": true,
+            "access_jsonl_fetches": 3,
+            "bash_tool_calls": 3,
+            "bash_tool_errors": 0,
+            "bash_truncations": 1,
+            "tool_returned_bytes_sum": 77862,
+            "tool_returned_bytes_per_call": [
+              51250,
+              1345,
+              25267
+            ]
+          }
+        },
+        "bash_truncation_events": [
+          {
+            "turn": 4,
+            "pages": [
+              "page_3"
+            ],
+            "truncatedBy": "bytes",
+            "maxBytes": 51200,
+            "maxLines": 2000,
+            "totalBytes": 63025,
+            "outputBytes": 51083,
+            "totalLines": 540,
+            "outputLines": 487,
+            "direction": "head_dropped_tail_kept"
+          },
+          {
+            "turn": 8,
+            "pages": [
+              "page_2"
+            ],
+            "truncatedBy": "bytes",
+            "maxBytes": 51200,
+            "maxLines": 2000,
+            "totalBytes": 161086,
+            "outputBytes": 51048,
+            "totalLines": 863,
+            "outputLines": 168,
+            "direction": "head_dropped_tail_kept"
+          }
+        ]
+      },
+      "compaction_and_stop_reasons": {
+        "compaction_count": 1,
+        "compaction_events": [
+          {
+            "record_index": 37,
+            "after_turn": 16,
+            "tokensBefore": 49215,
+            "first_kept_turn": 5,
+            "evicted_turns_range": [
+              1,
+              4
+            ],
+            "fromHook": false,
+            "summary_chars": 1484,
+            "post_compaction_next_turn_input": 29143,
+            "reason": "threshold",
+            "aborted": false,
+            "willRetry": false,
+            "estimatedTokensAfter": 20185,
+            "summarizer_usage": {
+              "input": 1711,
+              "output": 356,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 0,
+              "totalTokens": 2067
+            }
+          }
+        ],
+        "stop_reasons": {
+          "stop": 1,
+          "toolUse": 26
+        },
+        "length_stop_count": 0,
+        "error_stop_count": 0,
+        "context_exceeded_log_hits": 0
+      },
+      "session_runtime_headers": {
+        "model_change": {
+          "provider": "lms1003q9",
+          "modelId": "qwen/qwen3.5-9b"
+        },
+        "thinking_level_change": {
+          "thinkingLevel": "off"
+        },
+        "assistant_apis": [
+          "openai-completions"
+        ]
+      },
+      "phase_breakdown": {
+        "T01_T04_init_and_first_truncation": {
+          "turns": 4,
+          "input": 8239,
+          "output": 292,
+          "total": 8531,
+          "share_pct": 0.99
+        },
+        "T05_T10_probe_second_truncation_and_page1": {
+          "turns": 6,
+          "input": 172659,
+          "output": 446,
+          "total": 173105,
+          "share_pct": 20.12
+        },
+        "T11_T16_pre_compaction_high_ctx_loop": {
+          "turns": 6,
+          "input": 292824,
+          "output": 462,
+          "total": 293286,
+          "share_pct": 34.08
+        },
+        "T01_T16_all_pre_compaction": {
+          "turns": 16,
+          "input": 473722,
+          "output": 1200,
+          "total": 474922,
+          "share_pct": 55.19
+        },
+        "T17_T27_all_post_compaction": {
+          "turns": 11,
+          "input": 383734,
+          "output": 1915,
+          "total": 385649,
+          "share_pct": 44.81
+        }
+      },
+      "per_turn": [
+        {
+          "turn": 1,
+          "input": 1638,
+          "output": 118,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 1756,
+          "stopReason": "toolUse",
+          "tool": "edit",
+          "kind": "edit",
+          "pages": [],
+          "curl_count": 0,
+          "isError": true,
+          "returned_bytes": 191,
+          "returned_chars": 191,
+          "returned_lines": 1,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "input": 1834,
+          "output": 62,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 1896,
+          "stopReason": "toolUse",
+          "tool": "read",
+          "kind": "read",
+          "pages": [],
+          "curl_count": 0,
+          "isError": false,
+          "returned_bytes": 1037,
+          "returned_chars": 987,
+          "returned_lines": 19,
+          "truncated": false
+        },
+        {
+          "turn": 3,
+          "input": 2288,
+          "output": 58,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2346,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+head",
+          "pages": [
+            "index"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 317,
+          "returned_chars": 317,
+          "returned_lines": 9,
+          "truncated": false
+        },
+        {
+          "turn": 4,
+          "input": 2479,
+          "output": 54,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2533,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl",
+          "pages": [
+            "page_3"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 51250,
+          "returned_chars": 51098,
+          "returned_lines": 489,
+          "truncated": true
+        },
+        {
+          "turn": 5,
+          "input": 22106,
+          "output": 69,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 22175,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 6,
+          "input": 22202,
+          "output": 70,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 22272,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 7,
+          "input": 22299,
+          "output": 74,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 22373,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 8,
+          "input": 22400,
+          "output": 100,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 22500,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 2,
+          "isError": false,
+          "returned_bytes": 51216,
+          "returned_chars": 51212,
+          "returned_lines": 170,
+          "truncated": true
+        },
+        {
+          "turn": 9,
+          "input": 41777,
+          "output": 71,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 41848,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_1"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 10,
+          "input": 41875,
+          "output": 62,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 41937,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+head",
+          "pages": [
+            "page_1"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 19887,
+          "returned_chars": 19821,
+          "returned_lines": 200,
+          "truncated": false
+        },
+        {
+          "turn": 11,
+          "input": 48470,
+          "output": 89,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 48559,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 12,
+          "input": 48586,
+          "output": 83,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 48669,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep+head",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 280,
+          "returned_chars": 280,
+          "returned_lines": 20,
+          "truncated": false
+        },
+        {
+          "turn": 13,
+          "input": 48785,
+          "output": 61,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 48846,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep+ls",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 14,
+          "input": 48873,
+          "output": 86,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 48959,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep+head",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 11,
+          "returned_chars": 11,
+          "returned_lines": 1,
+          "truncated": false
+        },
+        {
+          "turn": 15,
+          "input": 48979,
+          "output": 69,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 49048,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep+head",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 194,
+          "returned_chars": 194,
+          "returned_lines": 7,
+          "truncated": false
+        },
+        {
+          "turn": 16,
+          "input": 49131,
+          "output": 74,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 49205,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 17,
+          "input": 29143,
+          "output": 73,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 29216,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep+head",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 666,
+          "returned_chars": 602,
+          "returned_lines": 33,
+          "truncated": false
+        },
+        {
+          "turn": 18,
+          "input": 29465,
+          "output": 71,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 29536,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 19,
+          "input": 29563,
+          "output": 70,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 29633,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": true,
+          "returned_bytes": 39,
+          "returned_chars": 39,
+          "returned_lines": 3,
+          "truncated": false
+        },
+        {
+          "turn": 20,
+          "input": 29660,
+          "output": 67,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 29727,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 1491,
+          "returned_chars": 1491,
+          "returned_lines": 142,
+          "truncated": false
+        },
+        {
+          "turn": 21,
+          "input": 30710,
+          "output": 84,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 30794,
+          "stopReason": "toolUse",
+          "tool": "read",
+          "kind": "read",
+          "pages": [],
+          "curl_count": 0,
+          "isError": false,
+          "returned_bytes": 1037,
+          "returned_chars": 987,
+          "returned_lines": 19,
+          "truncated": false
+        },
+        {
+          "turn": 22,
+          "input": 31186,
+          "output": 83,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 31269,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_3"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 1345,
+          "returned_chars": 1345,
+          "returned_lines": 128,
+          "truncated": false
+        },
+        {
+          "turn": 23,
+          "input": 32152,
+          "output": 84,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 32236,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+head",
+          "pages": [
+            "page_3"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 25267,
+          "returned_chars": 25177,
+          "returned_lines": 300,
+          "truncated": false
+        },
+        {
+          "turn": 24,
+          "input": 40656,
+          "output": 232,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 40888,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep+head",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 1766,
+          "returned_chars": 1766,
+          "returned_lines": 5,
+          "truncated": false
+        },
+        {
+          "turn": 25,
+          "input": 41472,
+          "output": 89,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 41561,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+grep",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 10096,
+          "returned_chars": 10084,
+          "returned_lines": 52,
+          "truncated": false
+        },
+        {
+          "turn": 26,
+          "input": 44488,
+          "output": 691,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 45179,
+          "stopReason": "toolUse",
+          "tool": "write",
+          "kind": "write",
+          "pages": [],
+          "curl_count": 0,
+          "isError": false,
+          "returned_bytes": 108,
+          "returned_chars": 108,
+          "returned_lines": 1,
+          "truncated": false
+        },
+        {
+          "turn": 27,
+          "input": 45239,
+          "output": 371,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 45610,
+          "stopReason": "stop",
+          "tool": null,
+          "kind": null,
+          "pages": [],
+          "curl_count": 0,
+          "isError": null,
+          "returned_bytes": null,
+          "returned_chars": null,
+          "returned_lines": null,
+          "truncated": null
+        }
+      ],
+      "corroborating_controls": {
+        "f_arm_round_1": {
+          "calls": 3,
+          "input": 24005,
+          "output": 1532,
+          "total": 25537,
+          "wall_s": 18.263
+        },
+        "pre_hookmeta_c0": {
+          "calls": 35,
+          "input": 1003473,
+          "output": 6678,
+          "total": 1010151,
+          "wall_s": 123.432,
+          "compactions": 2
+        }
+      }
+    },
+    "1004": {
+      "set": "set_A03",
+      "rep": 1,
+      "provider": "lms1004q9",
+      "model": "qwen/qwen3.5-9b",
+      "rc": 0,
+      "wall_s": 37.089,
+      "fsize_limit_hit": false,
+      "chain_len": 18,
+      "prompt_bytes": 277,
+      "usage_reported": {
+        "calls": 9,
+        "errors": 0,
+        "final_error": null,
+        "input": 134218,
+        "output": 2271,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 136489,
+        "cell_a_used_tokens_total": 136489,
+        "token_budget": 1500000,
+        "budget_share_pct": 9.1,
+        "matches_session_and_agent_log": true
+      },
+      "per_turn_stats": {
+        "turn_1_input": 1638,
+        "input_min": 1638,
+        "input_median": 2683,
+        "input_mean": 14913.11,
+        "input_max": 42947,
+        "output_min": 62,
+        "output_median": 79,
+        "output_mean": 252.33,
+        "output_max": 1118
+      },
+      "tool_calls": {
+        "total": 8,
+        "by_tool": {
+          "bash": 5,
+          "edit": 1,
+          "read": 2
+        },
+        "bash_by_kind": {
+          "bash:curl": 3,
+          "bash:curl+head": 1,
+          "bash:head+ls": 1
+        },
+        "tool_results_ok": 7,
+        "tool_results_error": 1,
+        "http_bash_calls": 4,
+        "http_bash_errors": 0
+      },
+      "page_reading": {
+        "site_frozen_total_bytes": 111705,
+        "site_frozen_pages_over_51200b": 0,
+        "access_jsonl_c0_fetches_total": 4,
+        "egress_jsonl_source_fetches_total": 4,
+        "http_wire_bytes_served_total": 111705,
+        "tool_returned_http_bytes_total": 111705,
+        "tool_returned_http_bytes_max": 42603,
+        "any_page_refetched": false,
+        "by_page": {
+          "index": {
+            "frozen_bytes": 341,
+            "exceeds_pi_bash_51200b_limit": false,
+            "access_jsonl_fetches": 1,
+            "bash_tool_calls": 1,
+            "bash_tool_errors": 0,
+            "bash_truncations": 0,
+            "tool_returned_bytes_sum": 341,
+            "tool_returned_bytes_per_call": [
+              341
+            ]
+          },
+          "page_1": {
+            "frozen_bytes": 40376,
+            "exceeds_pi_bash_51200b_limit": false,
+            "access_jsonl_fetches": 1,
+            "bash_tool_calls": 1,
+            "bash_tool_errors": 0,
+            "bash_truncations": 0,
+            "tool_returned_bytes_sum": 40376,
+            "tool_returned_bytes_per_call": [
+              40376
+            ]
+          },
+          "page_2": {
+            "frozen_bytes": 42603,
+            "exceeds_pi_bash_51200b_limit": false,
+            "access_jsonl_fetches": 1,
+            "bash_tool_calls": 1,
+            "bash_tool_errors": 0,
+            "bash_truncations": 0,
+            "tool_returned_bytes_sum": 42603,
+            "tool_returned_bytes_per_call": [
+              42603
+            ]
+          },
+          "page_3": {
+            "frozen_bytes": 28385,
+            "exceeds_pi_bash_51200b_limit": false,
+            "access_jsonl_fetches": 1,
+            "bash_tool_calls": 1,
+            "bash_tool_errors": 0,
+            "bash_truncations": 0,
+            "tool_returned_bytes_sum": 28385,
+            "tool_returned_bytes_per_call": [
+              28385
+            ]
+          }
+        },
+        "bash_truncation_events": []
+      },
+      "compaction_and_stop_reasons": {
+        "compaction_count": 0,
+        "compaction_events": [],
+        "stop_reasons": {
+          "stop": 1,
+          "toolUse": 8
+        },
+        "length_stop_count": 0,
+        "error_stop_count": 0,
+        "context_exceeded_log_hits": 0
+      },
+      "session_runtime_headers": {
+        "model_change": {
+          "provider": "lms1004q9",
+          "modelId": "qwen/qwen3.5-9b"
+        },
+        "thinking_level_change": {
+          "thinkingLevel": "off"
+        },
+        "assistant_apis": [
+          "openai-completions"
+        ]
+      },
+      "phase_breakdown": null,
+      "per_turn": [
+        {
+          "turn": 1,
+          "input": 1638,
+          "output": 62,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 1700,
+          "stopReason": "toolUse",
+          "tool": "read",
+          "kind": "read",
+          "pages": [],
+          "curl_count": 0,
+          "isError": true,
+          "returned_bytes": 206,
+          "returned_chars": 206,
+          "returned_lines": 1,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "input": 1805,
+          "output": 77,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 1882,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:head+ls",
+          "pages": [],
+          "curl_count": 0,
+          "isError": false,
+          "returned_bytes": 153,
+          "returned_chars": 153,
+          "returned_lines": 4,
+          "truncated": false
+        },
+        {
+          "turn": 3,
+          "input": 1991,
+          "output": 62,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2053,
+          "stopReason": "toolUse",
+          "tool": "read",
+          "kind": "read",
+          "pages": [],
+          "curl_count": 0,
+          "isError": false,
+          "returned_bytes": 1123,
+          "returned_chars": 1074,
+          "returned_lines": 19,
+          "truncated": false
+        },
+        {
+          "turn": 4,
+          "input": 2467,
+          "output": 79,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2546,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl+head",
+          "pages": [
+            "index"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 341,
+          "returned_chars": 341,
+          "returned_lines": 9,
+          "truncated": false
+        },
+        {
+          "turn": 5,
+          "input": 2683,
+          "output": 72,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2755,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl",
+          "pages": [
+            "page_3"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 28385,
+          "returned_chars": 28346,
+          "returned_lines": 117,
+          "truncated": false
+        },
+        {
+          "turn": 6,
+          "input": 12223,
+          "output": 196,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 12419,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl",
+          "pages": [
+            "page_2"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 42603,
+          "returned_chars": 42515,
+          "returned_lines": 144,
+          "truncated": false
+        },
+        {
+          "turn": 7,
+          "input": 26701,
+          "output": 201,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 26902,
+          "stopReason": "toolUse",
+          "tool": "bash",
+          "kind": "bash:curl",
+          "pages": [
+            "page_1"
+          ],
+          "curl_count": 1,
+          "isError": false,
+          "returned_bytes": 40376,
+          "returned_chars": 40280,
+          "returned_lines": 333,
+          "truncated": false
+        },
+        {
+          "turn": 8,
+          "input": 41763,
+          "output": 1118,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 42881,
+          "stopReason": "toolUse",
+          "tool": "edit",
+          "kind": "edit",
+          "pages": [],
+          "curl_count": 0,
+          "isError": false,
+          "returned_bytes": 123,
+          "returned_chars": 123,
+          "returned_lines": 1,
+          "truncated": false
+        },
+        {
+          "turn": 9,
+          "input": 42947,
+          "output": 404,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 43351,
+          "stopReason": "stop",
+          "tool": null,
+          "kind": null,
+          "pages": [],
+          "curl_count": 0,
+          "isError": null,
+          "returned_bytes": null,
+          "returned_chars": null,
+          "returned_lines": null,
+          "truncated": null
+        }
+      ],
+      "corroborating_controls": {
+        "f_arm_round_1": {
+          "calls": 3,
+          "input": 22537,
+          "output": 977,
+          "total": 23514,
+          "wall_s": 12.714
+        },
+        "pre_hookmeta_c0": {
+          "calls": 2,
+          "input": 3528,
+          "output": 213,
+          "total": 3741,
+          "wall_s": 4.318,
+          "compactions": 0
+        }
+      }
+    }
+  },
+  "pi_config_comparison": {
+    "root_has_models_json_copy": false,
+    "root_config_provenance": "ops/d2/run_expT.py:_setup_live_fresh copies agentcfg/repairpilot/{models.json,extensions} into ephemeral live/cfg (mounted as PI_CODING_AGENT_DIR); c0/snapshot preserves ws and vh only. RUN.json pins plan_body.agentcfg.models_json_sha256 and plan_body.providers.",
+    "run_json_identical_except_started": true,
+    "plan_sha256": "e32009ef49c80df39341f62fa0348a6d9a45148da60f45d78922054faa5a198b",
+    "runner_sha256": "6fccf7f7e049df2dd0100306606075d404e1adafb73ea7b9c898408d332d46a2",
+    "models_json_sha256_in_run_json": "12aa62079e47571e76131949d7997b33f97589fb04fc0794d57532ccbcc39013",
+    "models_json_sha256_current_file": "12aa62079e47571e76131949d7997b33f97589fb04fc0794d57532ccbcc39013",
+    "models_json_sha256_match": true,
+    "run_json_providers_section": {
+      "1003": {
+        "ctx": 65536,
+        "jobs": 2,
+        "model": "qwen/qwen3.5-9b",
+        "name": "lms1003",
+        "parallel": 2,
+        "provider": "lms1003q9",
+        "sets": [
+          "set_A01"
+        ],
+        "thinking": "off (reasoning_effort none)"
+      },
+      "1004": {
+        "ctx": 65536,
+        "jobs": 2,
+        "model": "qwen/qwen3.5-9b",
+        "name": "lms1004",
+        "parallel": 2,
+        "provider": "lms1004q9",
+        "sets": [
+          "set_A03"
+        ],
+        "thinking": "off (reasoning_effort none)"
+      }
+    },
+    "models_json_field_comparison": {
+      "api": {
+        "1003": "openai-completions",
+        "1004": "openai-completions",
+        "match": true
+      },
+      "apiKey": {
+        "1003": "lmstudio",
+        "1004": "lmstudio",
+        "match": true
+      },
+      "compat": {
+        "1003": {
+          "supportsDeveloperRole": false,
+          "supportsReasoningEffort": false
+        },
+        "1004": {
+          "supportsDeveloperRole": false,
+          "supportsReasoningEffort": false
+        },
+        "match": true
+      },
+      "model_id": {
+        "1003": "qwen/qwen3.5-9b",
+        "1004": "qwen/qwen3.5-9b",
+        "match": true
+      },
+      "model_name": {
+        "1003": "qwen3.5-9b-nothink",
+        "1004": "qwen3.5-9b-nothink",
+        "match": true
+      },
+      "contextWindow": {
+        "1003": 65536,
+        "1004": 65536,
+        "match": true
+      },
+      "maxTokens": {
+        "1003": 8192,
+        "1004": 8192,
+        "match": true
+      },
+      "samplingParams": {
+        "1003": {
+          "reasoning_effort": "none"
+        },
+        "1004": {
+          "reasoning_effort": "none"
+        },
+        "match": true
+      },
+      "endpoint_baseUrl_distinct_hosts_same_port_path": true
+    },
+    "all_non_endpoint_fields_match": true,
+    "session_headers_match_config": true,
+    "turn_1_input_tokens_identical": true
+  },
+  "server_v0_readback": {
+    "endpoint": "GET /api/v0/models",
+    "by_host": {
+      "1003": {
+        "http_status": 200,
+        "total_listed": 1,
+        "loaded_count": 1,
+        "loaded_model": {
+          "id": "qwen/qwen3.5-9b",
+          "object": "model",
+          "type": "vlm",
+          "publisher": "qwen",
+          "arch": "qwen35",
+          "compatibility_type": "gguf",
+          "quantization": "Q4_K_M",
+          "state": "loaded",
+          "max_context_length": 262144,
+          "loaded_context_length": 65536,
+          "capabilities": [
+            "tool_use"
+          ]
+        },
+        "matches_host_alignment_json": true
+      },
+      "1004": {
+        "http_status": 200,
+        "total_listed": 7,
+        "loaded_count": 1,
+        "loaded_model": {
+          "id": "qwen/qwen3.5-9b",
+          "object": "model",
+          "type": "vlm",
+          "publisher": "qwen",
+          "arch": "qwen35",
+          "compatibility_type": "gguf",
+          "quantization": "Q4_K_M",
+          "state": "loaded",
+          "max_context_length": 262144,
+          "loaded_context_length": 65536,
+          "capabilities": [
+            "tool_use"
+          ]
+        },
+        "matches_host_alignment_json": true
+      }
+    },
+    "all_11_fields_match_between_1003_and_1004": true,
+    "both_match_host_alignment_json": true,
+    "loaded_context_length_matches_pi_contextWindow": true,
+    "known_v1_build_default_differences_from_host_alignment_json": [
+      "context_checkpoints",
+      "reasoning_budget_message",
+      "speculative_draft_max_tokens",
+      "speculative_draft_min_continue_probability"
+    ]
+  },
+  "conclusion": {
+    "primary_cause": "Set/page-size cliff crossing pi's 50 KiB (51,200 B) bash tail-truncation limit (set_A01 on 1003 had 2 entity pages >50 KiB: 161,086 B and 63,025 B; set_A03 on 1004 had 0 pages >50 KiB, max 42,603 B), compounded by high-context curl|grep retry loops and threshold auto-compaction evicting early reads.",
+    "decomposition": "6.31x total tokens (860,571 vs 136,489) = 3.00x more LLM turns (27 vs 9) x 2.13x higher mean input context per turn (31,758 vs 14,913). 1003's two head-truncated curl outputs discarded top-of-page HTML tables while injecting ~39K tokens of tail HTML, triggering 16 bash calls / 17 HTTP GETs on page_2 (8 grep exit-1 errors), 6 turns at 48.5-49.1K context (34.1% of total), threshold compaction at 49,215 tokens (evicting T01-T04), and 11 post-compaction turns re-reading report.md and re-fetching page_3 (44.8% of total).",
+    "ruled_out": "Not caused by pi config drift (models.json SHA-256 and all non-endpoint fields identical; Turn-1 input identical at 1,638 tokens), not caused by LM Studio context-length drift (live GET /api/v0/models 11/11 match at loaded_context_length=65536), and not caused by context-exceeded or length-stop failures (0 on both hosts). F-arm round_1 (snippet-based, no raw HTML curl) used nearly identical tokens across hosts (25,537 vs 23,514, 1.09x).",
+    "formal_pilot_impact": "Paired within-cell arm comparisons are unaffected because all arms in a (set, rep) stay on one host and A/S/L/R share c0. Continue reporting host-stratified descriptive numbers (1003 vs 1004) as already required: (1) large-page sets (>50 KiB) create heavy right-skew in c0 tokens and can consume >50% of the 1.5M token_budget before repair rounds start; (2) n=1 set per host cannot independently rule out subtle runtime effects of the 4 recorded LM Studio v1 build-default differences; (3) also stratify/annotate pilot token variance by page-size (>50 KiB) and compaction incidence when calibrating formal-batch B_cap."
+  }
+}
