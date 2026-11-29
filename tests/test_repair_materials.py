@@ -1,0 +1,310 @@
+"""Synthetic-HTML tests for offline repair-materials generation, freezing, and validity checks."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from ops.redo.repair_materials.freezer import freeze_dataset, validate_dataset  # noqa: E402
+from ops.redo.repair_materials.generator import (  # noqa: E402
+    PageInput,
+    build_materials,
+    extract_infobox_claims,
+    extract_prose_claims,
+    extract_table_claims,
+    sanitize_page_html,
+    strip_incidental_text,
+)
+from ops.redo.repair_materials.validity import (  # noqa: E402
+    compare_answer,
+    make_sampling_plan,
+    run_synthetic_controls,
+    write_validity_outputs,
+)
+
+COMPANY_HTML = """
+<!doctype html><html><head><title>Synthetic Company</title></head><body>
+<table class="infobox vcard">
+<tr><th>Founded</th><td>15 March 1990<span class="ForceAgeToShow">; 36 years ago</span><sup class="reference">[1]</sup></td></tr>
+<tr><th>Traded as</th><td>EXCH: ABC; OTHER: DEF, S&amp;P 500 component<sup class="reference">[2]</sup></td></tr>
+<tr><th>ISIN</th><td>US0123456789</td></tr>
+<tr><th>Revenue</th><td>US$4.2 billion (2025)<img alt="Increase"><span style="display:none">hidden</span></td></tr>
+<tr><th>Number of employees</th><td>12,500 (2025)</td></tr>
+</table>
+</body></html>
+"""
+
+FOOTBALL_HTML = """
+<html><body>
+<table class="wikitable career-stats">
+<tr><th>Years</th><th>Team</th><th>Apps</th><th>(Gls)</th></tr>
+<tr><td>2023–2024</td><td>Exampletown United</td><td>45</td><td>(3)</td></tr>
+<tr><td>2024–2025</td><td>Northside Rovers</td><td>18</td><td>(2)</td></tr>
+<tr><td>2024–2025</td><td>Northside Rovers</td><td>7</td><td>(1)</td></tr>
+</table>
+</body></html>
+"""
+
+PROSE_HTML = """
+<html><body>
+<p>The probe had a mass of 1,250 kg. It was launched on 3 March 2024.</p>
+<p>The station handled 2.5 million passengers in 2024.</p>
+</body></html>
+"""
+
+
+def _pages() -> list[PageInput]:
+    return [
+        PageInput("Synthetic Company", COMPANY_HTML, 101, "2026-01-01T00:00:00Z"),
+        PageInput("Synthetic Player", FOOTBALL_HTML, 102, "2026-01-01T00:00:00Z"),
+        PageInput("Synthetic Probe", PROSE_HTML, 103, "2026-01-01T00:00:00Z"),
+    ]
+
+
+def _build(tmp_path: Path):
+    out = tmp_path / "materials"
+    manifest = build_materials(_pages(), out)
+    return out, manifest
+
+
+def test_infobox_extraction_strips_incidental_text_and_builds_required_set():
+    clean = sanitize_page_html(COMPANY_HTML, "Synthetic Company")
+    claims = extract_infobox_claims(clean, "Synthetic Company")
+    by_label = {c["label"]: c for c in claims}
+
+    assert set(by_label) >= {"Founded", "Traded as", "ISIN", "Revenue", "Number of employees"}
+    founded = by_label["Founded"]["answer"]
+    assert founded["kind"] == "date"
+    assert founded["display"] == "1990-03-15"
+    assert "years ago" not in founded["display"]
+    assert "[1]" not in founded["display"]
+
+    traded = by_label["Traded as"]["answer"]
+    assert traded["kind"] == "identifier_set"
+    assert "component" not in traded["display"].lower()
+    assert traded["components"]["listings"] == [
+        {"exchange": "EXCH", "ticker": "ABC"},
+        {"exchange": "OTHER", "ticker": "DEF"},
+    ]
+    assert len(traded["required_set"]) == 2
+
+    revenue = by_label["Revenue"]["answer"]
+    assert revenue["components"]["currency"] == "USD"
+    assert revenue["components"]["scale"] == "billion"
+    assert revenue["components"]["period"] == "2025"
+    assert "hidden" not in by_label["Revenue"]["row_text"]
+
+    employees = by_label["Number of employees"]["answer"]
+    assert employees["kind"] == "count"
+    assert employees["components"]["unit"] == "employees"
+
+    assert strip_incidental_text("1990; 36 years ago") == "1990"
+    assert "component" not in strip_incidental_text("EXCH: ABC, S&P 500 component").lower()
+
+
+def test_table_multi_row_extraction_integer_pairs_and_duplicate_labels():
+    claims = extract_table_claims(FOOTBALL_HTML, "Synthetic Player")
+    assert len(claims) == 3
+    assert all(c["structure_type"] == "table_multi_row" for c in claims)
+    first = claims[0]
+    assert first["label"] == "2023–2024 Exampletown United apps (goals)"
+    assert first["answer"]["kind"] == "integer_pair"
+    assert first["answer"]["components"] == {"apps": 45, "goals": 3}
+    assert first["answer"]["required_set"] == ["apps", "goals"]
+    assert claims[1]["label"] == "2024–2025 Northside Rovers apps (goals)"
+    assert claims[2]["label"] == "2024–2025 Northside Rovers apps (goals) (2)"
+
+
+def test_prose_sentence_extraction_quantity_date_scale_and_source_span():
+    claims = extract_prose_claims(PROSE_HTML, "Synthetic Probe")
+    by_label = {c["label"]: c for c in claims}
+    assert {"mass (prose)", "launched (prose)", "passengers (prose)"} <= set(by_label)
+
+    mass = by_label["mass (prose)"]
+    assert mass["structure_type"] == "prose_sentence"
+    assert mass["answer"]["kind"] == "quantity"
+    assert mass["answer"]["components"]["unit"] == "kg"
+    assert mass["answer"]["components"]["amount"] == "1250"
+    assert mass["source_span"]["sentence_index"] == 0
+
+    launched = by_label["launched (prose)"]
+    assert launched["answer"]["kind"] == "date"
+    assert launched["answer"]["display"] == "2024-03-03"
+
+    passengers = by_label["passengers (prose)"]
+    assert passengers["answer"]["components"]["scale"] == "million"
+    assert passengers["answer"]["components"]["period"] == "2024"
+
+
+def test_build_materials_and_freezer_write_hashes_revision_ids_and_value_free_report(tmp_path):
+    out, manifest = _build(tmp_path)
+    report = freeze_dataset(out)
+
+    assert manifest["schema"] == "vacant.repair.materials/1"
+    assert report["sets"] == 1
+    assert report["pages"] == 3
+    assert report["claims"] == len(manifest["sets"][0]["claims"])
+    assert report["structure_counts"] == {
+        "infobox_single_value": 5,
+        "prose_sentence": 3,
+        "table_multi_row": 3,
+    }
+
+    manifest_bytes = (out / "manifest.json").read_bytes()
+    expected_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    assert (out / "manifest.sha256").read_text(encoding="utf-8") == expected_sha + "\n"
+    assert report["manifest_sha256"] == expected_sha
+    assert "answer" not in json.dumps(report)
+
+    set_entry = manifest["sets"][0]
+    revisions = set_entry["revisions"][0]
+    assert {rev["revid"] for rev in revisions.values()} == {101, 102, 103}
+    assert all(rev["timestamp"] for rev in revisions.values())
+
+    template = (out / "sets" / "set_01" / "template.md").read_text(encoding="utf-8")
+    assert template.count("____") == len(set_entry["claims"])
+    assert "years ago" not in template
+    assert (out / "SOURCES.md").is_file()
+    assert (out / "freeze_report.json").is_file()
+
+
+def test_freezer_detects_page_hash_mismatch_and_answer_artifacts(tmp_path):
+    out, _ = _build(tmp_path)
+    freeze_dataset(out)
+
+    tampered = tmp_path / "tampered"
+    shutil.copytree(out, tampered)
+    page = tampered / "sets" / "set_01" / "cycle_0" / "site" / "synthetic-player.html"
+    page.write_text(page.read_text(encoding="utf-8") + "<p>extra</p>", encoding="utf-8")
+    errors, _ = validate_dataset(tampered)
+    assert any("sha256 mismatch" in e for e in errors)
+
+    bad = tmp_path / "bad"
+    shutil.copytree(out, bad)
+    manifest_path = bad / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["sets"][0]["claims"][0]["answer"]["display"] += "; 36 years ago"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    errors, _ = validate_dataset(bad)
+    assert any("incidental-text artifact" in e for e in errors)
+
+
+def test_structured_comparator_checks_scale_currency_sign_period_percent_and_required_set(tmp_path):
+    _, manifest = _build(tmp_path)
+    claims = manifest["sets"][0]["claims"]
+    money = next(c["answer"] for c in claims if c["answer"]["kind"] == "money")
+    assert compare_answer(money, "US$4.2 billion (2025)")["verdict"] == "correct"
+    assert "amount_scale" in compare_answer(money, "US$4.2 million (2025)")["mismatches"]
+    assert "currency" in compare_answer(money, "€4.2 billion (2025)")["mismatches"]
+    assert "sign" in compare_answer(money, "-US$4.2 billion (2025)")["mismatches"]
+    assert "period" in compare_answer(money, "US$4.2 billion (2024)")["mismatches"]
+
+    traded = next(c["answer"] for c in claims if c["label"] == "Traded as")
+    assert compare_answer(traded, "OTHER: DEF; EXCH: ABC")["verdict"] == "correct"
+    missing = compare_answer(traded, "EXCH: ABC")
+    assert missing["verdict"] == "wrong"
+    assert missing["mismatches"] == ["required_set"]
+
+    pair = next(c["answer"] for c in claims if c["answer"]["kind"] == "integer_pair")
+    assert compare_answer(pair, "45 (3)")["verdict"] == "correct"
+    assert compare_answer(pair, "45")["verdict"] == "parse_error"
+    reversed_result = compare_answer(pair, "3 (45)")
+    assert reversed_result["verdict"] == "wrong"
+    assert set(reversed_result["mismatches"]) == {"apps", "goals"}
+
+    quantity = next(c["answer"] for c in claims if c["answer"]["kind"] == "quantity")
+    assert compare_answer(quantity, "1250 kg")["verdict"] == "correct"
+    assert "unit" in compare_answer(quantity, "1250 km")["mismatches"]
+
+    passengers = next(c["answer"] for c in claims if c["label"] == "passengers (prose)")
+    assert "amount_scale" in compare_answer(passengers, "2.5 thousand passengers (2024)")["mismatches"]
+    assert "period" in compare_answer(passengers, "2.5 million passengers (2023)")["mismatches"]
+
+
+def test_synthetic_controls_all_pass_and_cover_same_different_cases(tmp_path):
+    _, manifest = _build(tmp_path)
+    result = run_synthetic_controls(manifest, salt="test-salt")
+    assert result["failed"] == 0
+    assert result["passed"] == result["total"]
+    assert result["must_same"] > 0
+    assert result["must_differ"] > 0
+    names = set(result["by_control"])
+    assert {
+        "exact_display",
+        "scale_wrong",
+        "currency_wrong",
+        "sign_flipped",
+        "period_wrong",
+        "missing_goals",
+        "role_reversal",
+        "missing_required_element",
+        "month_wrong",
+        "unit_wrong",
+    } <= names
+
+
+def test_validity_outputs_pattern_controls_error_rates_and_hmac_sampling(tmp_path):
+    out, manifest = _build(tmp_path)
+    freeze_dataset(out)
+    rows = []
+    for idx in range(25):
+        rows.append({
+            "row_id": f"good-{idx}",
+            "field": "infobox_single_value::Revenue::money",
+            "scorer_verdict": "correct",
+            "human_verdict": "correct",
+        })
+        rows.append({
+            "row_id": f"bad-{idx}",
+            "field": "infobox_single_value::Revenue::money",
+            "scorer_verdict": "wrong",
+            "human_verdict": "wrong",
+        })
+    rows.append({
+        "row_id": "false-reject",
+        "field": "table_multi_row::apps::integer_pair",
+        "scorer_verdict": "wrong",
+        "human_verdict": "correct",
+    })
+
+    validity_dir = tmp_path / "validity"
+    summary = write_validity_outputs(manifest, rows, validity_dir, salt="unit-test-salt")
+    assert summary["synthetic_controls_failed"] == 0
+    assert summary["artifact_hits"] == 0
+    assert "table_multi_row::apps::integer_pair" in summary["fields_over_5pct"]
+
+    for name in (
+        "field_pattern_table.json",
+        "synthetic_controls.json",
+        "sampling_list.json",
+        "scorer_error_rates.json",
+        "summary.json",
+    ):
+        assert (validity_dir / name).is_file()
+
+    sampling_text = (validity_dir / "sampling_list.json").read_text(encoding="utf-8")
+    assert "good-0" not in sampling_text
+    assert "bad-0" not in sampling_text
+    assert "false-reject" not in sampling_text
+    sampling = json.loads(sampling_text)
+    assert sampling
+    assert all(len(row["hmac_row_key"]) == 64 for row in sampling)
+
+    revenue_rows = [r for r in sampling if r["field"] == "infobox_single_value::Revenue::money"]
+    assert sum(r["scorer_verdict"] == "correct" for r in revenue_rows) == 20
+    assert sum(r["scorer_verdict"] == "wrong" for r in revenue_rows) == 20
+
+
+def test_no_network_client_calls_in_offline_modules():
+    root = REPO / "ops" / "redo" / "repair_materials"
+    for path in (root / "generator.py", root / "freezer.py", root / "validity.py"):
+        text = path.read_text(encoding="utf-8")
+        assert "urlopen" not in text
+        assert "requests." not in text
+        assert "socket." not in text
