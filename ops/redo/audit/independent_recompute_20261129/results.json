@@ -1,0 +1,2141 @@
+{
+  "entries": [
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.control_pass",
+      "recomputed": 89,
+      "recorded": 89,
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.treatment_pass",
+      "recomputed": 105,
+      "recorded": 105,
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.b",
+      "recomputed": 13,
+      "recorded": 13,
+      "source": "ops/redo/results/confirm1_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.c",
+      "recomputed": 29,
+      "recorded": 29,
+      "source": "ops/redo/results/confirm1_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1.mcnemar_exact_p_two_sided",
+      "recomputed": 0.01952047,
+      "recorded": 0.01952,
+      "source": "ops/redo/results/confirm1_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.control_pass",
+      "recomputed": 80,
+      "recorded": 80,
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.treatment_pass",
+      "recomputed": 103,
+      "recorded": 103,
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.b",
+      "recomputed": 6,
+      "recorded": 6,
+      "source": "ops/redo/results/confirm1c_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.c",
+      "recomputed": 29,
+      "recorded": 29,
+      "source": "ops/redo/results/confirm1c_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm1c.mcnemar_exact_p_two_sided",
+      "recomputed": 0.00011684,
+      "recorded": 0.000117,
+      "source": "ops/redo/results/confirm1c_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.control_pass",
+      "recomputed": 86,
+      "recorded": 86,
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.treatment_pass",
+      "recomputed": 109,
+      "recorded": 109,
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.b",
+      "recomputed": 11,
+      "recorded": 11,
+      "source": "ops/redo/results/confirm2_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.c",
+      "recomputed": 34,
+      "recorded": 34,
+      "source": "ops/redo/results/confirm2_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2.mcnemar_exact_p_two_sided",
+      "recomputed": 0.00082408,
+      "recorded": 0.000824,
+      "source": "ops/redo/results/confirm2_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.control_pass",
+      "recomputed": 96,
+      "recorded": 96,
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.treatment_pass",
+      "recomputed": 98,
+      "recorded": 98,
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.b",
+      "recomputed": 18,
+      "recorded": 18,
+      "source": "ops/redo/results/confirm2c_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.c",
+      "recomputed": 20,
+      "recorded": 20,
+      "source": "ops/redo/results/confirm2c_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm2c.mcnemar_exact_p_two_sided",
+      "recomputed": 0.87141468,
+      "recorded": 0.871415,
+      "source": "ops/redo/results/confirm2c_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.control_pass",
+      "recomputed": 104,
+      "recorded": 104,
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.treatment_pass",
+      "recomputed": 120,
+      "recorded": 120,
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.b",
+      "recomputed": 7,
+      "recorded": 7,
+      "source": "ops/redo/results/confirm3_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.c",
+      "recomputed": 23,
+      "recorded": 23,
+      "source": "ops/redo/results/confirm3_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "confirm3.mcnemar_exact_p_two_sided",
+      "recomputed": 0.00522288,
+      "recorded": 0.005223,
+      "source": "ops/redo/results/confirm3_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.control_pass",
+      "recomputed": 184,
+      "recorded": 184,
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.control_total",
+      "recomputed": 200,
+      "recorded": 200,
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.treatment_pass",
+      "recomputed": 192,
+      "recorded": 192,
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.treatment_total",
+      "recomputed": 200,
+      "recorded": 200,
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.b",
+      "recomputed": 1,
+      "recorded": 1,
+      "source": "ops/redo/results/unused40_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.c",
+      "recomputed": 9,
+      "recorded": 9,
+      "source": "ops/redo/results/unused40_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "unused40.mcnemar_exact_p_two_sided",
+      "recomputed": 0.02148438,
+      "recorded": 0.021484,
+      "source": "ops/redo/results/unused40_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.control_pass",
+      "recomputed": 114,
+      "recorded": 114,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.control_total",
+      "recomputed": 130,
+      "recorded": 130,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.treatment_pass",
+      "recomputed": 116,
+      "recorded": 116,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.treatment_total",
+      "recomputed": 130,
+      "recorded": 130,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.b",
+      "recomputed": 3,
+      "recorded": 3,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.c",
+      "recomputed": 5,
+      "recorded": 5,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardpy26（Colab）.mcnemar_exact_p_two_sided",
+      "recomputed": 0.7265625,
+      "recorded": 0.726562,
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.control_pass",
+      "recomputed": 61,
+      "recorded": 61,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.control_total",
+      "recomputed": 130,
+      "recorded": 130,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.treatment_pass",
+      "recomputed": 84,
+      "recorded": 84,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.treatment_total",
+      "recomputed": 130,
+      "recorded": 130,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.b",
+      "recomputed": 8,
+      "recorded": 8,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.c",
+      "recomputed": 31,
+      "recorded": 31,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "E4B hardpy26.mcnemar_exact_p_two_sided",
+      "recomputed": 0.00029408,
+      "recorded": 0.000294,
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.control_pass",
+      "recomputed": 27,
+      "recorded": 27,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.control_total",
+      "recomputed": 45,
+      "recorded": 45,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.treatment_pass",
+      "recomputed": 25,
+      "recorded": 25,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.treatment_total",
+      "recomputed": 45,
+      "recorded": 45,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.b",
+      "recomputed": 6,
+      "recorded": 6,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.c",
+      "recomputed": 4,
+      "recorded": 4,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "W3-5 Python.mcnemar_exact_p_two_sided",
+      "recomputed": 0.75390625,
+      "recorded": 0.753906,
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.control_pass",
+      "recomputed": 124,
+      "recorded": 124,
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.treatment_pass",
+      "recomputed": 140,
+      "recorded": 140,
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.b",
+      "recomputed": 1,
+      "recorded": 1,
+      "source": "ops/redo/results/hardjs34_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.c",
+      "recomputed": 17,
+      "recorded": 17,
+      "source": "ops/redo/results/hardjs34_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "hardjs34.mcnemar_exact_p_two_sided",
+      "recomputed": 0.00014496,
+      "recorded": 0.000145,
+      "source": "ops/redo/results/hardjs34_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.control_pass",
+      "recomputed": 84,
+      "recorded": 84,
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.treatment_pass",
+      "recomputed": 113,
+      "recorded": 113,
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.treatment_total",
+      "recomputed": 168,
+      "recorded": 168,
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.b",
+      "recomputed": 7,
+      "recorded": 7,
+      "source": "ops/redo/results/redo1_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.c",
+      "recomputed": 36,
+      "recorded": 36,
+      "source": "ops/redo/results/redo1_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1.mcnemar_exact_p_two_sided",
+      "recomputed": 8.96e-06,
+      "recorded": 9e-06,
+      "source": "ops/redo/results/redo1_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.control_pass",
+      "recomputed": 79,
+      "recorded": 79,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<control>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.control_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<control>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.treatment_pass",
+      "recomputed": 114,
+      "recorded": 114,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<treatment>.pass"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.treatment_total",
+      "recomputed": 170,
+      "recorded": 170,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<treatment>.scored"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.b",
+      "recomputed": 10,
+      "recorded": 10,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.control_only_b"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.c",
+      "recomputed": 45,
+      "recorded": 45,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.treatment_only_c"
+    },
+    {
+      "group": "paired_batches",
+      "matches": true,
+      "name": "redo1_opencode.mcnemar_exact_p_two_sided",
+      "recomputed": 2.06e-06,
+      "recorded": 2e-06,
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.mcnemar_exact_p_two_sided"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": true,
+      "name": "OFF.delivered_correct",
+      "recomputed": 625,
+      "recorded": 625,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": true,
+      "name": "OFF.delivered_wrong",
+      "recomputed": 211,
+      "recorded": 211,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": null,
+      "name": "OFF.rejected",
+      "recomputed": 0,
+      "recorded": null,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": null,
+      "name": "OFF.logical_model_calls",
+      "recomputed": 836,
+      "recorded": null,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": true,
+      "name": "CONFORM.delivered_correct",
+      "recomputed": 691,
+      "recorded": 691,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": true,
+      "name": "CONFORM.delivered_wrong",
+      "recomputed": 120,
+      "recorded": 120,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": null,
+      "name": "CONFORM.rejected",
+      "recomputed": 25,
+      "recorded": null,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_delivery",
+      "matches": true,
+      "name": "CONFORM.logical_model_calls",
+      "recomputed": 1122,
+      "recorded": 1122,
+      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.TP",
+      "recomputed": 131,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.FN",
+      "recomputed": 80,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.FP",
+      "recomputed": 0,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.TN",
+      "recomputed": 625,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.recall",
+      "recomputed": 0.62085308,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.precision",
+      "recomputed": 1.0,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.accuracy",
+      "recomputed": 0.90430622,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "r532_visible_x_meets",
+      "matches": null,
+      "name": "overall.f1",
+      "recomputed": 0.76608187,
+      "recorded": null,
+      "source": "runs/g_r532_*/rows.jsonl；results_r532.json 未直接記載此交叉表"
+    },
+    {
+      "group": "review_experiment",
+      "matches": true,
+      "name": "accuracy",
+      "recomputed": 0.75516224,
+      "recorded": 0.7552,
+      "source": "examples/verdicts.py:gain.mechanism"
+    },
+    {
+      "group": "review_experiment",
+      "matches": true,
+      "name": "always_pass_baseline",
+      "recomputed": 0.75221239,
+      "recorded": 0.7522,
+      "source": "examples/verdicts.py:gain.mechanism"
+    }
+  ],
+  "generated_by": "ops/redo/audit/independent_recompute_20261129/recompute.py",
+  "methods": {
+    "clopper_pearson_95": "exact two-sided binomial interval, alpha=0.05",
+    "mcnemar_exact_two_sided": "n=b+c; k=min(b,c); p=min(1, 2*sum_{i=0}^k C(n,i)/2^n)"
+  },
+  "paired_batches": {
+    "E4B hardpy26": {
+      "b": 8,
+      "c": 31,
+      "control_pass": 61,
+      "control_total": 130,
+      "mcnemar_recomputed": 0.00029408,
+      "mcnemar_recorded": 0.000294,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 8,
+        "c": 31,
+        "ctrl_pass": 61,
+        "pairs": 130,
+        "treat_pass": 84
+      },
+      "report_file": "ops/redo/results/e4b_hardpy26_REPORT.json",
+      "table_name": "E4B",
+      "treatment_pass": 84,
+      "treatment_total": 130
+    },
+    "W3-5 Python": {
+      "b": 6,
+      "c": 4,
+      "control_pass": 27,
+      "control_total": 45,
+      "mcnemar_recomputed": 0.75390625,
+      "mcnemar_recorded": 0.753906,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 6,
+        "c": 4,
+        "ctrl_pass": 27,
+        "pairs": 45,
+        "treat_pass": 25
+      },
+      "report_file": "ops/redo/results/w35py_confirm_REPORT.json",
+      "table_name": "W3-5 Python",
+      "treatment_pass": 25,
+      "treatment_total": 45
+    },
+    "confirm1": {
+      "b": 13,
+      "c": 29,
+      "control_pass": 89,
+      "control_total": 170,
+      "mcnemar_recomputed": 0.01952047,
+      "mcnemar_recorded": 0.01952,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 13,
+        "c": 29,
+        "ctrl_pass": 89,
+        "pairs": 170,
+        "treat_pass": 105
+      },
+      "report_file": "ops/redo/results/confirm1_REPORT.json",
+      "table_name": "confirm1",
+      "treatment_pass": 105,
+      "treatment_total": 170
+    },
+    "confirm1c": {
+      "b": 6,
+      "c": 29,
+      "control_pass": 80,
+      "control_total": 170,
+      "mcnemar_recomputed": 0.00011684,
+      "mcnemar_recorded": 0.000117,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 6,
+        "c": 29,
+        "ctrl_pass": 80,
+        "pairs": 170,
+        "treat_pass": 103
+      },
+      "report_file": "ops/redo/results/confirm1c_REPORT.json",
+      "table_name": "confirm1c",
+      "treatment_pass": 103,
+      "treatment_total": 170
+    },
+    "confirm2": {
+      "b": 11,
+      "c": 34,
+      "control_pass": 86,
+      "control_total": 170,
+      "mcnemar_recomputed": 0.00082408,
+      "mcnemar_recorded": 0.000824,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 11,
+        "c": 34,
+        "ctrl_pass": 86,
+        "pairs": 170,
+        "treat_pass": 109
+      },
+      "report_file": "ops/redo/results/confirm2_REPORT.json",
+      "table_name": "confirm2",
+      "treatment_pass": 109,
+      "treatment_total": 170
+    },
+    "confirm2c": {
+      "b": 18,
+      "c": 20,
+      "control_pass": 96,
+      "control_total": 170,
+      "mcnemar_recomputed": 0.87141468,
+      "mcnemar_recorded": 0.871415,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 18,
+        "c": 20,
+        "ctrl_pass": 96,
+        "pairs": 170,
+        "treat_pass": 98
+      },
+      "report_file": "ops/redo/results/confirm2c_REPORT.json",
+      "table_name": "confirm2c",
+      "treatment_pass": 98,
+      "treatment_total": 170
+    },
+    "confirm3": {
+      "b": 7,
+      "c": 23,
+      "control_pass": 104,
+      "control_total": 170,
+      "mcnemar_recomputed": 0.00522288,
+      "mcnemar_recorded": 0.005223,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 7,
+        "c": 23,
+        "ctrl_pass": 104,
+        "pairs": 170,
+        "treat_pass": 120
+      },
+      "report_file": "ops/redo/results/confirm3_REPORT.json",
+      "table_name": "confirm3",
+      "treatment_pass": 120,
+      "treatment_total": 170
+    },
+    "hardjs34": {
+      "b": 1,
+      "c": 17,
+      "control_pass": 124,
+      "control_total": 170,
+      "mcnemar_recomputed": 0.00014496,
+      "mcnemar_recorded": 0.000145,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 1,
+        "c": 17,
+        "ctrl_pass": 124,
+        "pairs": 170,
+        "treat_pass": 140
+      },
+      "report_file": "ops/redo/results/hardjs34_REPORT.json",
+      "table_name": "hardjs34",
+      "treatment_pass": 140,
+      "treatment_total": 170
+    },
+    "hardpy26（Colab）": {
+      "b": 3,
+      "c": 5,
+      "control_pass": 114,
+      "control_total": 130,
+      "mcnemar_recomputed": 0.7265625,
+      "mcnemar_recorded": 0.726562,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 3,
+        "c": 5,
+        "ctrl_pass": 114,
+        "pairs": 130,
+        "treat_pass": 116
+      },
+      "report_file": "ops/redo/results/hardpy26_colab_REPORT.json",
+      "table_name": "hardpy26",
+      "treatment_pass": 116,
+      "treatment_total": 130
+    },
+    "redo1": {
+      "b": 7,
+      "c": 36,
+      "control_pass": 84,
+      "control_total": 170,
+      "mcnemar_recomputed": 8.96e-06,
+      "mcnemar_recorded": 9e-06,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 7,
+        "c": 36,
+        "ctrl_pass": 84,
+        "pairs": 168,
+        "treat_pass": 113
+      },
+      "report_file": "ops/redo/results/redo1_REPORT.json",
+      "table_name": "redo1",
+      "treatment_pass": 113,
+      "treatment_total": 168
+    },
+    "redo1_opencode": {
+      "b": 10,
+      "c": 45,
+      "control_pass": 79,
+      "control_total": 170,
+      "mcnemar_recomputed": 2.06e-06,
+      "mcnemar_recorded": 2e-06,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 10,
+        "c": 45,
+        "ctrl_pass": 79,
+        "pairs": 170,
+        "treat_pass": 114
+      },
+      "report_file": "ops/redo/results/redo1_opencode_REPORT.json",
+      "table_name": "redo1_opencode",
+      "treatment_pass": 114,
+      "treatment_total": 170
+    },
+    "unused40": {
+      "b": 1,
+      "c": 9,
+      "control_pass": 184,
+      "control_total": 200,
+      "mcnemar_recomputed": 0.02148438,
+      "mcnemar_recorded": 0.021484,
+      "mcnemar_report_matches": true,
+      "pair_level_data": "repo 內無逐對資料；batches.json 的 run_root 指到 repo 外本機路徑",
+      "per_rep_b_c_match": true,
+      "per_rep_crosscheck": {
+        "b": 1,
+        "c": 9,
+        "ctrl_pass": 184,
+        "pairs": 200,
+        "treat_pass": 192
+      },
+      "report_file": "ops/redo/results/unused40_REPORT.json",
+      "table_name": "unused40",
+      "treatment_pass": 192,
+      "treatment_total": 200
+    }
+  },
+  "r532": {
+    "delivery": {
+      "CONFORM": {
+        "delivered_correct": 691,
+        "delivered_wrong": 120,
+        "logical_model_calls": 1122,
+        "rejected": 25,
+        "rows": 836
+      },
+      "OFF": {
+        "delivered_correct": 625,
+        "delivered_wrong": 211,
+        "logical_model_calls": 836,
+        "rejected": 0,
+        "rows": 836
+      }
+    },
+    "headline_crosscheck": {
+      "CONFORM_accepted_811": {
+        "expected": 811,
+        "matches": true,
+        "recomputed": 811
+      },
+      "CONFORM_calls_1122": {
+        "expected": 1122,
+        "matches": true,
+        "recomputed": 1122
+      },
+      "CONFORM_delivered_correct_691": {
+        "expected": 691,
+        "matches": true,
+        "recomputed": 691
+      },
+      "CONFORM_delivered_wrong_120": {
+        "expected": 120,
+        "matches": true,
+        "recomputed": 120
+      },
+      "OFF_delivered_correct_625": {
+        "expected": 625,
+        "matches": true,
+        "recomputed": 625
+      },
+      "OFF_delivered_wrong_211": {
+        "expected": 211,
+        "matches": true,
+        "recomputed": 211
+      }
+    },
+    "off_non_infra_rows": 836,
+    "overall": {
+      "FN": 80,
+      "FP": 0,
+      "TN": 625,
+      "TP": 131,
+      "accuracy": 0.90430622,
+      "accuracy_ci95": [
+        0.88231711,
+        0.92339149
+      ],
+      "f1": 0.76608187,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.97223339,
+        1.0
+      ],
+      "recall": 0.62085308,
+      "recall_ci95": [
+        0.55168937,
+        0.68656936
+      ],
+      "visible_x_meets": {
+        "false_false": 131,
+        "false_true": 0,
+        "true_false": 80,
+        "true_true": 625
+      }
+    },
+    "per_set": {
+      "evalplus": {
+        "FN": 45,
+        "FP": 0,
+        "TN": 288,
+        "TP": 38,
+        "accuracy": 0.8787062,
+        "accuracy_ci95": [
+          0.84108212,
+          0.91013583
+        ],
+        "f1": 0.62809917,
+        "n": 371,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.90748724,
+          1.0
+        ],
+        "recall": 0.45783133,
+        "recall_ci95": [
+          0.34792065,
+          0.57083917
+        ],
+        "visible_x_meets": {
+          "false_false": 38,
+          "false_true": 0,
+          "true_false": 45,
+          "true_true": 288
+        }
+      },
+      "humanevalplus": {
+        "FN": 6,
+        "FP": 0,
+        "TN": 140,
+        "TP": 10,
+        "accuracy": 0.96153846,
+        "accuracy_ci95": [
+          0.91816768,
+          0.98575665
+        ],
+        "f1": 0.76923077,
+        "n": 156,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.69150289,
+          1.0
+        ],
+        "recall": 0.625,
+        "recall_ci95": [
+          0.35434609,
+          0.84801632
+        ],
+        "visible_x_meets": {
+          "false_false": 10,
+          "false_true": 0,
+          "true_false": 6,
+          "true_true": 140
+        }
+      },
+      "lcb2": {
+        "FN": 21,
+        "FP": 0,
+        "TN": 59,
+        "TP": 40,
+        "accuracy": 0.825,
+        "accuracy_ci95": [
+          0.74501997,
+          0.88828566
+        ],
+        "f1": 0.79207921,
+        "n": 120,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.9119027,
+          1.0
+        ],
+        "recall": 0.6557377,
+        "recall_ci95": [
+          0.52305152,
+          0.77274237
+        ],
+        "visible_x_meets": {
+          "false_false": 40,
+          "false_true": 0,
+          "true_false": 21,
+          "true_true": 59
+        }
+      },
+      "lcb3_hard": {
+        "FN": 3,
+        "FP": 0,
+        "TN": 36,
+        "TP": 15,
+        "accuracy": 0.94444444,
+        "accuracy_ci95": [
+          0.84611497,
+          0.98839323
+        ],
+        "f1": 0.90909091,
+        "n": 54,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.78198064,
+          1.0
+        ],
+        "recall": 0.83333333,
+        "recall_ci95": [
+          0.58582251,
+          0.96421492
+        ],
+        "visible_x_meets": {
+          "false_false": 15,
+          "false_true": 0,
+          "true_false": 3,
+          "true_true": 36
+        }
+      },
+      "lcb3_medium": {
+        "FN": 5,
+        "FP": 0,
+        "TN": 102,
+        "TP": 28,
+        "accuracy": 0.96296296,
+        "accuracy_ci95": [
+          0.91568542,
+          0.98786667
+        ],
+        "f1": 0.91803279,
+        "n": 135,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.87656388,
+          1.0
+        ],
+        "recall": 0.84848485,
+        "recall_ci95": [
+          0.68101018,
+          0.9489113
+        ],
+        "visible_x_meets": {
+          "false_false": 28,
+          "false_true": 0,
+          "true_false": 5,
+          "true_true": 102
+        }
+      }
+    },
+    "recorded_results_r532": {
+      "path": "ops/gain/r532/results_r532.json",
+      "per_set": {
+        "evalplus": {
+          "CONFORM": {
+            "accepted": 357,
+            "delivered_correct": 298,
+            "false_delivery": 59,
+            "logical_model_calls": 472,
+            "visible_ok": 357
+          },
+          "HMIX": {
+            "accepted": 346,
+            "delivered_correct": 296,
+            "false_delivery": 50,
+            "logical_model_calls": 448,
+            "visible_ok": 346
+          },
+          "OFF": {
+            "accepted": 371,
+            "delivered_correct": 288,
+            "false_delivery": 83,
+            "logical_model_calls": 371,
+            "visible_ok": 333
+          }
+        },
+        "humanevalplus": {
+          "CONFORM": {
+            "accepted": 153,
+            "delivered_correct": 143,
+            "false_delivery": 10,
+            "logical_model_calls": 187,
+            "visible_ok": 153
+          },
+          "HMIX": {
+            "accepted": 147,
+            "delivered_correct": 141,
+            "false_delivery": 6,
+            "logical_model_calls": 181,
+            "visible_ok": 147
+          },
+          "OFF": {
+            "accepted": 156,
+            "delivered_correct": 140,
+            "false_delivery": 16,
+            "logical_model_calls": 156,
+            "visible_ok": 146
+          }
+        },
+        "lcb2": {
+          "CONFORM": {
+            "accepted": 114,
+            "delivered_correct": 82,
+            "false_delivery": 32,
+            "logical_model_calls": 191,
+            "visible_ok": 114
+          },
+          "HMIX": {
+            "accepted": 102,
+            "delivered_correct": 75,
+            "false_delivery": 27,
+            "logical_model_calls": 194,
+            "visible_ok": 102
+          },
+          "OFF": {
+            "accepted": 120,
+            "delivered_correct": 59,
+            "false_delivery": 61,
+            "logical_model_calls": 120,
+            "visible_ok": 80
+          }
+        },
+        "lcb3_hard": {
+          "CONFORM": {
+            "accepted": 53,
+            "delivered_correct": 44,
+            "false_delivery": 9,
+            "logical_model_calls": 93,
+            "visible_ok": 53
+          },
+          "HMIX": {
+            "accepted": 49,
+            "delivered_correct": 35,
+            "false_delivery": 14,
+            "logical_model_calls": 88,
+            "visible_ok": 49
+          },
+          "OFF": {
+            "accepted": 54,
+            "delivered_correct": 36,
+            "false_delivery": 18,
+            "logical_model_calls": 54,
+            "visible_ok": 39
+          }
+        },
+        "lcb3_medium": {
+          "CONFORM": {
+            "accepted": 134,
+            "delivered_correct": 124,
+            "false_delivery": 10,
+            "logical_model_calls": 179,
+            "visible_ok": 134
+          },
+          "HMIX": {
+            "accepted": 124,
+            "delivered_correct": 117,
+            "false_delivery": 7,
+            "logical_model_calls": 190,
+            "visible_ok": 124
+          },
+          "OFF": {
+            "accepted": 135,
+            "delivered_correct": 102,
+            "false_delivery": 33,
+            "logical_model_calls": 135,
+            "visible_ok": 107
+          }
+        }
+      }
+    },
+    "results_r532_comparison": {
+      "evalplus": {
+        "CONFORM": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 357,
+            "recorded": 357,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.CONFORM.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 298,
+            "recorded": 298,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.CONFORM.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 59,
+            "recorded": 59,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.CONFORM.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 472,
+            "recorded": 472,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.CONFORM.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 357,
+            "recorded": 357,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.CONFORM.visible_ok_n"
+          }
+        },
+        "OFF": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 371,
+            "recorded": 371,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.OFF.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 288,
+            "recorded": 288,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.OFF.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 83,
+            "recorded": 83,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.OFF.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 371,
+            "recorded": 371,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.OFF.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 333,
+            "recorded": 333,
+            "source": "ops/gain/r532/results_r532.json:per_set.evalplus.per_arm.OFF.visible_ok_n"
+          }
+        }
+      },
+      "humanevalplus": {
+        "CONFORM": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 153,
+            "recorded": 153,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.CONFORM.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 143,
+            "recorded": 143,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.CONFORM.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 10,
+            "recorded": 10,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.CONFORM.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 187,
+            "recorded": 187,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.CONFORM.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 153,
+            "recorded": 153,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.CONFORM.visible_ok_n"
+          }
+        },
+        "OFF": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 156,
+            "recorded": 156,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.OFF.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 140,
+            "recorded": 140,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.OFF.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 16,
+            "recorded": 16,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.OFF.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 156,
+            "recorded": 156,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.OFF.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 146,
+            "recorded": 146,
+            "source": "ops/gain/r532/results_r532.json:per_set.humanevalplus.per_arm.OFF.visible_ok_n"
+          }
+        }
+      },
+      "lcb2": {
+        "CONFORM": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 114,
+            "recorded": 114,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.CONFORM.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 82,
+            "recorded": 82,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.CONFORM.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 32,
+            "recorded": 32,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.CONFORM.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 191,
+            "recorded": 191,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.CONFORM.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 114,
+            "recorded": 114,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.CONFORM.visible_ok_n"
+          }
+        },
+        "OFF": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 120,
+            "recorded": 120,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.OFF.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 59,
+            "recorded": 59,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.OFF.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 61,
+            "recorded": 61,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.OFF.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 120,
+            "recorded": 120,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.OFF.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 80,
+            "recorded": 80,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb2.per_arm.OFF.visible_ok_n"
+          }
+        }
+      },
+      "lcb3_hard": {
+        "CONFORM": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 53,
+            "recorded": 53,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.CONFORM.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 44,
+            "recorded": 44,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.CONFORM.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 9,
+            "recorded": 9,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.CONFORM.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 93,
+            "recorded": 93,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.CONFORM.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 53,
+            "recorded": 53,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.CONFORM.visible_ok_n"
+          }
+        },
+        "OFF": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 54,
+            "recorded": 54,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.OFF.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 36,
+            "recorded": 36,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.OFF.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 18,
+            "recorded": 18,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.OFF.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 54,
+            "recorded": 54,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.OFF.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 39,
+            "recorded": 39,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_hard.per_arm.OFF.visible_ok_n"
+          }
+        }
+      },
+      "lcb3_medium": {
+        "CONFORM": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 134,
+            "recorded": 134,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.CONFORM.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 124,
+            "recorded": 124,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.CONFORM.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 10,
+            "recorded": 10,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.CONFORM.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 179,
+            "recorded": 179,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.CONFORM.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 134,
+            "recorded": 134,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.CONFORM.visible_ok_n"
+          }
+        },
+        "OFF": {
+          "accepted": {
+            "matches": true,
+            "recomputed": 135,
+            "recorded": 135,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.OFF.accepted_n"
+          },
+          "delivered_correct": {
+            "matches": true,
+            "recomputed": 102,
+            "recorded": 102,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.OFF.meets_demand_n"
+          },
+          "false_delivery": {
+            "matches": true,
+            "recomputed": 33,
+            "recorded": 33,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.OFF.false_delivery_n"
+          },
+          "logical_model_calls": {
+            "matches": true,
+            "recomputed": 135,
+            "recorded": 135,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.OFF.calls_logical_total"
+          },
+          "visible_ok": {
+            "matches": true,
+            "recomputed": 107,
+            "recorded": 107,
+            "source": "ops/gain/r532/results_r532.json:per_set.lcb3_medium.per_arm.OFF.visible_ok_n"
+          }
+        }
+      }
+    },
+    "rows_file_count": 43,
+    "rows_files_present": true
+  },
+  "review_experiment": {
+    "accuracy": 0.75516224,
+    "always_pass_baseline": 0.75221239,
+    "confusion": {
+      "FN": 11,
+      "FP": 72,
+      "TN": 12,
+      "TP": 244
+    },
+    "examples_reference": "examples/verdicts.py gain.mechanism（0.7552／0.7522）",
+    "matches_recorded_rounded": true,
+    "on_rows": 113,
+    "recorded": {
+      "accuracy": 0.7552,
+      "always_pass_baseline": 0.7522,
+      "confusion": {
+        "FN": 11,
+        "FP": 72,
+        "TN": 12,
+        "TP": 244,
+        "votes": 339
+      },
+      "path": "runs/g_r441_gemma_only_mbpp_b/analysis_round483/audit_r483.json"
+    },
+    "source_rows": "runs/g_r356_3arm_20260830/rows.jsonl",
+    "status": "recomputed",
+    "votes": 339
+  },
+  "table_comparisons": {
+    "E4B hardpy26": {
+      "README.md": {
+        "key": "E4B",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 8,
+          "c": 31,
+          "control_pass": 61,
+          "control_total": 130,
+          "p": 0.000294,
+          "treatment_pass": 84,
+          "treatment_total": 130
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "E4B hardpy26",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 8,
+          "c": 31,
+          "control_pass": 61,
+          "control_total": 130,
+          "p": 0.000294,
+          "treatment_pass": 84,
+          "treatment_total": 130
+        }
+      }
+    },
+    "W3-5 Python": {
+      "README.md": {
+        "key": "W3-5 Python",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 6,
+          "c": 4,
+          "control_pass": 27,
+          "control_total": 45,
+          "p": 0.75,
+          "treatment_pass": 25,
+          "treatment_total": 45
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "W3-5 Py 確認",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 6,
+          "c": 4,
+          "control_pass": 27,
+          "control_total": 45,
+          "p": 0.753906,
+          "treatment_pass": 25,
+          "treatment_total": 45
+        }
+      }
+    },
+    "confirm1": {
+      "README.md": {
+        "key": "confirm1",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 13,
+          "c": 29,
+          "control_pass": 89,
+          "control_total": 170,
+          "p": 0.0195,
+          "treatment_pass": 105,
+          "treatment_total": 170
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "confirm1",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 13,
+          "c": 29,
+          "control_pass": 89,
+          "control_total": 170,
+          "p": 0.01952,
+          "treatment_pass": 105,
+          "treatment_total": 170
+        }
+      }
+    },
+    "confirm1c": {
+      "README.md": {
+        "key": "confirm1c",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 6,
+          "c": 29,
+          "control_pass": 80,
+          "control_total": 170,
+          "p": 0.000117,
+          "treatment_pass": 103,
+          "treatment_total": 170
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "confirm1c",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 6,
+          "c": 29,
+          "control_pass": 80,
+          "control_total": 170,
+          "p": 0.000117,
+          "treatment_pass": 103,
+          "treatment_total": 170
+        }
+      }
+    },
+    "confirm2": {
+      "README.md": {
+        "key": "confirm2",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 11,
+          "c": 34,
+          "control_pass": 86,
+          "control_total": 170,
+          "p": 0.000824,
+          "treatment_pass": 109,
+          "treatment_total": 170
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "confirm2",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 11,
+          "c": 34,
+          "control_pass": 86,
+          "control_total": 170,
+          "p": 0.000824,
+          "treatment_pass": 109,
+          "treatment_total": 170
+        }
+      }
+    },
+    "confirm2c": {
+      "README.md": {
+        "key": "confirm2c",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 18,
+          "c": 20,
+          "control_pass": 96,
+          "control_total": 170,
+          "p": 0.87,
+          "treatment_pass": 98,
+          "treatment_total": 170
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "confirm2c（Colab）",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 18,
+          "c": 20,
+          "control_pass": 96,
+          "control_total": 170,
+          "p": 0.871415,
+          "treatment_pass": 98,
+          "treatment_total": 170
+        }
+      }
+    },
+    "confirm3": {
+      "README.md": {
+        "key": "confirm3",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 7,
+          "c": 23,
+          "control_pass": 104,
+          "control_total": 170,
+          "p": 0.0052,
+          "treatment_pass": 120,
+          "treatment_total": 170
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "confirm3",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 7,
+          "c": 23,
+          "control_pass": 104,
+          "control_total": 170,
+          "p": 0.005223,
+          "treatment_pass": 120,
+          "treatment_total": 170
+        }
+      }
+    },
+    "hardjs34": {
+      "README.md": {
+        "key": "hardjs34",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 1,
+          "c": 17,
+          "control_pass": 124,
+          "control_total": 170,
+          "p": 0.000145,
+          "treatment_pass": 140,
+          "treatment_total": 170
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "hardjs34",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 1,
+          "c": 17,
+          "control_pass": 124,
+          "control_total": 170,
+          "p": 0.000145,
+          "treatment_pass": 140,
+          "treatment_total": 170
+        }
+      }
+    },
+    "hardpy26（Colab）": {
+      "README.md": {
+        "key": "hardpy26",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 3,
+          "c": 5,
+          "control_pass": 114,
+          "control_total": 130,
+          "p": 0.73,
+          "treatment_pass": 116,
+          "treatment_total": 130
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "hardpy26（Colab）",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 3,
+          "c": 5,
+          "control_pass": 114,
+          "control_total": 130,
+          "p": 0.726562,
+          "treatment_pass": 116,
+          "treatment_total": 130
+        }
+      }
+    },
+    "redo1": {
+      "README.md": {
+        "key": "redo1",
+        "status": "找不到表格列"
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "redo1",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 7,
+          "c": 36,
+          "control_pass": 84,
+          "control_total": 170,
+          "p": 9e-06,
+          "treatment_pass": 113,
+          "treatment_total": 168
+        }
+      }
+    },
+    "redo1_opencode": {
+      "README.md": {
+        "key": "redo1_opencode",
+        "status": "找不到表格列"
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "redo1_opencode",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 10,
+          "c": 45,
+          "control_pass": 79,
+          "control_total": 170,
+          "p": 2e-06,
+          "treatment_pass": 114,
+          "treatment_total": 170
+        }
+      }
+    },
+    "unused40": {
+      "README.md": {
+        "key": "unused40",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 1,
+          "c": 9,
+          "control_pass": 184,
+          "control_total": 200,
+          "p": 0.0215,
+          "treatment_pass": 192,
+          "treatment_total": 200
+        }
+      },
+      "docs/RESULTS_TABLE.md": {
+        "key": "unused40",
+        "matches": true,
+        "mismatches": [],
+        "table_values": {
+          "b": 1,
+          "c": 9,
+          "control_pass": 184,
+          "control_total": 200,
+          "p": 0.021484,
+          "treatment_pass": 192,
+          "treatment_total": 200
+        }
+      }
+    }
+  }
+}
