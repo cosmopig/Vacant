@@ -1,0 +1,79 @@
+{
+  "schema": "vacant.repair.pilot_build_summary/1",
+  "t0": "2026-11-29T01:10:00Z",
+  "selection_seed": 20261129,
+  "exclusion": {
+    "excluded_count": 327,
+    "source_manifest_count": 6,
+    "excluded_titles_sha256": "c050dbb235b72805e6ee4762f03d72e407bdc5fd795e9aba9726c333d4a2f4fb"
+  },
+  "class_distribution": {
+    "A": 4,
+    "B": 4,
+    "C": 4
+  },
+  "pages_by_class": {
+    "A": 12,
+    "B": 12,
+    "C": 12
+  },
+  "claims_by_class": {
+    "A": 60,
+    "B": 60,
+    "C": 60
+  },
+  "structure_counts": {
+    "infobox_single_value": 60,
+    "prose_sentence": 60,
+    "table_multi_row": 60
+  },
+  "manifest_sha256": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+  "freeze": {
+    "schema": "vacant.repair.freeze_report/1",
+    "manifest_sha256": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+    "sets": 12,
+    "pages": 36,
+    "claims": 180,
+    "structure_counts": {
+      "infobox_single_value": 60,
+      "prose_sentence": 60,
+      "table_multi_row": 60
+    },
+    "kind_counts": {
+      "count": 1,
+      "date": 39,
+      "identifier_set": 13,
+      "integer_pair": 60,
+      "money": 39,
+      "quantity": 28
+    }
+  },
+  "network": {
+    "api_domain": "en.wikipedia.org",
+    "api_path": "/w/api.php",
+    "network_requests": 27,
+    "cache_hits": 301
+  },
+  "elimination_counts": {
+    "A": {
+      "insufficient_verifiable_claims": 2,
+      "qualified": 12
+    },
+    "B": {
+      "insufficient_verifiable_claims": 8,
+      "qualified": 12,
+      "redirect_or_disambiguation": 2
+    },
+    "C": {
+      "insufficient_verifiable_claims": 85,
+      "mechanical_title_reject": 5,
+      "qualified": 12,
+      "redirect_or_disambiguation": 14
+    }
+  },
+  "examined_candidates": {
+    "A": 14,
+    "B": 22,
+    "C": 111
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "vacant.repair.pilot_validity_summary/1",
+  "passed": true,
+  "manifest_sha256": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+  "zero_overlap_with_exclusions": true,
+  "incidental_text_hits": 0,
+  "relocation_errors": 0,
+  "api_provenance_missing": 0,
+  "synthetic_controls_failed": 0,
+  "synthetic_false_accepts": 0,
+  "synthetic_false_rejects": 0,
+  "manual_sample_counts": {
+    "A": {
+      "correct_bucket": 40,
+      "noncorrect_bucket": 40
+    },
+    "B": {
+      "correct_bucket": 40,
+      "noncorrect_bucket": 40
+    },
+    "C": {
+      "correct_bucket": 40,
+      "noncorrect_bucket": 40
+    }
+  },
+  "class_error_summary": {
+    "A": {
+      "samples": 80,
+      "judge_correct_rows": 40,
+      "judge_noncorrect_rows": 40,
+      "false_reject_count": 0,
+      "false_reject_rate": 0.0,
+      "false_reject_upper95_one_sided": 0.07215752450551455,
+      "false_accept_count": 0,
+      "false_accept_rate": 0.0,
+      "false_accept_upper95_one_sided": 0.07215752450551455,
+      "parse_error_rows": 0
+    },
+    "B": {
+      "samples": 80,
+      "judge_correct_rows": 40,
+      "judge_noncorrect_rows": 40,
+      "false_reject_count": 0,
+      "false_reject_rate": 0.0,
+      "false_reject_upper95_one_sided": 0.07215752450551455,
+      "false_accept_count": 0,
+      "false_accept_rate": 0.0,
+      "false_accept_upper95_one_sided": 0.07215752450551455,
+      "parse_error_rows": 0
+    },
+    "C": {
+      "samples": 80,
+      "judge_correct_rows": 40,
+      "judge_noncorrect_rows": 40,
+      "false_reject_count": 0,
+      "false_reject_rate": 0.0,
+      "false_reject_upper95_one_sided": 0.07215752450551455,
+      "false_accept_count": 0,
+      "false_accept_rate": 0.0,
+      "false_accept_upper95_one_sided": 0.07215752450551455,
+      "parse_error_rows": 0
+    }
+  },
+  "unused_fields_over_5pct": [],
+  "parse_error_rows_all_calibration": 61,
+  "parse_error_rows_in_manual_sample": 21,
+  "parse_error_sample_counts": {
+    "A": 20,
+    "B": 1,
+    "C": 0
+  },
+  "synthetic_parse_error_excluded": 61
+}

@@ -15,12 +15,15 @@ from ops.redo.repair_materials.freezer import freeze_dataset, validate_dataset  
 from ops.redo.repair_materials.generator import (  # noqa: E402
     PageInput,
     build_materials,
+    extract_football_career_claims,
     extract_infobox_claims,
     extract_prose_claims,
     extract_table_claims,
     sanitize_page_html,
     strip_incidental_text,
 )
+from ops.redo.repair_materials.audit_validity import generate_calibration_rows, synthetic_controls  # noqa: E402
+from ops.redo.repair_materials.pilot_pipeline import verify_zero_overlap  # noqa: E402
 from ops.redo.repair_materials.validity import (  # noqa: E402
     compare_answer,
     make_sampling_plan,
@@ -34,7 +37,7 @@ COMPANY_HTML = """
 <tr><th>Founded</th><td>15 March 1990<span class="ForceAgeToShow">; 36 years ago</span><sup class="reference">[1]</sup></td></tr>
 <tr><th>Traded as</th><td>EXCH: ABC; OTHER: DEF, S&amp;P 500 component<sup class="reference">[2]</sup></td></tr>
 <tr><th>ISIN</th><td>US0123456789</td></tr>
-<tr><th>Revenue</th><td>US$4.2 billion (2025)<img alt="Increase"><span style="display:none">hidden</span></td></tr>
+<tr><th>Revenue</th><td>US$4.7 billion (2025)<img alt="Increase"><span style="display:none">hidden</span></td></tr>
 <tr><th>Number of employees</th><td>12,500 (2025)</td></tr>
 </table>
 </body></html>
@@ -199,11 +202,11 @@ def test_structured_comparator_checks_scale_currency_sign_period_percent_and_req
     _, manifest = _build(tmp_path)
     claims = manifest["sets"][0]["claims"]
     money = next(c["answer"] for c in claims if c["answer"]["kind"] == "money")
-    assert compare_answer(money, "US$4.2 billion (2025)")["verdict"] == "correct"
-    assert "amount_scale" in compare_answer(money, "US$4.2 million (2025)")["mismatches"]
-    assert "currency" in compare_answer(money, "€4.2 billion (2025)")["mismatches"]
-    assert "sign" in compare_answer(money, "-US$4.2 billion (2025)")["mismatches"]
-    assert "period" in compare_answer(money, "US$4.2 billion (2024)")["mismatches"]
+    assert compare_answer(money, "US$4.7 billion (2025)")["verdict"] == "correct"
+    assert "amount_scale" in compare_answer(money, "US$4.7 million (2025)")["mismatches"]
+    assert "currency" in compare_answer(money, "€4.7 billion (2025)")["mismatches"]
+    assert "sign" in compare_answer(money, "-US$4.7 billion (2025)")["mismatches"]
+    assert "period" in compare_answer(money, "US$4.7 billion (2024)")["mismatches"]
 
     traded = next(c["answer"] for c in claims if c["label"] == "Traded as")
     assert compare_answer(traded, "OTHER: DEF; EXCH: ABC")["verdict"] == "correct"
@@ -299,6 +302,50 @@ def test_validity_outputs_pattern_controls_error_rates_and_hmac_sampling(tmp_pat
     revenue_rows = [r for r in sampling if r["field"] == "infobox_single_value::Revenue::money"]
     assert sum(r["scorer_verdict"] == "correct" for r in revenue_rows) == 20
     assert sum(r["scorer_verdict"] == "wrong" for r in revenue_rows) == 20
+
+
+def test_football_career_infobox_rows_include_loan_labels():
+    html = """
+    <html><body><table class="infobox vcard">
+    <tr><th colspan="4">Senior career*</th></tr>
+    <tr><th>Years</th><td>Team</td><td>Apps</td><td>(Gls)</td></tr>
+    <tr><th>2020–2022</th><td>Example City</td><td>31</td><td>(4)</td></tr>
+    <tr><th>2021</th><td>→ Loanside Rovers</td><td>9</td><td>(1)</td></tr>
+    <tr><th colspan="4">International career</th></tr>
+    <tr><th>2022</th><td>Exampleland U21</td><td>5</td><td>(2)</td></tr>
+    </table></body></html>
+    """
+    claims = extract_football_career_claims(html, "Synthetic Player")
+    assert len(claims) == 2
+    assert claims[0]["answer"]["components"] == {"apps": 31, "goals": 4}
+    assert claims[1]["label"] == "2021 Loanside Rovers (loan) apps (goals)"
+
+
+def test_audit_calibration_legal_rewrites_and_wrong_perturbations_pass(tmp_path):
+    out, manifest = _build(tmp_path)
+    manifest["sets"][0]["material_class"] = "B"
+    rows = generate_calibration_rows(manifest)
+    controls = synthetic_controls(rows)
+    assert rows
+    assert controls["failed"] == 0
+    assert controls["false_accepts"] == 0
+    assert controls["false_rejects"] == 0
+    names = set(controls["counts_by_transformation"])
+    assert "scale_expanded_equivalent" in names
+    assert "date_locale_equivalent" in names
+    assert "role_or_order_wrong" in names
+    assert "missing_required_element" in names
+
+
+def test_zero_overlap_validation_fail_closed(tmp_path):
+    _, manifest = _build(tmp_path)
+    verify_zero_overlap(manifest, {"Other Title"})
+    try:
+        verify_zero_overlap(manifest, {"Synthetic Company"})
+    except ValueError as exc:
+        assert "overlap" in str(exc)
+    else:
+        raise AssertionError("expected zero-overlap validation to fail")
 
 
 def test_no_network_client_calls_in_offline_modules():

@@ -13,6 +13,7 @@ import html
 import json
 import re
 import unicodedata
+import urllib.parse
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
@@ -130,8 +131,41 @@ CURRENCY_RENDER = {"USD": "US$", "EUR": "€", "GBP": "£"}
 CURRENCY_RE = r"US\$|USD|EUR|GBP|€|£|\$"
 
 UNIT_ALTERNATION = (
-    "km/h|km/s|m/s|passengers|people|percent|minutes|min|years|year|days|day|kg|km|AU|m|t|%"
+    "km/h|km/s|m/s|mph|passengers|people|crew|orbits|percent|minutes|minute|min|"
+    "hours|hour|seconds|second|years|year|months|month|days|day|degrees|degree|kg|tonnes|tonne|"
+    "kilometers|kilometer|kilometres|kilometre|km|AU|miles|mile|mi|meters|meter|metres|metre|m|feet|ft|tons|ton|t|%"
 )
+UNIT_CANONICAL = {
+    "au": "AU",
+    "degrees": "degree",
+    "hours": "hour",
+    "minutes": "minute",
+    "seconds": "second",
+    "years": "year",
+    "months": "month",
+    "days": "day",
+    "miles": "mile",
+    "mi": "mile",
+    "tonnes": "tonne",
+    "tons": "ton",
+    "kilometers": "km",
+    "kilometer": "km",
+    "kilometres": "km",
+    "kilometre": "km",
+    "meters": "m",
+    "meter": "m",
+    "metres": "m",
+    "metre": "m",
+    "feet": "ft",
+    "people": "person",
+}
+
+
+def canonical_unit(unit: str) -> str:
+    if unit == "%":
+        return "%"
+    low = unit.lower()
+    return UNIT_CANONICAL.get(low, low)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -320,6 +354,29 @@ def sanitize_page_html(raw_html: str, title: str) -> str:
         f"<html><head><meta charset=\"utf-8\"><title>{safe_title}</title></head>"
         f"<body>{content}</body></html>\n"
     )
+
+
+def _canonical_wiki_link_title(text: str) -> str:
+    title = urllib.parse.unquote(text).replace("_", " ").strip()
+    if not title:
+        return title
+    return title[0].upper() + title[1:]
+
+
+def rewrite_group_links(html_text: str, title_to_filename: dict[str, str]) -> str:
+    """Rewrite only same-set internal /wiki links; leave every other link unchanged."""
+    def repl(match: re.Match[str]) -> str:
+        target = match.group(1)
+        path, sep, frag = target.partition("#")
+        if not path.startswith("/wiki/"):
+            return match.group(0)
+        title = _canonical_wiki_link_title(path[len("/wiki/"):])
+        local = title_to_filename.get(title)
+        if not local:
+            return match.group(0)
+        return f'href="{local}{"#" + frag if sep else ""}"'
+
+    return re.sub(r'href="(/wiki/[^"]+)"', repl, html_text)
 
 
 def _base_answer(
@@ -608,7 +665,7 @@ def parse_quantity_answer(text: str) -> dict[str, Any] | None:
     amount = canonical_decimal_text(m.group(2))
     scale = SCALE_WORDS.get((m.group(3) or "").lower(), "") if m.group(3) else ""
     unit_raw = m.group(4)
-    unit = "%" if unit_raw in {"%", "percent"} else unit_raw.lower()
+    unit = "%" if unit_raw in {"%", "percent"} else canonical_unit(unit_raw)
     components: dict[str, Any] = {
         "amount": amount,
         "scale": scale,
@@ -689,7 +746,7 @@ def extract_infobox_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
         if not label or not value:
             continue
         low = label.lower()
-        if low not in INFOBOX_WHITELIST and not any(ch.isdigit() for ch in value):
+        if low not in INFOBOX_WHITELIST:
             continue
         answer = parse_infobox_answer(label, value)
         if answer is None:
@@ -753,24 +810,125 @@ def extract_table_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
     return _dedupe_labels(claims)
 
 
+def _career_period_ok(text: str) -> bool:
+    return bool(re.fullmatch(r"\d{4}(?:\s*[\u2013\u2014\-/]\s*(?:\d{2,4})?)?", text.strip()))
+
+
+def _career_team_label(text: str) -> str:
+    team = normalize_ws(text)
+    loan = False
+    if team.startswith("→") or team.startswith("->"):
+        loan = True
+        team = team.lstrip("→->").strip()
+    if re.search(r"\(\s*loan\s*\)", team, flags=re.I):
+        loan = True
+        team = re.sub(r"\s*\(\s*loan\s*\)", "", team, flags=re.I)
+    team = normalize_ws(team)
+    if loan and team:
+        team = f"{team} (loan)"
+    return team
+
+
+def extract_football_career_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
+    """Extract ordered league apps/goals rows from the senior-career infobox table."""
+    root = parse_html(html_text)
+    claims: list[dict[str, Any]] = []
+    for table_index, table in enumerate(root.iter("table")):
+        rows = list(table.iter("tr"))
+        has_career_header = False
+        for row in rows:
+            texts = [normalize_ws(node_text(c)).lower() for c in _row_cells(row)]
+            if len(texts) == 4 and texts[0] == "years" and "team" in texts[1] and "apps" in texts[2]:
+                has_career_header = True
+                break
+        if not has_career_header:
+            continue
+
+        in_senior = False
+        saw_explicit_section = False
+        for row_index, row in enumerate(rows):
+            cells = _row_cells(row)
+            texts = [strip_incidental_text(node_text(c)) for c in cells]
+            low_joined = " ".join(texts).lower()
+            if len(cells) <= 2 and "career" in low_joined:
+                saw_explicit_section = True
+                if "senior career" in low_joined:
+                    in_senior = True
+                elif in_senior:
+                    in_senior = False
+                continue
+            if len(cells) == 4 and texts[0].lower() == "years":
+                if not saw_explicit_section:
+                    in_senior = True
+                continue
+            if not in_senior or len(cells) != 4:
+                continue
+            period, team_raw, apps_txt, goals_txt = [normalize_ws(x) for x in texts]
+            team = _career_team_label(team_raw)
+            if not (_career_period_ok(period) and team and re.fullmatch(r"\d+", apps_txt) and re.fullmatch(r"\(\d+\)", goals_txt)):
+                continue
+            apps = int(apps_txt)
+            goals = int(goals_txt[1:-1])
+            label = normalize_ws(f"{period} {team} apps (goals)")
+            answer = _base_answer(
+                "integer_pair",
+                f"{apps} ({goals})",
+                {"apps": apps, "goals": goals},
+                ["apps", "goals"],
+                unit="matches/goals",
+                sign="nonnegative",
+                period=period,
+                precision="integer",
+            )
+            claims.append(
+                {
+                    "entity": entity,
+                    "label": label,
+                    "structure_type": "table_multi_row",
+                    "answer": answer,
+                    "row_text": normalize_ws(" ".join([period, team, apps_txt, goals_txt])),
+                    "source_span": {"structure": "career_table", "table_index": table_index, "row_index": row_index},
+                }
+            )
+        if claims:
+            break
+    return _dedupe_labels(claims)
+
+
 def split_sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+", normalize_ws(text)) if s.strip()]
 
 
 def _sentence_date_claim(sentence: str) -> tuple[str, dict[str, Any]] | None:
+    date_re = rf"(?:\d{{1,2}}\s+(?:{MONTH_RE})\s+\d{{4}}|(?:{MONTH_RE})\s+\d{{1,2}},?\s+\d{{4}}|\d{{4}}-\d{{2}}-\d{{2}})"
+    relation_re = r"launched|launch|opened|completed|complete|arrived|entered orbit|landed|returned|ended"
     m = re.search(
-        rf"\b(?:was\s+|is\s+)?(?P<relation>launched|opened|completed|arrived|founded)\b(?:\s+on)?\s+"
-        rf"(?P<date>(?:\d{{1,2}}\s+(?:{MONTH_RE})\s+\d{{4}}|(?:{MONTH_RE})\s+\d{{1,2}},?\s+\d{{4}}|\d{{4}}-\d{{2}}-\d{{2}}))",
+        rf"\b(?P<relation>{relation_re})\b"
+        rf"(?P<middle>[^.!?]{{0,90}}?)"
+        rf"(?P<date>{date_re})",
         sentence,
         flags=re.I,
     )
+    if not m:
+        # Also accept the common news style "On <date>, it completed/arrived/...".
+        m = re.search(
+            rf"\bon\s+(?P<date>{date_re})\s*,"
+            rf"(?P<middle>[^.!?]{{0,90}}?)"
+            rf"\b(?P<relation>{relation_re})\b",
+            sentence,
+            flags=re.I,
+        )
     if not m:
         return None
     answer = parse_date_answer(m.group("date"))
     if answer is None:
         return None
-    return m.group("relation").lower(), answer
-
+    relation = m.group("relation").lower()
+    if relation == "complete":
+        relation = "completed"
+    elif relation == "launch":
+        relation = "launched"
+    return relation, answer
 
 def _sentence_money_claim(sentence: str) -> tuple[str, dict[str, Any]] | None:
     m = re.search(
@@ -796,11 +954,82 @@ def _sentence_money_claim(sentence: str) -> tuple[str, dict[str, Any]] | None:
     return "cost", answer
 
 
+def _quantity_answer_from_parts(sign: str, amount: str, scale: str | None, unit: str, period: str | None) -> dict[str, Any] | None:
+    value = f"{sign}{amount}"
+    if scale:
+        value += f" {scale}"
+    value += unit if unit == "%" else f" {unit}"
+    if period:
+        value += f" ({period})"
+    return parse_quantity_answer(value)
+
+
 def _sentence_quantity_claim(sentence: str) -> tuple[str, dict[str, Any]] | None:
+    num = r"(?P<sign>[+-]?)(?P<amount>\d[\d,]*(?:\.\d+)?)(?:\s+(?P<scale>" + SCALE_RE + r"))?"
+    unit = r"(?P<unit>" + UNIT_ALTERNATION + r")"
+    specialized = [
+        (
+            "speed",
+            rf"\b(?:travelling|traveling|traveled|travelled|moving)\s+(?:at\s+)?\s+(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+        (
+            "mass",
+            rf"\b(?:weighed|weighs|weighing)\s+(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+        (
+            "altitude",
+            rf"\b(?:reached|attained|reaches)\s+(?:an\s+altitude\s+of\s+)?(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+        (
+            "distance",
+            rf"\b(?:approximately|about|around)?\s*{num}\s*{unit}\s+from\s+(?:the\s+)?(?:earth|sun|moon)\b",
+        ),
+        (
+            "distance",
+            rf"\b(?:within|at)\s+(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}\s*(?:\([^)]*\))?\s+of\s+(?:the\s+)?(?:moon|earth|sun|north\s+pole|south\s+pole)",
+        ),
+        (
+            "height",
+            rf"\b(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])\s+(?:high|tall)\b",
+        ),
+        (
+            "period",
+            rf"\b(?:approximately\s+|about\s+|around\s+)?{num}[-\s]*{unit}(?=\s|$|[,.;:)])\s+(?:period|duration)\b",
+        ),
+        (
+            "duration",
+            rf"\b(?:orbited|operated|flew)\s+(?:the\s+\w+\s+)?for\s+(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+        (
+            "inclination",
+            rf"\binclined\s+(?:by\s+)?(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+        (
+            "duration",
+            rf"\b(?:lasted|operated\s+for|mission\s+duration\s+of)\s+(?:approximately\s+|about\s+|around\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+        (
+            "crew",
+            rf"\b(?:carried|carrying|crew\s+of)\s+(?:a\s+crew\s+of\s+)?{num}\s*{unit}(?=\s|$|[,.;:)])",
+        ),
+    ]
+    for relation, pattern in specialized:
+        m = re.search(pattern, sentence, flags=re.I)
+        if m:
+            answer = _quantity_answer_from_parts(
+                m.group("sign") or "",
+                m.group("amount"),
+                m.group("scale"),
+                m.group("unit"),
+                None,
+            )
+            if answer is not None:
+                return relation, answer
+
     m = re.search(
-        rf"\b(?P<relation>mass|weight|length|height|distance|speed|velocity|inclination|period|duration|capacity|crew|passengers)\b"
-        rf"(?P<middle>[^0-9.!?]{{0,100}}?)(?P<sign>[+-]?)(?P<amount>\d[\d,]*(?:\.\d+)?)"
-        rf"(?:\s+(?P<scale>{SCALE_RE}))?\s*(?P<unit>{UNIT_ALTERNATION})"
+        rf"\b(?P<relation>mass|weight|height|altitude|distance|speed|velocity|inclination|period|duration|crew)\b"
+        rf"(?P<middle>[^0-9.!?,;]{{0,100}}?)(?P<sign>[+-]?)(?P<amount>\d[\d,]*(?:\.\d+)?)"
+        rf"(?:\s+(?P<scale>{SCALE_RE}))?\s*(?P<unit>{UNIT_ALTERNATION})(?=\s|$|[,.;:)])"
         rf"(?:\s+in\s+(?P<period>\d{{4}}))?",
         sentence,
         flags=re.I,
@@ -818,18 +1047,16 @@ def _sentence_quantity_claim(sentence: str) -> tuple[str, dict[str, Any]] | None
         relation = m.group("relation").lower()
     if not m:
         return None
-    value = f"{m.group('sign')}{m.group('amount')}"
-    if m.group("scale"):
-        value += f" {m.group('scale')}"
-    unit = m.group("unit")
-    value += unit if unit == "%" else f" {unit}"
-    if m.group("period"):
-        value += f" ({m.group('period')})"
-    answer = parse_quantity_answer(value)
+    answer = _quantity_answer_from_parts(
+        m.group("sign") or "",
+        m.group("amount"),
+        m.group("scale"),
+        m.group("unit"),
+        m.group("period"),
+    )
     if answer is None:
         return None
-    return relation or unit.lower(), answer
-
+    return relation or m.group("unit").lower(), answer
 
 def analyze_prose_sentence(sentence: str) -> tuple[str, dict[str, Any]] | None:
     for analyzer in (_sentence_date_claim, _sentence_money_claim, _sentence_quantity_claim):
@@ -839,10 +1066,42 @@ def analyze_prose_sentence(sentence: str) -> tuple[str, dict[str, Any]] | None:
     return None
 
 
+def iter_prose_paragraphs(root: Node) -> Iterable[Node]:
+    """Yield paragraph nodes that are not inside any table."""
+
+    def rec(node: Node, inside_table: bool) -> Iterable[Node]:
+        now_inside = inside_table or node.tag == "table"
+        if node.tag == "p" and not now_inside:
+            yield node
+        for child in node.children:
+            if isinstance(child, Node):
+                yield from rec(child, now_inside)
+
+    yield from rec(root, False)
+
+
+def prose_subject_ok(sentence: str, entity: str) -> bool:
+    low = sentence.lower()
+    base = re.sub(r"\s*\([^)]*\)\s*", " ", entity).lower()
+    base_phrase = normalize_ws(base)
+    if base_phrase and base_phrase in low:
+        return True
+    if re.match(r"^(?:the\s+)?(?:total\s+|initial\s+)?(?:mass|weight|height|duration|period|crew)\b", low):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:it|its|the\s+(?:spacecraft|probe|mission|rocket|vehicle|launcher|station|satellite|craft)|this\s+(?:spacecraft|probe|mission|rocket|vehicle|launcher|satellite))\b",
+            low,
+        )
+    )
+
+
 def extract_prose_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
     root = parse_html(html_text)
     claims: list[dict[str, Any]] = []
-    for paragraph_index, paragraph in enumerate(root.iter("p")):
+    relation_counts: dict[str, int] = {}
+    seen_relation_displays: set[tuple[str, str]] = set()
+    for paragraph_index, paragraph in enumerate(iter_prose_paragraphs(root)):
         text = strip_incidental_text(node_text(paragraph))
         cursor = 0
         for sentence_index, sentence in enumerate(split_sentences(text)):
@@ -852,9 +1111,17 @@ def extract_prose_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
                 start = cursor
             end = start + len(sentence)
             cursor = end
-            if found is None:
+            if found is None or not prose_subject_ok(sentence, entity):
                 continue
             relation, answer = found
+            base_relation = relation.lower()
+            display_key = str(answer.get("display") or "")
+            if (base_relation, display_key) in seen_relation_displays:
+                continue
+            seen_relation_displays.add((base_relation, display_key))
+            if relation_counts.get(base_relation, 0) >= 3:
+                continue
+            relation_counts[base_relation] = relation_counts.get(base_relation, 0) + 1
             label = f"{relation} (prose)"
             claims.append(
                 {
@@ -873,7 +1140,6 @@ def extract_prose_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
                 }
             )
     return _dedupe_labels(claims)
-
 
 def extract_page_claims(html_text: str, entity: str) -> list[dict[str, Any]]:
     return (
@@ -950,6 +1216,7 @@ def build_materials(
     set_name: str = "set_01",
     max_claims_per_page: int = 8,
     template_title: str = "# Repair materials — verification report",
+    extractor: Any | None = None,
 ) -> dict[str, Any]:
     """Build one cycle-0-only materials set from already-downloaded HTML.
 
@@ -973,11 +1240,13 @@ def build_materials(
         if not page.timestamp:
             raise ValueError(f"missing timestamp for {page.title!r}")
         clean = sanitize_page_html(page.html, page.title)
+        clean = rewrite_group_links(clean, {p.title: f for p, f in zip(pages, filenames)})
         data = clean.encode("utf-8")
         (site_dir / fname).write_bytes(data)
         page_sha[fname] = sha256_bytes(data)
         revisions[fname] = {"title": page.title, "revid": page.revid, "timestamp": page.timestamp}
-        extracted = extract_page_claims(clean, page.title)[:max_claims_per_page]
+        extract_func = extractor or extract_page_claims
+        extracted = extract_func(clean, page.title)[:max_claims_per_page]
         for claim in extracted:
             claim["source_pages"] = [fname]
             claim["source_span"]["page"] = fname

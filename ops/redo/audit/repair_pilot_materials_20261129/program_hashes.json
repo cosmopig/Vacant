@@ -1,0 +1,15 @@
+{
+  "schema": "vacant.repair.program_hashes/1",
+  "programs": {
+    "ops/redo/repair_materials/exclusion.py": "eb923ef73a9d809a2fb213113a4a4d8e153298ed840995dff0d3e7e638d3b00e",
+    "ops/redo/repair_materials/fetcher.py": "726b71092c5be081ba07b6a38f588c96fd27ae58f8e7a245a79d756a079297a4",
+    "ops/redo/repair_materials/generator.py": "d2970d041f7d0f6e214ce0f6e60873237d38da96769371c3ca4e5fab75c0ea81",
+    "ops/redo/repair_materials/freezer.py": "289eb59e96bf35c07f0381c965036a5146ca2533df465ecdff9686fd30176519",
+    "ops/redo/repair_materials/validity.py": "a2bafbb9ce8edf2c2dd9fc2e7a3afbee2e883ac35f6a47d9982775c0e53b3938",
+    "ops/redo/repair_materials/pilot_pipeline.py": "80100f7fd0fead70231d58072dd8d5d587f2b9f9df905df5d9c93dfc26a52fbc",
+    "ops/redo/repair_materials/audit_validity.py": "982d55e3c62b76192b137524e268bd1fcb0ff279bb5d1fa88a4b1a7284f519fb",
+    "ops/redo/repair_materials/publish_audit.py": "faff3140a84559443a2872aac96932954528524d17dfc486c0721a0e48154abb"
+  },
+  "spec_sha256": "12bd846bac136a42faf0f090fb43910816806ea26feea7451ab19b2de31fc580",
+  "launch_checks_sha256": "b371d0526d9eacc4103686b1f5a5bf7874d5fb91b3fac2d1ecce0dbb3eee57c7"
+}
