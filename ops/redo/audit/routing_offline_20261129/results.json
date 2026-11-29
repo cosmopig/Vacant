@@ -279,22 +279,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.11851851851851852
     },
     "tokens": {
      "T_small": 4482.1407407407405,
      "T_big": 1466.7703703703703,
+     "T_big_given_triggered": 1788.375,
      "S_assumed": 0.0,
      "e_star": -2.0557889846172492,
+     "e_star_conditional_T_big": -1.6860951256701588,
      "e_observed": 0.11851851851851852
     },
     "latency_s": {
      "T_small": 89.73670370370374,
      "T_big": 15.158733333333338,
+     "T_big_given_triggered": 20.288625000000003,
      "S_assumed": 0.0,
      "e_star": -4.919802250652234,
+     "e_star_conditional_T_big": -3.675851388172948,
      "e_observed": 0.11851851851851852
     }
    }
@@ -531,22 +537,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.18518518518518517
     },
     "tokens": {
      "T_small": 8412.203703703704,
      "T_big": 2268.8333333333335,
+     "T_big_given_triggered": 2783.4,
      "S_assumed": 0.0,
      "e_star": -2.707722193654758,
+     "e_star_conditional_T_big": -2.2071460696882843,
      "e_observed": 0.18518518518518517
     },
     "latency_s": {
      "T_small": 206.46853703703707,
      "T_big": 24.81137037037037,
+     "T_big_given_triggered": 31.307500000000005,
      "S_assumed": 0.0,
      "e_star": -7.321528958497225,
+     "e_star_conditional_T_big": -5.80235300380633,
      "e_observed": 0.18518518518518517
     }
    }
@@ -783,22 +795,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.16025641025641027
     },
     "tokens": {
      "T_small": 1604.9423076923076,
      "T_big": 553.5512820512821,
+     "T_big_given_triggered": 559.52,
      "S_assumed": 0.0,
      "e_star": -1.8993561386849473,
+     "e_star_conditional_T_big": -1.8790946268963138,
      "e_observed": 0.16025641025641027
     },
     "latency_s": {
      "T_small": 35.997365384615385,
      "T_big": 5.554673076923075,
+     "T_big_given_triggered": 6.326280000000001,
      "S_assumed": 0.0,
      "e_star": -5.480555180495982,
+     "e_star_conditional_T_big": -4.812100050534012,
      "e_observed": 0.16025641025641027
     }
    }
@@ -1035,22 +1053,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.12129380053908356
     },
     "tokens": {
      "T_small": 1469.754716981132,
      "T_big": 477.6388140161725,
+     "T_big_given_triggered": 771.8444444444444,
      "S_assumed": 0.0,
      "e_star": -2.0771257985147065,
+     "e_star_conditional_T_big": -1.2853832272888372,
      "e_observed": 0.12129380053908356
     },
     "latency_s": {
      "T_small": 32.68988948787061,
      "T_big": 4.962390835579514,
+     "T_big_given_triggered": 9.20091111111111,
      "S_assumed": 0.0,
      "e_star": -5.587528183691127,
+     "e_star_conditional_T_big": -3.013560104803871,
      "e_observed": 0.12129380053908356
     }
    }
@@ -1287,22 +1311,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.1340782122905028
     },
     "tokens": {
      "T_small": 2590.7793296089385,
      "T_big": 815.7667597765363,
+     "T_big_given_triggered": 1095.5104166666667,
      "S_assumed": 0.0,
      "e_star": -2.175882442572964,
+     "e_star_conditional_T_big": -1.6202607869610874,
      "e_observed": 0.1340782122905028
     },
     "latency_s": {
      "T_small": 57.27275698324028,
      "T_big": 8.510920391061449,
+     "T_big_given_triggered": 12.603031249999995,
      "S_assumed": 0.0,
      "e_star": -5.729325895632945,
+     "e_star_conditional_T_big": -3.8690562313870998,
      "e_observed": 0.1340782122905028
     }
    }
@@ -1535,22 +1565,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.10681818181818181
     },
     "tokens": {
      "T_small": 3479.2704545454544,
      "T_big": 824.7136363636364,
+     "T_big_given_triggered": 887.7872340425532,
      "S_assumed": 0.0,
      "e_star": -3.2187618842904144,
+     "e_star_conditional_T_big": -2.9900822138365872,
      "e_observed": 0.10681818181818181
     },
     "latency_s": {
      "T_small": 74.21110909090905,
      "T_big": 8.610643181818181,
+     "T_big_given_triggered": 9.746702127659571,
      "S_assumed": 0.0,
      "e_star": -7.61853261410363,
+     "e_star_conditional_T_big": -6.730529470365911,
      "e_observed": 0.10681818181818181
     }
    }
@@ -1783,22 +1819,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.17753623188405798
     },
     "tokens": {
      "T_small": 1174.3442028985507,
      "T_big": 801.5036231884058,
+     "T_big_given_triggered": 1294.7551020408164,
      "S_assumed": 0.0,
      "e_star": -0.465176412087788,
+     "e_star_conditional_T_big": -0.28796224021242856,
      "e_observed": 0.17753623188405798
     },
     "latency_s": {
      "T_small": 30.269586956521728,
      "T_big": 8.351942028985501,
+     "T_big_given_triggered": 15.34277551020408,
      "S_assumed": 0.0,
      "e_star": -2.624257310631565,
+     "e_star_conditional_T_big": -1.4285319441035538,
      "e_observed": 0.17753623188405798
     }
    }
@@ -2031,22 +2073,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.25833333333333336
     },
     "tokens": {
      "T_small": 2913.0833333333335,
      "T_big": 2523.825,
+     "T_big_given_triggered": 3175.8709677419356,
      "S_assumed": 0.0,
      "e_star": -0.15423348819087446,
+     "e_star_conditional_T_big": -0.12256742710491755,
      "e_observed": 0.25833333333333336
     },
     "latency_s": {
      "T_small": 50.04900833333334,
      "T_big": 29.146108333333345,
+     "T_big_given_triggered": 37.943129032258064,
      "S_assumed": 0.0,
      "e_star": -0.7171763640257286,
+     "e_star_conditional_T_big": -0.5509007963531158,
      "e_observed": 0.25833333333333336
     }
    }
@@ -2283,22 +2331,28 @@
     "calls": {
      "T_small": 1.0,
      "T_big": 1.0,
+     "T_big_given_triggered": 1.0,
      "S_assumed": 0.0,
      "e_star": 0.0,
+     "e_star_conditional_T_big": 0.0,
      "e_observed": 0.1519138755980861
     },
     "tokens": {
      "T_small": 2637.043062200957,
      "T_big": 1060.9425837320575,
+     "T_big_given_triggered": 1603.3149606299212,
      "S_assumed": 0.0,
      "e_star": -1.4855662338716586,
+     "e_star_conditional_T_big": -0.9830261159976145,
      "e_observed": 0.1519138755980861
     },
     "latency_s": {
      "T_small": 56.23585526315796,
      "T_big": 11.472909090909086,
+     "T_big_given_triggered": 18.7884094488189,
      "S_assumed": 0.0,
      "e_star": -3.9016212729967656,
+     "e_star_conditional_T_big": -2.382476616457963,
      "e_observed": 0.1519138755980861
     }
    }

@@ -351,11 +351,18 @@ def scope_result(rows: list, b: int, seed: int) -> dict:
     modes = sorted({(r["s_mode"], r["b_mode"]) for r in rows})
     m["inference_modes_small_big"] = [list(x) for x in modes]
     be = {}
+    trig = [r for r in rows if not r["s_off"]["visible_ok"]]
     for unit, key in (("calls", "calls_per_task"), ("tokens", "tokens_per_task"),
                       ("latency_s", "latency_s_per_task")):
         ts, tb = m["small_off"][key], m["big_off"][key]
-        be[unit] = {"T_small": ts, "T_big": tb, "S_assumed": 0.0,
+        tb_trig = sum(r["b_off"][unit] for r in trig) / len(trig) if trig else None
+        # e* 的分母原式假設「被觸發的題」大模型成本＝全體平均；這裡另給用觸發題條件平均的版本。
+        e_cond = None
+        if tb_trig:
+            e_cond = (tb - ts) / tb_trig
+        be[unit] = {"T_small": ts, "T_big": tb, "T_big_given_triggered": tb_trig, "S_assumed": 0.0,
                     "e_star": break_even_e(ts, tb, 0.0),
+                    "e_star_conditional_T_big": e_cond,
                     "e_observed": m["two_stage_detail"]["escalation_rate_e"]}
     m["break_even_demo"] = be
     return m
@@ -464,8 +471,11 @@ def render_markdown(res: dict) -> str:
             out.append(f"- {lab}：{p['delta_pp']:+.1f} pp，95% 區間 {_ci(ci['paired.' + key + '.delta_pp'], 1.0)}"
                        f"（只有前者對 {p['only_first_n']} 題、只有後者對 {p['only_second_n']} 題）")
         be = m["break_even_demo"]
-        out.append("- 損益兩平示範（S＝0）：" + "；".join(
-            f"{u} e*＝{v['e_star']:.3f}" if v["e_star"] is not None else f"{u} e*＝無定義" for u, v in be.items()))
+        out.append("- 損益兩平示範（S＝0；括號內為改用被觸發題的大模型條件平均成本當分母）：" + "；".join(
+            (f"{u} e*＝{v['e_star']:.3f}" if v["e_star"] is not None else f"{u} e*＝無定義")
+            + (f"（{v['e_star_conditional_T_big']:.3f}；觸發題大模型 {v['T_big_given_triggered']:.1f} 對全體 {v['T_big']:.1f}）"
+               if v.get("e_star_conditional_T_big") is not None else "（無法計算）")
+            for u, v in be.items()))
     return "\n".join(out)
 
 
