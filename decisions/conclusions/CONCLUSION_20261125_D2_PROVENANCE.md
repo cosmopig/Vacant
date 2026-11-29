@@ -2,6 +2,8 @@
 
 > **（2026-11-28 補註）** D2′ 第五輪真實頁面的答案鍵已查無附帶文字（『N years ago』、指數成分：0 行；`ops/redo/audit/judge_v2v3_20261128/answer_key_artifacts_other_batches.json`）。確認批次公司組的答案鍵評分缺陷不涉及這一輪。
 
+> （2026-11-29 修訂）以修正量具（補回 gc 頁＋plain_contains＋B24＋strict＋誤判率 ≤5% 欄位）對第五輪真實頁面做離線重播仍不過：9B 出處覆蓋率 0.461（門檻 0.80）、量具漏選率 0.559（門檻 <0.10），成本門檻也被排除；Haiku 覆蓋與漏選過門檻，但 b／cV5 約 1.05、不省成本。『來源變動後的選擇性維護』這條收掉。依據：`ops/redo/audit/r5real_replay_20261128/`。
+
 
 > **修訂（第 2 版，2026-11-28）——以這一節為準；下面的原文保留、不改。** 來源：vacant-cloud e87085c79／977ec7c5d 的加註句（逐字）與執行方的前提核對；併入前的審查檔 `ops/redo/review/CONCLUSION_REVISIONS_20261128_for_review.md`。
 
