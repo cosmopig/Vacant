@@ -1,0 +1,92 @@
+{
+  "schema": "vacant.realrev_formal_exclusions.summary/1",
+  "excluded_count": 411,
+  "source_manifest_count": 14,
+  "excluded_titles_sha256": "d875d9b9cefbc2e40ac161ddbebec9de261cee0500620b30d88cc43b74f73429",
+  "sources": [
+    {
+      "source_key": "090a9348755da14f",
+      "manifest_sha256": "f07471d54fce7b6e570d7afbf5e3f6e030c703ff2eb147c318b1404e06b263b2",
+      "sets": 2,
+      "titles": 6
+    },
+    {
+      "source_key": "4fddbbae51ee55f5",
+      "manifest_sha256": "3e997b9bb555dd2f8b599eb97993a3ebb482f2d42a978c5ee3aed4ada9b41d08",
+      "sets": 8,
+      "titles": 24
+    },
+    {
+      "source_key": "503dec4aa2f94664",
+      "manifest_sha256": "85b993ae5a42a6eb49f12cb8540536a69e9169d0012db960ce95592ed0107623",
+      "sets": 4,
+      "titles": 12
+    },
+    {
+      "source_key": "5c18cccef822d547",
+      "manifest_sha256": "01913dec3c7f4e05a8ae4cba4574336452be621cef91d00a7d73f1980a2ed28f",
+      "sets": 20,
+      "titles": 60
+    },
+    {
+      "source_key": "656647dc1ad2553e",
+      "manifest_sha256": "68b9744f1cea8297f5aab8556415e809fb0e2d094df8ecf5bfa745688bacca11",
+      "sets": 20,
+      "titles": 60
+    },
+    {
+      "source_key": "7cf66571ebc08be0",
+      "manifest_sha256": "a57a5ee9c9e526325014daf2dfc612cb4e698ccdc1ef51f4b23120db017b1cd9",
+      "sets": 7,
+      "titles": 42
+    },
+    {
+      "source_key": "876d8f20193f0776",
+      "manifest_sha256": "a7d2bf60a2b4be08de7aa48404746c60adb6a13d31dc2028842b0043e9de0dc0",
+      "sets": 4,
+      "titles": 12
+    },
+    {
+      "source_key": "aa07a2d58fed18d8",
+      "manifest_sha256": "d031d6808d6ec016953204cde748cfc264109c62c139261c8b86c740f2e57c7c",
+      "sets": 4,
+      "titles": 12
+    },
+    {
+      "source_key": "b7885681f0ab919c",
+      "manifest_sha256": "39e665bdda084cf16cb142fe8611262b8ac8d069ea54ae0b8d0fb323ccaa9a87",
+      "sets": 20,
+      "titles": 60
+    },
+    {
+      "source_key": "c191f7d7dbf82e0a",
+      "manifest_sha256": "09b9c5937fadad33e213898b5fc999f5949fdfae8af0908f4fccae0a75e2b58f",
+      "sets": 17,
+      "titles": 92
+    },
+    {
+      "source_key": "c331770d3cfab29b",
+      "manifest_sha256": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+      "sets": 12,
+      "titles": 36
+    },
+    {
+      "source_key": "dbd93032b903b9ba",
+      "manifest_sha256": "ebbdaff8804603ae6d5b8fec087536f97b8a56fda5562adeaf609aac2bc2f0e8",
+      "sets": 10,
+      "titles": 50
+    },
+    {
+      "source_key": "e4a58a5763e45073",
+      "manifest_sha256": "11a79809b62cf8ab2a28797fe91d5ea0d8ecb2797950f35c888ed1b30bf0cfe3",
+      "sets": 8,
+      "titles": 24
+    },
+    {
+      "source_key": "ef5f9a9e0d126796",
+      "manifest_sha256": "3a2a1d6dbdfb340d14ca998e578aeddfcf6ccb3bb283c4a4152e7525e95ea3a9",
+      "sets": 10,
+      "titles": 50
+    }
+  ]
+}
