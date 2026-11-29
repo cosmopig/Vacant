@@ -693,6 +693,25 @@ def select_clip_case(tasks: dict[str, dict[str, Any]]) -> tuple[str, dict[str, A
     raise ValueError("no clip case found in ex_bank_account or ex_word_search")
 
 
+def select_clip_case_r5(tasks: dict[str, dict[str, Any]]) -> tuple[str, dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """展覽交辦明確指定的 ex_bank_account r5；不是重新挑一個案例。"""
+    slug = "ex_bank_account"
+    matches = [x for x in tasks[slug]["vacant_raw"] if x["rep"] == 5]
+    if len(matches) != 1:
+        raise ValueError(f"{slug} r5: expected exactly one P-arm cell, got {len(matches)}")
+    vrun = matches[0]
+    atts = vrun["attempts"]
+    if len(atts) < 2:
+        raise ValueError(f"{slug} r5: expected at least two inner attempts, got {len(atts)}")
+    failed = atts[0]
+    if failed["n"] != 1 or failed["ended"] != "claimed_done" or failed["_accept"] is not False:
+        raise ValueError(f"{slug} r5: first inner attempt is not the requested claimed_done failure")
+    for repair in atts[1:]:
+        if repair["_accept"] is True:
+            return slug, vrun, failed, repair
+    raise ValueError(f"{slug} r5: no later accepted repair attempt")
+
+
 def extract_exception_behavior(block: str) -> str:
     lines = block.strip().splitlines()
     while lines and re.fullmatch(r"[-=]{10,}", lines[-1].strip()):
@@ -775,7 +794,8 @@ def display_path_in_run(run_root: pathlib.Path, path: pathlib.Path) -> str | Non
 
 
 def build_clip(task_data: dict[str, Any], vrun: dict[str, Any], failed: dict[str, Any], repair: dict[str, Any],
-               run_root: pathlib.Path, provenance: dict[str, Any], san: Sanitizer) -> dict[str, Any]:
+               run_root: pathlib.Path, provenance: dict[str, Any], san: Sanitizer,
+               selection: str = "first P-arm cell in ex_bank_account whose first inner attempt claimed done and failed acceptance, with a later accepted attempt") -> dict[str, Any]:
     test = task_data["official_test"]
     program = find_preserved_program(vrun, failed["n"], task_data["solution_name"])
     program_out: dict[str, Any] = {
@@ -812,7 +832,7 @@ def build_clip(task_data: dict[str, Any], vrun: dict[str, Any], failed: dict[str
         "schema": "vacant.exhibit.clip_case/1",
         "slug": task_data["slug"],
         "rep": vrun["rep"],
-        "selection": "first P-arm cell in ex_bank_account whose first inner attempt claimed done and failed acceptance, with a later accepted attempt",
+        "selection": selection,
         "provenance": provenance,
         "model": task_data["model"],
         "failed_attempt": {
@@ -1019,6 +1039,68 @@ def clip_readme(clip: dict[str, Any], redactions: dict[str, Any]) -> str:
 """
 
 
+def clip_r5_readme(clip: dict[str, Any], redactions: dict[str, Any], final_states_done: bool | None) -> str:
+    sr = clip.get("sandbox_rerun") or {}
+    failed_rows = []
+    for item in sr.get("failed_tests") or []:
+        behavior = (item.get("actual_behavior") or "").replace("\\", "\\\\").replace("\n", "\\n")
+        failed_rows.append(f"| `{item['name']}` | {item['outcome']} | `{behavior}` |")
+    if not failed_rows:
+        failed_rows.append("| （沒有逐條結果） |  |  |")
+    a_results = ", ".join(f"r{x['rep']}={'PASS' if x['passed'] else 'FAIL'}" for x in clip["arm_results"]["A"])
+    p_results = ", ".join(f"r{x['rep']}={'PASS' if x['passed'] else 'FAIL'}" for x in clip["arm_results"]["P"])
+    final_message = clip["failed_attempt"].get("final_message_original")
+    final_message_block = final_message if final_message is not None else "null"
+    first_problem = clip["failed_attempt"]["acceptance"].get("first_problem")
+    first_problem_block = first_problem if first_problem is not None else "null"
+    ended_basis = json.dumps(clip["failed_attempt"]["ended_basis"], ensure_ascii=False)
+    return f"""# ex_bank_account r5 第 1 次內層嘗試（真實紀錄）
+
+這份是交辦明確指定的補充案例：`ex_bank_account` r5 的 P 臂、內層第 1 次嘗試。它不是取代 `clip_case.json` 的 r3 案例；`clip_case_r5.json` 使用與 `clip_case.json` 相同的 schema。
+
+## 結果
+
+- 沒過的嘗試：第 {clip['failed_attempt']['n']} 次；當時驗收 {clip['failed_attempt']['acceptance']['tests_passed']}/{clip['failed_attempt']['acceptance']['tests_total']}；ended=`{clip['failed_attempt']['ended']}`；牆鐘 {clip['failed_attempt']['wall_s']} 秒；模型呼叫 {clip['failed_attempt']['model_calls']} 次。
+- 重做並通過：第 {clip['repair_attempt']['n']} 次；{clip['repair_attempt']['tests_passed']}/{clip['repair_attempt']['tests_total']}；牆鐘 {clip['repair_attempt']['wall_s']} 秒；模型呼叫 {clip['repair_attempt']['model_calls']} 次。
+- 沙箱重跑：{sr.get('tests_passed')}/{sr.get('tests_run')} 通過；當時驗收紀錄是 {sr.get('acceptance_record_tests_passed')}/{sr.get('official_test', {}).get('tests_total')}；一致：`{sr.get('passed_count_matches_acceptance_record')}`。
+- 此題五格：A 臂 {clip['arm_results']['A_passed']}/5 通過（{a_results}）；P 臂 {clip['arm_results']['P_passed']}/5 通過（{p_results}）。
+
+## 重跑時沒過的測試
+
+| 測試方法 | unittest 結果 | 原樣訊息（截到 300 字） |
+|---|---|---|
+{chr(10).join(failed_rows)}
+
+當時驗收紀錄的 first_problem（固定遮蔽＋截到 300 字）：
+
+```text
+{first_problem_block}
+```
+
+## 最後回覆與 ended 判定
+
+第 1 次內層嘗試的最後回覆原文（固定遮蔽＋截到 300 字）：
+
+```text
+{final_message_block}
+```
+
+- `ended_basis`：`{ended_basis}`
+- `final_message_states_done`：`{json_bool(final_states_done)}`
+
+## 檔案與驗證
+
+- 失敗版程式留存：`{clip['failed_attempt']['program']['preserved']}`；類型 `{clip['failed_attempt']['program']['source_kind']}`；run root 內位置 `{clip['failed_attempt']['program']['path_in_run_root']}`；sha256 `{clip['failed_attempt']['program']['sha256']}`。
+- 官方測試：`{sr.get('official_test', {}).get('path')}`；sha256 `{sr.get('official_test', {}).get('sha256')}`。
+- 沙箱命令形狀：`{sr.get('command_template')}`。實跑時 `<tmp>` 是 `/tmp` 下新建立的臨時目錄；無網路 namespace、根唯讀、`python3 -I`、systemd user scope `MemoryMax=512M`、`timeout 120`。
+- 本機重跑 interpreter：Python {sr.get('python_version')}；原批次 acceptance 紀錄的 interpreter 欄位是 `/usr/bin/python3`（Colab 映像）。
+
+## 洩漏與隱私掃描
+
+公布引文在截到 300 字前先以固定樣式掃 URL、email、IPv4、金鑰樣式、絕對路徑與 hostlike 字串，命中換成 `[已遮蔽]`。本案例輸出遮蔽 {redactions['total']} 次；依樣式：{json.dumps(redactions['by_pattern'], ensure_ascii=False, sort_keys=True)}。不列原文。整份輸出另做 repo 級掃描（家目錄絕對路徑、IP、email、金鑰樣式），結果為零才落盤。
+"""
+
+
 def main_readme(summary: dict[str, Any], redactions: dict[str, Any]) -> str:
     ft = summary["four_tasks"]
     wb = summary["whole_batch"]
@@ -1147,16 +1229,20 @@ def verify_clean_outputs(obj: Any, name: str) -> None:
 
 def write_outputs(out_dir: pathlib.Path, outputs: dict[str, Any], readmes: dict[str, str], stages: set[str]) -> None:
     for name, obj in outputs.items():
-        if name == "clip_case.json" and "clip" not in stages:
+        if name == "clip_case.json" and not ({"clip", "all"} & stages):
+            continue
+        if name == "clip_case_r5.json" and not ({"clip-r5", "all"} & stages):
             continue
         if name == "p_attempts_3tasks.json" and not ({"p", "all"} & stages):
             continue
-        if name.endswith(".json") and name not in ("clip_case.json", "p_attempts_3tasks.json") and "all" not in stages:
+        if name.endswith(".json") and name not in ("clip_case.json", "clip_case_r5.json", "p_attempts_3tasks.json") and "all" not in stages:
             continue
         verify_clean_outputs(obj, name)
         write_json(out_dir / name, obj)
     for name, text in readmes.items():
-        if name == "CLIP_CASE_README.md" and "clip" not in stages:
+        if name == "CLIP_CASE_README.md" and not ({"clip", "all"} & stages):
+            continue
+        if name == "CLIP_CASE_R5_README.md" and not ({"clip-r5", "all"} & stages):
             continue
         if name == "README.md" and not ({"p", "all"} & stages):
             continue
@@ -1170,7 +1256,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--run-root", required=True, type=pathlib.Path)
     ap.add_argument("--bank-root", required=True, type=pathlib.Path)
     ap.add_argument("--out-dir", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent)
-    ap.add_argument("--stage", choices=("clip", "p", "all"), default="all")
+    ap.add_argument("--stage", choices=("clip", "clip-r5", "p", "all"), default="all")
     return ap.parse_args(argv)
 
 
@@ -1197,6 +1283,18 @@ def main(argv: list[str]) -> int:
     outputs["clip_case.json"] = clip
     clip_redactions = redaction_summary(san.delta(clip_mark))
     readmes["CLIP_CASE_README.md"] = clip_readme(clip, clip_redactions)
+
+    clip_r5_mark = san.snapshot()
+    r5_slug, r5_vrun, r5_failed, r5_repair = select_clip_case_r5(tasks)
+    clip_r5 = build_clip(
+        tasks[r5_slug], r5_vrun, r5_failed, r5_repair, run_root, provenance, san,
+        selection="explicitly requested ex_bank_account r5 P-arm first inner attempt, with the first later accepted attempt",
+    )
+    outputs["clip_case_r5.json"] = clip_r5
+    clip_r5_redactions = redaction_summary(san.delta(clip_r5_mark))
+    readmes["CLIP_CASE_R5_README.md"] = clip_r5_readme(
+        clip_r5, clip_r5_redactions, r5_failed.get("final_message_states_done")
+    )
 
     outputs["p_attempts_3tasks.json"] = build_p_attempts(tasks)
 

@@ -136,6 +136,28 @@ class EvidenceFieldsTest(unittest.TestCase):
         self.assertIn("highest passed count", basis["selection_rule"])
 
 
+class ClipR5SelectionTest(unittest.TestCase):
+    def test_selects_exact_r5_first_failed_attempt_and_first_accepted_repair(self):
+        failed = {"n": 1, "ended": "claimed_done", "_accept": False}
+        repair = {"n": 2, "ended": "claimed_done", "_accept": True}
+        vrun = {"rep": 5, "attempts": [failed, repair]}
+        tasks = {"ex_bank_account": {"vacant_raw": [{"rep": 1, "attempts": []}, vrun]}}
+        slug, selected_vrun, selected_failed, selected_repair = bc.select_clip_case_r5(tasks)
+        self.assertEqual(slug, "ex_bank_account")
+        self.assertIs(selected_vrun, vrun)
+        self.assertIs(selected_failed, failed)
+        self.assertIs(selected_repair, repair)
+
+    def test_r5_selector_refuses_nonconforming_first_attempt(self):
+        vrun = {"rep": 5, "attempts": [
+            {"n": 1, "ended": "error", "_accept": False},
+            {"n": 2, "ended": "claimed_done", "_accept": True},
+        ]}
+        tasks = {"ex_bank_account": {"vacant_raw": [vrun]}}
+        with self.assertRaises(ValueError):
+            bc.select_clip_case_r5(tasks)
+
+
 class SanitizerAndParserTest(unittest.TestCase):
     def test_sanitizer_redacts_path_and_email_without_keeping_original(self):
         san = bc.Sanitizer()
