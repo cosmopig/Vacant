@@ -434,18 +434,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("claim")
     p.add_argument("verdict", choices=["pass", "fail"])
     p.add_argument("--reason", required=True)
-    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
+    p.add_argument("--artifact", help="artifact id from `vacant submit` (the 12 characters it prints are enough; any unique prefix of 8+); default: the latest candidate")
     common(p, sandbox=True)
     p.set_defaults(func=cmd_review)
 
     p = sp.add_parser("reverify", help="re-run the verifiers on a quarantined candidate")
-    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
+    p.add_argument("--artifact", help="artifact id from `vacant submit` (the 12 characters it prints are enough; any unique prefix of 8+); default: the latest candidate")
     common(p, sandbox=True)
     p.set_defaults(func=cmd_reverify)
 
     p = sp.add_parser("approve", help="sign a single-use approval bound to one artifact and "
                                       "one destination")
-    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
+    p.add_argument("--artifact", help="artifact id from `vacant submit` (the 12 characters it prints are enough; any unique prefix of 8+); default: the latest candidate")
     p.add_argument("--to")
     p.add_argument("--ttl", type=float, default=24 * 3600.0)
     p.add_argument("--out", help="also write the approval document to this file")
@@ -454,7 +454,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sp.add_parser("release", help="publish an accepted candidate through the recipient "
                                       "gate and read it back")
-    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
+    p.add_argument("--artifact", help="artifact id from `vacant submit` (the 12 characters it prints are enough; any unique prefix of 8+); default: the latest candidate")
     p.add_argument("--to")
     p.add_argument("--approval", help="approval document file (default: the latest recorded)")
     common(p)
@@ -493,17 +493,48 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def _resolve_artifact_prefix(args, art: str) -> tuple[str | None, str | None]:
+    """A unique hex prefix (>= 8 chars) of a candidate of THIS task -> its full id, like git.
+    Resolution only looks in this task's own quarantine; ambiguity is an error, never a guess."""
+    try:
+        task = flow.open_task(_contract_path(args))
+        cands = sorted(p.stem for p in task.store.candidates.glob(f"{art}*.json")
+                       if re.fullmatch(r"[0-9a-f]{64}", p.stem))
+    except Exception as e:  # noqa: BLE001 — the command itself reports contract problems
+        return None, f"could not look up candidates ({type(e).__name__}: {e})"
+    if len(cands) == 1:
+        return cands[0], None
+    if not cands:
+        return None, f"no submitted candidate of this task starts with {art}"
+    return None, (f"{art} matches {len(cands)} candidates ({', '.join(c[:12] for c in cands[:5])}"
+                  f"{', ...' if len(cands) > 5 else ''}); give more characters")
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args, extra = parser.parse_known_args(argv)
+    if extra:
+        if args.cmd == "submit" and not any(x.startswith("-") for x in extra):
+            print(f"vacant submit: it does not take file names ({' '.join(extra)}). It checks the whole "
+                  f"project (or --dir DIR) against the contract; the contract's deliverable says which "
+                  f"files count.", file=sys.stderr)
+            return 2
+        parser.error("unrecognized arguments: " + " ".join(extra))
     art = getattr(args, "artifact", None)
+    if art is not None and re.fullmatch(r"[0-9a-f]{8,63}", str(art)):
+        full, why = _resolve_artifact_prefix(args, str(art))
+        if full is None:
+            print(f"vacant {args.cmd}: --artifact {art}: {why}.", file=sys.stderr)
+            return 2
+        args.artifact = art = full
     if art is not None and not re.fullmatch(r"[0-9a-f]{64}", str(art)):
         try:
-            what = "a file path" if art and pathlib.Path(str(art)).exists() else "not a full artifact id"
+            what = "a file path" if art and pathlib.Path(str(art)).exists() else "not an artifact id"
         except (OSError, ValueError):
-            what = "not a full artifact id"
-        print(f"vacant {args.cmd}: --artifact {art!r} is {what}. --artifact takes the 64-hex id of a "
-              f"submitted candidate (`vacant submit --json` prints it as artifact_sha256). Leave "
-              f"--artifact out to use the latest candidate; submit files first with `vacant submit` "
+            what = "not an artifact id"
+        print(f"vacant {args.cmd}: --artifact {art!r} is {what}. --artifact takes the id `vacant submit` "
+              f"prints (at least 8 hex characters, e.g. the 12 shown after 'artifact'). Leave "
+              f"--artifact out to use the latest candidate; submit first with `vacant submit` "
               f"(it checks the project root, or --dir DIR).", file=sys.stderr)
         return 2
     if args.cmd == "keys":
