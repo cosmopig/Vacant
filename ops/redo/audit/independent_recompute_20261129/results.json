@@ -6,15 +6,15 @@
       "name": "confirm1.control_pass",
       "recomputed": 89,
       "recorded": 89,
-      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm1.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -22,15 +22,15 @@
       "name": "confirm1.treatment_pass",
       "recomputed": 105,
       "recorded": 105,
-      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm1.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/confirm1_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -38,7 +38,7 @@
       "name": "confirm1.b",
       "recomputed": 13,
       "recorded": 13,
-      "source": "ops/redo/results/confirm1_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/confirm1_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -46,7 +46,7 @@
       "name": "confirm1.c",
       "recomputed": 29,
       "recorded": 29,
-      "source": "ops/redo/results/confirm1_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/confirm1_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -62,15 +62,15 @@
       "name": "confirm1c.control_pass",
       "recomputed": 80,
       "recorded": 80,
-      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm1c.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -78,15 +78,15 @@
       "name": "confirm1c.treatment_pass",
       "recomputed": 103,
       "recorded": 103,
-      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm1c.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/confirm1c_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -94,7 +94,7 @@
       "name": "confirm1c.b",
       "recomputed": 6,
       "recorded": 6,
-      "source": "ops/redo/results/confirm1c_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/confirm1c_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -102,7 +102,7 @@
       "name": "confirm1c.c",
       "recomputed": 29,
       "recorded": 29,
-      "source": "ops/redo/results/confirm1c_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/confirm1c_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -118,15 +118,15 @@
       "name": "confirm2.control_pass",
       "recomputed": 86,
       "recorded": 86,
-      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm2.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -134,15 +134,15 @@
       "name": "confirm2.treatment_pass",
       "recomputed": 109,
       "recorded": 109,
-      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm2.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/confirm2_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -150,7 +150,7 @@
       "name": "confirm2.b",
       "recomputed": 11,
       "recorded": 11,
-      "source": "ops/redo/results/confirm2_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/confirm2_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -158,7 +158,7 @@
       "name": "confirm2.c",
       "recomputed": 34,
       "recorded": 34,
-      "source": "ops/redo/results/confirm2_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/confirm2_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -174,15 +174,15 @@
       "name": "confirm2c.control_pass",
       "recomputed": 96,
       "recorded": 96,
-      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm2c.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -190,15 +190,15 @@
       "name": "confirm2c.treatment_pass",
       "recomputed": 98,
       "recorded": 98,
-      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm2c.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/confirm2c_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -206,7 +206,7 @@
       "name": "confirm2c.b",
       "recomputed": 18,
       "recorded": 18,
-      "source": "ops/redo/results/confirm2c_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/confirm2c_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -214,7 +214,7 @@
       "name": "confirm2c.c",
       "recomputed": 20,
       "recorded": 20,
-      "source": "ops/redo/results/confirm2c_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/confirm2c_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -230,15 +230,15 @@
       "name": "confirm3.control_pass",
       "recomputed": 104,
       "recorded": 104,
-      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm3.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -246,15 +246,15 @@
       "name": "confirm3.treatment_pass",
       "recomputed": 120,
       "recorded": 120,
-      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "confirm3.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/confirm3_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -262,7 +262,7 @@
       "name": "confirm3.b",
       "recomputed": 7,
       "recorded": 7,
-      "source": "ops/redo/results/confirm3_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/confirm3_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -270,7 +270,7 @@
       "name": "confirm3.c",
       "recomputed": 23,
       "recorded": 23,
-      "source": "ops/redo/results/confirm3_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/confirm3_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -286,15 +286,15 @@
       "name": "unused40.control_pass",
       "recomputed": 184,
       "recorded": 184,
-      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "unused40.control_total",
       "recomputed": 200,
       "recorded": 200,
-      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -302,15 +302,15 @@
       "name": "unused40.treatment_pass",
       "recomputed": 192,
       "recorded": 192,
-      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "unused40.treatment_total",
       "recomputed": 200,
       "recorded": 200,
-      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/unused40_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -318,7 +318,7 @@
       "name": "unused40.b",
       "recomputed": 1,
       "recorded": 1,
-      "source": "ops/redo/results/unused40_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/unused40_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -326,7 +326,7 @@
       "name": "unused40.c",
       "recomputed": 9,
       "recorded": 9,
-      "source": "ops/redo/results/unused40_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/unused40_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -342,15 +342,15 @@
       "name": "hardpy26（Colab）.control_pass",
       "recomputed": 114,
       "recorded": 114,
-      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "hardpy26（Colab）.control_total",
       "recomputed": 130,
       "recorded": 130,
-      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -358,15 +358,15 @@
       "name": "hardpy26（Colab）.treatment_pass",
       "recomputed": 116,
       "recorded": 116,
-      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "hardpy26（Colab）.treatment_total",
       "recomputed": 130,
       "recorded": 130,
-      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -374,7 +374,7 @@
       "name": "hardpy26（Colab）.b",
       "recomputed": 3,
       "recorded": 3,
-      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -382,7 +382,7 @@
       "name": "hardpy26（Colab）.c",
       "recomputed": 5,
       "recorded": 5,
-      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/hardpy26_colab_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -398,15 +398,15 @@
       "name": "E4B hardpy26.control_pass",
       "recomputed": 61,
       "recorded": 61,
-      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "E4B hardpy26.control_total",
       "recomputed": 130,
       "recorded": 130,
-      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -414,15 +414,15 @@
       "name": "E4B hardpy26.treatment_pass",
       "recomputed": 84,
       "recorded": 84,
-      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "E4B hardpy26.treatment_total",
       "recomputed": 130,
       "recorded": 130,
-      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -430,7 +430,7 @@
       "name": "E4B hardpy26.b",
       "recomputed": 8,
       "recorded": 8,
-      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -438,7 +438,7 @@
       "name": "E4B hardpy26.c",
       "recomputed": 31,
       "recorded": 31,
-      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/e4b_hardpy26_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -454,15 +454,15 @@
       "name": "W3-5 Python.control_pass",
       "recomputed": 27,
       "recorded": 27,
-      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "W3-5 Python.control_total",
       "recomputed": 45,
       "recorded": 45,
-      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -470,15 +470,15 @@
       "name": "W3-5 Python.treatment_pass",
       "recomputed": 25,
       "recorded": 25,
-      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "W3-5 Python.treatment_total",
       "recomputed": 45,
       "recorded": 45,
-      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -486,7 +486,7 @@
       "name": "W3-5 Python.b",
       "recomputed": 6,
       "recorded": 6,
-      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -494,7 +494,7 @@
       "name": "W3-5 Python.c",
       "recomputed": 4,
       "recorded": 4,
-      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/w35py_confirm_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -510,15 +510,15 @@
       "name": "hardjs34.control_pass",
       "recomputed": 124,
       "recorded": 124,
-      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "hardjs34.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -526,15 +526,15 @@
       "name": "hardjs34.treatment_pass",
       "recomputed": 140,
       "recorded": 140,
-      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "hardjs34.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/hardjs34_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -542,7 +542,7 @@
       "name": "hardjs34.b",
       "recomputed": 1,
       "recorded": 1,
-      "source": "ops/redo/results/hardjs34_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/hardjs34_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -550,7 +550,7 @@
       "name": "hardjs34.c",
       "recomputed": 17,
       "recorded": 17,
-      "source": "ops/redo/results/hardjs34_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/hardjs34_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -566,15 +566,15 @@
       "name": "redo1.control_pass",
       "recomputed": 84,
       "recorded": 84,
-      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "redo1.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -582,15 +582,15 @@
       "name": "redo1.treatment_pass",
       "recomputed": 113,
       "recorded": 113,
-      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "redo1.treatment_total",
       "recomputed": 168,
       "recorded": 168,
-      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/redo1_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -598,7 +598,7 @@
       "name": "redo1.b",
       "recomputed": 7,
       "recorded": 7,
-      "source": "ops/redo/results/redo1_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/redo1_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -606,7 +606,7 @@
       "name": "redo1.c",
       "recomputed": 36,
       "recorded": 36,
-      "source": "ops/redo/results/redo1_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/redo1_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -622,15 +622,15 @@
       "name": "redo1_opencode.control_pass",
       "recomputed": 79,
       "recorded": 79,
-      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<control>.pass"
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<control>.pass（記載）；sum(per_rep.*.ctrl_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "redo1_opencode.control_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<control>.scored"
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<control>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -638,15 +638,15 @@
       "name": "redo1_opencode.treatment_pass",
       "recomputed": 114,
       "recorded": 114,
-      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<treatment>.pass"
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<treatment>.pass（記載）；sum(per_rep.*.treat_pass)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
-      "matches": true,
+      "matches": null,
       "name": "redo1_opencode.treatment_total",
       "recomputed": 170,
       "recorded": 170,
-      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<treatment>.scored"
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:per_arm.<treatment>.scored；repo 內無獨立逐格資料可核對分母"
     },
     {
       "group": "paired_batches",
@@ -654,7 +654,7 @@
       "name": "redo1_opencode.b",
       "recomputed": 10,
       "recorded": 10,
-      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.control_only_b"
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.control_only_b（記載）；sum(per_rep.*.b)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -662,7 +662,7 @@
       "name": "redo1_opencode.c",
       "recomputed": 45,
       "recorded": 45,
-      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.treatment_only_c"
+      "source": "ops/redo/results/redo1_opencode_REPORT.json:paired.treatment_only_c（記載）；sum(per_rep.*.c)（重算，仍非逐對原始資料）"
     },
     {
       "group": "paired_batches",
@@ -678,7 +678,7 @@
       "name": "OFF.delivered_correct",
       "recomputed": 625,
       "recorded": 625,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "README.md:812 的 211/836 反推（836−211）"
     },
     {
       "group": "r532_delivery",
@@ -686,7 +686,7 @@
       "name": "OFF.delivered_wrong",
       "recomputed": 211,
       "recorded": 211,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "README.md:812"
     },
     {
       "group": "r532_delivery",
@@ -694,7 +694,7 @@
       "name": "OFF.rejected",
       "recomputed": 0,
       "recorded": null,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "runs/g_r532_*/rows.jsonl；repo 文件未直接記載此彙總數；明細對照見 results_r532_comparison"
     },
     {
       "group": "r532_delivery",
@@ -702,7 +702,7 @@
       "name": "OFF.logical_model_calls",
       "recomputed": 836,
       "recorded": null,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "runs/g_r532_*/rows.jsonl；repo 文件未直接記載此彙總數；明細對照見 results_r532_comparison"
     },
     {
       "group": "r532_delivery",
@@ -710,7 +710,7 @@
       "name": "CONFORM.delivered_correct",
       "recomputed": 691,
       "recorded": 691,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "README.md:562/811-812 的 811 件接受、120 件錯誤反推（811−120）"
     },
     {
       "group": "r532_delivery",
@@ -718,7 +718,7 @@
       "name": "CONFORM.delivered_wrong",
       "recomputed": 120,
       "recorded": 120,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "README.md:562/811-812"
     },
     {
       "group": "r532_delivery",
@@ -726,7 +726,7 @@
       "name": "CONFORM.rejected",
       "recomputed": 25,
       "recorded": null,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "runs/g_r532_*/rows.jsonl；repo 文件未直接記載此彙總數；明細對照見 results_r532_comparison"
     },
     {
       "group": "r532_delivery",
@@ -734,7 +734,7 @@
       "name": "CONFORM.logical_model_calls",
       "recomputed": 1122,
       "recorded": 1122,
-      "source": "README.md 點名數字；明細對照見 results_r532_comparison"
+      "source": "README.md:786"
     },
     {
       "group": "r532_visible_x_meets",
@@ -1108,31 +1108,37 @@
     "headline_crosscheck": {
       "CONFORM_accepted_811": {
         "expected": 811,
+        "expected_source": "README.md:562/811-812",
         "matches": true,
         "recomputed": 811
       },
       "CONFORM_calls_1122": {
         "expected": 1122,
+        "expected_source": "README.md:786",
         "matches": true,
         "recomputed": 1122
       },
       "CONFORM_delivered_correct_691": {
         "expected": 691,
+        "expected_source": "README.md:562/811-812 的 811 件接受、120 件錯誤反推（811−120）",
         "matches": true,
         "recomputed": 691
       },
       "CONFORM_delivered_wrong_120": {
         "expected": 120,
+        "expected_source": "README.md:562/811-812",
         "matches": true,
         "recomputed": 120
       },
       "OFF_delivered_correct_625": {
         "expected": 625,
+        "expected_source": "README.md:812 的 211/836 反推（836−211）",
         "matches": true,
         "recomputed": 625
       },
       "OFF_delivered_wrong_211": {
         "expected": 211,
+        "expected_source": "README.md:812",
         "matches": true,
         "recomputed": 211
       }
