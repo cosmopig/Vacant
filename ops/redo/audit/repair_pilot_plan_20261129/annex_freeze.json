@@ -1,0 +1,37 @@
+{
+ "annex": {
+  "annex_final_file_sha256": "fcef6a845d70f2460d7eb6e07e8e3234503d68d0f25561098ec61357dc91460d",
+  "annex_final_file_sha256_note": "literal sha256 of the committed file bytes, including the embedded freeze fingerprint",
+  "annex_sha256": "84180177a5f04b4dfae5e134d670a7c470bd6caf166dc2b7cedfcdf71a7d995d",
+  "annex_sha256_method": "sha256 of UTF-8 file bytes after replacing the 64-hex value in the annex freeze line with 64 zero characters; this avoids the self-reference fixed-point problem",
+  "path": "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md"
+ },
+ "frozen_terms": {
+  "freeze_statement": "pilot results may trigger eliminations and calibrate B_cap only under pre-written rules; thresholds must not be changed retroactively",
+  "judge_discrimination_gate": "precedes all mechanism interpretation",
+  "replaced_clauses": [
+   "E1",
+   "E3",
+   "E5"
+  ],
+  "unchanged_clauses": [
+   "E2",
+   "E4"
+  ]
+ },
+ "generated_utc": "2026-11-29T04:47:23Z",
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
+ "prompt_answer_leak_check": {
+  "comparisons": 330,
+  "hits": 7,
+  "pass": false,
+  "program": "ops/redo/analysis/prompt_answer_leak_check.py",
+  "program_sha256": "5318ac7bb680eb3f1193e0a140f7f5f835a2613fd80532b1445dfc6fc323887e",
+  "report": "ops/redo/audit/repair_pilot_plan_20261129/prompt_leak_check.json",
+  "report_sha256": "0a8d482f917b517555c02d2da27b140cb13a5de8d5f51d4c5fcec10ddd0db0e5",
+  "structural_errors": 0,
+  "unit_test": "tests/test_prompt_answer_leak_check.py",
+  "unit_test_sha256": "e3840a35787f531ac00af55502b5c046338c682311c915f1fc04992da6f62047"
+ },
+ "schema": "vacant.repair.pilot_annex_freeze/1"
+}
