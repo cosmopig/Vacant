@@ -1,6 +1,6 @@
-# 本地修復正式批結論檔（草稿）
+# 本地修復正式批結論檔
 
-> 文件狀態：**草稿，待決策方核可後合併**。本文只列固定句原文、機械判定、描述表連結與限制；**不作詮釋**。
+> 文件狀態：**決策方 vacant-hope 2026-11-29 核可**。本文只列固定句原文、機械判定、描述表連結與限制；**不作詮釋**。
 
 ## 固定句原文
 
@@ -45,9 +45,9 @@
 
 第 1 段描述表：
 
-- Markdown：[`ops/redo/audit/repair_formal_20261129/results/DESCRIPTIVE_TABLE.md`](../../ops/redo/audit/repair_formal_20261129/results/DESCRIPTIVE_TABLE.md)，sha256 `03bd6663350040093e4c08347484936bb82b3ef60e6500c50ff73a76d24bad0d`
-- JSON：[`ops/redo/audit/repair_formal_20261129/results/descriptive_table.json`](../../ops/redo/audit/repair_formal_20261129/results/descriptive_table.json)，sha256 `990a5931618a78b6f917ce9290e65e72f6aa34f4f9da8e2ed78826ec03acc02f`
-- 產生腳本：[`ops/redo/audit/repair_formal_20261129/results/build_descriptive_table.py`](../../ops/redo/audit/repair_formal_20261129/results/build_descriptive_table.py)，sha256 `a7a118874f7961f073a1ac056e4be98c871675f02d62956982e3bde394a615a0`
+- Markdown：[`ops/redo/audit/repair_formal_20261129/results/DESCRIPTIVE_TABLE.md`](../../ops/redo/audit/repair_formal_20261129/results/DESCRIPTIVE_TABLE.md)，sha256 `0792781dc0bd5f18dfd2526dff31abc92bc9e7ae372c97bbea82e63d0dd548ad`
+- JSON：[`ops/redo/audit/repair_formal_20261129/results/descriptive_table.json`](../../ops/redo/audit/repair_formal_20261129/results/descriptive_table.json)，sha256 `d5c64ef025016a950422447baf9ea2111fcfef1fa4a22738143dbaff18951e23`
+- 產生腳本：[`ops/redo/audit/repair_formal_20261129/results/build_descriptive_table.py`](../../ops/redo/audit/repair_formal_20261129/results/build_descriptive_table.py)，sha256 `562d47d459f0bf24337d020716ec32419c76559d342ba8942ca4823cdc3b9cb5`
 
 ## 限制
 
