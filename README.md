@@ -38,9 +38,10 @@ cd your-project && pi         # or claude / opencode / codex. Vacant ignores ~ a
 
 No contract, config file, key or environment variable. A turn with nothing wrong is untouched.
 **Sent back** (only when the record makes it near-certain): a file the request asked for does not
-exist; "tests pass" with no passing test run in the record; a failed step skipped over; a file you
+exist (the message says so if it was written outside the project folder, or is there but empty); "tests pass" with no passing test run in the record; a failed step skipped over; a file you
 named never opened; a concrete value with no source in anything the task read or ran.
-**Everything else** goes only into a delivery note for you, never to the model.
+**Everything else** goes only into a delivery note for you, never to the model. The note also lists
+files written outside the project folder (path only).
 
 `pi -p` sends back too. `opencode run` cannot (it ends at the first idle), so the check runs once
 afterwards, for you. In both, if something is still open, one line goes to stderr; `VACANT_QUIET=1` silences it.
@@ -60,7 +61,10 @@ The dashboard shows every recorded step, send-back and delivery note per project
 
 - It catches "said done, but the record says otherwise". It does not catch a wrong answer that every
   step supports. What was measured, with conditions: [full README](https://github.com/cosmopig/Vacant/blob/main/docs/README_FULL.en.md).
-- The interactive TUI was verified with scripted models only. The record is tamper-evident, not
+- The interactive pi and OpenCode TUIs were also run once each with a small real local model
+  (Qwen2.5-3B, 2026-11-29): the send-back showed up in the session and the note was written (pi also
+  printed the note line in the session). Claude Code and Codex TUIs: scripted models only. Small
+  models often do not fix what they are sent back for. The record is tamper-evident, not
   tamper-proof; an agent can remove its own hook. Making Vacant the only way out of a machine is a
   deployment job (accounts, ACLs, branch protection).
 

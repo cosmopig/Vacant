@@ -141,6 +141,7 @@ class Step:
     error: str | None
     ambiguous: list[str]           # 為什麼寫入不確定是它的（空＝確定）
     conc: list[str] = dataclasses.field(default_factory=list)
+    outside: list[str] = dataclasses.field(default_factory=list)   # writes it named outside the project
 
     @property
     def ctx(self) -> tuple[str, str, str]:
@@ -216,7 +217,8 @@ class Trace:
                          input_blob=e.get("input_blob"), output_blob=e.get("output_blob"),
                          writes=list(writes), pre_index=e.get("pre_index"),
                          post_index=e.get("post_index"), error=e.get("error"), ambiguous=amb,
-                         conc=[str(x) for x in e.get("concurrent_with") or []])
+                         conc=[str(x) for x in e.get("concurrent_with") or []],
+                         outside=[str(x) for x in e.get("outside_writes") or []])
                 self.steps.append(s)
                 if self.initial is None and s.pre_index:
                     self.initial = s.pre_index

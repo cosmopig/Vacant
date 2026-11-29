@@ -61,7 +61,7 @@ vacant dashboard --open       # 選用：在本機看 Vacant 的每一個狀態�
 ⚠ **不能讀成**「Vacant 讓 agent 做得更好」，也不能讀成「沒有用」：它補得到的是「說做完卻沒寫要求的檔」這一類；
 這種情況多（例如有回合上限、某些推論引擎）才量得到差，少就量不到。錯在決定、或被時限切斷的，它看不到。
 已知的限制：題目附的測試一直紅、agent 就說做完，不會被退回；真模型只量過 pi，而且都是 `pi --print`
-（互動介面的流程用照劇本回答的模型驗過）。
+（互動介面的流程用照劇本回答的模型驗過；2026-11-29 另用本機 Qwen2.5-3B 各跑過一次 pi 與 OpenCode 的 TUI、用 3B/7B 跑過 `pi -p`，見 `decisions/conclusions/NOTE_20261129_P3_LOCAL_MODELS.md`）。
 結論檔：[`CONCLUSION_20261002_COLAB_DABSTEP_V37`](https://github.com/cosmopig/Vacant/blob/main/decisions/conclusions/CONCLUSION_20261002_COLAB_DABSTEP_V37.md)、
 [`CONCLUSION_20261002_COLAB_TASK3_V37`](https://github.com/cosmopig/Vacant/blob/main/decisions/conclusions/CONCLUSION_20261002_COLAB_TASK3_V37.md)、
 [`CONCLUSION_20261003_VACANTDEV_TASK3_INTERIM`](https://github.com/cosmopig/Vacant/blob/main/decisions/conclusions/CONCLUSION_20261003_VACANTDEV_TASK3_INTERIM.md)、

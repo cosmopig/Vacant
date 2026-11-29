@@ -64,6 +64,14 @@ def line_for(f: dict[str, Any], budget_note: str = "") -> str:
                 f"this task read or computed. Recompute it from the given files ({INSPECT}), or "
                 f"mark it as an assumption on that line.{tail}")
     if k == "missing_output":
+        if f.get("empty"):
+            return (f"- The request asks for {q(f.get('asked') or f['path'])}. {q(f['path'])} was "
+                    f"written in this task but is empty. Write the actual result into it (if a command "
+                    f"produced it, check that the command printed something).{budget_note}")
+        if f.get("outside"):
+            return (f"- The request asks for {q(f.get('asked') or f['path'])}, but it does not exist "
+                    f"in the project. It was written to {q(f['outside'].removeprefix('[temp] '), 160)}, which is outside the "
+                    f"project folder. Write it at {q(f['path'])} inside the project.{budget_note}")
         return (f"- The request asks for {q(f.get('asked') or f['path'])}, but it does not exist. "
                 f"Finish the task and write it.{budget_note}")
     if k == "unread":
