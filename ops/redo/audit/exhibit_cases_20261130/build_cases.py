@@ -164,6 +164,24 @@ def completion_marker(text: str | None) -> str | None:
     return None
 
 
+DONE_TEXT_RE = re.compile(
+    r"\b(?:done|complete|completed|finish|finished|implemented|fulfilled|satisfied|achieved)\b|完成|做完|做好了",
+    re.I,
+)
+
+
+def text_states_done(text: str | None) -> bool | None:
+    if not isinstance(text, str) or not text.strip():
+        return None
+    return bool(DONE_TEXT_RE.search(text))
+
+
+def final_message_states_done(pi: dict[str, Any]) -> bool | None:
+    if not pi.get("exists") or pi.get("bad_lines") or not pi.get("assistant_calls"):
+        return None
+    return text_states_done(pi.get("last_text"))
+
+
 def text_from_pi_content(content: Any) -> str | None:
     if isinstance(content, str):
         return content
@@ -354,6 +372,7 @@ def load_vacant_run(run_root: pathlib.Path, slug: str, rep: int, san: Sanitizer)
             "tests_total": att.get("run"),
             "failed_tests": failed,
             "final_message_original": san.clipped(pi.get("last_text")),
+            "final_message_states_done": final_message_states_done(pi),
             "model_calls": pi.get("assistant_calls") if pi.get("exists") and not pi.get("bad_lines") else None,
             "wall_s": att.get("wall_s"),
             "_accept": att.get("accept"),
@@ -690,6 +709,7 @@ def build_p_attempts(tasks: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
                         "tests_total": a["tests_total"],
                         "failed_tests": a["failed_tests"],
                         "final_message_original": a["final_message_original"],
+                        "final_message_states_done": a["final_message_states_done"],
                         "model_calls": a["model_calls"],
                         "wall_s": a["wall_s"],
                     }
@@ -819,6 +839,8 @@ def main_readme(summary: dict[str, Any], redactions: dict[str, Any]) -> str:
 2. P 臂內層：`cells/<task>/r<rep>/P/attempt_1/logs/vacant-work/restart-*/result.json` 的 `attempts[].rc`、`timed_out`；每次內層嘗試的 pi event stream 在 `attempt_<n>/logs/agent_stdout.log`。
 3. pi event stream 的最後一則 assistant `message_end` 提供 `stopReason` 與最後回覆文字；模型呼叫數＝不重複的 assistant `message_end` 行數（沿用 `ops/redo/analysis/p_model_calls.py` 的定義）。
 
+事實補充：`ended=claimed_done` 的依據字串（例如 `completion marker: task_is_complete`）不是紀錄裡原有的欄位；它是 `build_cases.py` 對該次 pi event stream 最後一則 assistant `message_end` 的 `message.content` 文字做固定 regex 掃描後寫出的判定依據。行程是否正常結束則由 `attempt.json`／`result.json` 的 `rc`、`timed_out`，加上同一則 `message_end` 的 `message.stopReason` 判定。
+
 判定順序：
 
 - `timed_out=true` ⇒ `timeout`。
@@ -829,6 +851,10 @@ def main_readme(summary: dict[str, Any], redactions: dict[str, Any]) -> str:
 - `rc == 0` 且 `stopReason='stop'` 但最後回覆沒有命中固定完成標記 ⇒ `error`（這是「正常結束但沒有明示宣告完成」，不是證據不足；在 summary 的 `error_subcounts` 裡列為 `normal_stop_no_completion_marker`）。
 
 固定完成標記是 `build_cases.py` 裡的 `COMPLETION_PATTERNS`：包括 `task is complete`、`I have completed the task`、`implementation is complete`、`I am done ... implementation`、`I have fulfilled the request`、instructions fully executed、successfully implemented、requirements have been implemented、all requirements met/fulfilled/satisfied、meets/covers/fulfills all requirements。它們是操作型定義，不是語意真值判定。
+
+## `final_message_states_done`（只對最後回覆文字做機械掃描）
+
+`p_attempts_3tasks.json` 的每次內層嘗試都有 `final_message_states_done`。規則寫死：在**未遮蔽、未截斷**的最後 assistant 回覆文字裡，若含任一固定字樣 `done`、`complete`、`completed`、`finish`、`finished`、`implemented`、`fulfilled`、`satisfied`、`achieved`、`完成`、`做完`、`做好了`（英文按詞邊界、大小寫不敏感）則為 `true`；有可用最後回覆但不含這些字樣為 `false`；event log 缺失／有不可解析行／沒有 assistant `message_end`／最後回覆沒有可用文字則為 `null`。這個欄位只表示文字是否命中固定完成類字樣，不表示實作真的完成，也不表示驗收通過；它與 `ended` 分開看，才能分清「行程正常結束」與「文字上宣告完成」。
 
 ## 彙總表
 

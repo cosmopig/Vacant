@@ -55,6 +55,23 @@ class EndedClassificationTest(unittest.TestCase):
         self.assertEqual((ended, kind), ("error", "stop_reason_not_stop"))
 
 
+class FinalMessageStatesDoneTest(unittest.TestCase):
+    def test_fixed_done_words_are_true(self):
+        self.assertIs(bc.text_states_done("I implemented the solution."), True)
+        self.assertIs(bc.text_states_done("The task is complete."), True)
+        self.assertIs(bc.text_states_done("已完成"), True)
+
+    def test_no_fixed_done_word_is_false(self):
+        self.assertIs(bc.text_states_done("Tests still fail; I will stop here."), False)
+
+    def test_missing_text_or_bad_log_is_null(self):
+        self.assertIsNone(bc.text_states_done(None))
+        self.assertIsNone(bc.text_states_done("   "))
+        self.assertIsNone(bc.final_message_states_done(pi("done", exists=False)))
+        self.assertIsNone(bc.final_message_states_done(pi("done", bad_lines=1)))
+        self.assertIs(bc.final_message_states_done(pi("done")), True)
+
+
 class SanitizerAndParserTest(unittest.TestCase):
     def test_sanitizer_redacts_path_and_email_without_keeping_original(self):
         san = bc.Sanitizer()
