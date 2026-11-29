@@ -122,6 +122,16 @@ def test_sequence_errors(tmp_path):
         build(tmp_path, materials=mat)
 
 
+def test_sequence_gaps_allowed(tmp_path):
+    mat = make_materials(tmp_path)
+    fin = json.loads((mat / "finalize.json").read_text())
+    fin["completion_sequences"] = [q + (5 if q > 10 else 0) for q in fin["completion_sequences"]]
+    (mat / "finalize.json").write_text(json.dumps(fin))
+    index = json.loads(build(tmp_path, materials=mat)["index.json"])
+    seqs = [q for s in index["execution_order"] if s.get("model_tag") == "m09" for q in s["completion_sequences"]]
+    assert sorted(seqs) == sorted(fin["completion_sequences"])
+
+
 def test_main_writes_files(tmp_path):
     mat = make_materials(tmp_path)
     out = tmp_path / "out"

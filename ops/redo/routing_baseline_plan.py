@@ -51,7 +51,7 @@ def dump(payload: Any) -> bytes:
 
 
 def load_sequences(materials_dir: Path, manifest: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """完成序號只從 finalize.json 讀；缺檔、名單不符、序號重複或不是 1..N 都丟錯。"""
+    """完成序號只從 finalize.json 讀（finalize 保留原序號，剔除組會留下空號）；缺檔、名單不符、序號重複或非正整數都丟錯。"""
     names = [str(s["set"]) for s in manifest.get("sets") or []]
     if not names or len(set(names)) != len(names):
         raise ValueError("manifest has no sets or duplicate set names")
@@ -62,8 +62,8 @@ def load_sequences(materials_dir: Path, manifest: Mapping[str, Any]) -> list[dic
     seqs = [int(x) for x in fin.get("completion_sequences") or []]
     if [str(x) for x in fin.get("set_names") or []] != names or len(seqs) != len(names):
         raise ValueError("finalize.json set_names must equal manifest set order")
-    if sorted(seqs) != list(range(1, len(names) + 1)):
-        raise ValueError("completion sequences must be exactly 1..N")
+    if len(set(seqs)) != len(seqs) or any(s <= 0 for s in seqs):
+        raise ValueError("completion sequences must be unique positive integers")
     rows = [{"set": n, "sequence": s, "host": HOSTS[bool(s % 2)]} for n, s in zip(names, seqs)]
     return sorted(rows, key=lambda r: r["sequence"])
 
