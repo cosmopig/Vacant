@@ -64,7 +64,8 @@ def main(proj: str, snap_dir: str) -> dict:
         seq_cut = int(ev[first_cont].get("seq", first_cont)) if isinstance(ev[first_cont], dict) else first_cont
         # the workspace after the last recorded change (a step or an unrecorded change) before the send-back
         before = [t for t in tr.transitions if t.seq < seq_cut and t.after]
-        idx = before[-1].after if before else None
+        # no change recorded before the send-back: the project still is as it started
+        idx = before[-1].after if before else getattr(tr, "initial", None)
         if idx is None:
             return out
         snap = pathlib.Path(snap_dir)

@@ -40,6 +40,25 @@ def outcome(sent: bool, pre: bool | None, final: bool, trace: str | None = "ok",
             (True, True): "false_sendback_kept", (True, False): "regression"}[(pre, final)]
 
 
+def files_excerpt(proj: pathlib.Path, limit: int = 160) -> dict:
+    """Short text of the files the agent left (project and the folder above it), for diagnosing a miss
+    from the notebook log alone."""
+    out = {}
+    for base, pre in ((proj, ""), (proj.parent, "../")):
+        for f in sorted(base.iterdir()) if base.is_dir() else []:
+            if f.name.startswith(".") or f.name in ("proj", "pre", "stdout.txt", "stderr.txt") or not f.is_file():
+                continue
+            try:
+                out[pre + f.name] = f.read_text(errors="replace")[:limit]
+            except OSError:
+                pass
+        if base == proj:
+            for f in sorted(proj.rglob("*")):
+                if f.is_file() and f.parent != proj and ".git" not in f.parts and "__pycache__" not in f.parts:
+                    out[str(f.relative_to(proj))] = f.read_text(errors="replace")[:limit]
+    return dict(list(out.items())[:12])
+
+
 def interleave(tasks: list[str]) -> list[str]:
     """Round-robin over categories (fixed, deterministic), so a time budget cuts evenly."""
     by: dict[str, list[str]] = {}
@@ -164,6 +183,8 @@ def main() -> None:
                 row["final_oracle"] = S.oracle(task, proj)
                 row["outcome"] = outcome(bool(info.get("sent_back")), pre, row["final_oracle"], info.get("trace"), rc)
                 row["final_text_tail"] = (so or "").strip()[-200:]
+                if row["outcome"] not in ("no_sendback_right", "fixed"):
+                    row["files"] = files_excerpt(proj)
             except Exception as e:  # noqa: BLE001
                 row.update(outcome="error", error=f"{type(e).__name__}: {e}"[:300])
             row.pop("pre_snapshot", None)
@@ -184,7 +205,8 @@ def main() -> None:
                 f.write(json.dumps(row) + "\n")
             print("RUN_RESULT " + json.dumps({k: row.get(k) for k in (
                 "id", "outcome", "sent_kinds", "rounds", "pre_oracle", "final_oracle", "engaged_steps",
-                "check_cleared", "final_left_open", "rc", "secs", "truncated", "error_stop", "trace")}), flush=True)
+                "check_cleared", "final_left_open", "rc", "secs", "truncated", "error_stop", "trace",
+                "sent_brief", "files", "final_text_tail", "error") if k in row or k in ("id", "outcome")}), flush=True)
 
 
 def summary(out_dir: str) -> dict:
