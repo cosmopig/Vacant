@@ -63,6 +63,10 @@ from vacant_network.trace.recorder import Recorder  # noqa: E402
 #: Valid Experiment T arms (T0 removed from plans/metrics; legacy helper kept unused).
 EXPT_ARMS: tuple[str, ...] = ("A", "G", "T", "TB", "TO", "TE", "TER")
 
+#: Local-repair pilot/experiment arms (kept separate from EXPT_ARMS so legacy default plans stay bit-identical).
+LOCAL_REPAIR_ARMS: tuple[str, ...] = ("L", "R", "F")
+ALL_EXPT_ARMS: tuple[str, ...] = EXPT_ARMS + LOCAL_REPAIR_ARMS
+
 #: Signed logbook event types.
 EXPT_EVENT_TYPE: str = "EXPT_FEEDBACK"
 EXPT_ESCALATION_EVENT_TYPE: str = "EXPT_ESCALATION"
@@ -72,6 +76,10 @@ PROBLEM_MISSING: str = "missing value"
 PROBLEM_NOT_IN_FETCHED: str = "value not in any fetched page"
 PROBLEM_CHANGED_NO_SOURCE: str = "changed without reading a source"
 PROBLEM_ORACLE_WRONG: str = "oracle wrong"
+PROBLEM_STRUCT_INVALID: str = "structure check failed"
+
+#: Fixed character window (+/- N chars around matched anchor) for local-repair evidence snippets.
+DEFAULT_SNIPPET_WINDOW_CHARS: int = 250
 
 #: Default Claude Haiku escalation settings.
 DEFAULT_HAIKU_MODEL: str = "claude-haiku-5-5"
@@ -1373,7 +1381,7 @@ def make_trigger_evidence(
         "round_fetch_count": fr.get("round_fetch_count"),
         "prev_bound_seq": fr.get("prev_bound_seq"),
         "cur_bound_seq": fr.get("cur_bound_seq"),
-        "record_based": arm in ("T", "TE"),
+        "record_based": arm in ("T", "TE", "L"),
         "oracle": arm == "TO",
     }
 
@@ -1585,6 +1593,843 @@ def reconstruct(
                 file=out_stream,
             )
     return history
+
+
+# =============================================================================
+# Local Repair (Arms L, R, F): Templates, Row Locking, Evidence Snippets, Token Accounting
+# =============================================================================
+
+LOCAL_REPAIR_HEADER: str = (
+    "Before delivery: a local repair check of report.md selected specific lines to verify and update."
+)
+LOCAL_REPAIR_SCOPE_NOTE: str = (
+    "Edit ONLY the listed lines in report.md. "
+    "All other lines are locked and will be restored to their prior values."
+)
+LOCAL_REPAIR_ITEM_TEMPLATE: str = (
+    "- {path} line {n} [{claim_id}] ({label}): current value = {current_val}."
+)
+LOCAL_REPAIR_ITEM_MISSING_TEMPLATE: str = (
+    "- {path} ({label}) [{claim_id}]: line missing from report.md."
+)
+LOCAL_REPAIR_SPEC_LINE_TEMPLATE: str = "  Field specification: {spec}"
+LOCAL_REPAIR_SNIPPET_LINE_TEMPLATE: str = "  Evidence snippet ({kind}, {url}): {snippet}"
+LOCAL_REPAIR_NO_SNIPPET_LINE: str = "  Evidence snippet: (none located in fetched pages)"
+LOCAL_REPAIR_FOOTER: str = (
+    "Update only the listed lines in report.md using the pages and evidence snippets for this task, "
+    "or write unknown if a value is not present; leave all other lines unchanged."
+)
+FIRST_ROUND_EVIDENCE_HEADER: str = (
+    "Field specifications and located evidence snippets from the source pages "
+    "for each required line in report.md:"
+)
+FIRST_ROUND_ITEM_TEMPLATE: str = "- [{claim_id}] {label}"
+
+#: Separate registry for local-repair templates (STATIC_TEMPLATES kept bit-identical for frozen Experiment T plans).
+LOCAL_REPAIR_TEMPLATES: dict[str, str] = {
+    "LOCAL_REPAIR_HEADER": LOCAL_REPAIR_HEADER,
+    "LOCAL_REPAIR_SCOPE_NOTE": LOCAL_REPAIR_SCOPE_NOTE,
+    "LOCAL_REPAIR_ITEM_TEMPLATE": LOCAL_REPAIR_ITEM_TEMPLATE,
+    "LOCAL_REPAIR_ITEM_MISSING_TEMPLATE": LOCAL_REPAIR_ITEM_MISSING_TEMPLATE,
+    "LOCAL_REPAIR_SPEC_LINE_TEMPLATE": LOCAL_REPAIR_SPEC_LINE_TEMPLATE,
+    "LOCAL_REPAIR_SNIPPET_LINE_TEMPLATE": LOCAL_REPAIR_SNIPPET_LINE_TEMPLATE,
+    "LOCAL_REPAIR_NO_SNIPPET_LINE": LOCAL_REPAIR_NO_SNIPPET_LINE,
+    "LOCAL_REPAIR_FOOTER": LOCAL_REPAIR_FOOTER,
+    "FIRST_ROUND_EVIDENCE_HEADER": FIRST_ROUND_EVIDENCE_HEADER,
+    "FIRST_ROUND_ITEM_TEMPLATE": FIRST_ROUND_ITEM_TEMPLATE,
+}
+
+
+def verify_local_repair_templates_ks1(actor_tokens: set[str] | None = None) -> list[dict[str, Any]]:
+    """Verify every local-repair template through BOTH `memory.assert_ks1_clean` and `feedback_ks1_clean`."""
+    toks = set(actor_tokens or ())
+    results: list[dict[str, Any]] = []
+    for name, tpl in LOCAL_REPAIR_TEMPLATES.items():
+        mem_assert_ks1_clean(tpl)
+        feedback_ks1_clean(tpl, toks)
+        results.append({"name": name, "ok": True, "chars": len(tpl)})
+    return results
+
+
+# Enforce KS-1 on all local-repair templates at module import time.
+verify_local_repair_templates_ks1()
+
+
+def usage_total_tokens(usage: Mapping[str, Any] | None) -> int:
+    """Compute total tokens from a usage dict using the exact `expT_metrics._usage_tokens` formula."""
+    if not isinstance(usage, Mapping):
+        return 0
+    return (
+        int(usage.get("input") or 0)
+        + int(usage.get("cache_creation_input_tokens") or 0)
+        + int(usage.get("cache_read_input_tokens") or 0)
+        + int(usage.get("output") or 0)
+    )
+
+
+#: Abstract default field specifications (derived from field_spec_draft.md; zero values or entity names).
+DEFAULT_FIELD_SPECS: dict[str, str] = {
+    "__football_apps_goals__": (
+        "Ordered non-negative integer pair '<apps> (<goals>)' for the specified period and club; "
+        "both integers are required."
+    ),
+    "Founded": (
+        "Historical founding date matching page granularity (year, month year, or full date); "
+        "omit relative age text ('years ago')."
+    ),
+    "Foundation": (
+        "Historical foundation date (year, month, day) as stated on the page; omit relative age text."
+    ),
+    "Traded as": (
+        "Complete set of all listed '<Exchange>: <Ticker>' pairs; omit stock-index component notes."
+    ),
+    "ISIN": "Complete set of all listed 12-character alphanumeric ISO 6166 ISIN codes.",
+    "Revenue": "Monetary amount including currency, scale word (million/billion/trillion), and period if stated.",
+    "Operating income": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period.",
+    "Net income": "Signed monetary amount (preserve minus sign for loss), currency, scale word, and period.",
+    "Total assets": "Monetary amount including currency, scale word, and period if stated.",
+    "Total equity": "Signed monetary amount including currency, scale word, and period if stated.",
+    "Market cap": "Monetary amount including currency and scale word (million/billion/trillion).",
+    "Number of employees": "Integer headcount (and period if stated on the page).",
+    "Number of locations": "Integer count with unit semantics (locations vs countries) and period if stated.",
+    "Production output": "Integer quantity with physical unit and period if stated.",
+    "Constituents": "Exact integer constituent count.",
+}
+DEFAULT_GENERIC_FIELD_SPEC: str = (
+    "Exact value stated on the source page; include sign, unit, scale, currency, period, "
+    "and all listed items when applicable."
+)
+
+_ISIN_TOKEN_RE = re.compile(r"\b[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]\b")
+_YEAR4_RE = re.compile(r"\b(?:1[0-9]{3}|20[0-9]{2})\b")
+_NEG_NUM_RE = re.compile(r"(?:^|[\s(])[-−]\s*\d")
+_FOOTBALL_SUFFIX_RE = re.compile(r"\s+apps\s*\(\s*goals\s*\)(?:\s*\(\d+\))?\s*$", re.I)
+_TRAILING_DISAMBIG_RE = re.compile(r"\s*\(\d+\)\s*$")
+_LEADING_YEARS_ARROW_RE = re.compile(r"^(?:[0-9]{4}(?:[–—-](?:[0-9]{4})?)?\s*)?(?:→\s*)?")
+
+
+def format_field_spec(
+    claim: Mapping[str, Any],
+    field_specs: Mapping[str, Any] | None = None,
+) -> str:
+    """Resolve a deterministic, KS-1-clean field specification string for a claim."""
+    raw = claim.get("field_spec")
+    if isinstance(raw, str) and raw.strip():
+        return " ".join(raw.split())
+    if isinstance(raw, Mapping):
+        parts = [f"{k}={v}" for k, v in raw.items() if v is not None and str(v).strip()]
+        if parts:
+            return "; ".join(parts)
+
+    lab = str(claim.get("label") or "").strip()
+    lab_clean = _TRAILING_DISAMBIG_RE.sub("", lab).strip()
+    is_football = "apps (goals)" in lab.lower()
+
+    if isinstance(field_specs, Mapping):
+        for key in (lab, lab_clean, "__football_apps_goals__" if is_football else ""):
+            if key and key in field_specs:
+                v = field_specs[key]
+                if isinstance(v, str) and v.strip():
+                    return " ".join(v.split())
+                if isinstance(v, Mapping):
+                    desc = v.get("description") or v.get("spec")
+                    if isinstance(desc, str) and desc.strip():
+                        return " ".join(desc.split())
+                    parts = [f"{k}={val}" for k, val in v.items() if k != "required_regex" and val is not None]
+                    if parts:
+                        return "; ".join(parts)
+
+    if is_football:
+        return DEFAULT_FIELD_SPECS["__football_apps_goals__"]
+    if lab in DEFAULT_FIELD_SPECS:
+        return DEFAULT_FIELD_SPECS[lab]
+    if lab_clean in DEFAULT_FIELD_SPECS:
+        return DEFAULT_FIELD_SPECS[lab_clean]
+    return DEFAULT_GENERIC_FIELD_SPEC
+
+
+def check_claim_structure(
+    claim: Mapping[str, Any],
+    value: str | None,
+    *,
+    field_specs: Mapping[str, Any] | None = None,
+) -> list[str]:
+    """Answer-free deterministic structural check (D2) for a filled claim value."""
+    if value is None or not str(value).strip():
+        return []
+    val = str(value).strip()
+    lab = str(claim.get("label") or "").strip()
+    lab_clean = _TRAILING_DISAMBIG_RE.sub("", lab).strip()
+    reasons: list[str] = []
+
+    # Optional plan/claim custom regex rule (e.g. for new 3rd-domain fields)
+    spec_obj: Any = claim.get("field_spec")
+    if not isinstance(spec_obj, Mapping) and isinstance(field_specs, Mapping):
+        spec_obj = field_specs.get(lab) or field_specs.get(lab_clean)
+    if isinstance(spec_obj, Mapping) and spec_obj.get("required_regex"):
+        if not re.search(str(spec_obj["required_regex"]), val):
+            reasons.append("struct:regex_mismatch")
+
+    if "apps (goals)" in lab.lower():
+        if _NEG_NUM_RE.search(val):
+            reasons.append("struct:football_negative")
+        ints = re.findall(r"\d+", val)
+        if len(ints) < 2:
+            reasons.append("struct:football_missing_part")
+        elif len(ints) > 2:
+            reasons.append("struct:football_extra_numbers")
+        return reasons
+
+    if lab_clean == "ISIN":
+        if not _ISIN_TOKEN_RE.search(val):
+            reasons.append("struct:isin_format")
+        return reasons
+
+    if lab_clean in ("Founded", "Foundation"):
+        if not _YEAR4_RE.search(val):
+            reasons.append("struct:date_missing_year")
+        return reasons
+
+    if lab_clean in ("Revenue", "Operating income", "Net income", "Total assets", "Total equity", "Market cap"):
+        if not re.search(r"\d", val):
+            reasons.append("struct:amount_missing_digit")
+        return reasons
+
+    return reasons
+
+
+def compute_local_repair_flags(
+    report_text: str,
+    claims: Sequence[Mapping[str, Any]],
+    universe: Sequence[Mapping[str, Any]],
+    *,
+    round_idx: int = 0,
+    prev_values: Mapping[str, str | None] | None = None,
+    prev_bound_seq: int = 0,
+    cur_bound_seq: int | None = None,
+    fetched_urls: Sequence[str] | None = None,
+    field_specs: Mapping[str, Any] | None = None,
+    extra_flagged_ids: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Compute pre-frozen answer-free local-repair flags: D1 (blank) OR D2 (structure) OR D3 (record B24/F3)."""
+    base = compute_line_flags(
+        report_text,
+        claims,
+        universe,
+        round_idx=round_idx,
+        prev_values=prev_values,
+        prev_bound_seq=prev_bound_seq,
+        cur_bound_seq=cur_bound_seq,
+        fetched_urls=fetched_urls,
+    )
+    extra_set = set(str(x) for x in (extra_flagged_ids or ()))
+    flagged: list[dict[str, Any]] = []
+    flags_by_claim: dict[str, dict[str, Any]] = {}
+
+    for c in claims:
+        cid = str(c["id"])
+        entry = dict(base["flags_by_claim"][cid])
+        v = entry["value"]
+        d1 = bool(entry["is_blank"])
+        struct_reasons = check_claim_structure(c, v, field_specs=field_specs)
+        d2 = bool(struct_reasons)
+        # In local repair (L), evidence snippets from already-fetched egress pages are provided directly
+        # in the prompt, so updating a line to a value supported by those fetched pages without re-curling
+        # is valid repair — D3 checks F1 (value not in fetched pages, B24), not F3 (re-fetch required).
+        d3 = bool(entry["F1"] and not d1)
+        d_extra = cid in extra_set
+
+        reasons = [r for r in entry["reasons"] if r != PROBLEM_CHANGED_NO_SOURCE]
+        if d2:
+            reasons.append(PROBLEM_STRUCT_INVALID)
+            reasons.extend(struct_reasons)
+        if d_extra:
+            reasons.append("extra_signal")
+
+        is_flagged = d1 or d2 or d3 or d_extra
+        entry.update({
+            "D1_blank": d1,
+            "D2_struct": d2,
+            "D3_record": d3,
+            "D_extra": d_extra,
+            "struct_reasons": struct_reasons,
+            "flagged": is_flagged,
+            "reasons": reasons,
+            "problem_kind": "; ".join(reasons) if reasons else None,
+        })
+        flags_by_claim[cid] = entry
+        if is_flagged:
+            flagged.append(entry)
+
+    out = dict(base)
+    out.update({
+        "flags_by_claim": flags_by_claim,
+        "flagged": flagged,
+        "flagged_ids": [item["claim_id"] for item in flagged],
+        "flagged_count": len(flagged),
+        "filled_flagged_ids": [item["claim_id"] for item in flagged if not item["is_blank"]],
+        "filled_flagged_count": sum(1 for item in flagged if not item["is_blank"]),
+        "supported_count": sum(1 for item in flags_by_claim.values() if not item["flagged"]),
+        "detector": "D1_blank_OR_D2_struct_OR_D3_record",
+    })
+    return out
+
+
+def enforce_row_lock(
+    base_text: str,
+    edited_text: str,
+    claims: Sequence[Mapping[str, Any]],
+    allowed_claim_ids: Sequence[str],
+) -> tuple[str, dict[str, Any]]:
+    """Restore every unflagged (locked) line in `edited_text` to `base_text` and log every unauthorized edit.
+
+    Guarantees:
+      - Every claim NOT in `allowed_claim_ids` is byte-for-byte restored to its line in `base_text`.
+      - Non-claim lines (headers/blank lines) are preserved from `base_text`.
+      - Every attempt by the agent to modify or delete a locked claim line is recorded per line.
+    """
+    allowed_set = set(str(x) for x in allowed_claim_ids)
+    claim_specs: list[tuple[str, str, str]] = []
+    for c in claims:
+        cid = str(c["id"])
+        key = str(c["template_line"]).rstrip().rstrip(":").rstrip()
+        claim_specs.append((cid, key, claim_label(c)))
+
+    base_parsed = parse_report_lines(base_text, claims)
+    edited_parsed = parse_report_lines(edited_text, claims)
+
+    # Map each claim_id to its first matching line in edited_text (and count extras/duplicates)
+    edited_lines = edited_text.splitlines()
+    edited_by_cid: dict[str, str] = {}
+    matched_edited_indices: set[int] = set()
+    duplicate_claim_lines: list[dict[str, Any]] = []
+    for e_idx, eln in enumerate(edited_lines):
+        est = eln.strip()
+        for cid, key, _lab in claim_specs:
+            if est.startswith(key):
+                if cid not in edited_by_cid:
+                    edited_by_cid[cid] = eln
+                    matched_edited_indices.add(e_idx)
+                else:
+                    duplicate_claim_lines.append({"claim_id": cid, "edited_line_no": e_idx + 1})
+                break
+
+    base_lines = base_text.splitlines()
+    out_lines: list[str] = []
+    seen_base_cids: set[str] = set()
+    unauthorized_edits: list[dict[str, Any]] = []
+    locked_ids: list[str] = []
+
+    for b_idx, bln in enumerate(base_lines, start=1):
+        bst = bln.strip()
+        hit: tuple[str, str, str] | None = None
+        for cid, key, lab in claim_specs:
+            if cid not in seen_base_cids and bst.startswith(key):
+                hit = (cid, key, lab)
+                break
+        if hit is None:
+            out_lines.append(bln)
+            continue
+
+        cid, _key, lab = hit
+        seen_base_cids.add(cid)
+        if cid in allowed_set:
+            if cid in edited_by_cid:
+                out_lines.append(edited_by_cid[cid])
+            # If the agent deleted an allowed line, leave it omitted (permitted bad edit on allowed line).
+            continue
+
+        locked_ids.append(cid)
+        out_lines.append(bln)
+        attempted = edited_by_cid.get(cid)
+        if attempted is None:
+            unauthorized_edits.append({
+                "claim_id": cid,
+                "label": lab,
+                "line": b_idx,
+                "kind": "deleted",
+                "base_value": base_parsed[cid]["value"],
+                "attempted_value": None,
+                "base_line": bln,
+                "attempted_line": None,
+                "base_line_sha256": hashlib.sha256(bln.encode("utf-8")).hexdigest(),
+                "attempted_line_sha256": None,
+                "restored": True,
+            })
+        elif attempted != bln:
+            bval = base_parsed[cid]["value"]
+            aval = edited_parsed[cid]["value"]
+            kind = "modified_value" if aval != bval else "modified_format"
+            unauthorized_edits.append({
+                "claim_id": cid,
+                "label": lab,
+                "line": b_idx,
+                "kind": kind,
+                "base_value": bval,
+                "attempted_value": aval,
+                "base_line": bln,
+                "attempted_line": attempted,
+                "base_line_sha256": hashlib.sha256(bln.encode("utf-8")).hexdigest(),
+                "attempted_line_sha256": hashlib.sha256(attempted.encode("utf-8")).hexdigest(),
+                "restored": True,
+            })
+
+    # If an allowed claim was absent in base_text and restored by the agent, keep it.
+    for cid, _key, lab in claim_specs:
+        if cid in seen_base_cids:
+            continue
+        if cid in allowed_set:
+            if cid in edited_by_cid:
+                out_lines.append(edited_by_cid[cid])
+        else:
+            locked_ids.append(cid)
+            if cid in edited_by_cid:
+                attempted = edited_by_cid[cid]
+                unauthorized_edits.append({
+                    "claim_id": cid,
+                    "label": lab,
+                    "line": None,
+                    "kind": "inserted_locked_missing",
+                    "base_value": None,
+                    "attempted_value": edited_parsed[cid]["value"],
+                    "base_line": None,
+                    "attempted_line": attempted,
+                    "base_line_sha256": None,
+                    "attempted_line_sha256": hashlib.sha256(attempted.encode("utf-8")).hexdigest(),
+                    "restored": True,
+                })
+
+    base_non_claim_set = {
+        bln for bln in base_lines
+        if not any(bln.strip().startswith(key) for _cid, key, _lab in claim_specs)
+    }
+    extra_lines_stripped = sum(
+        1 for idx, eln in enumerate(edited_lines)
+        if idx not in matched_edited_indices and eln not in base_non_claim_set
+    )
+
+    trailing = "\n" if base_text.endswith("\n") else ""
+    locked_text = "\n".join(out_lines) + trailing
+    report = {
+        "allowed_ids": [str(x) for x in allowed_claim_ids],
+        "locked_ids": locked_ids,
+        "unauthorized_edit_count": len(unauthorized_edits),
+        "unauthorized_edit_ids": [e["claim_id"] for e in unauthorized_edits],
+        "unauthorized_edits": unauthorized_edits,
+        "duplicate_claim_lines": duplicate_claim_lines,
+        "extra_lines_stripped_count": extra_lines_stripped,
+        "reverted_bytes_changed": locked_text != edited_text,
+        "base_sha256": hashlib.sha256(base_text.encode("utf-8")).hexdigest(),
+        "raw_edited_sha256": hashlib.sha256(edited_text.encode("utf-8")).hexdigest(),
+        "locked_sha256": hashlib.sha256(locked_text.encode("utf-8")).hexdigest(),
+    }
+    return locked_text, report
+
+
+def select_R_claims(
+    claims: Sequence[Mapping[str, Any]],
+    l_flagged_ids: Sequence[str],
+    values: Mapping[str, str | None],
+    *,
+    set_id: str,
+    rep: int,
+    round_idx: int = 1,
+    seed: int = 0,
+    stratified: bool = True,
+) -> tuple[list[dict[str, Any]], int, dict[str, Any]]:
+    """Deterministically sample the exact same number of claims as arm L for arm R.
+
+    The RNG seed is deterministically derived from `sha256(set_id, rep, round_idx, seed, "R")`.
+    When `stratified=True` (default), all blank lines flagged by L are retained and the remaining
+    filled count is sampled uniformly without replacement from ALL filled claims so `len(R) == len(L)`
+    always holds with zero shortfall and without locking blank lines.
+    """
+    l_set = set(str(x) for x in l_flagged_ids)
+    k_total = min(len(l_set), len(claims))
+    seed_input = f"{set_id}|r{rep}|round{round_idx}|{seed}|R"
+    digest = hashlib.sha256(seed_input.encode("utf-8")).hexdigest()
+    derived_seed = int(digest[:16], 16)
+    if k_total == 0:
+        return [], derived_seed, {
+            "k_total": 0, "k_blank": 0, "k_filled": 0,
+            "filled_overlap_with_L": 0, "stratified": stratified, "seed_input": seed_input,
+        }
+
+    rng = random.Random(derived_seed)
+    if not stratified:
+        chosen_idxs = set(rng.sample(range(len(claims)), k_total))
+        chosen = [dict(claims[i]) for i in range(len(claims)) if i in chosen_idxs]
+        chosen_ids = {str(c["id"]) for c in chosen}
+        l_filled_ids = {str(c["id"]) for c in claims if str(c["id"]) in l_set and values.get(str(c["id"])) is not None}
+        chosen_filled = {cid for cid in chosen_ids if values.get(cid) is not None}
+        return chosen, derived_seed, {
+            "k_total": len(chosen),
+            "k_blank": len(chosen_ids) - len(chosen_filled),
+            "k_filled": len(chosen_filled),
+            "filled_overlap_with_L": len(chosen_filled & l_filled_ids),
+            "stratified": False,
+            "seed_input": seed_input,
+        }
+
+    blank_claims = [c for c in claims if values.get(str(c["id"])) is None]
+    filled_claims = [c for c in claims if values.get(str(c["id"])) is not None]
+    l_blank_ids = {str(c["id"]) for c in blank_claims if str(c["id"]) in l_set}
+    l_filled_ids = {str(c["id"]) for c in filled_claims if str(c["id"]) in l_set}
+
+    chosen_blank_ids: set[str] = set(l_blank_ids)
+    k_filled_need = max(0, k_total - len(chosen_blank_ids))
+    if k_filled_need <= len(filled_claims):
+        chosen_filled_idxs = set(rng.sample(range(len(filled_claims)), k_filled_need))
+        chosen_filled_ids = {str(filled_claims[i]["id"]) for i in chosen_filled_idxs}
+    else:
+        chosen_filled_ids = {str(c["id"]) for c in filled_claims}
+        rem_blanks = [c for c in blank_claims if str(c["id"]) not in chosen_blank_ids]
+        extra_need = min(len(rem_blanks), k_total - len(chosen_blank_ids) - len(chosen_filled_ids))
+        for i in rng.sample(range(len(rem_blanks)), extra_need):
+            chosen_blank_ids.add(str(rem_blanks[i]["id"]))
+
+    chosen_ids = chosen_blank_ids | chosen_filled_ids
+    chosen = [dict(c) for c in claims if str(c["id"]) in chosen_ids]
+    return chosen, derived_seed, {
+        "k_total": len(chosen),
+        "k_blank": len(chosen_blank_ids),
+        "k_filled": len(chosen_filled_ids),
+        "filled_overlap_with_L": len(chosen_filled_ids & l_filled_ids),
+        "stratified": True,
+        "seed_input": seed_input,
+    }
+
+
+def load_egress_plain_pages(
+    rec: Recorder | None,
+    *,
+    fetched_urls: Sequence[str] | None = None,
+    frozen_site_dir: pathlib.Path | None = None,
+) -> list[dict[str, Any]]:
+    """Load clean plain texts strictly from a cell's egress-recorded fetched pages (sorted by URL).
+
+    Reads egress `source_fetch` blobs via `_blob(rec, sha)` (which honors B24 frozen fallback when enabled),
+    falling back to `frozen_site_dir` only for URLs already listed in `fetched_urls` if no blob is present.
+    """
+    raw_by_url: dict[str, tuple[str, str]] = {}
+    if rec is not None:
+        for e in rec.events():
+            if e.get("type") == "source_fetch" and e.get("url") and not e.get("tls"):
+                txt = _blob(rec, e.get("sha256"))
+                if txt is not None:
+                    raw_by_url[str(e["url"])] = (txt, "egress")
+
+    if fetched_urls is not None:
+        want_urls = sorted(dict.fromkeys(str(u) for u in fetched_urls if u))
+    else:
+        want_urls = sorted(raw_by_url.keys())
+
+    root_res = frozen_site_dir.resolve() if frozen_site_dir is not None else None
+    pages: list[dict[str, Any]] = []
+    for url in want_urls:
+        raw_text: str | None = None
+        source = "egress"
+        if url in raw_by_url:
+            raw_text, source = raw_by_url[url]
+        elif root_res is not None:
+            parts = url.split("/", 3)
+            rel = (parts[3].split("?", 1)[0] if len(parts) >= 4 else "").lstrip("/") or "index.html"
+            fpath = (root_res / rel).resolve()
+            if str(fpath).startswith(str(root_res) + os.sep) and fpath.is_file():
+                raw_text = fpath.read_bytes().decode("utf-8", errors="replace")
+                source = "frozen_snapshot"
+        if raw_text is None:
+            continue
+        pages.append({
+            "url": url,
+            "source": source,
+            "text": html_to_clean_text(raw_text),
+        })
+    return pages
+
+
+def _label_search_needles(label: str) -> list[str]:
+    """Deterministic priority list of search needles derived strictly from a claim's label."""
+    lab = " ".join((label or "").split()).strip()
+    if not lab:
+        return []
+    out: list[str] = []
+
+    def add(s: str) -> None:
+        s2 = " ".join(s.split()).strip()
+        if s2 and s2.lower() not in {x.lower() for x in out}:
+            out.append(s2)
+
+    add(lab)
+    if _FOOTBALL_SUFFIX_RE.search(lab):
+        core = _FOOTBALL_SUFFIX_RE.sub("", lab).strip()
+        add(core)
+        team_only = _LEADING_YEARS_ARROW_RE.sub("", core).strip()
+        team_only = re.sub(r"\s*\(loan\)\s*$", "", team_only, flags=re.I).strip()
+        add(team_only)
+        yr = re.match(r"^([0-9]{4}(?:[–—-](?:[0-9]{4})?)?)", core)
+        if yr:
+            add(yr.group(1))
+    no_dis = _TRAILING_DISAMBIG_RE.sub("", lab).strip()
+    add(no_dis)
+    return out
+
+
+def _find_span_ci(text: str, needle: str) -> tuple[int, int] | None:
+    if not text or not needle:
+        return None
+    i = text.lower().find(needle.lower())
+    if i < 0:
+        return None
+    return i, i + len(needle)
+
+
+def _extract_window(plain: str, start: int, end: int, window_chars: int) -> tuple[int, int, str]:
+    s0 = max(0, start - window_chars)
+    s1 = min(len(plain), end + window_chars)
+    seg = plain[s0:s1]
+    compact = " | ".join(ln.strip() for ln in seg.splitlines() if ln.strip())
+    return s0, s1, compact
+
+
+def extract_evidence_snippets(
+    egress_pages: Sequence[Mapping[str, Any]],
+    claim: Mapping[str, Any],
+    *,
+    value: str | None = None,
+    window_chars: int = DEFAULT_SNIPPET_WINDOW_CHARS,
+) -> list[dict[str, Any]]:
+    """Deterministically extract fixed-window (+/- `window_chars`) evidence snippets from egress plain text.
+
+    Anchor priority:
+      1. `kind="label"`: first match of claim label needles on entity-matching pages first (URL-sorted),
+         then remaining pages (URL-sorted). Identical between L, R, and F for the same page pool.
+      2. `kind="value"` (only when `value` is non-empty): first match of draft value (exact, then B24),
+         included when not already covered by Anchor 1 on the same URL.
+    """
+    w = max(0, int(window_chars))
+    pages_sorted = sorted(egress_pages, key=lambda p: str(p.get("url") or ""))
+    ent = str(claim.get("entity") or "").strip()
+    ent_low = ent.lower()
+
+    if ent_low:
+        ent_pages = [p for p in pages_sorted if ent_low in str(p.get("text") or "").lower()]
+        other_pages = [p for p in pages_sorted if ent_low not in str(p.get("text") or "").lower()]
+        ordered_pages = ent_pages + other_pages
+    else:
+        ent_pages = pages_sorted
+        ordered_pages = pages_sorted
+
+    snippets: list[dict[str, Any]] = []
+    label = str(claim.get("label") or "").strip()
+    needles = _label_search_needles(label)
+
+    # Anchor 1: field label position (+/- w chars)
+    label_hit: dict[str, Any] | None = None
+    for needle in needles:
+        for pg in ordered_pages:
+            plain = str(pg.get("text") or "")
+            span = _find_span_ci(plain, needle)
+            if span is not None:
+                s0, s1, compact = _extract_window(plain, span[0], span[1], w)
+                label_hit = {
+                    "kind": "label",
+                    "url": str(pg.get("url") or ""),
+                    "anchor": needle,
+                    "start": s0,
+                    "end": s1,
+                    "match_start": span[0],
+                    "match_end": span[1],
+                    "text": compact,
+                }
+                break
+        if label_hit is not None:
+            break
+
+    # Fallback on entity-matching pages: longest substantive token (>=4 chars) of label
+    if label_hit is None and ent_pages and label:
+        stop = {"with", "from", "that", "this", "apps", "goals", "loan", "number"}
+        toks = sorted(
+            {t for t in re.findall(r"[A-Za-z0-9]{4,}", label) if t.lower() not in stop},
+            key=lambda t: (-len(t), t.lower()),
+        )
+        for tok in toks:
+            for pg in ent_pages:
+                plain = str(pg.get("text") or "")
+                span = _find_span_ci(plain, tok)
+                if span is not None:
+                    s0, s1, compact = _extract_window(plain, span[0], span[1], w)
+                    label_hit = {
+                        "kind": "label",
+                        "url": str(pg.get("url") or ""),
+                        "anchor": tok,
+                        "start": s0,
+                        "end": s1,
+                        "match_start": span[0],
+                        "match_end": span[1],
+                        "text": compact,
+                    }
+                    break
+            if label_hit is not None:
+                break
+
+    if label_hit is not None:
+        snippets.append(label_hit)
+
+    # Anchor 2: draft value position (+/- w chars) when non-empty and not covered by Anchor 1
+    if value is not None and str(value).strip():
+        v_raw = str(value).strip()
+        v_needles = [v_raw]
+        v_b24 = b24_norm(v_raw)
+        if v_b24 and v_b24.lower() != v_raw.lower():
+            v_needles.append(v_b24)
+        val_hit: dict[str, Any] | None = None
+        for vn in v_needles:
+            for pg in ordered_pages:
+                plain = str(pg.get("text") or "")
+                span = _find_span_ci(plain, vn)
+                if span is not None:
+                    url = str(pg.get("url") or "")
+                    if (
+                        label_hit is not None
+                        and label_hit["url"] == url
+                        and label_hit["start"] <= span[0]
+                        and span[1] <= label_hit["end"]
+                    ):
+                        val_hit = None
+                        break
+                    s0, s1, compact = _extract_window(plain, span[0], span[1], w)
+                    val_hit = {
+                        "kind": "value",
+                        "url": url,
+                        "anchor": vn,
+                        "start": s0,
+                        "end": s1,
+                        "match_start": span[0],
+                        "match_end": span[1],
+                        "text": compact,
+                    }
+                    break
+            if val_hit is not None:
+                break
+        if val_hit is not None:
+            snippets.append(val_hit)
+
+    return snippets
+
+
+def render_local_repair_feedback(
+    target_claims: Sequence[Mapping[str, Any]],
+    values: Mapping[str, str | None],
+    parsed_lines: Mapping[str, Mapping[str, Any]],
+    egress_pages: Sequence[Mapping[str, Any]],
+    *,
+    field_specs: Mapping[str, Any] | None = None,
+    window_chars: int = DEFAULT_SNIPPET_WINDOW_CHARS,
+    report_path: str = "report.md",
+    actor_tokens: set[str] | None = None,
+) -> tuple[str | None, int, dict[str, list[dict[str, Any]]]]:
+    """Render KS-1-clean local-repair feedback for arms L and R (identical framing, snippets, and field specs)."""
+    if not target_claims:
+        return None, 0, {}
+    toks = set(actor_tokens or ())
+    body: list[str] = []
+    withheld = 0
+    snippets_by_claim: dict[str, list[dict[str, Any]]] = {}
+
+    for c in target_claims:
+        cid = str(c.get("claim_id") or c.get("id"))
+        lab = claim_label(c)
+        pinfo = parsed_lines.get(cid) or {}
+        line_no = pinfo.get("line")
+        val = values.get(cid)
+        cur_val_s = str(val).strip() if (val is not None and str(val).strip()) else "(none)"
+
+        if line_no is not None:
+            raw_head = LOCAL_REPAIR_ITEM_TEMPLATE.format(
+                path=report_path, n=int(line_no), claim_id=cid, label=lab, current_val=cur_val_s,
+            )
+        else:
+            raw_head = LOCAL_REPAIR_ITEM_MISSING_TEMPLATE.format(
+                path=report_path, claim_id=cid, label=lab,
+            )
+        clean_head, w = _sanitize_line(raw_head, toks)
+        body.append(clean_head)
+        withheld += w
+
+        spec_txt = format_field_spec(c, field_specs=field_specs)
+        clean_spec, w = _sanitize_line(LOCAL_REPAIR_SPEC_LINE_TEMPLATE.format(spec=spec_txt), toks)
+        body.append(clean_spec)
+        withheld += w
+
+        snips = extract_evidence_snippets(egress_pages, c, value=val, window_chars=window_chars)
+        snippets_by_claim[cid] = snips
+        if snips:
+            for sn in snips:
+                raw_sn = LOCAL_REPAIR_SNIPPET_LINE_TEMPLATE.format(
+                    kind=sn["kind"], url=sn["url"], snippet=sn["text"],
+                )
+                clean_sn, w = _sanitize_line(raw_sn, toks)
+                body.append(clean_sn)
+                withheld += w
+        else:
+            body.append(LOCAL_REPAIR_NO_SNIPPET_LINE)
+
+    msg = "\n".join([
+        LOCAL_REPAIR_HEADER,
+        REV.PERSONA,
+        LOCAL_REPAIR_SCOPE_NOTE,
+        *body,
+        LOCAL_REPAIR_FOOTER,
+    ])
+    return msg, withheld, snippets_by_claim
+
+
+def render_F_first_round_prompt(
+    base_write_prompt: str,
+    claims: Sequence[Mapping[str, Any]],
+    egress_pages: Sequence[Mapping[str, Any]],
+    *,
+    field_specs: Mapping[str, Any] | None = None,
+    window_chars: int = DEFAULT_SNIPPET_WINDOW_CHARS,
+    actor_tokens: set[str] | None = None,
+) -> tuple[str, int, dict[str, list[dict[str, Any]]]]:
+    """Build arm F Round-1 prompt with the exact same label-anchored snippets & field specs for all claims."""
+    toks = set(actor_tokens or ())
+    assert_ks1_clean(base_write_prompt, toks)
+    body: list[str] = [FIRST_ROUND_EVIDENCE_HEADER]
+    withheld = 0
+    snippets_by_claim: dict[str, list[dict[str, Any]]] = {}
+
+    for c in claims:
+        cid = str(c["id"])
+        lab = claim_label(c)
+        clean_head, w = _sanitize_line(FIRST_ROUND_ITEM_TEMPLATE.format(claim_id=cid, label=lab), toks)
+        body.append(clean_head)
+        withheld += w
+
+        spec_txt = format_field_spec(c, field_specs=field_specs)
+        clean_spec, w = _sanitize_line(LOCAL_REPAIR_SPEC_LINE_TEMPLATE.format(spec=spec_txt), toks)
+        body.append(clean_spec)
+        withheld += w
+
+        # value=None: Round 1 has no prior draft value; label snippet is byte-identical to L/R Anchor 1.
+        snips = extract_evidence_snippets(egress_pages, c, value=None, window_chars=window_chars)
+        snippets_by_claim[cid] = snips
+        if snips:
+            for sn in snips:
+                raw_sn = LOCAL_REPAIR_SNIPPET_LINE_TEMPLATE.format(
+                    kind=sn["kind"], url=sn["url"], snippet=sn["text"],
+                )
+                clean_sn, w = _sanitize_line(raw_sn, toks)
+                body.append(clean_sn)
+                withheld += w
+        else:
+            body.append(LOCAL_REPAIR_NO_SNIPPET_LINE)
+
+    full = base_write_prompt.rstrip() + "\n\n" + "\n".join(body)
+    assert_ks1_clean(full, toks)
+    return full, withheld, snippets_by_claim
 
 
 def main() -> int:

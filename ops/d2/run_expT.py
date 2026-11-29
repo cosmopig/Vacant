@@ -165,15 +165,17 @@ def load_materials_specs(
             if qid in sets_meta:
                 raise SystemExit(f"duplicate qualified set id {qid!r}")
             # Strictly strip truth from sets_meta: only template metadata is exposed generally.
-            safe_claims = [
-                {
+            safe_claims = []
+            for c in s["claims"]:
+                sc = {
                     "id": str(c["id"]),
                     "entity": str(c.get("entity") or ""),
                     "label": str(c.get("label") or ""),
                     "template_line": str(c["template_line"]),
                 }
-                for c in s["claims"]
-            ]
+                if "field_spec" in c:
+                    sc["field_spec"] = c["field_spec"]
+                safe_claims.append(sc)
             sets_meta[qid] = {
                 "set_id": qid,
                 "orig_set": orig_set,
@@ -238,7 +240,7 @@ def _merge_usage(usages: list[dict[str, Any] | None]) -> dict[str, Any]:
 
 
 def _order_arms_for_set_rep(arms: list[str], rng: random.Random) -> list[str]:
-    """Shuffle arms while enforcing `T` before `G` so G can yoke its round count to T."""
+    """Shuffle arms while enforcing `T` before `G` (yoked G) and `L` before `R` (matched R count)."""
     order = list(arms)
     rng.shuffle(order)
     if "T" in order and "G" in order:
@@ -246,6 +248,11 @@ def _order_arms_for_set_rep(arms: list[str], rng: random.Random) -> list[str]:
         gi = order.index("G")
         if gi < ti:
             order[gi], order[ti] = order[ti], order[gi]
+    if "L" in order and "R" in order:
+        li = order.index("L")
+        ri = order.index("R")
+        if ri < li:
+            order[ri], order[li] = order[li], order[ri]
     return order
 
 
@@ -270,8 +277,18 @@ class ExpTRun:
 
         self.arms = list(self.plan.get("arms") or FB.EXPT_ARMS)
         for a in self.arms:
-            if a not in FB.EXPT_ARMS:
-                raise SystemExit(f"unsupported Experiment T arm: {a!r} (valid: {FB.EXPT_ARMS})")
+            if a not in FB.ALL_EXPT_ARMS:
+                raise SystemExit(f"unsupported Experiment T arm: {a!r} (valid: {FB.ALL_EXPT_ARMS})")
+
+        # Optional local-repair & equal-budget token cap settings (None/default keeps legacy arms bit-identical).
+        self.token_budget: int | None = (
+            int(self.plan["token_budget"]) if self.plan.get("token_budget") is not None else None
+        )
+        self.snippet_window_chars: int = int(
+            self.plan.get("snippet_window_chars") or FB.DEFAULT_SNIPPET_WINDOW_CHARS
+        )
+        self.field_specs: dict[str, Any] = dict(self.plan.get("field_specs") or {})
+        self.r_stratified: bool = bool(self.plan.get("r_stratified", True))
 
         # 2026-11-28 量具修正（附錄 B 補充）：flag_matching＝"b24" 時用修正後的比對與凍結頁補回（"n2db" 是已棄用的寬規則）；預設 literal＝舊行為
         FB.set_flag_matching(str(self.plan.get("flag_matching") or "literal"))
@@ -881,7 +898,7 @@ class ExpTRun:
         else:
             (live / "tmp").mkdir(parents=True, exist_ok=True)
 
-        # 2) Run each arm from the exact same c0 snapshot (T guaranteed before G)
+        # 2) Run each arm from the exact same c0 snapshot (T before G; L before R)
         for arm in arms:
             if self.stop.is_set():
                 return
@@ -903,6 +920,40 @@ class ExpTRun:
                     c0_text=c0_text,
                     c0_seq=c0_seq,
                     c0_wall=c0_wall,
+                    c0_flags=c0_flags_initial,
+                )
+            elif arm in ("L", "R"):
+                self._run_local_repair_cell(
+                    live=live,
+                    snap=snap,
+                    frozen_site=frozen_site,
+                    site_shas=site_shas,
+                    rdir=rdir,
+                    adir=adir,
+                    set_id=set_id,
+                    rep=rep,
+                    arm=arm,
+                    host=host,
+                    claims=claims,
+                    prov=prov,
+                    c0_done=c0_done,
+                    c0_text=c0_text,
+                    c0_seq=c0_seq,
+                    c0_wall=c0_wall,
+                    c0_flags=c0_flags_initial,
+                )
+            elif arm == "F":
+                self._run_first_round_evidence_cell(
+                    live=live,
+                    snap=snap,
+                    frozen_site=frozen_site,
+                    site_shas=site_shas,
+                    adir=adir,
+                    set_id=set_id,
+                    rep=rep,
+                    host=host,
+                    claims=claims,
+                    prov=prov,
                     c0_flags=c0_flags_initial,
                 )
             else:
@@ -1270,6 +1321,9 @@ class ExpTRun:
             prev_values = dict(c0_flags["values"])
             prev_seq = c0_seq
             cur_seq = c0_seq
+            used_tokens = FB.usage_total_tokens(c0_done.get("usage"))
+            token_budget_exceeded = False
+            token_budget_overshoot = 0
             t_arm_start = time.time()
 
             try:
@@ -1311,6 +1365,17 @@ class ExpTRun:
                                 )
                                 break
 
+                            if self.token_budget is not None and used_tokens >= self.token_budget:
+                                stop_reason = "stop_token_budget"
+                                token_budget_exceeded = used_tokens > self.token_budget
+                                token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                                FB.feedback_event(
+                                    book, ident, arm="G", round_idx=r_idx, decision="stop_token_budget",
+                                    feedback_text=None, evidence=ev, withheld=0,
+                                    extra={"used_tokens": used_tokens, "token_budget": self.token_budget},
+                                )
+                                break
+
                             FB.feedback_event(
                                 book, ident, arm="G", round_idx=r_idx, decision="send_feedback",
                                 feedback_text=fb_text, evidence=ev, withheld=w,
@@ -1327,6 +1392,7 @@ class ExpTRun:
                             rr = self.run_agent(live, prov, fb_text, r_out / "run", timeout_s=run_timeout)
                             extra_wall_s = round(extra_wall_s + float(rr.get("wall_s") or 0.0), 3)
                             extra_usages.append(rr.get("usage"))
+                            used_tokens += FB.usage_total_tokens(rr.get("usage"))
 
                             rec, new_seq = self._checkpoint_and_ingest(live, f"expT_G_r{r_idx}")
                             actor_toks |= FB.recorder_actor_tokens(rec)
@@ -1356,6 +1422,17 @@ class ExpTRun:
                             prev_seq = new_seq
                             cur_seq = new_seq
                             cur_flags = post_flags
+                            if self.token_budget is not None and used_tokens >= self.token_budget:
+                                stop_reason = "stop_token_budget"
+                                token_budget_exceeded = used_tokens > self.token_budget
+                                token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                                FB.feedback_event(
+                                    book, ident, arm="G", round_idx=r_idx, decision="stop_token_budget",
+                                    feedback_text=None, evidence=ev, withheld=0,
+                                    extra={"used_tokens": used_tokens, "token_budget": self.token_budget,
+                                           "overshoot": token_budget_overshoot},
+                                )
+                                break
                         else:
                             stop_reason = "stop_yoked_rounds_matched"
                             final_ev = FB.make_trigger_evidence("G", g_target_rounds, None, yoked_info=yoked_info)
@@ -1392,6 +1469,17 @@ class ExpTRun:
                             )
                             break
 
+                        if self.token_budget is not None and used_tokens >= self.token_budget:
+                            stop_reason = "stop_token_budget"
+                            token_budget_exceeded = used_tokens > self.token_budget
+                            token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                            FB.feedback_event(
+                                book, ident, arm=arm, round_idx=r_idx, decision="stop_token_budget",
+                                feedback_text=None, evidence=ev, withheld=0,
+                                extra={"used_tokens": used_tokens, "token_budget": self.token_budget},
+                            )
+                            break
+
                         withheld_total += w
                         FB.feedback_event(
                             book, ident, arm=arm, round_idx=r_idx, decision="send_feedback",
@@ -1409,6 +1497,7 @@ class ExpTRun:
                         rr = self.run_agent(live, prov, fb_text, r_out / "run", timeout_s=run_timeout)
                         extra_wall_s = round(extra_wall_s + float(rr.get("wall_s") or 0.0), 3)
                         extra_usages.append(rr.get("usage"))
+                        used_tokens += FB.usage_total_tokens(rr.get("usage"))
 
                         rec, new_seq = self._checkpoint_and_ingest(live, f"expT_{arm}_r{r_idx}")
                         actor_toks |= FB.recorder_actor_tokens(rec)
@@ -1452,6 +1541,18 @@ class ExpTRun:
                         prev_seq = new_seq
                         cur_seq = new_seq
                         cur_flags = post_flags
+                        if self.token_budget is not None and used_tokens >= self.token_budget:
+                            stop_reason = "stop_token_budget"
+                            token_budget_exceeded = used_tokens > self.token_budget
+                            token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                            final_ev = FB.make_trigger_evidence(arm, r_idx, cur_flags)
+                            FB.feedback_event(
+                                book, ident, arm=arm, round_idx=r_idx, decision="stop_token_budget",
+                                feedback_text=None, evidence=final_ev, withheld=0,
+                                extra={"used_tokens": used_tokens, "token_budget": self.token_budget,
+                                       "overshoot": token_budget_overshoot},
+                            )
+                            break
                     else:
                         final_ev = FB.make_trigger_evidence(arm, self.max_rounds, cur_flags)
                         stop_reason = "stop_no_flags" if cur_flags["flagged_count"] == 0 else "stop_max_rounds"
@@ -1510,6 +1611,11 @@ class ExpTRun:
                     "feedback_chain_sha256": sha_file(chain_path),
                     "ts": now_iso(),
                 }
+                if self.token_budget is not None:
+                    cell_doc["token_budget"] = self.token_budget
+                    cell_doc["used_tokens_total"] = used_tokens
+                    cell_doc["token_budget_exceeded"] = token_budget_exceeded
+                    cell_doc["token_budget_overshoot"] = token_budget_overshoot
                 write_json(adir / "cell.json", cell_doc)
                 write_json(
                     adir / "done.json",
@@ -1535,6 +1641,617 @@ class ExpTRun:
                     "domain": self.sets_meta[set_id]["domain"],
                     "rep": rep,
                     "arm": arm,
+                    "provider": prov["provider"],
+                    "model": prov["model"],
+                    "infra_void": True,
+                    "error": str(cell_err),
+                    "ts": now_iso(),
+                },
+            )
+            write_json(adir / "done.json", {"infra_void": True, "error": str(cell_err), "ts": now_iso()})
+
+    def _run_local_repair_cell(
+        self,
+        *,
+        live: pathlib.Path,
+        snap: pathlib.Path,
+        frozen_site: pathlib.Path,
+        site_shas: dict[str, str],
+        rdir: pathlib.Path,
+        adir: pathlib.Path,
+        set_id: str,
+        rep: int,
+        arm: str,
+        host: str,
+        claims: list[dict[str, Any]],
+        prov: dict[str, Any],
+        c0_done: dict[str, Any],
+        c0_text: str,
+        c0_seq: int,
+        c0_wall: float,
+        c0_flags: dict[str, Any],
+    ) -> None:
+        """Arms L (detector-flagged local repair) and R (matched-count random local repair) with harness row-locking."""
+        l_cell: dict[str, Any] | None = None
+        if arm == "R":
+            l_cell_path = rdir / "L" / "cell.json"
+            if l_cell_path.is_file():
+                l_cell = json.loads(l_cell_path.read_text(encoding="utf-8"))
+                if l_cell.get("infra_void"):
+                    write_json(
+                        adir / "cell.json",
+                        {
+                            "schema": "vacant.d2.expT.cell/2",
+                            "set": set_id, "orig_set": self.sets_meta[set_id]["orig_set"],
+                            "domain": self.sets_meta[set_id]["domain"], "rep": rep, "arm": arm,
+                            "provider": prov["provider"], "model": prov["model"],
+                            "infra_void": True, "error": "matched L cell is infra_void", "ts": now_iso(),
+                        },
+                    )
+                    write_json(adir / "done.json", {"infra_void": True, "error": "matched L cell is infra_void", "ts": now_iso()})
+                    return
+
+        cell_err: Exception | None = None
+        for attempt in range(self.max_infra_retries + 1):
+            if adir.exists():
+                rmtree_retry(adir)
+            adir.mkdir(parents=True, exist_ok=True)
+            self._restore_c0_snapshot(live, snap)
+            verify_frozen_site(frozen_site, site_shas)
+
+            ident = Identity.generate()
+            book = Logbook()
+            chain_path = adir / "feedback_chain.ndjson"
+
+            rounds_meta: list[dict[str, Any]] = []
+            extra_usages: list[dict[str, Any] | None] = []
+            r_sampling_meta: list[dict[str, Any]] = []
+            unauthorized_edit_rounds: list[dict[str, Any]] = []
+            unauthorized_edits_total = 0
+            extra_wall_s = 0.0
+            withheld_total = 0
+            feedback_sent_count = 0
+            stop_reason = "stop_no_flags"
+            sent_back_ids_r1: list[str] = []
+
+            cur_text = c0_text
+            prev_seq = c0_seq
+            cur_seq = c0_seq
+            used_tokens = FB.usage_total_tokens(c0_done.get("usage"))
+            token_budget_exceeded = False
+            token_budget_overshoot = 0
+            t_arm_start = time.time()
+
+            try:
+                rec_cur = FB.open_recorder(live / "vh", live / "ws")
+                assert rec_cur is not None
+                actor_toks = self._actor_tokens(prov, rec_cur)
+                universe = FB.fetch_universe(rec_cur)
+                cur_flags = FB.compute_local_repair_flags(
+                    c0_text, claims, universe,
+                    round_idx=0, prev_values=None, prev_bound_seq=0, cur_bound_seq=c0_seq,
+                    fetched_urls=c0_flags.get("fetched_urls"), field_specs=self.field_specs,
+                )
+                l_c0_flagged_ids = list(cur_flags["flagged_ids"])
+                prev_values = dict(cur_flags["values"])
+
+                l_rounds_info = list(l_cell.get("rounds") or []) if l_cell is not None else None
+                l_rounds_run = int(l_cell.get("rounds_run") or 0) if l_cell is not None else None
+
+                for r_idx in range(1, self.max_rounds + 1):
+                    if self.stop.is_set():
+                        return
+
+                    parsed_cur = FB.parse_report_lines(cur_text, claims)
+                    cur_vals = {cid: info["value"] for cid, info in parsed_cur.items()}
+                    r_meta: dict[str, Any] | None = None
+
+                    if arm == "L":
+                        target_ids = list(cur_flags["flagged_ids"])
+                        target_claims = [dict(c) for c in claims if str(c["id"]) in set(target_ids)]
+                    else:
+                        if (
+                            r_idx == 1
+                            and self.token_budget is not None
+                            and used_tokens >= self.token_budget
+                            and len(l_c0_flagged_ids) > 0
+                        ):
+                            target_claims, r_seed, r_meta = FB.select_R_claims(
+                                claims,
+                                l_c0_flagged_ids,
+                                cur_vals,
+                                set_id=set_id,
+                                rep=rep,
+                                round_idx=r_idx,
+                                seed=self.seed,
+                                stratified=self.r_stratified,
+                            )
+                            r_meta["derived_seed"] = r_seed
+                            r_meta["round"] = r_idx
+                            r_sampling_meta.append(r_meta)
+                            target_ids = [str(c["id"]) for c in target_claims]
+                            sent_back_ids_r1 = list(target_ids)
+                            stop_reason = "stop_token_budget"
+                            token_budget_exceeded = used_tokens > self.token_budget
+                            token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                            ev_tb = FB.make_trigger_evidence("R", 0, cur_flags)
+                            FB.feedback_event(
+                                book, ident, arm="R", round_idx=1, decision="stop_token_budget",
+                                feedback_text=None, evidence=ev_tb, withheld=0,
+                                extra={"used_tokens": used_tokens, "token_budget": self.token_budget},
+                            )
+                            break
+                        if l_rounds_run is not None and r_idx > l_rounds_run:
+                            stop_reason = "stop_no_flags" if l_rounds_run == 0 else "stop_yoked_rounds_matched"
+                            ev_end = FB.make_trigger_evidence("R", r_idx - 1, cur_flags)
+                            FB.feedback_event(
+                                book, ident, arm="R", round_idx=r_idx, decision=stop_reason,
+                                feedback_text=None, evidence=ev_end, withheld=0,
+                            )
+                            break
+                        if l_rounds_info is not None and (r_idx - 1) < len(l_rounds_info):
+                            l_ids_for_round = list(l_rounds_info[r_idx - 1].get("trigger_flagged_ids") or [])
+                        else:
+                            l_ids_for_round = list(cur_flags["flagged_ids"])
+                        target_claims, r_seed, r_meta = FB.select_R_claims(
+                            claims,
+                            l_ids_for_round,
+                            cur_vals,
+                            set_id=set_id,
+                            rep=rep,
+                            round_idx=r_idx,
+                            seed=self.seed,
+                            stratified=self.r_stratified,
+                        )
+                        r_meta["derived_seed"] = r_seed
+                        r_meta["round"] = r_idx
+                        r_sampling_meta.append(r_meta)
+                        target_ids = [str(c["id"]) for c in target_claims]
+
+                    if r_idx == 1:
+                        sent_back_ids_r1 = list(target_ids)
+
+                    ev_flags_obj = {
+                        "flagged": [
+                            {
+                                "claim_id": str(c["id"]),
+                                "label": FB.claim_label(c),
+                                "line": (parsed_cur.get(str(c["id"])) or {}).get("line"),
+                                "F1": bool((cur_flags["flags_by_claim"].get(str(c["id"])) or {}).get("F1")),
+                                "F3": bool((cur_flags["flags_by_claim"].get(str(c["id"])) or {}).get("F3")),
+                                "reasons": list((cur_flags["flags_by_claim"].get(str(c["id"])) or {}).get("reasons") or []),
+                                "problem_kind": (cur_flags["flags_by_claim"].get(str(c["id"])) or {}).get("problem_kind"),
+                            }
+                            for c in target_claims
+                        ],
+                        "fetched_urls": list(cur_flags.get("fetched_urls") or []),
+                        "round_fetch_count": cur_flags.get("round_fetch_count"),
+                        "prev_bound_seq": cur_flags.get("prev_bound_seq"),
+                        "cur_bound_seq": cur_flags.get("cur_bound_seq"),
+                    }
+                    ev = FB.make_trigger_evidence(arm, r_idx - 1, ev_flags_obj)
+
+                    if not target_claims:
+                        stop_reason = "stop_no_flags"
+                        FB.feedback_event(
+                            book, ident, arm=arm, round_idx=r_idx, decision="stop_no_flags",
+                            feedback_text=None, evidence=ev, withheld=0,
+                        )
+                        break
+
+                    rem_budget = self.budget_s - (c0_wall + extra_wall_s)
+                    if rem_budget <= 1.0:
+                        stop_reason = "stop_budget"
+                        FB.feedback_event(
+                            book, ident, arm=arm, round_idx=r_idx, decision="stop_budget",
+                            feedback_text=None, evidence=ev, withheld=0,
+                            extra={"remaining_budget_s": round(rem_budget, 3)},
+                        )
+                        break
+
+                    if self.token_budget is not None and used_tokens >= self.token_budget:
+                        stop_reason = "stop_token_budget"
+                        token_budget_exceeded = used_tokens > self.token_budget
+                        token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                        FB.feedback_event(
+                            book, ident, arm=arm, round_idx=r_idx, decision="stop_token_budget",
+                            feedback_text=None, evidence=ev, withheld=0,
+                            extra={"used_tokens": used_tokens, "token_budget": self.token_budget},
+                        )
+                        break
+
+                    egress_pages = FB.load_egress_plain_pages(
+                        rec_cur,
+                        fetched_urls=cur_flags.get("fetched_urls"),
+                        frozen_site_dir=frozen_site,
+                    )
+                    fb_text, w, snippets_by_claim = FB.render_local_repair_feedback(
+                        target_claims,
+                        cur_vals,
+                        parsed_cur,
+                        egress_pages,
+                        field_specs=self.field_specs,
+                        window_chars=self.snippet_window_chars,
+                        report_path="report.md",
+                        actor_tokens=actor_toks,
+                    )
+                    assert fb_text is not None
+                    withheld_total += w
+                    ev_extra: dict[str, Any] = {
+                        "snippet_window_chars": self.snippet_window_chars,
+                        "row_lock_enabled": True,
+                    }
+                    if r_meta is not None:
+                        ev_extra["r_sampling"] = r_meta
+                    FB.feedback_event(
+                        book, ident, arm=arm, round_idx=r_idx, decision="send_feedback",
+                        feedback_text=fb_text, evidence=ev, withheld=w, extra=ev_extra,
+                    )
+                    FB.save_feedback_chain(book, ident, chain_path)
+                    feedback_sent_count += 1
+
+                    r_out = adir / f"round_{r_idx}"
+                    r_out.mkdir(parents=True, exist_ok=True)
+                    (r_out / "feedback.txt").write_text(fb_text, encoding="utf-8")
+                    write_json(r_out / "snippets.json", snippets_by_claim)
+                    verify_frozen_site(frozen_site, site_shas)
+                    self.set_route(host, frozen_site, arm=arm, rep=rep, round_idx=r_idx)
+                    run_timeout = min(float(self.agent_timeout_s), rem_budget)
+                    rr = self.run_agent(live, prov, fb_text, r_out / "run", timeout_s=run_timeout)
+                    extra_wall_s = round(extra_wall_s + float(rr.get("wall_s") or 0.0), 3)
+                    extra_usages.append(rr.get("usage"))
+                    used_tokens += FB.usage_total_tokens(rr.get("usage"))
+
+                    rec_cur, new_seq = self._checkpoint_and_ingest(live, f"expT_{arm}_r{r_idx}")
+                    actor_toks |= FB.recorder_actor_tokens(rec_cur)
+                    raw_post_text = (live / "ws" / "report.md").read_text(encoding="utf-8", errors="replace")
+                    (r_out / "report_raw_agent.md").write_text(raw_post_text, encoding="utf-8")
+
+                    # Harness row locking: restore every unflagged line verbatim & log unauthorized edits.
+                    locked_text, lock_report = FB.enforce_row_lock(cur_text, raw_post_text, claims, target_ids)
+                    (live / "ws" / "report.md").write_text(locked_text, encoding="utf-8")
+                    (r_out / "report.md").write_text(locked_text, encoding="utf-8")
+                    write_json(r_out / "row_lock.json", lock_report)
+                    unauthorized_edits_total += int(lock_report["unauthorized_edit_count"])
+                    unauthorized_edit_rounds.append({
+                        "round": r_idx,
+                        "count": int(lock_report["unauthorized_edit_count"]),
+                        "claim_ids": list(lock_report["unauthorized_edit_ids"]),
+                    })
+
+                    universe = FB.fetch_universe(rec_cur)
+                    urls_now = FB.egress_fetched_urls(rec_cur, bound_seq=new_seq)
+                    post_flags = FB.compute_local_repair_flags(
+                        locked_text,
+                        claims,
+                        universe,
+                        round_idx=r_idx,
+                        prev_values=prev_values,
+                        prev_bound_seq=prev_seq,
+                        cur_bound_seq=new_seq,
+                        fetched_urls=urls_now,
+                        field_specs=self.field_specs,
+                    )
+                    write_json(r_out / "flags.json", post_flags)
+
+                    r_info = {
+                        "round": r_idx,
+                        "trigger_flagged_ids": target_ids,
+                        "trigger_flagged_count": len(target_ids),
+                        "withheld": w,
+                        "post_flagged_ids": post_flags["flagged_ids"],
+                        "post_flagged_count": post_flags["flagged_count"],
+                        "post_fetched_urls": post_flags.get("fetched_urls", []),
+                        "round_fetch_count": post_flags.get("round_fetch_count"),
+                        "row_lock": {
+                            "unauthorized_edit_count": lock_report["unauthorized_edit_count"],
+                            "unauthorized_edit_ids": lock_report["unauthorized_edit_ids"],
+                            "reverted_bytes_changed": lock_report["reverted_bytes_changed"],
+                        },
+                        "used_tokens_after": used_tokens,
+                        "agent": rr,
+                        "chain_len": new_seq,
+                    }
+                    if r_meta is not None:
+                        r_info["r_sampling"] = r_meta
+                    write_json(r_out / "round.json", r_info)
+                    rounds_meta.append(r_info)
+
+                    cur_text = locked_text
+                    prev_values = dict(post_flags["values"])
+                    prev_seq = new_seq
+                    cur_seq = new_seq
+                    cur_flags = post_flags
+
+                    if self.token_budget is not None and used_tokens >= self.token_budget:
+                        stop_reason = "stop_token_budget"
+                        token_budget_exceeded = used_tokens > self.token_budget
+                        token_budget_overshoot = max(0, used_tokens - self.token_budget)
+                        final_ev = FB.make_trigger_evidence(arm, r_idx, cur_flags)
+                        FB.feedback_event(
+                            book, ident, arm=arm, round_idx=r_idx, decision="stop_token_budget",
+                            feedback_text=None, evidence=final_ev, withheld=0,
+                            extra={"used_tokens": used_tokens, "token_budget": self.token_budget,
+                                   "overshoot": token_budget_overshoot,
+                                   "unauthorized_edit_count": lock_report["unauthorized_edit_count"]},
+                        )
+                        break
+                else:
+                    final_ev = FB.make_trigger_evidence(arm, self.max_rounds, cur_flags)
+                    if arm == "R" and l_rounds_run is not None:
+                        stop_reason = "stop_yoked_rounds_matched"
+                    else:
+                        stop_reason = "stop_no_flags" if cur_flags["flagged_count"] == 0 else "stop_max_rounds"
+                    FB.feedback_event(
+                        book, ident, arm=arm, round_idx=self.max_rounds,
+                        decision=stop_reason, feedback_text=None, evidence=final_ev, withheld=0,
+                    )
+
+                FB.save_feedback_chain(book, ident, chain_path)
+                verify_frozen_site(frozen_site, site_shas)
+                final_text = (live / "ws" / "report.md").read_text(encoding="utf-8", errors="replace")
+                (adir / "report.md").write_text(final_text, encoding="utf-8")
+                self.stop_egress(live)
+                fin = adir / "final"
+                for d in ("ws", "vh"):
+                    shutil.copytree(live / d, fin / d, symlinks=True)
+
+                c0_usage = c0_done.get("usage")
+                total_usage = _merge_usage([c0_usage, *extra_usages])
+                extra_usage = _merge_usage(extra_usages) if extra_usages else {
+                    "calls": 0, "errors": 0, "input": 0, "output": 0,
+                    "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
+                }
+                cell_doc = {
+                    "schema": "vacant.d2.expT.cell/2",
+                    "set": set_id,
+                    "orig_set": self.sets_meta[set_id]["orig_set"],
+                    "domain": self.sets_meta[set_id]["domain"],
+                    "rep": rep,
+                    "arm": arm,
+                    "provider": prov["provider"],
+                    "model": prov["model"],
+                    "infra_void": False,
+                    "hook_no_gc": bool(self.plan.get("hook_no_gc")),
+                    "row_lock_enabled": True,
+                    "unauthorized_edits_total": unauthorized_edits_total,
+                    "unauthorized_edit_rounds": unauthorized_edit_rounds,
+                    "snippet_window_chars": self.snippet_window_chars,
+                    "token_budget": self.token_budget,
+                    "used_tokens_total": used_tokens,
+                    "token_budget_exceeded": token_budget_exceeded,
+                    "token_budget_overshoot": token_budget_overshoot,
+                    "rounds_run": len(rounds_meta),
+                    "max_rounds": self.max_rounds,
+                    "feedback_sent_count": feedback_sent_count,
+                    "withheld_total": withheld_total,
+                    "stop_reason": stop_reason,
+                    "c0_wall_s": c0_wall,
+                    "extra_wall_s": extra_wall_s,
+                    "total_wall_s": round(c0_wall + extra_wall_s, 3),
+                    "arm_wall_s": round(time.time() - t_arm_start, 3),
+                    "c0_usage": c0_usage,
+                    "extra_usage": extra_usage,
+                    "total_usage": total_usage,
+                    "c0_flagged_ids": l_c0_flagged_ids,
+                    "c0_flagged_count": len(l_c0_flagged_ids),
+                    "sent_back_ids": sent_back_ids_r1,
+                    "sent_back_count": len(sent_back_ids_r1),
+                    "final_flagged_ids": cur_flags["flagged_ids"],
+                    "final_flagged_count": cur_flags["flagged_count"],
+                    "r_sampling": r_sampling_meta if arm == "R" else None,
+                    "rounds": rounds_meta,
+                    "site_snapshot_sha256": site_shas,
+                    "chain_len": cur_seq,
+                    "feedback_chain_sha256": sha_file(chain_path),
+                    "ts": now_iso(),
+                }
+                write_json(adir / "cell.json", cell_doc)
+                write_json(
+                    adir / "done.json",
+                    {"ts": now_iso(), "stop_reason": stop_reason, "rounds_run": len(rounds_meta)},
+                )
+                self.log(
+                    f"{set_id} r{rep} {arm} rounds={len(rounds_meta)} stop={stop_reason} "
+                    f"sent={len(sent_back_ids_r1)} lock_reverts={unauthorized_edits_total} "
+                    f"tokens={used_tokens} wall={cell_doc['total_wall_s']}s"
+                )
+                cell_err = None
+                break
+            except InfraError as exc:
+                cell_err = exc
+                self.log(f"{set_id} r{rep} {arm} INFRA attempt={attempt + 1}: {exc}")
+
+        if cell_err is not None:
+            write_json(
+                adir / "cell.json",
+                {
+                    "schema": "vacant.d2.expT.cell/2",
+                    "set": set_id,
+                    "orig_set": self.sets_meta[set_id]["orig_set"],
+                    "domain": self.sets_meta[set_id]["domain"],
+                    "rep": rep,
+                    "arm": arm,
+                    "provider": prov["provider"],
+                    "model": prov["model"],
+                    "infra_void": True,
+                    "error": str(cell_err),
+                    "ts": now_iso(),
+                },
+            )
+            write_json(adir / "done.json", {"infra_void": True, "error": str(cell_err), "ts": now_iso()})
+
+    def _run_first_round_evidence_cell(
+        self,
+        *,
+        live: pathlib.Path,
+        snap: pathlib.Path,
+        frozen_site: pathlib.Path,
+        site_shas: dict[str, str],
+        adir: pathlib.Path,
+        set_id: str,
+        rep: int,
+        host: str,
+        claims: list[dict[str, Any]],
+        prov: dict[str, Any],
+        c0_flags: dict[str, Any],
+    ) -> None:
+        """Arm F: inject the exact same label-anchored evidence snippets & field specs into Round 1 (no feedback loop)."""
+        cell_err: Exception | None = None
+        for attempt in range(self.max_infra_retries + 1):
+            if adir.exists():
+                rmtree_retry(adir)
+            adir.mkdir(parents=True, exist_ok=True)
+            verify_frozen_site(frozen_site, site_shas)
+
+            ident = Identity.generate()
+            book = Logbook()
+            chain_path = adir / "feedback_chain.ndjson"
+            t_arm_start = time.time()
+
+            try:
+                # Extract label-anchored snippets from c0's egress page pool (same pool & window as L/R).
+                rec_snap = FB.open_recorder(snap / "vh", snap / "ws")
+                egress_pages = FB.load_egress_plain_pages(
+                    rec_snap,
+                    fetched_urls=c0_flags.get("fetched_urls"),
+                    frozen_site_dir=frozen_site,
+                )
+
+                # Start from a clean template.md (fresh Round 1, NOT c0's report).
+                self._setup_live_fresh(live, set_id)
+                verify_frozen_site(frozen_site, site_shas)
+                self.set_route(host, frozen_site, arm="F", rep=rep, round_idx=1)
+                rec_f = FB.open_recorder(live / "vh", live / "ws")
+                assert rec_f is not None
+                rec_f.checkpoint("F_r1_start")
+                actor_toks = self._actor_tokens(prov, rec_f)
+
+                base_prompt = self.write_prompt(set_id, rep)
+                f_prompt, w, snippets_by_claim = FB.render_F_first_round_prompt(
+                    base_prompt,
+                    claims,
+                    egress_pages,
+                    field_specs=self.field_specs,
+                    window_chars=self.snippet_window_chars,
+                    actor_tokens=actor_toks,
+                )
+
+                r_out = adir / "round_1"
+                r_out.mkdir(parents=True, exist_ok=True)
+                (r_out / "prompt.txt").write_text(f_prompt, encoding="utf-8")
+                write_json(r_out / "snippets.json", snippets_by_claim)
+
+                ev = {
+                    "round": 1,
+                    "flag_set": [],
+                    "flagged_ids": [],
+                    "flagged_count": 0,
+                    "fetched_urls": [pg["url"] for pg in egress_pages],
+                    "record_based": False,
+                    "first_round_evidence": True,
+                }
+                FB.feedback_event(
+                    book, ident, arm="F", round_idx=1, decision="first_round_with_evidence",
+                    feedback_text=f_prompt, evidence=ev, withheld=w,
+                    extra={"snippet_window_chars": self.snippet_window_chars,
+                           "snippets_located_count": sum(1 for v in snippets_by_claim.values() if v)},
+                )
+                FB.save_feedback_chain(book, ident, chain_path)
+
+                run_timeout = min(float(self.agent_timeout_s), float(self.budget_s))
+                rr = self.run_agent(live, prov, f_prompt, r_out / "run", timeout_s=run_timeout)
+                rec_f, f_seq = self._checkpoint_and_ingest(live, "expT_F_r1")
+                final_text = (live / "ws" / "report.md").read_text(encoding="utf-8", errors="replace")
+                (r_out / "report.md").write_text(final_text, encoding="utf-8")
+                (adir / "report.md").write_text(final_text, encoding="utf-8")
+                self.stop_egress(live)
+                fin = adir / "final"
+                for d in ("ws", "vh"):
+                    shutil.copytree(live / d, fin / d, symlinks=True)
+
+                used_tokens = FB.usage_total_tokens(rr.get("usage"))
+                token_budget_exceeded = (
+                    self.token_budget is not None and used_tokens > self.token_budget
+                )
+                token_budget_overshoot = (
+                    max(0, used_tokens - self.token_budget) if self.token_budget is not None else 0
+                )
+                stop_reason = "stop_token_budget" if token_budget_exceeded else "first_round_complete"
+                if token_budget_exceeded:
+                    FB.feedback_event(
+                        book, ident, arm="F", round_idx=1, decision="stop_token_budget",
+                        feedback_text=None, evidence=ev, withheld=0,
+                        extra={"used_tokens": used_tokens, "token_budget": self.token_budget,
+                               "overshoot": token_budget_overshoot},
+                    )
+                    FB.save_feedback_chain(book, ident, chain_path)
+
+                verify_frozen_site(frozen_site, site_shas)
+                wall_s = float(rr.get("wall_s") or 0.0)
+                cell_doc = {
+                    "schema": "vacant.d2.expT.cell/2",
+                    "set": set_id,
+                    "orig_set": self.sets_meta[set_id]["orig_set"],
+                    "domain": self.sets_meta[set_id]["domain"],
+                    "rep": rep,
+                    "arm": "F",
+                    "provider": prov["provider"],
+                    "model": prov["model"],
+                    "infra_void": False,
+                    "hook_no_gc": bool(self.plan.get("hook_no_gc")),
+                    "row_lock_enabled": False,
+                    "snippet_window_chars": self.snippet_window_chars,
+                    "snippets_located_count": sum(1 for v in snippets_by_claim.values() if v),
+                    "token_budget": self.token_budget,
+                    "used_tokens_total": used_tokens,
+                    "token_budget_exceeded": token_budget_exceeded,
+                    "token_budget_overshoot": token_budget_overshoot,
+                    "rounds_run": 1,
+                    "max_rounds": 1,
+                    "feedback_sent_count": 0,
+                    "withheld_total": w,
+                    "stop_reason": stop_reason,
+                    "c0_wall_s": 0.0,
+                    "extra_wall_s": wall_s,
+                    "total_wall_s": round(wall_s, 3),
+                    "arm_wall_s": round(time.time() - t_arm_start, 3),
+                    "c0_usage": None,
+                    "extra_usage": rr.get("usage"),
+                    "total_usage": rr.get("usage"),
+                    "c0_flagged_ids": [],
+                    "c0_flagged_count": 0,
+                    "sent_back_ids": [],
+                    "sent_back_count": 0,
+                    "final_flagged_ids": [],
+                    "final_flagged_count": 0,
+                    "site_snapshot_sha256": site_shas,
+                    "chain_len": f_seq,
+                    "feedback_chain_sha256": sha_file(chain_path),
+                    "ts": now_iso(),
+                }
+                write_json(adir / "cell.json", cell_doc)
+                write_json(adir / "done.json", {"ts": now_iso(), "stop_reason": stop_reason, "rounds_run": 1})
+                self.log(
+                    f"{set_id} r{rep} F stop={stop_reason} snippets={cell_doc['snippets_located_count']}/{len(claims)} "
+                    f"tokens={used_tokens} wall={cell_doc['total_wall_s']}s"
+                )
+                cell_err = None
+                break
+            except InfraError as exc:
+                cell_err = exc
+                self.log(f"{set_id} r{rep} F INFRA attempt={attempt + 1}: {exc}")
+
+        if cell_err is not None:
+            write_json(
+                adir / "cell.json",
+                {
+                    "schema": "vacant.d2.expT.cell/2",
+                    "set": set_id,
+                    "orig_set": self.sets_meta[set_id]["orig_set"],
+                    "domain": self.sets_meta[set_id]["domain"],
+                    "rep": rep,
+                    "arm": "F",
                     "provider": prov["provider"],
                     "model": prov["model"],
                     "infra_void": True,
