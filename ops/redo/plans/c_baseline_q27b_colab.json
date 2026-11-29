@@ -203,17 +203,19 @@
  "reps": 3,
  "product_wheel": {
   "source": "auto/redo HEAD at launch; built by the commissioning party and uploaded with launch_batch.sh --extra-wheel",
-  "sha256": "7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390", "source_commit": "e008aae64", "file": "vacant_network-0.9.2-py3-none-any.whl",
+  "sha256": "7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390",
+  "source_commit": "e008aae64",
+  "file": "vacant_network-0.9.2-py3-none-any.whl",
   "install_target": "/opt/redo/rc_venv",
   "same_wheel_across_models": true
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "凍結前草稿；冒煙吞吐／KV 容量探測後由交辦方用 c_baseline_pick_jobs.py 填入 jobs 與三模型共同上下文 C、填 wheel sha256 與 VM 讀回值並 commit，之後才算凍結。",
+  "registered": "凍結前草稿；採分段凍結：27B 探測先決定共同上下文 C 與 27B jobs，E4B／12B 在各自實際機器探測後用同一條已凍結規則填入 jobs。規則凍結、數值後填不算凍結後更正；wheel sha256 已填；填實際量化、VM 讀回值與起訖時間並 commit 後才算凍結。",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
   "scope": "正式：60 題 × 3 次",
   "model": "Qwen3.8-27B（優先 FP8；僅 FP8 載不起來時用同家族 INT4 退路）",
-  "backend": "Colab A100，vLLM 設定 ops/redo/colab/vllm_qwen38_27b_fp8.json，provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入。",
+  "backend": "Colab A100，vLLM 設定 ops/redo/colab/vllm_qwen38_27b_fp8.json（INT4 退路 ops/redo/colab/vllm_qwen38_27b_int4.json），provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入。",
   "primary": "每個模型各自 P 對 A：60 題 × 3 次＝180 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
@@ -224,15 +226,18 @@
   },
   "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
   "known_limits": [
-   "jobs 目前是故意的失敗關閉占位字串，不由人憑感覺指定；冒煙吞吐探測後依預註冊規則填入，未填入前不得發射。",
-   "共同上下文 C 目前是 fail-closed 占位；E4B、12B、27B 必須在冒煙探測後填入同一個整數 C 並 commit，未填前不得啟動冒煙或正式批。",
+   "jobs 目前是故意的失敗關閉占位字串，不由人憑感覺指定；27B jobs 由 27B 探測先填，E4B／12B jobs 由各自實際機器探測後依同一條凍結規則填入；未填入前該模型不得發射。",
+   "共同上下文 C 目前是 fail-closed 占位；C 與 27B jobs 由 27B 探測先填入並 commit。E4B／12B 使用同一個 C，其 jobs 之後按同一條凍結規則分段填入；這不是凍結後更正。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
-   "wheel sha256 是占位；交辦方發射前填入。三個模型必須使用同一顆 wheel。",
-   "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。"
+   "三個模型必須使用同一顆 wheel；wheel sha256 與來源 commit 記在 product_wheel。",
+   "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。",
+   "三台 VM 准許錯開發射：27B 先發，E4B／12B 配到機器再發；三台不共用狀態，配對是同題同 rep 的離線組合。",
+   "E4B／12B 首選 L4；只有背景重試 L4 最多 2 小時仍配不到時才准退路 A100，不得用 T4 或其他機型，也不得為了快改機型。",
+   "孤兒機與配機失敗的消耗在每小時用量紀錄另列：不算進實驗格單位估算，但算進 U=155。"
   ]
  },
  "common_context": {
-  "status": "UNFROZEN_PENDING_SMOKE_MEMORY_PROBE",
+  "status": "UNFROZEN_PENDING_Q27B_PROBE_STAGED_FREEZE",
   "rule": "C=min(131072, floor(27B vLLM KV cache capacity tokens / selected 27B jobs)); hard floor 65536. If 27B at jobs>=2 cannot reach 65536, reduce 27B jobs down to 1 before discussing lowering C; if even jobs=1 cannot reach 65536, STOP and return to the decision party.",
   "candidate_c": 131072,
   "minimum_c": 65536,
@@ -252,11 +257,16 @@
   "selection_function": "choose_common_context",
   "capacity_parser": "parse_vllm_startup_capacity; parses '--max-model-len N' plus vLLM 0.30.0 lines 'GPU KV cache size: N tokens' and 'Maximum concurrency for X tokens per request: Yx'",
   "jobs_input_rule": "Pass only throughput-admissible 27B jobs levels into choose_common_context; the memory rule may lower but never raise the throughput-selected jobs.",
-  "freeze_instruction": "After smoke throughput/memory probing, fill the same integer C into max_model_len in every listed config and fill final jobs in the launched plan variants, commit both, then treat the batch as frozen. On the VM, read back the vLLM startup command max_model_len and the KV-capacity/maximum-concurrency log lines.",
-  "memory_probe": "For each candidate 27B jobs level, KV capacity must be read back from an actual vLLM startup at that level; static estimates are not a substitute. Record quantization, max_num_seqs, candidate max_model_len, and startup-log sha256. Levels that cannot become ready have no capacity input and are inadmissible."
+  "freeze_instruction": "Use the 27B throughput/memory probe to fill the common integer C and the 27B jobs, then commit them first. After an E4B/12B machine is allocated, use that machine's probe and the same frozen selection rule to fill that model's jobs, commit, and only then launch that model. These later numeric fills are not post-freeze corrections. On every VM, read back the vLLM startup command max_model_len and the KV-capacity/maximum-concurrency log lines.",
+  "memory_probe": "For each candidate 27B jobs level, KV capacity must be read back from an actual vLLM startup at that level; static estimates are not a substitute. Record quantization, max_num_seqs, candidate max_model_len, and startup-log sha256. Levels that cannot become ready have no capacity input and are inadmissible.",
+  "staged_freeze": {
+   "c_and_q27b_jobs": "determined from the 27B throughput/KV probe, then filled and committed first",
+   "small_model_jobs": "E4B and 12B jobs are determined after their own machines are allocated, using the same frozen selection rule",
+   "not_post_freeze_correction": "the rule is frozen now; later numeric fills are rule outputs and do not count as post-freeze corrections"
+  }
  },
  "jobs_selection": {
-  "status": "UNFROZEN_PENDING_SMOKE_THROUGHPUT_AND_MEMORY_PROBE",
+  "status": "UNFROZEN_PENDING_PER_MODEL_PROBE_STAGED_FREEZE",
   "placeholder": "providers[].jobs is the fail-closed string TODO_SELECT_AFTER_SMOKE_PROBE. Do not start even the smoke batch while this string remains; redo.py would fail rather than silently choosing a number.",
   "probe": {
    "script": "ops/redo/colab/vllm_concurrency_probe.py",
@@ -383,7 +393,13 @@
    "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party",
    "common_context_memory_rule": "27B final jobs may be lowered by choose_common_context using per-jobs KV capacity; if even jobs=1 cannot reach common-C floor 65536, STOP and return to the decision party"
   },
-  "freeze_instruction": "after the throughput and memory probes, the commissioning party runs c_baseline_pick_jobs.py, replaces the jobs placeholder with the selected integer and replaces max_model_len placeholders with the common integer C in the vLLM configs, commits those changes, and only then treats the plan as frozen; do not copy the smoke jobs=1 into a formal plan"
+  "freeze_instruction": "staged freeze: for 27B, run the throughput and memory probes, apply c_baseline_pick_jobs.py, replace the jobs placeholder and common-C placeholders, commit, then launch 27B; for E4B/12B, wait until the actual machine is allocated, run the probe on that machine, apply the same frozen selection rule, replace the jobs placeholder, commit, then launch that model. Do not copy the smoke jobs=1 into a formal plan; numeric postfills under the unchanged rule are not post-freeze corrections",
+  "staged_freeze": {
+   "q27b": "27B jobs and common C are selected from the 27B probe and committed first",
+   "e4b_g12b": "E4B/12B jobs are selected only after the actual machine type is allocated (preferred L4, or A100 solely under the fixed fallback), using the same frozen selection rule",
+   "rule_frozen_now": true,
+   "numeric_postfill_is_not_correction": true
+  }
  },
  "budget": {
   "account": "first Colab account (colab) only; colab2 balance was 0.00 in the decision input",
@@ -395,17 +411,59 @@
   "at_cap": "cells already completed and retrieved count as-is; incomplete cells are neither rerun nor imputed, and the report lists the incomplete count",
   "safety_margin_units": 5,
   "safety_margin_note": "the 5-unit safety margin exists only so results can be retrieved before shutdown; it is not a reserved budget allocation",
-  "balance_arithmetic": "208.24 - 155 - 48 ≈ 5"
+  "balance_arithmetic": "208.24 - 155 - 48 ≈ 5",
+  "hourly_usage_log": {
+   "required": true,
+   "columns": [
+    "timestamp_utc",
+    "experiment_vm_units",
+    "non_experiment_units_orphan_or_allocation_failure",
+    "total_units_counted_toward_U",
+    "note"
+   ],
+   "non_experiment_units_rule": "orphan machines and allocation-failure consumption are recorded in a separate column; they are not included in experiment-cell unit estimates but do count toward U=155"
+  }
  },
  "scale_rule": {
   "estimate_once_after_smoke": true,
-  "formula": "estimated_units = sum over the three VMs of (VM units/hour) x (estimated hours on that VM); estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600",
+  "formula": "estimated_units = sum over the three VMs of (actual-machine-type units/hour) x (estimated hours on that VM); estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600. If E4B/12B use A100 under the fixed fallback, A100 unit prices must be used in the honest recalculation.",
   "if_over_155": [
    "step 1: 27B degrades to A-arm only, using c_baseline_q27b_aonly_colab.json",
    "step 2 if still over: all three models use 2 reps per task (c_baseline_{e4b,g12b,q27b}_r2_colab.json); if 27B was already degraded, use c_baseline_q27b_aonly_r2_colab.json for 27B",
    "if still over: stop and return to the decision party"
   ],
-  "forbidden": "no other degradation: do not reduce task count or reps for only one model, and do not change machine type",
-  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 5 safety margin, and must not inspect any results"
+  "forbidden": "no other degradation: do not reduce task count or reps for only one model; machine-type changes are forbidden except the prewritten E4B/12B L4-to-A100 fallback, and T4 or any other machine type is forbidden",
+  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 5 safety margin, and must not inspect any results",
+  "a100_fallback_budget": "A100 has a higher unit price; if the fixed fallback is used, recompute the estimate with the actual machine type. U=155 and the degradation order still constrain the batch."
+ },
+ "launch_schedule": {
+  "staggered_launch_allowed": true,
+  "launch_order": "27B launches first; E4B and 12B launch when their respective machines are allocated and their jobs values have been filled and committed",
+  "same_across_models": "same preregistration, same common context C, same wheel, same tasks and reps; only the start times differ",
+  "state_sharing": "none across the three VMs; pairing is offline by same task and rep, so staggered starts do not affect pairing",
+  "actual_times_recorded_in": "preregistration §11.2 (not in this frozen plan)"
+ },
+ "machine_allocation": {
+  "planned_machine_type": "A100",
+  "fallback_allowed": false,
+  "machine_type_rule": "A100 only; never T4 or any other machine type",
+  "actual_values_recorded_in": "preregistration §11.1/§11.2 launch supplement (not in this frozen plan)"
+ },
+ "colab_session_cleanup": {
+  "known_colab_failure": "an allocation request can report Service Unavailable while a machine was actually assigned, leaving an orphan session burning units",
+  "retry_script_rule": "after every failed allocation attempt, clear residual sessions with this model's session-name prefix before the next allocation attempt",
+  "session_name_prefix": "model-specific prefix for 27B; exact prefix recorded in the launch supplement",
+  "residual_only": "do not stop an active experiment session or a session whose results have not yet been retrieved",
+  "cleanup_log_fields": [
+   "time_utc",
+   "prefix",
+   "sessions_cleared",
+   "allocation_error_summary"
+  ],
+  "prefix_assignment_rule": "the retry script must use session names carrying this model-specific prefix so residual sessions can be identified unambiguously"
+ },
+ "post_fill_record": {
+  "record_location": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md §11.3",
+  "rule": "common context C, 27B jobs, E4B jobs, 12B jobs, 27B actual quantization, and each model's VM readback values must be recorded with fill time UTC and commit sha. These values are outputs of the frozen rule or readbacks, not post-freeze corrections."
  }
 }

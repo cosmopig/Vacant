@@ -3,12 +3,14 @@
 ## 變更紀錄
 
 - 2026-11-29 決策方轉述使用者：第一帳號地板 20 取消；U 140→155、安全餘量 5。
+- 2026-11-29 決策方：准許錯開發射；採分段凍結；L4 缺貨時 E4B／12B 的 A100 退路順序寫死；孤兒 session 與配機失敗消耗另列。
 
 > 狀態：**凍結前草稿，不得直接發射正式批**。本稿只寫事前規則。發射前交辦方必須：
-> （i）每台 VM 先跑吞吐／KV 容量探測，用 `ops/redo/colab/c_baseline_pick_jobs.py` 選出 jobs 與三模型共同上下文 C、填入計畫與 vLLM 設定並 commit；
-> （ii）填入實際 wheel sha256；（iii）填入 27B 實際量化與 VM 讀回值；
-> （iv）把本稿與實際使用的計畫 commit。
-> 冒煙也只能在 jobs 與共同上下文 C 的占位字串被整數取代後啟動；占位字串是刻意的 fail-closed，不是預設值。
+> （i）27B 那台 VM 先跑吞吐／KV 容量探測，用 `ops/redo/colab/c_baseline_pick_jobs.py` 選出 27B jobs 與三模型共同上下文 C、填入計畫與 vLLM 設定並 commit；
+> （ii）E4B／12B 各自配到機器後跑各自探測，用**同一條寫死的選取規則**選出該模型 jobs、填入、commit，再發該模型；
+> （iii）確認實際 wheel sha256 已填入；（iv）填入 27B 實際量化、各模型 VM 讀回值與實際開始／結束時間（UTC）；
+> （v）把本稿與實際使用的計畫 commit。
+> 冒煙也只能在該模型所需的 jobs 與共同上下文 C 的占位字串被整數取代後啟動；占位字串是刻意的 fail-closed，不是預設值。分段填入的數值是已凍結規則的輸出，**不算凍結後更正**。
 >
 > 數值來源：本地 worktree 與目前可見 `origin/*` refs 找不到雲端 Devin C2 的 `PREREG*BASELINE*` 類草稿；§8 的數值依決策方 2026-11-29 訊息照寫，C2 草稿尚未公開、C2 將對齊本稿。除 huggingface 公開模型 config 與本稿列名的 repo 內歸檔外，不依賴外部資料。
 
@@ -30,12 +32,12 @@
 
 ## 3. 模型、GPU、後端、思考模式
 
-三個模型各一台 Colab VM，並行；同一個 harness、同一顆 wheel、同一份計畫範本，只換模型與後端欄位。**E4B 與 12B 用 L4，27B 用 A100；不准為了快把 E4B／12B 改成 A100。**
+三個模型各一台 Colab VM；**准許錯開發射**：27B 先發，E4B／12B 等機器配到再發。同一份預註冊、同一個共同上下文 C、同一顆 wheel、同樣的題與次數，只有開始時間不同；三台之間不共用狀態，配對是同題同 rep 的離線組合，錯開不影響配對。**E4B 與 12B 首選 L4，27B 用 A100；只有 §9.2 的退路條件成立時，E4B／12B 才准改 A100。不得改用 T4 或其他機型，也不得為了快改機型。**
 
 | 代號 | 模型／量化 | GPU | vLLM 設定 | pi provider／思考模式 |
 |---|---|---|---|---|
-| E4B | `google/gemma-4-E4B-it-qat-w4a16-ct`，served as `gemma-4-e4b-it-qat` | L4 | `ops/redo/colab/vllm_gemma4_e4b_cbase.json` | `colab-vllm-nothink`，`reasoning: off` |
-| 12B | `google/gemma-4-12B-it-qat-w4a16-ct`，served as `gemma-4-12b-it-qat` | L4 | `ops/redo/colab/vllm_gemma4_12b_cbase.json` | `colab-vllm-nothink`，`reasoning: off` |
+| E4B | `google/gemma-4-E4B-it-qat-w4a16-ct`，served as `gemma-4-e4b-it-qat` | 首選 L4；退路 A100（僅 §9.2） | `ops/redo/colab/vllm_gemma4_e4b_cbase.json` | `colab-vllm-nothink`，`reasoning: off` |
+| 12B | `google/gemma-4-12B-it-qat-w4a16-ct`，served as `gemma-4-12b-it-qat` | 首選 L4；退路 A100（僅 §9.2） | `ops/redo/colab/vllm_gemma4_12b_cbase.json` | `colab-vllm-nothink`，`reasoning: off` |
 | 27B | 優先 `Qwen/Qwen3.8-27B-FP8`；served alias `qwen38-27b` | A100 | `ops/redo/colab/vllm_qwen38_27b_fp8.json` | `colab-vllm-nothink`，`reasoning: off` |
 
 **27B 一律 vLLM；不用 GGUF／llama.cpp。** 退路只有同家族 `RedHatAI/Qwen3.8-27B-INT4` 與 `ops/redo/colab/vllm_qwen38_27b_int4.json`，而且只在 FP8 於冒煙 VM 上無法載入或 vLLM 無法 ready（例如量化格式／核心不支援或啟動 OOM）時使用。**不得換成別的模型家族**。若啟用退路，正式發射前在發射補充中記錄：FP8 失敗的完整錯誤摘要、改用 INT4 的時間、兩份 config 的 sha256；所有 27B 結果都標明實際量化，不得與 FP8 混稱。兩份 config 使用相同的 quantization-neutral served alias `qwen38-27b`，讓同一份已凍結計畫不必因退路改字；實際權重由 config 的 `model_id` 與 launch metadata 判定。
@@ -58,19 +60,19 @@
 - 12B：`ops/redo/colab/vllm_gemma4_12b_cbase.json`（複製既有 `vllm_gemma4_12b.json`；既有檔不改）
 - 27B：`ops/redo/colab/vllm_qwen38_27b_fp8.json`；INT4 退路 `ops/redo/colab/vllm_qwen38_27b_int4.json`
 
-四份實際用於本批的設定，`max_model_len` 都是占位字串 `TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C`；這是刻意的 fail-closed。吞吐／KV 容量探測可用未提交的臨時整數替代值啟動探測用 vLLM，但**任何冒煙或正式批都只能在同一個整數 C 與 jobs 填入、commit 之後啟動**。C 與各模型 jobs 在冒煙探測後一起填入、提交、凍結；VM 上讀回 vLLM 啟動指令的 `--max-model-len`、vLLM 0.30.0 啟動日誌的 `GPU KV cache size: N tokens` 與 `Maximum concurrency for X tokens per request: Yx` 行，寫入發射補充。解析寫死在 `ops/redo/colab/c_baseline_pick_jobs.py` 的 `parse_vllm_startup_capacity`；27B jobs 與 C 的選擇寫死在 `choose_common_context`。呼叫 `choose_common_context` 時只能放入吞吐探測未拒絕、且對應 jobs 下 vLLM 能 ready 的 jobs 層；記憶體規則可以降低 27B jobs，不得提高吞吐規則選出的 jobs。容量探測寫死：每個候選 jobs 層的 KV 容量必須是該 jobs 下實際啟動 27B vLLM 的讀回值，不得以靜態估算代替；每次探測的量化、`max_num_seqs`、候選 `max_model_len` 與 startup log sha256 都寫入發射補充。不能 ready 的 jobs 層沒有容量輸入、不得入選。
+四份實際用於本批的設定，`max_model_len` 都是占位字串 `TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C`；這是刻意的 fail-closed。吞吐／KV 容量探測可用未提交的臨時整數替代值啟動探測用 vLLM，但**任何冒煙或正式批都只能在同一個整數 C 與 jobs 填入、commit 之後啟動**。C 與 27B jobs 由 27B 的探測決定、填入、提交、凍結；E4B／12B jobs 由同一條 §4.1 選取規則在各自機器探測後決定，填入、提交後再發該模型。規則現在凍結，數值探測後填入；因規則沒變，這**不算凍結後更正**。VM 上讀回 vLLM 啟動指令的 `--max-model-len`、vLLM 0.30.0 啟動日誌的 `GPU KV cache size: N tokens` 與 `Maximum concurrency for X tokens per request: Yx` 行，寫入發射補充。解析寫死在 `ops/redo/colab/c_baseline_pick_jobs.py` 的 `parse_vllm_startup_capacity`；27B jobs 與 C 的選擇寫死在 `choose_common_context`。呼叫 `choose_common_context` 時只能放入吞吐探測未拒絕、且對應 jobs 下 vLLM 能 ready 的 jobs 層；記憶體規則可以降低 27B jobs，不得提高吞吐規則選出的 jobs。容量探測寫死：每個候選 jobs 層的 KV 容量必須是該 jobs 下實際啟動 27B vLLM 的讀回值，不得以靜態估算代替；每次探測的量化、`max_num_seqs`、候選 `max_model_len` 與 startup log sha256 都寫入發射補充。不能 ready 的 jobs 層沒有容量輸入、不得入選。
 
 ## 4. 臂、時限、wheel、agent、jobs
 
 - **A**：原生 pi 單次跑到底，總／嘗試上限 1800 秒。
 - **P**：外層呼叫 `/opt/redo/rc_venv/bin/vacant do pi --timeout 1800 --attempt-timeout 600`，總 1800 秒、每次內層嘗試 600 秒；外層 arm timeout 1900 秒只為包住啟動與收尾。
 - 兩臂的 prompt 完全相同，就是題庫 `instruction.txt`；不加責任、懲罰、路由、模型大小或實驗提示。
-- 版本：交辦方從 **auto/redo 現在 HEAD** 建置同一顆 wheel，三個模型都用這顆，以 `launch_batch.sh --extra-wheel` 上傳並安裝到 `/opt/redo/rc_venv`。計畫的 `product_wheel.sha256` 目前是 `TODO_FILL_BEFORE_LAUNCH`；發射前填實際 sha256，且實際使用的各份計畫填入的值必須逐字相同。
+- 版本：交辦方從 auto/redo commit `e008aae64` 建置同一顆 wheel（`vacant_network-0.9.2-py3-none-any.whl`），三個模型都用這顆，以 `launch_batch.sh --extra-wheel` 上傳並安裝到 `/opt/redo/rc_venv`。計畫的 `product_wheel.sha256` 已填 `7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390`、來源 commit `e008aae64`；實際使用的各份計畫填入的值必須逐字相同。
 - pi config dir 只複製 `models.json`；不載入 Vacant 的 pi 擴充。P 外層 `usage: none`；P 的內層模型呼叫數結案時用 `ops/redo/analysis/p_model_calls.py` 補算，證據不足報 UNKNOWN，不當 0。
 
 ### 4.1 jobs 不由人憑感覺指定（三模型都要）
 
-計畫檔的 `providers[].jobs` 目前是 `TODO_SELECT_AFTER_SMOKE_PROBE`。這是刻意的 fail-closed 占位：**未用程式輸出填成整數並 commit 前，連冒煙批也不得啟動**。理由寫死：2026-11-22 `confirm2c_vacantdo_rel092_pi_gemma12b_colab` 在 L4 上 jobs 6 併發太高，`ops/redo/analysis/turn_latency.py` 對歸檔 run 重算得 P 內層嘗試 268/356＝75.3% 撞 600 秒上限；本批不得重蹈。
+計畫檔的 `providers[].jobs` 目前是 `TODO_SELECT_AFTER_SMOKE_PROBE`。這是刻意的 fail-closed 占位：**未用程式輸出填成整數並 commit 前，連冒煙批也不得啟動**。本批採分段凍結：27B jobs 與共同上下文 C 由 27B 探測先決定並凍結；E4B／12B jobs 在各自機器探測後由同一條寫死規則決定，填入、commit、再發該模型。規則現在凍結；探測後填入數值不是凍結後更正。理由寫死：2026-11-22 `confirm2c_vacantdo_rel092_pi_gemma12b_colab` 在 L4 上 jobs 6 併發太高，`ops/redo/analysis/turn_latency.py` 對歸檔 run 重算得 P 內層嘗試 268/356＝75.3% 撞 600 秒上限；本批不得重蹈。
 
 每台 VM 在冒煙流程開始時先跑一次既有 `ops/redo/colab/vllm_concurrency_probe.py`：
 
@@ -115,7 +117,7 @@
 - `INCOMPLETE`：還沒跑完。只能續跑，不能看了一半的數字改計畫。
 - `MIXED_GRADER`：同一批裡出現兩種評分方式。不下結論，查題庫。
 
-若因 §10 降級導致 27B 沒有 P：三模型並列表中 27B 的 P 格與 McNemar 一律標「未跑」；不補、不插補、不把 A-only 報告裡由 schema 產生的配對數字當效果檢定。
+若因 §9.4 降級導致 27B 沒有 P：三模型並列表中 27B 的 P 格與 McNemar 一律標「未跑」；不補、不插補、不把 A-only 報告裡由 schema 產生的配對數字當效果檢定。
 
 ## 7. 分析二：離線兩階段路由
 
@@ -154,7 +156,7 @@
 5. `小模型自己重開 P − 兩階段` 的通過率差（百分點）與題層級 bootstrap 95% 區間；**只描述**，不進入 §8 的三項判門。27B 若因降級無 P 不影響這項，因為 P 來自小模型。
 6. 牆鐘比：以 agent-generation wall 計，`sum(two-stage wall) / sum(direct-large-A wall)`。點估計與區間都用題群集 paired bootstrap；每次重抽內先加總再相除（ratio of sums）。這裡刻意用 agent wall，不包括 harness 驗收與檔案複製 overhead，因為 P 內層第一次驗收時間沒有逐次落盤；這個 estimand 是模型生成時間比，不是端到端 VM 帳單時間比。
 
-若實際執行 §10 的 reps=2 降級，每題通過比例的 rep 分母自然是 2 或較少的共同完成 rep；**門檻仍用同一組百分點數值，不換算**。若 27B 只跑 A，涉及 27B P 的欄位標「未跑」，但 27B 作為大模型的 A 格仍可用於 E4B→27B／12B→27B 的 direct-large-A 反事實。
+若實際執行 §9.4 的 reps=2 降級，每題通過比例的 rep 分母自然是 2 或較少的共同完成 rep；**門檻仍用同一組百分點數值，不換算**。若 27B 只跑 A，涉及 27B P 的欄位標「未跑」，但 27B 作為大模型的 A 格仍可用於 E4B→27B／12B→27B 的 direct-large-A 反事實。
 
 ## 8. 判讀門檻（決策方 2026-11-29 數值；一個事前判讀）
 
@@ -180,26 +182,48 @@
 
 三條路由分別判定；不得因其中一條過了就把另外兩條也說成過。數值來源為決策方 2026-11-29 訊息；C2 草稿尚未公開，C2 將對齊本則。
 
-## 9. Colab 流程閘門、預算看門、用量估算
+## 9. Colab 流程閘門、發射順序、機型退路、預算看門、用量估算
 
-正式批之前，每個模型各一台 VM 先完成 §4.1 吞吐探測與 §3.1 共同上下文 KV 容量探測；用探測輸出把 jobs 與 C 填入並 commit 後，再用固定 jobs=1 的冒煙計畫跑 2 題 × 1 次冒煙。冒煙必過才發正式。冒煙要驗證 2026-11-24 之後的四個 Colab 流程修正：
+### 9.1 錯開發射與分段凍結
+
+正式批之前，27B 那台 VM 先完成 §4.1 吞吐探測與 §3.1 共同上下文 KV 容量探測；用探測輸出把共同上下文 C 與 27B jobs 填入並 commit 後，再用固定 jobs=1 的冒煙計畫跑 2 題 × 1 次冒煙。27B 冒煙必過才發 27B 正式。
+
+E4B／12B 等各自機器配到後再發：各自用已凍結的共同上下文 C 啟動 vLLM，完成 §4.1 吞吐探測，依同一條寫死的選取規則決定該模型 jobs；把 jobs 填入、commit，然後用固定 jobs=1 的冒煙計畫跑 2 題 × 1 次冒煙，冒煙必過才發該模型正式。E4B／12B 的 vLLM ready／KV 讀回值照 §11 記錄，但不重新決定 C。
+
+這種分段填入**不算凍結後更正**：選取規則在本稿凍結，探測後填入的是規則輸出的數值，規則沒有改。錯開發射不改變實驗設計：同一份預註冊、同一個共同上下文 C、同一顆 wheel、同樣的題與次數，只是開始時間不同。三台之間不共用狀態；A／P 與路由配對都是同題同 rep 的離線組合，錯開不影響配對。各模型實際開始／結束時間（UTC）填 §11.2。
+
+冒煙要驗證 2026-11-24 之後的四個 Colab 流程修正：
 
 1. 結果 archive 排除 bulky workspace copies／`node_modules`，但保留 `cell.json`、`result.json`、logs 與 reports。
 2. 大結果 archive 會分段（預設 256 MB）、逐段下載、重組並做 sha256 驗證。
 3. 帳號級預算看門存在並運作。
 4. keepalive／session-loss 處理是連續三次確認 miss 才宣告 session gone，且有週期快照可支撐 VM-loss recovery。
 
+### 9.2 L4 退路（順序寫死）
+
+E4B／12B **首選 L4**。若配不到 L4，背景重試 L4 最多 2 小時；仍配不到，對仍配不到的模型才准改用 **A100**。A100 來源取較早可得者：27B 那台跑完後接著用同一台，或另配一台 A100。退路成立時，jobs 一樣在實際使用的 A100 上探測後由 §4.1 的同一條選取規則決定。
+
+理由寫死：使用者要求善用 Colab；L4 缺貨不可控；三個模型同機型反而少一個混淆。A100 單價較高，用量估算必須用實際機型照實重算，仍受 U＝155 與本節既定降級順序約束（先 27B 只跑 A、再三模型降為每題 2 次）。**不得改用 T4 或其他機型；不得為了快把已配到 L4 的模型改到 A100。**實際機型、L4 重試起訖與退路成立時間寫入發射補充。
+
+### 9.3 孤兒 session 與非實驗消耗
+
+Colab 已知狀況：申請可能回錯（例如 `Service Unavailable`）但其實已配到機器，形成孤兒 session 空燒。處理寫死：重試腳本必須使用帶該模型名稱前綴的 session 名稱；每次申請失敗後，先清掉該前綴下的殘留 session，再進下一次申請；只能清殘留 session，不得清掉正在跑或結果尚未取回的實驗 session。清理時間、使用的前綴、清掉的 session 數與當次錯誤摘要都寫入發射補充。
+
+正式跑期間每小時記一次用量。每小時用量紀錄必須把非實驗消耗（孤兒機、配機失敗）**另列一欄**：這類消耗不算進實驗格的單位估算，但算進 U＝155。
+
+### 9.4 預算與降級
+
 **預算（決策方定，數值寫死）**：只用第一個帳號 `colab`；colab2 餘額 0.00。 本批上限 **U＝155 單位**；替第二步（網頁擷取 27B）保留 **R＝48**；**安全餘量 5 單位**只為停機前能把結果取回，**不是保留額度**（208.24 − 155 − 48 ≈ 5）。**看門門檻＝發射時餘額 − 155**；帳號級看門的硬地板是 **5**。交辦方在冒煙前啟動帳號級預算看門，把硬地板設為 5、把本批花費上限設為 155，並在發射補充記錄發射時餘額、門檻與實際指令。既有 `ops/redo/colab/ops_scripts/colab_launch.sh` 與 `ops/redo/colab/colab_queue.json` 仍寫著舊的第一帳號地板／上限預設；本批**不得照那些預設啟動**，實際發射命令或佇列副本必須明確使用硬地板 5、上限 155。到頂時：已完成且取回的格照算，未完成的不補、不插補，報告列未完成數。
 
-**規模規則（降級順序寫死）**：冒煙後估一次。估算公式寫死：`估計單位＝三台 VM 各自的 單位/小時 × 估計時數 相加`；`估計時數＝冒煙每格平均牆鐘秒 × 該模型正式格數 ÷ 選定 jobs ÷ 3600`。若估計單位超過 U＝155：
+**規模規則（降級順序寫死）**：冒煙後估一次。估算公式寫死：`估計單位＝三台 VM 各自實際機型的 單位/小時 × 估計時數 相加`；`估計時數＝冒煙每格平均牆鐘秒 × 該模型正式格數 ÷ 選定 jobs ÷ 3600`。若 E4B／12B 依 §9.2 使用 A100，估算必須用 A100 單價照實重算，不得沿用 L4 單價。若估計單位超過 U＝155：
 
 1. 第一步：**27B 改回只跑 A 臂**，使用 `ops/redo/plans/c_baseline_q27b_aonly_colab.json`；27B 的 P 最不需要。
 2. 仍超過，第二步：**三模型一起改每題 2 次**，使用 `ops/redo/plans/c_baseline_e4b_r2_colab.json`、`c_baseline_g12b_r2_colab.json`、`c_baseline_q27b_r2_colab.json`；若 27B 在第一步已降，27B 改用 `c_baseline_q27b_aonly_r2_colab.json`。
 3. 再超過：停、回決策方。
 
-**不得用別的方式降**：不得只降某個模型的題數或次數、不得換機型。27B A-only 計畫為配合既有 paired-harness schema，`pair` 寫 `["A","A"]`，但 `arms` 只有 A；這只是 schema 編碼，實際不會跑 P 格，也不得有第二個臂。若使用者之後補了 colab2，**尚未開始的 27B 部分**可移到 colab2（同計畫、同 jobs），並可把 27B 的 P 臂補回（用原本含 P 的 27B 計畫的 P 臂）；移轉條件只看 colab2 餘額是否 ≥ 該部分估算單位＋5 安全餘量，不看任何結果。
+**不得用別的方式降**：不得只降某個模型的題數或次數；除 §9.2 寫死的 L4→A100 退路外不得換機型。27B A-only 計畫為配合既有 paired-harness schema，`pair` 寫 `["A","A"]`，但 `arms` 只有 A；這只是 schema 編碼，實際不會跑 P 格，也不得有第二個臂。若使用者之後補了 colab2，**尚未開始的 27B 部分**可移到 colab2（同計畫、同 jobs），並可把 27B 的 P 臂補回（用原本含 P 的 27B 計畫的 P 臂）；移轉條件只看 colab2 餘額是否 ≥ 該部分估算單位＋5 安全餘量，不看任何結果。
 
-用量紀律：正式跑期間每小時記一次用量。VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，並在結果記一筆中斷；不得以重跑覆蓋中斷紀錄。所有結果先取回並通過 archive sha256／完整性檢查，之後才評分。
+VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，並在結果記一筆中斷；不得以重跑覆蓋中斷紀錄。所有結果先取回並通過 archive sha256／完整性檢查，之後才評分。
 
 ## 10. 禁止句與界線
 
@@ -210,14 +234,51 @@
 - 跨模型等條件能力排名；GPU、KV 容量與量化不同（本批刻意把 max_model_len 設成同一個 C，但這不代表三個後端等價）。
 - 把 UNKNOWN 當失敗、把 missing 當 0、或把未定寫成沒有效果。
 
-## 11. 發射前補充（凍結時填，格式固定）
+## 11. 發射前補充（凍結時與發射後填，格式固定）
 
-- wheel sha256：`TODO_FILL_BEFORE_LAUNCH`
-- wheel 來源 commit：`TODO_FILL_BEFORE_LAUNCH`
+### 11.1 補充欄位
+
+- wheel sha256：`7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390`
+- wheel 來源 commit：`e008aae64`
 - 三模型共同上下文 C、27B jobs 的 KV 容量輸入、`choose_common_context` 完整輸出與 VM 讀回 startup log sha256：`TODO_FILL_AFTER_SMOKE_PROBE`
 - 三模型選定 jobs 與每台 probe 輸出 sha256：`TODO_FILL_AFTER_SMOKE_PROBE`
 - 600 秒上限撞頂率估計輸入（歸檔 counts 或 WEAK 冒煙替代）與 `choose_jobs` 完整輸出：`TODO_FILL_AFTER_SMOKE_PROBE`
-- 27B 實際量化：`FP8 / INT4`（若 INT4，附 FP8 失敗摘要）
-- 27B VM 讀回思考設定：rendered `models.json` 的 provider／reasoning、vLLM `vllm_argv`、實際 `model_id`：`TODO_FILL_AFTER_LAUNCH`
+- 27B 實際量化：`TODO_FILL_AFTER_SMOKE_PROBE`（FP8 / INT4；若 INT4，附 FP8 失敗摘要）
+- E4B VM 讀回值：rendered `models.json` 的 provider／reasoning、vLLM `vllm_argv`、實際 `model_id`、`--max-model-len`、KV／concurrency 行：`TODO_FILL_AFTER_LAUNCH`
+- 12B VM 讀回值：同 E4B 欄位：`TODO_FILL_AFTER_LAUNCH`
+- 27B VM 讀回思考設定：rendered `models.json` 的 provider／reasoning、vLLM `vllm_argv`、實際 `model_id`、`--max-model-len`、KV／concurrency 行：`TODO_FILL_AFTER_LAUNCH`
 - 實際使用的正式計畫 sha256：`TODO_FILL_BEFORE_LAUNCH`
 - 三份冒煙結果、每格平均牆鐘、用量估計與是否觸發降級：`TODO_FILL_BEFORE_LAUNCH`
+- L4 重試起訖、是否進入 A100 退路、實際機型：`TODO_FILL_AFTER_ALLOCATION`
+- 孤兒 session 清理紀錄（時間、前綴、數量、錯誤摘要）：`TODO_FILL_AFTER_EACH_FAILED_ALLOCATION`
+
+### 11.2 各模型實際開始與結束時間（UTC；發射後填）
+
+| 模型 | 計畫機型 | 實際機型 | 開始時間 UTC | 結束時間 UTC | 發射 commit sha |
+|---|---|---|---|---|---|
+| 27B | A100 | `TODO_FILL_AFTER_ALLOCATION` | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_AFTER_FINISH` | `TODO_FILL_AFTER_LAUNCH` |
+| E4B | 首選 L4；退路 A100（僅 §9.2） | `TODO_FILL_AFTER_ALLOCATION` | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_AFTER_FINISH` | `TODO_FILL_AFTER_LAUNCH` |
+| 12B | 首選 L4；退路 A100（僅 §9.2） | `TODO_FILL_AFTER_ALLOCATION` | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_AFTER_FINISH` | `TODO_FILL_AFTER_LAUNCH` |
+
+### 11.3 後填值紀錄（分段凍結；填入時間與提交 sha 必填）
+
+| 後填值 | 值 | 填入時間 UTC | 提交 sha |
+|---|---|---|---|
+| 三模型共同上下文 C | `TODO_FILL_AFTER_SMOKE_PROBE` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| 27B jobs | `TODO_FILL_AFTER_SMOKE_PROBE` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| E4B jobs | `TODO_FILL_AFTER_SMOKE_PROBE` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| 12B jobs | `TODO_FILL_AFTER_SMOKE_PROBE` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| 27B 實際量化 | `TODO_FILL_AFTER_SMOKE_PROBE` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| E4B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| 12B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| 27B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+
+這張表內的數值是 §9.1 分段凍結下的規則輸出或 VM 讀回值；填入與提交不改選取規則，**不算凍結後更正**。
+
+### 11.4 每小時用量紀錄欄位（非實驗消耗另列）
+
+| 時間 UTC | 實驗 VM 消耗 | 非實驗消耗（孤兒機／配機失敗） | 算進 U 的累計消耗 | 備註 |
+|---|---:|---:|---:|---|
+| `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` |
+
+非實驗消耗不算進實驗格的單位估算，但算進 U＝155。
