@@ -1,0 +1,148 @@
+{
+ "L_minus_R": {
+  "differences_by_set": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "halfwidth_at_60_sets": 0.19127641429791248,
+  "mean_difference": 0.5,
+  "n_sets": 8,
+  "required_sets_halfwidth_le_0_10": 220,
+  "required_sets_halfwidth_le_0_15": 98,
+  "sample_sd": 0.7559289460184544
+ },
+ "L_minus_S": {
+  "differences_by_set": [
+   0,
+   1,
+   2,
+   -1,
+   0,
+   0,
+   1,
+   1
+  ],
+  "halfwidth_at_60_sets": 0.23426480742954114,
+  "mean_difference": 0.5,
+  "n_sets": 8,
+  "required_sets_halfwidth_le_0_10": 330,
+  "required_sets_halfwidth_le_0_15": 147,
+  "sample_sd": 0.9258200997725514
+ },
+ "descriptive_only": true,
+ "formula": "For each set d = full_correct_count(L over r1,r2) - full_correct_count(comparator over r1,r2). s = sample SD of the 8 set differences. Projected half-width at n sets = 1.96*s/sqrt(n); required n = ceil((1.96*s/target_halfwidth)^2).",
+ "generated_utc": "2026-11-29T09:44:15Z",
+ "limitations": [
+  "8 sets only",
+  "the two hosts used disjoint sets",
+  "engine/runtime conditions differed during run2c",
+  "normal approximation using pilot variance; no inferential claim"
+ ],
+ "pilot_only": true,
+ "rows": [
+  {
+   "L_minus_R": 0,
+   "L_minus_S": 0,
+   "full_correct_counts": {
+    "L": 2,
+    "R": 2,
+    "S": 2
+   },
+   "host": "1003",
+   "reps_per_set": 2,
+   "set": "set_A01"
+  },
+  {
+   "L_minus_R": 0,
+   "L_minus_S": 1,
+   "full_correct_counts": {
+    "L": 1,
+    "R": 1,
+    "S": 0
+   },
+   "host": "1003",
+   "reps_per_set": 2,
+   "set": "set_A02"
+  },
+  {
+   "L_minus_R": 2,
+   "L_minus_S": 2,
+   "full_correct_counts": {
+    "L": 2,
+    "R": 0,
+    "S": 0
+   },
+   "host": "1003",
+   "reps_per_set": 2,
+   "set": "set_A03"
+  },
+  {
+   "L_minus_R": 0,
+   "L_minus_S": -1,
+   "full_correct_counts": {
+    "L": 0,
+    "R": 0,
+    "S": 1
+   },
+   "host": "1003",
+   "reps_per_set": 2,
+   "set": "set_A04"
+  },
+  {
+   "L_minus_R": 0,
+   "L_minus_S": 0,
+   "full_correct_counts": {
+    "L": 1,
+    "R": 1,
+    "S": 1
+   },
+   "host": "1004",
+   "reps_per_set": 2,
+   "set": "set_A05"
+  },
+  {
+   "L_minus_R": 0,
+   "L_minus_S": 0,
+   "full_correct_counts": {
+    "L": 1,
+    "R": 1,
+    "S": 1
+   },
+   "host": "1004",
+   "reps_per_set": 2,
+   "set": "set_A06"
+  },
+  {
+   "L_minus_R": 1,
+   "L_minus_S": 1,
+   "full_correct_counts": {
+    "L": 2,
+    "R": 1,
+    "S": 1
+   },
+   "host": "1004",
+   "reps_per_set": 2,
+   "set": "set_A07"
+  },
+  {
+   "L_minus_R": 1,
+   "L_minus_S": 1,
+   "full_correct_counts": {
+    "L": 2,
+    "R": 1,
+    "S": 1
+   },
+   "host": "1004",
+   "reps_per_set": 2,
+   "set": "set_A08"
+  }
+ ],
+ "schema": "vacant.redo.run2c_sample_size/1",
+ "unit": "set (two initial drafts r1/r2 pooled as full-correct counts per arm)"
+}
