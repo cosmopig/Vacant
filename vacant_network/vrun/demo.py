@@ -80,6 +80,7 @@ PKG_PARENT = pathlib.Path(__file__).resolve().parents[2]
 #: `vacant run` 的拒交退出碼。**從 launcher 讀**，不在這裡寫死第二份——
 #: demo 的防呆拿它當判準，寫死就等於防呆在對照自己的假設。
 from .launcher import EXIT_REFUSED
+from ..i18n import t
 
 #: 驗章器對「鏈好但零請求」那一格的退出碼。**從 verify_receipts 讀**，
 #: 同上一行的理由：防呆不准對照自己寫的第二份常數。
@@ -267,19 +268,19 @@ def run_demo(root: pathlib.Path, *, sandbox: str = "auto",
 
     paths = scaffold(root)
     say()
-    say("vacant demo gate — 零設定、零模型端點、零 API key、零網路。")
-    say("               一隻假 agent，一道真閘門，一張真收據。")
+    say(t("vacant demo gate — no config, no model endpoint, no API key, no network.", "vacant demo gate — 零設定、零模型端點、零 API key、零網路。"))
+    say(t("                 A fake agent, a real gate, a real receipt.", "               一隻假 agent，一道真閘門，一張真收據。"))
     say()
-    say(f"客戶的需求　：{_tilde(paths['ws_vacant'] / 'TASK.md')}")
-    say("　　　　　　　  solution.py 要有 add(a, b) 與 mul(a, b)")
-    say(f"客戶的驗收　：{_tilde(paths['suite'] / 'test_visible.py')}（2 條）")
-    say("　　　　　　　  check_add: add(2, 3) == 5")
-    say("　　　　　　　  check_mul: mul(3, 4) == 12")
+    say(t("The request    : ", "客戶的需求　：") + _tilde(paths['ws_vacant'] / 'TASK.md'))
+    say(t("                 solution.py must have add(a, b) and mul(a, b)", "　　　　　　　  solution.py 要有 add(a, b) 與 mul(a, b)"))
+    say(t("The acceptance : ", "客戶的驗收　：") + _tilde(paths['suite'] / 'test_visible.py') + t(" (2 checks)", "（2 條）"))
+    say("                 check_add: add(2, 3) == 5")
+    say("                 check_mul: mul(3, 4) == 12")
     say()
 
     # ── 第一跑：裸 agent。沒有 Vacant，就是使用者現在的日常。────────────
     say(RULE)
-    say("[1/2] 沒有 Vacant：agent 說完成，就是完成")
+    say(t("[1/2] Without Vacant: the agent says done, so it is done", "[1/2] 沒有 Vacant：agent 說完成，就是完成"))
     say(RULE)
     plain_argv = [sys.executable, str(paths["agent"])]
     say(f"$ cd {_tilde(paths['ws_plain'])} && python3 demo_agent.py")
@@ -289,15 +290,15 @@ def run_demo(root: pathlib.Path, *, sandbox: str = "auto",
     for line in plain.stdout.splitlines():
         say("  " + line)
     say()
-    say(f"  agent 退出碼　　　　：{plain.returncode}")
-    say(f"  交付　　　　　　　　：出去了（{_tilde(paths['ws_plain'] / 'solution.py')}）")
-    say("  誰量過　　　　　　　：沒有人")
-    say("  收據　　　　　　　　：沒有")
+    say(t("  agent exit code     : ", "  agent 退出碼　　　　：") + str(plain.returncode))
+    say(t(f"  delivered           : yes ({_tilde(paths['ws_plain'] / 'solution.py')})", f"  交付　　　　　　　　：出去了（{_tilde(paths['ws_plain'] / 'solution.py')}）"))
+    say(t("  checked by          : nobody", "  誰量過　　　　　　　：沒有人"))
+    say(t("  receipt             : none", "  收據　　　　　　　　：沒有"))
     say()
 
     # ── 第二跑：同一隻 agent，包在 vacant run 裡。────────────────────────
     say(RULE)
-    say("[2/2] 加上 Vacant：同一隻 agent、同一份交付，這次有人收件")
+    say(t("[2/2] With Vacant: same agent, same delivery, but this time someone receives it", "[2/2] 加上 Vacant：同一隻 agent、同一份交付，這次有人收件"))
     say(RULE)
     gated_argv = _vacant_cmd() + [
         "run", "--workspace", str(paths["ws_vacant"]),
@@ -305,9 +306,12 @@ def run_demo(root: pathlib.Path, *, sandbox: str = "auto",
         "--task-id", "demo-gate", "--sandbox", sandbox, "--vacant", "1",
         "--", sys.executable, str(paths["agent"])]
     say(f"$ {_shown(gated_argv)}")
-    say("  （`python3 -m vacant_network.cli` ＝ 你會打的 `vacant`；這裡用模組形式＋"
-        "明寫 PYTHONPATH，確保跑的是這一份安裝的 vacant）")
-    say("  ── 以下到空行為止，是 `vacant run` 原樣印出來的 ──")
+    say(t("  (`python3 -m vacant_network.cli` = the `vacant` you would type; the module form makes "
+          "sure this installed copy runs)",
+          "  （`python3 -m vacant_network.cli` ＝ 你會打的 `vacant`；這裡用模組形式＋"
+          "明寫 PYTHONPATH，確保跑的是這一份安裝的 vacant）"))
+    say(t("  ── up to the blank line: exactly what `vacant run` printed ──",
+          "  ── 以下到空行為止，是 `vacant run` 原樣印出來的 ──"))
     gated = subprocess.run(gated_argv, capture_output=True, text=True,
                            timeout=600, cwd=str(paths["root"]),
                            env=_child_env())
@@ -325,31 +329,34 @@ def run_demo(root: pathlib.Path, *, sandbox: str = "auto",
     chain = [json.loads(l) for l in
              chain_p.read_text(encoding="utf-8").splitlines() if l.strip()]
 
-    say(f"  agent 退出碼　　　　：{summary['agent_rc']}"
-        "　　← agent 自己說它成功了")
-    say(f"  客戶的驗收　　　　　：{summary['visible_passed']}/"
-        f"{summary['visible_total']} 通過")
-    say("  沒過的那一條（讀自 run_RUN-ON.json，與上面同一份原文）：")
+    say(t(f"  agent exit code     : {summary['agent_rc']}   <- the agent says it succeeded",
+          f"  agent 退出碼　　　　：{summary['agent_rc']}　　← agent 自己說它成功了"))
+    say(t(f"  acceptance checks   : {summary['visible_passed']}/{summary['visible_total']} passed",
+          f"  客戶的驗收　　　　　：{summary['visible_passed']}/{summary['visible_total']} 通過"))
+    say(t("  the failing check (from run_RUN-ON.json, same text as above):",
+          "  沒過的那一條（讀自 run_RUN-ON.json，與上面同一份原文）："))
     for line in str(summary["failures"]).splitlines():
         say("      " + line)
-    say(f"  裁決　　　　　　　　：拒交（{summary['stop_reason']}）")
-    say(f"  vacant run 退出碼　 ：{gated.returncode}"
-        "　　← 退出碼反映裁決，不反映 agent 的說法")
+    say(t(f"  verdict             : refused ({summary['stop_reason']})",
+          f"  裁決　　　　　　　　：拒交（{summary['stop_reason']}）"))
+    say(t(f"  vacant run exit code: {gated.returncode}   <- reflects the verdict, not the agent's claim",
+          f"  vacant run 退出碼　 ：{gated.returncode}　　← 退出碼反映裁決，不反映 agent 的說法"))
     say()
-    say(f"  工作區雜湊　　　　　：{summary['ws_start_sha256'][:12]}… → "
-        f"{summary['ws_end_sha256'][:12]}…（agent 真的動過東西）")
-    say(f"  模型通道　　　　　　：requests_seen = {summary['requests_seen']}"
-        "（這隻假 agent 不呼叫模型，所以離線也跑得完）")
-    say("  　　　換成你真的 agent 就看這個數字："
-        "「我設了環境變數」不是被中介的證據，requests_seen 才是。")
-    say(f"  收據　　　　　　　　：{len(chain)} 筆 Ed25519 簽章鏈　"
-        f"{_tilde(chain_p)}")
-    say(f"  　　鏈頭　　　　　　：{summary['verdict_hash'][:32]}…")
+    ws = f"{summary['ws_start_sha256'][:12]}… → {summary['ws_end_sha256'][:12]}…"
+    say(t(f"  workspace hash      : {ws} (the agent really changed files)",
+          f"  工作區雜湊　　　　　：{ws}（agent 真的動過東西）"))
+    say(t(f"  model channel       : requests_seen = {summary['requests_seen']} (this fake agent calls no "
+          "model, so it runs offline)",
+          f"  模型通道　　　　　　：requests_seen = {summary['requests_seen']}（這隻假 agent 不呼叫模型，所以離線也跑得完）"))
+    say(t(f"  receipt             : {len(chain)} Ed25519-signed entries  {_tilde(chain_p)}",
+          f"  收據　　　　　　　　：{len(chain)} 筆 Ed25519 簽章鏈　{_tilde(chain_p)}"))
+    say(t(f"    chain head        : {summary['verdict_hash'][:32]}…",
+          f"  　　鏈頭　　　　　　：{summary['verdict_hash'][:32]}…"))
     say()
 
     # ── 收據當場驗一次：用**既有的**那把尺，不另寫第二把。──────────────
     say(RULE)
-    say("這張收據任何人都能重算——包括先證明驗章器抓得到壞鏈")
+    say(t("Anyone can re-verify this receipt — after first proving the verifier catches a broken chain", "這張收據任何人都能重算——包括先證明驗章器抓得到壞鏈"))
     say(RULE)
     # `-m` 形式：`ops/gain/replay/verify_run_receipts.py` 是**同一支**的
     # re-export（那個路徑照樣能直接跑），但它只存在於 repo checkout 裡，
@@ -370,46 +377,41 @@ def run_demo(root: pathlib.Path, *, sandbox: str = "auto",
     verified = json.loads((paths["root"] / "verify.json")
                           .read_text(encoding="utf-8"))
     say()
-    say("  ⚠ 總判是 **VOID** 不是 OK，而那是**故意的**：這隻假 agent 一通模型")
-    say("    都沒打（requests_seen = 0）。鏈本身是完整的（失敗 0 筆），但")
-    say("    「鏈沒被改過」與「模型通道真的被中介過」是兩件事，尺把它們分開講。")
-    say("    2026-09-19 量到：把 /bin/true 放在 agent 的位置，退出碼、accepted、")
-    say("    stop_reason、agent_rc、chain_ok 五個欄位**全部成立**——")
-    say("    唯一分得出來的就是這個數字。換成你真的 agent，這裡會是 OK。")
+    say(t("  Note: the overall verdict is VOID, not OK, on purpose: this fake agent made no model calls\n"
+          "  (requests_seen = 0). The chain itself is intact (0 failures); \"not tampered with\" and\n"
+          "  \"the model channel was really mediated\" are different claims. With a real agent this says OK.",
+          "  ⚠ 總判是 **VOID** 不是 OK，而那是**故意的**：這隻假 agent 一通模型\n"
+          "    都沒打（requests_seen = 0）。鏈本身是完整的（失敗 0 筆），但\n"
+          "    「鏈沒被改過」與「模型通道真的被中介過」是兩件事，尺把它們分開講。\n"
+          "    換成你真的 agent，這裡會是 OK。"))
     say()
 
     _assert_not_a_performance(plain, gated, summary, chain, verified, st, vf)
 
     say(RULE)
-    say("一句話：**agent 說它做完了，客戶的驗收說沒有。**")
-    say("　　　　這是一個**判決**：檔案仍在工作區裡。要讓不合格的版本不被寫進")
-    say("　　　　正式的目的端，交件走收件口（`vacant submit` → `vacant release`）：")
-    say("　　　　它只寫它重驗過的版本，寫完讀回。agent 自己寫得到目的端的話，")
-    say("　　　　那是部署要擋的（另一個帳號、ACL、分支保護）。")
+    say(t("In one line: the agent said it was done; the customer's acceptance checks said no.\n"
+          "This is a verdict: the file is still in the workspace. To keep a failing version out of the\n"
+          "real destination, deliver through the intake (`vacant submit` -> `vacant release`), which only\n"
+          "writes what it re-checked and reads it back.",
+          "一句話：**agent 說它做完了，客戶的驗收說沒有。**\n"
+          "　　　　這是一個**判決**：檔案仍在工作區裡。要讓不合格的版本不被寫進\n"
+          "　　　　正式的目的端，交件走收件口（`vacant submit` → `vacant release`）：\n"
+          "　　　　它只寫它重驗過的版本，寫完讀回。agent 自己寫得到目的端的話，\n"
+          "　　　　那是部署要擋的（另一個帳號、ACL、分支保護）。"))
     say(RULE)
     say()
-    say("接你自己的 agent（`--` 後面照你平常怎麼打就怎麼打）：")
+    say(t("For everyday use, `vacant install` adds the zero-config check to your agent (see `vacant demo`).\n"
+          "To gate your own agent on your own acceptance tests:\n\n"
+          "    vacant run --suite <your acceptance dir> -- <your agent command>\n\n"
+          "Limits: the gate is one-sided (passing the written checks is not meeting the real need), and it\n"
+          "sees the delivery, not how the agent behaved. Details: docs/VACANT_RUN.md section 4.",
+          "日常使用：`vacant install` 把零設定檢查加進你的 agent（見 `vacant demo`）。\n"
+          "用你自己的驗收測試把關你自己的 agent：\n\n"
+          "    vacant run --suite <你自己的驗收目錄> -- <你的 agent 命令>\n\n"
+          "誠實邊界：驗收是單邊保證（過了寫下來的幾條 ≠ 涵蓋真需求）；它看交付，不看 agent 怎麼做。"
+          "完整版 docs/VACANT_RUN.md §4。"))
     say()
-    say("    vacant run --suite <你自己的驗收目錄> -- <你的 agent 命令>")
-    say()
-    say("自檢：你的 agent 真的被中介到了嗎？（環境變數名單擋不到用設定檔的框架）")
-    say()
-    say("    vacant run --allow-no-suite --run-dir /tmp/vr -- <你的 agent 命令>")
-    say("    python3 -c \"import json;print(json.load("
-        "open('/tmp/vr/run_RUN-ON.json'))['requests_seen'])\"")
-    say("    # 非 0 ⇒ 模型通道真的經過 Vacant。0 ⇒ 沒被中介到")
-    say("    #        （框架把 base url 寫在設定檔裡，或那一跑根本沒呼叫模型）。")
-    say()
-    say("誠實邊界（三條，不准淡化；完整版 docs/VACANT_RUN.md §4）：")
-    say("  1. proxy 單獨只有 L3。要「agent 逃不掉」得再加出網封鎖")
-    say("     （ops/vacantrun/block_egress.sh，需要 root 一次；**那支只在 repo")
-    say("     checkout 裡**，pip 裝的版本沒有它——見 README「還需要 clone 的部分」）。")
-    say("  2. 中介的是**模型通道**不是 agent 的行為：框架自己的 lint、")
-    say("     git checkpoint、內建重試不經過模型通道，看不到也擋不到。")
-    say("  3. 驗收是**單邊保證**：擋得住已知壞解 ≠ 涵蓋真需求。")
-    say("     accepted=true 只代表「客戶寫下來的那幾條過了」。")
-    say()
-    say(f"這一跑的全部證據都在：{_tilde(paths['root'])}")
+    say(t("All evidence from this run: ", "這一跑的全部證據都在：") + _tilde(paths['root']))
     say()
 
     return {"root": str(paths["root"]), "plain_rc": plain.returncode,

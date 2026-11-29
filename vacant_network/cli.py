@@ -526,7 +526,11 @@ def cmd_call(args: argparse.Namespace) -> int:
 
 
 def cmd_demo(args: argparse.Namespace) -> int:
-    if getattr(args, "kind", "eco") == "gate":
+    kind = getattr(args, "kind", "send-back")
+    if kind == "send-back":
+        from .zdemo import run as zero_demo
+        return zero_demo(keep=bool(getattr(args, "keep", False)))
+    if kind == "gate":
         return _demo_gate(args)
     from .experiment import run
 
@@ -568,10 +572,13 @@ def cmd_selftest(args: argparse.Namespace) -> int:
         n_correct += int(oc.correct)
     exp_ok = h.body("expert").logbook.verify_chain(h.body("expert").public_identity())
     req_ok = h.body("requester").logbook.verify_chain(h.body("requester").public_identity())
-    print(f"端到端迴圈    : ✓（6 次呼叫無例外，{n_correct}/6 答對）")
-    print(f"expert 鏈驗   : {'✓' if exp_ok else '✗'}")
-    print(f"requester 鏈驗: {'✓' if req_ok else '✗'}")
-    print(f"暫存目錄      : {tmp}")
+    from .i18n import t
+    print(t(f"end-to-end loop : ✓ (6 calls without exceptions; the built-in offline test brain answered "
+            f"{n_correct}/6 — that number is not a quality measure)",
+            f"端到端迴圈    : ✓（6 次呼叫無例外，{n_correct}/6 答對；內建離線假腦，這個數字不代表品質）"))
+    print(t(f"expert chain    : {'✓' if exp_ok else '✗'}", f"expert 鏈驗   : {'✓' if exp_ok else '✗'}"))
+    print(t(f"requester chain : {'✓' if req_ok else '✗'}", f"requester 鏈驗: {'✓' if req_ok else '✗'}"))
+    print(t(f"temp dir        : {tmp}", f"暫存目錄      : {tmp}"))
     return 0 if (exp_ok and req_ok) else 1
 
 
@@ -603,9 +610,11 @@ def build_parser() -> argparse.ArgumentParser:
     # `demo` 的 `kind` 是**位置引數＋預設值**而不是巢狀子命令：`vacant demo`
     # （生態對照實驗）在外面被引用了好幾年，改成必給子命令會把它打斷。
     pd = sub.add_parser(
-        "demo", help="gate＝30 秒看到閘門判拒交（預設 eco＝§11 C0/C1/C2/C3 對照實驗）")
-    pd.add_argument("kind", nargs="?", choices=["eco", "gate"], default="eco",
-                    help="gate：零設定零模型零網路，假 agent 走完整條 `vacant run` 路徑")
+        "demo", help="see the zero-config send-back in seconds (also: gate, eco)")
+    pd.add_argument("kind", nargs="?", choices=["send-back", "gate", "eco"], default="send-back",
+                    help="send-back (default): a scripted agent says done without the requested file; "
+                         "gate: the acceptance-test gate on a fake agent; eco: the old research experiment")
+    pd.add_argument("--keep", action="store_true", help="(send-back) keep the demo files")
     pd.add_argument("--root", default=None, help="（gate）落點，每次執行會先清空")
     pd.add_argument("--sandbox", default="auto",
                     help="（gate）驗收沙箱後端：auto／bwrap／unshare／none")
@@ -1079,6 +1088,7 @@ def _on_shim(raw: list[str]) -> int:
     """
     import pathlib as _pl
     import shutil as _sh
+    from .i18n import t as _t
     from .vrun import agentwrap as _aw
     from .vrun import possess as _possess
 
@@ -1103,41 +1113,52 @@ def _on_shim(raw: list[str]) -> int:
             found.append((name, str(binary)))
 
     if not found:
-        sys.stderr.write(
+        sys.stderr.write(_t(
+            f"No supported CLI agent found (supported: {', '.join(_aw.SUPPORTED)}).\n"
+            "  Installed but not on PATH is common: check `command -v <agent>`.\n"
+            "  Most people want `vacant install` instead (see `vacant --help`).\n",
             "找不到任何接得動的 CLI agent。\n"
             f"  接得動的：{', '.join(_aw.SUPPORTED)}\n"
-            "  ⚠ 「裝了但不在 PATH 上」是常見狀況——先確認 `command -v <agent>`。\n")
+            "  ⚠ 「裝了但不在 PATH 上」是常見狀況——先確認 `command -v <agent>`。\n"))
         return 2
 
     if want and want not in dict(found):
-        sys.stderr.write(f"{want} 沒有偵測到。本機有的：{', '.join(n for n, _ in found)}\n")
+        sys.stderr.write(_t(f"{want} was not found. Found here: {', '.join(n for n, _ in found)}\n",
+                            f"{want} 沒有偵測到。本機有的：{', '.join(n for n, _ in found)}\n"))
         return 2
 
     if not want:
         if not sys.stdin.isatty():
             # 🔴 非互動時**不要替人選**。選單的意義就是讓人挑。
-            sys.stderr.write(
+            sys.stderr.write(_t(
+                "vacant: no command given (`vacant --help` lists them; most people want `vacant install`).\n"
+                f"  `vacant on <{'|'.join(n for n, _ in found)}>` runs an agent through the model-channel "
+                "proxy (older path).\n",
                 "不是互動終端機 ⇒ 不出選單，也不替你挑一個。\n"
-                f"  直接指定：vacant on <{'|'.join(n for n, _ in found)}>\n")
+                f"  直接指定：vacant on <{'|'.join(n for n, _ in found)}>\n"))
             return 2
-        print("在 Vacant 底下開哪一個？\n")
+        print(_t("Run which agent under Vacant's model-channel proxy? (For everyday use: `vacant install`.)\n",
+                 "在 Vacant 底下開哪一個？\n"))
         for i, (name, binary) in enumerate(found, 1):
             m = _aw.CHANNEL_MEASURED.get(name)
             # 🔴 把「這條通道驗到什麼程度」講出來。使用者有權知道
             #    自己選的那一條是量過的還是沒量過的。
-            tag = f"通道已驗：{m}" if m else "⚠ 通道**沒量過**——跑完請看 requests_seen"
+            tag = (_t(f"channel verified: {m}", f"通道已驗：{m}") if m else
+                   _t("channel NOT measured: check requests_seen after the run",
+                      "⚠ 通道**沒量過**——跑完請看 requests_seen"))
             print(f"  {i}) {name:10s} {binary}")
             print(f"     {tag}")
         print()
         try:
-            raw_in = input(f"選 1-{len(found)}（Enter 取消）： ").strip()
+            raw_in = input(_t(f"Pick 1-{len(found)} (Enter cancels): ",
+                              f"選 1-{len(found)}（Enter 取消）： ")).strip()
         except (EOFError, KeyboardInterrupt):
             print()
             return 130
         if not raw_in:
             return 130
         if not raw_in.isdigit() or not (1 <= int(raw_in) <= len(found)):
-            sys.stderr.write("不是有效的選項\n")
+            sys.stderr.write(_t("not a valid choice\n", "不是有效的選項\n"))
             return 2
         want = found[int(raw_in) - 1][0]
 
@@ -1175,8 +1196,10 @@ Vacant records what your coding agent does and checks the delivery before it is 
 
 Zero-config (pi / Claude Code / OpenCode / Codex):
   install        add Vacant's hook to every supported agent found on this machine
+  adapters       per agent: hook in place, version compatible, when the check last ran
   dashboard      local read-only view of hooks, recorded projects and delivery notes (--open)
   trace show     every recorded step of this project: who, which tool, what it wrote
+  trace verify   re-verify this project's signature chain offline (run it in the project root)
   uninstall      restore your agents' original config files
 
 Task contract (your own acceptance checks):
@@ -1188,7 +1211,8 @@ Task contract (your own acceptance checks):
   do             run an agent headless in an isolated workspace and submit its result
 
 Try it without an agent or model:
-  demo gate      30-second demo: a fake agent says "done", the acceptance check refuses it
+  demo           a scripted agent says "done" without the requested file; Vacant sends it back
+  demo gate      the acceptance-test gate: a fake agent's delivery is refused
 
 Other:
   --version      print the installed version
@@ -1231,8 +1255,10 @@ def main(argv: list[str] | None = None) -> int:
     if raw[:1] == ["on"]:
         return _on_shim(raw[1:])
     if not raw:
-        # 裸 `vacant` ＝ 選單。這是使用者最可能敲的東西，不該是一頁 usage。
-        return _on_shim([])
+        # 裸 `vacant`：新使用者最可能敲的東西 ⇒ 給目前的指令總覽（2026-11-29 可用性稽核）。
+        # 舊的模型通道選單仍在 `vacant on`。
+        print(_TOP_HELP, end="")
+        return 0
     args = build_parser().parse_args(raw)
     return args.func(args)
 
