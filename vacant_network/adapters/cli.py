@@ -157,8 +157,8 @@ def cmd_install(args) -> int:
     undo = (f"Data: {INS.state_root().parent} (`vacant uninstall` restores your agents' config files; "
             f"recorded data stays there until you delete it).")
     if unsupported:
-        print(f"[vacant install] installed, but the delivery check cannot run on: "
-              f"{', '.join(unsupported)} (see the warning above; steps are still recorded). {undo}")
+        print(f"[vacant install] installed. Open your agent as usual, but the delivery check cannot "
+              f"run on: {', '.join(unsupported)} (see the warning above; steps are still recorded). {undo}")
     else:
         print(f"[vacant install] done. Open your agent as usual; each task is checked against its own "
               f"recorded steps before it is handed back. {undo}")

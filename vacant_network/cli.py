@@ -1203,6 +1203,8 @@ def main(argv: list[str] | None = None) -> int:
     if raw in (["-h"], ["--help"], ["help"]):
         print(_TOP_HELP, end="")
         return 0
+    if raw[:1] == ["help"] and len(raw) >= 2:
+        return main(raw[1:] + ["--help"])
     if raw in (["--version"], ["-V"]):
         from . import __version__
         print(f"vacant-network {__version__}")

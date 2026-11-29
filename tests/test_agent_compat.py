@@ -63,7 +63,7 @@ def test_install_warns_loudly_and_does_not_just_say_done_on_an_old_pi(tmp_path, 
     out = capsys.readouterr()
     assert "WARNING pi:" in out.err and "agent_before_settle" in out.err
     assert "[vacant install] done." not in out.out
-    assert "delivery check cannot run on: pi" in out.out
+    assert "the delivery check cannot run on: pi" in out.out
     st = acli.status()["pi"]
     assert st["compat"]["status"] == "unsupported"
     from vacant_network.statusboard import install_status
@@ -96,3 +96,38 @@ def test_release_with_a_file_path_explains_what_artifact_means(tmp_path, monkeyp
     assert main(["release", "--artifact", "report.md"]) == 2
     err = capsys.readouterr().err
     assert "is a file path" in err and "vacant submit" in err and "artifact_sha256" in err
+
+
+def test_nested_dist_package_json_does_not_hide_pi(tmp_path):
+    pi = _fake_pi(tmp_path, "@mariozechner/pi-coding-agent", "0.73.1", "emit('agent_end')")
+    (pathlib.Path(os.path.realpath(pi)).parent / "package.json").write_text('{"type": "module"}')
+    assert compat.pi_compat(str(pi))["status"] == "unsupported"
+    assert "npm uninstall -g @mariozechner/pi-coding-agent" in compat.pi_compat(str(pi))["message"]
+
+
+def test_unreadable_js_means_unknown_not_unsupported(tmp_path):
+    if os.geteuid() == 0:
+        pytest.skip("root reads everything")
+    pi = _fake_pi(tmp_path, "@mariozechner/pi-coding-agent", "0.73.2", "emit('agent_end')")
+    js = pathlib.Path(os.path.realpath(pi)).parent / "core" / "agent-session.js"
+    js.chmod(0)
+    try:
+        assert compat.pi_compat(str(pi))["status"] == "unknown"
+    finally:
+        js.chmod(0o644)
+
+
+def test_empty_or_huge_artifact_values_get_the_plain_error(tmp_path, monkeypatch, capsys):
+    from vacant_network.intake.cli import main
+    monkeypatch.chdir(tmp_path)
+    assert main(["release", "--artifact", ""]) == 2
+    assert main(["release", "--artifact", "x" * 5000]) == 2
+    assert "not a full artifact id" in capsys.readouterr().err
+
+
+def test_help_subcommand_routes_to_that_commands_help(capsys):
+    from vacant_network.cli import main
+    with pytest.raises(SystemExit) as e:
+        main(["help", "install"])
+    assert e.value.code == 0
+    assert "--agents" in capsys.readouterr().out

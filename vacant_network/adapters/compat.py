@@ -21,46 +21,64 @@ from typing import Any
 
 #: events the generated pi extension relies on for the delivery check (see agents.py, pi section)
 PI_REQUIRED_EVENT = b"agent_before_settle"
-PI_UPGRADE = "npm install -g @earendil-works/pi-coding-agent"
+PI_NEW_NAME = "@earendil-works/pi-coding-agent"
+PI_UPGRADE = f"npm install -g {PI_NEW_NAME}"
 _MAX_SCAN_BYTES = 64 * 1024 * 1024
 
 
+def _is_pi_name(name: object) -> bool:
+    return isinstance(name, str) and (name == "pi-coding-agent" or name.endswith("/pi-coding-agent"))
+
+
+def _read_meta(pj: pathlib.Path) -> dict | None:
+    try:
+        meta = json.loads(pj.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return meta if isinstance(meta, dict) else None
+
+
 def _find_package(binary: str) -> pathlib.Path | None:
+    """Walk up from pi's real entry file to the package.json that names pi (a nested
+    `dist/package.json` such as `{"type": "module"}` is skipped, not taken as the answer)."""
     try:
         real = pathlib.Path(os.path.realpath(binary))
-    except OSError:
+    except (OSError, ValueError):
         return None
     for d in list(real.parents)[:6]:
         pj = d / "package.json"
         if pj.is_file():
-            try:
-                name = str(json.loads(pj.read_text(encoding="utf-8")).get("name") or "")
-            except (OSError, ValueError):
-                return None
-            return d if name.endswith("pi-coding-agent") else None
+            meta = _read_meta(pj)
+            if meta is not None and _is_pi_name(meta.get("name")):
+                return d
     return None
 
 
 @functools.lru_cache(maxsize=16)
 def _probe(pkg: str, _mtime: float) -> tuple[str, str, str]:
     root = pathlib.Path(pkg)
-    meta = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    meta = _read_meta(root / "package.json") or {}
     name, version = str(meta.get("name") or "?"), str(meta.get("version") or "?")
     dist = root / "dist"
     scanned = 0
     total = 0
     if dist.is_dir():
-        for p in dist.rglob("*.js"):
+        for p in sorted(dist.rglob("*")):
+            if p.suffix not in (".js", ".mjs", ".cjs"):
+                continue
             try:
+                if not p.is_file():
+                    continue
+                size = p.stat().st_size
+                if total + size > _MAX_SCAN_BYTES:
+                    return "unknown", name, version
                 b = p.read_bytes()
             except OSError:
-                continue
+                return "unknown", name, version   # could not read everything: do not guess
             scanned += 1
-            total += len(b)
+            total += size
             if PI_REQUIRED_EVENT in b:
                 return "ok", name, version
-            if total > _MAX_SCAN_BYTES:
-                return "unknown", name, version
     return ("unsupported" if scanned else "unknown"), name, version
 
 
@@ -74,13 +92,14 @@ def pi_compat(binary: str | None) -> dict[str, Any]:
                 "message": "could not inspect pi's package (shim or compiled binary)"}
     try:
         status, name, version = _probe(str(pkg), (pkg / "package.json").stat().st_mtime)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, TypeError) as e:
         return {"status": "unknown", "package": None, "version": None, "message": str(e)[:200]}
     msg = ""
     if status == "unsupported":
+        how = (f"npm uninstall -g {name} && {PI_UPGRADE}" if name != PI_NEW_NAME else PI_UPGRADE)
         msg = (f"{name} {version} does not emit the `agent_before_settle` event, so Vacant's "
                f"delivery check will NOT run in pi (steps are still recorded). "
-               f"Upgrade pi: `{PI_UPGRADE}`")
+               f"Upgrade pi: `{how}`")
     return {"status": status, "package": name, "version": version, "message": msg}
 
 

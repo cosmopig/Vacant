@@ -496,8 +496,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     art = getattr(args, "artifact", None)
-    if art and not re.fullmatch(r"[0-9a-f]{64}", str(art)):
-        what = "a file path" if pathlib.Path(str(art)).exists() else "not a full artifact id"
+    if art is not None and not re.fullmatch(r"[0-9a-f]{64}", str(art)):
+        try:
+            what = "a file path" if art and pathlib.Path(str(art)).exists() else "not a full artifact id"
+        except (OSError, ValueError):
+            what = "not a full artifact id"
         print(f"vacant {args.cmd}: --artifact {art!r} is {what}. --artifact takes the 64-hex id of a "
               f"submitted candidate (`vacant submit --json` prints it as artifact_sha256). Leave "
               f"--artifact out to use the latest candidate; submit files first with `vacant submit` "

@@ -109,12 +109,12 @@ def install_status() -> dict[str, Any]:
         states = [c.get("state") for c in s.get("config", [])]
         if not s.get("installed"):
             health = "not_installed"
+        elif not (states and all(x == "present" for x in states)):
+            health = "drift"  # 掛鉤被拿掉或被改過：Vacant 在這個 agent 上可能沒在作用
         elif (s.get("compat") or {}).get("status") == "unsupported":
             health = "unsupported_version"  # 掛鉤在，但這個 agent 版本不發交件檢查要的事件
-        elif states and all(x == "present" for x in states):
-            health = "ok"
         else:
-            health = "drift"  # 掛鉤被拿掉或被改過：Vacant 在這個 agent 上可能沒在作用
+            health = "ok"
         meta = ((raw or {}).get("agents") or {}).get(name) or {}
         rows.append({"name": name, "binary": s.get("binary"), "installed": bool(s.get("installed")),
                      "health": health, "config": s.get("config", []),
@@ -540,7 +540,7 @@ function renderInstall(i){
   h+=`<div class="scroll"><table><tr><th>agent</th><th>找到程式</th><th>狀態</th><th>設定檔</th><th>安裝時間</th></tr>`;
   for(const a of i.agents){const hh=HEALTH[a.health]||[a.health,''];
     h+=`<tr><td><b>${esc(a.name)}</b></td><td>${a.binary?'<span class="ok">是</span>':'<span class="muted">否</span>'}</td>
-    <td class="${hh[1]}">${esc(hh[0])}</td><td>${a.config.map(c=>`<div class="mono">${esc(c.path)} <span class="chip ${c.state==='present'?'ok':'bad'}">${esc(STATE[c.state]||c.state)}</span></div>`).join('')||'<span class="muted">—</span>'}</td>
+    <td class="${hh[1]}">${esc(hh[0])}${a.compat&&a.compat.status==='unsupported'?`<div class="small mono">${esc(a.compat.message)}</div>`:''}</td><td>${a.config.map(c=>`<div class="mono">${esc(c.path)} <span class="chip ${c.state==='present'?'ok':'bad'}">${esc(STATE[c.state]||c.state)}</span></div>`).join('')||'<span class="muted">—</span>'}</td>
     <td class="small muted">${esc(a.installed_at||'—')}</td></tr>`}
   h+=`</table></div><p class="muted small">狀態目錄：<code>${esc(i.vacant_home)}</code>${i.budget_reminder?' · 回合預算提醒：開':''}</p>`;
   $('install').className='';$('install').innerHTML=h;
