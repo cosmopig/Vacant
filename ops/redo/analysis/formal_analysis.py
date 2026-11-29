@@ -392,6 +392,19 @@ def load_rep_cell(root: Path, host: str, set_id: str, rep: int, rep_dir: Path, c
         report_present = report_path.is_file()
         report_text = report_path.read_text(encoding="utf-8", errors="replace") if report_present else ""
         own_infra = bool(cell_doc.get("infra_void") or done_doc.get("infra_void"))
+        row_lock_enabled = cell_doc.get("row_lock_enabled")
+        unauthorized_edit_rounds = cell_doc.get("unauthorized_edit_rounds")
+        unauthorized_edits_total = cell_doc.get("unauthorized_edits_total")
+        snippets_located_count = cell_doc.get("snippets_located_count")
+        if arm in {"L", "R"}:
+            if not isinstance(row_lock_enabled, bool):
+                harness_errors.append(f"missing_or_invalid_{arm}_row_lock_enabled")
+            if not isinstance(unauthorized_edit_rounds, list):
+                harness_errors.append(f"missing_or_invalid_{arm}_unauthorized_edit_rounds")
+            if type(unauthorized_edits_total) is not int:
+                harness_errors.append(f"missing_or_invalid_{arm}_unauthorized_edits_total")
+        if arm == "F" and type(snippets_located_count) is not int:
+            harness_errors.append("missing_or_invalid_F_snippets_located_count")
         row_lock = {"restore_errors": 0, "checked_rounds": 0, "missing_round_artifacts": 0}
         if arm in {"L", "R"} and not own_infra and not c0_infra and report_present:
             row_lock = audit_row_locks(rep_dir, adir, c0_text, claims, cell_doc)
@@ -407,7 +420,11 @@ def load_rep_cell(root: Path, host: str, set_id: str, rep: int, rep_dir: Path, c
             "report_present": report_present,
             "report_text": report_text,
             "used_tokens_total": cell_doc.get("used_tokens_total"),
-            "unauthorized_edits_total": int(cell_doc.get("unauthorized_edits_total") or 0),
+            "row_lock_enabled": row_lock_enabled if isinstance(row_lock_enabled, bool) else None,
+            "unauthorized_edit_rounds": list(unauthorized_edit_rounds) if isinstance(unauthorized_edit_rounds, list) else [],
+            "unauthorized_edit_rounds_count": len(unauthorized_edit_rounds) if isinstance(unauthorized_edit_rounds, list) else None,
+            "unauthorized_edits_total": unauthorized_edits_total if type(unauthorized_edits_total) is int else 0,
+            "snippets_located_count": snippets_located_count if type(snippets_located_count) is int else None,
             "row_lock": row_lock,
         }
 
@@ -692,7 +709,8 @@ def detector_rows(cells: Mapping[tuple[str, int], dict[str, Any]], claims_by_set
         flags_by_claim = cell["c0"]["flags"].get("flags_by_claim") or {}
         ldoc = cell["arms"]["L"]["cell_doc"]
         actual_flags = {str(x) for x in (ldoc.get("c0_flagged_ids") or [])}
-        if not actual_flags and "c0_flagged_ids" not in ldoc:
+        missing_flag_artifact = "c0_flagged_ids" not in ldoc
+        if missing_flag_artifact:
             missing_flag_artifacts += 1
         recomputed_flags = set()
         row_part = []
@@ -722,7 +740,11 @@ def detector_rows(cells: Mapping[tuple[str, int], dict[str, Any]], claims_by_set
                 "D2": d2,
                 "D3": d3,
             })
-        if recomputed_flags != actual_flags:
+        round_metas = list(ldoc.get("rounds") or [])
+        first_trigger = None
+        if round_metas:
+            first_trigger = {str(x) for x in (round_metas[0].get("trigger_flagged_ids") or [])}
+        if recomputed_flags != actual_flags or (first_trigger is not None and first_trigger != actual_flags):
             integrity_mismatches += 1
         rows.extend(row_part)
     return rows, {"detector_integrity_mismatch_cells": integrity_mismatches, "missing_flag_artifact_cells": missing_flag_artifacts}
@@ -760,13 +782,21 @@ def detector_aggregate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             type_rows = [r for r in scoped if r[name]]
             type_filled = [r for r in type_rows if r["filled"] and r["verdict"] != "parse_error"]
             flagged_filled = [r for r in type_filled if r["m1_flag"]]
-            wrong_flagged = [r for r in flagged_filled if r["verdict"] in {"wrong", "wrong_incorrect", "wrong_incomplete"}]
+            wrong_flagged = [r for r in flagged_filled if r["verdict"] in {"wrong", "wrong_incomplete"}]
+            flagged_class = [r for r in type_rows if r["m1_flag"]]
+            noncorrect_flagged = [
+                r for r in flagged_class
+                if (not r["filled"]) or r["verdict"] != "correct"
+            ]
             by_type[name] = {
                 "rows": len(type_rows),
                 "filled_rows_in_gate_denominator": len(type_filled),
                 "flagged_filled_rows_in_gate_denominator": len(flagged_filled),
                 "wrong_rows_among_flagged": len(wrong_flagged),
-                "flag_internal_wrong_rate": _rate(len(wrong_flagged), len(flagged_filled)),
+                "flagged_rows_in_e3_denominator": len(flagged_class),
+                "noncorrect_rows_among_flagged": len(noncorrect_flagged),
+                "flag_internal_wrong_rate": _rate(len(noncorrect_flagged), len(flagged_class)),
+                "flag_internal_wrong_rate_denominator": "all rows flagged in this D class; blank/missing, wrong, wrong_incomplete, and parse_error count as noncorrect for E3",
                 "overlap_note": "rows with multiple D classes are counted in every class they belong to",
             }
         return {
@@ -799,7 +829,7 @@ def detector_aggregate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "input_spec": {
             "input_files": ["<cell>/c0/report.md", "<cell>/c0/flags.json", "<cell>/L/cell.json"],
             "join_key": "(set, rep, claim_id)",
-            "flag_field": "claim_id membership in L/cell.json:c0_flagged_ids",
+            "flag_field": "claim_id membership in L/cell.json:c0_flagged_ids; first-round trigger_flagged_ids must agree when present; D1/D2/D3 are recomputed for integrity",
             "verdict_field": "scorer verdict of the same c0 report line",
             "denominator": "filled lines only; blank and parse_error lines are counted separately and excluded",
         },
@@ -1172,6 +1202,10 @@ def cell_scoring_summary(cells: Mapping[tuple[str, int], dict[str, Any]], scorer
                 "missing_lines": score["missing_lines"],
                 "filled_lines": score["filled_lines"],
                 "used_tokens_total": obj["used_tokens_total"],
+                "row_lock_enabled": obj["row_lock_enabled"],
+                "unauthorized_edit_rounds_count": obj["unauthorized_edit_rounds_count"],
+                "unauthorized_edits_total": obj["unauthorized_edits_total"],
+                "snippets_located_count": obj["snippets_located_count"],
             }
         out.append(row)
     return out
@@ -1250,9 +1284,12 @@ def analyze_formal(roots: Sequence[Path], manifest_path: Path) -> dict[str, Any]
 
     harness_error_counts = dict(Counter(scanned["harness_errors"]))
     detector_mismatch_count = sum(analyses[v]["detector_gate_first"]["detector_integrity_mismatch_cells"] for v in (PRIMARY_SCORER,))
+    missing_flag_artifact_count = sum(analyses[v]["detector_gate_first"]["missing_flag_artifact_cells"] for v in (PRIMARY_SCORER,))
     row_lock_fault = bool(analyses[PRIMARY_SCORER]["e_rules"]["E3"]["row_lock_restore_fault"])
     if detector_mismatch_count:
         harness_error_counts["detector_integrity_mismatch"] = harness_error_counts.get("detector_integrity_mismatch", 0) + detector_mismatch_count
+    if missing_flag_artifact_count:
+        harness_error_counts["missing_flag_artifact"] = harness_error_counts.get("missing_flag_artifact", 0) + missing_flag_artifact_count
     if row_lock_fault:
         harness_error_counts["row_lock_restore_fault"] = harness_error_counts.get("row_lock_restore_fault", 0) + 1
     batch_invalid = bool(harness_error_counts)

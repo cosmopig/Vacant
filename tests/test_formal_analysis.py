@@ -147,7 +147,10 @@ def write_rep(
             "used_tokens_total": tokens,
             "rounds": [],
             "rounds_run": 0,
-            "unauthorized_edits_total": 0,
+            "row_lock_enabled": arm in {"L", "R"},
+            "unauthorized_edit_rounds": [] if arm in {"L", "R"} else None,
+            "unauthorized_edits_total": 0 if arm in {"L", "R"} else None,
+            "snippets_located_count": 2 if arm == "F" else None,
             "c0_flagged_ids": flagged_ids if arm == "L" else [],
         })
         write_json(adir / "done.json", {"infra_void": infra, "rounds_run": 0})
@@ -310,6 +313,46 @@ def test_missing_harness_artifact_marks_whole_batch_invalid(tmp_path):
     assert result["harness_error_counts"]["missing_L_cell_json"] == 1
 
 
+def test_missing_row_lock_or_snippet_fields_fail_closed(tmp_path):
+    roots, manifest, rootmap = build_dataset(tmp_path, 2, arm_states=default_winning_states())
+    lcell = rootmap["1003"] / "cells" / "set_01" / "r1" / "L" / "cell.json"
+    obj = json.loads(lcell.read_text())
+    obj.pop("row_lock_enabled", None)
+    lcell.write_text(json.dumps(obj), encoding="utf-8")
+    result = FA.analyze_formal(roots, manifest)
+    assert result["batch_invalid"] is True
+    assert result["harness_error_counts"]["missing_or_invalid_L_row_lock_enabled"] >= 1
+
+    roots2, manifest2, rootmap2 = build_dataset(tmp_path / "second", 2, arm_states=default_winning_states())
+    fcell = rootmap2["1003"] / "cells" / "set_01" / "r1" / "F" / "cell.json"
+    fobj = json.loads(fcell.read_text())
+    fobj.pop("snippets_located_count", None)
+    fcell.write_text(json.dumps(fobj), encoding="utf-8")
+    result2 = FA.analyze_formal(roots2, manifest2)
+    assert result2["batch_invalid"] is True
+    assert result2["harness_error_counts"]["missing_or_invalid_F_snippets_located_count"] >= 1
+
+
+def test_missing_or_inconsistent_flag_artifacts_fail_closed(tmp_path):
+    roots, manifest, rootmap = build_dataset(tmp_path, 2, arm_states=default_winning_states())
+    lcell = rootmap["1003"] / "cells" / "set_01" / "r1" / "L" / "cell.json"
+    obj = json.loads(lcell.read_text())
+    obj.pop("c0_flagged_ids", None)
+    lcell.write_text(json.dumps(obj), encoding="utf-8")
+    result = FA.analyze_formal(roots, manifest)
+    assert result["batch_invalid"] is True
+    assert result["harness_error_counts"]["missing_flag_artifact"] >= 1
+
+    roots2, manifest2, rootmap2 = build_dataset(tmp_path / "second", 2, arm_states=default_winning_states())
+    lcell2 = rootmap2["1003"] / "cells" / "set_01" / "r1" / "L" / "cell.json"
+    fobj = json.loads(lcell2.read_text())
+    fobj["c0_flagged_ids"] = ["c1"]
+    lcell2.write_text(json.dumps(fobj), encoding="utf-8")
+    result2 = FA.analyze_formal(roots2, manifest2)
+    assert result2["batch_invalid"] is True
+    assert result2["harness_error_counts"]["detector_integrity_mismatch"] >= 1
+
+
 def test_detector_gate_table_overlap_and_exact_threshold(tmp_path):
     claims = make_claims(6)
     c0_states = {
@@ -342,6 +385,25 @@ def test_detector_gate_table_overlap_and_exact_threshold(tmp_path):
     assert det["overall"]["d_overlap_counts_filled_rows"]["D2+D3"] == 8
     assert det["overall"]["by_flag_class"]["D3"]["rows"] == 40
     assert det["input_spec"]["join_key"] == "(set, rep, claim_id)"
+
+
+def test_e3_flag_internal_rate_counts_blank_rows_as_noncorrect(tmp_path):
+    claims = make_claims(2)
+    result = analyze(
+        tmp_path,
+        2,
+        claims=claims,
+        c0_states={"c01": "blank", "c02": "correct"},
+        arm_states=default_winning_states(),
+        flagged_ids=["c01"],
+    )
+    assert result["batch_invalid"] is False
+    det = result["scorer_analyses"]["v2.1"]["detector_gate_first"]
+    d1 = det["overall"]["by_flag_class"]["D1"]
+    assert d1["flagged_rows_in_e3_denominator"] == 4
+    assert d1["noncorrect_rows_among_flagged"] == 4
+    assert d1["flag_internal_wrong_rate"] == 1.0
+    assert det["overall"]["blank_rows_excluded"] == 4
 
 
 def test_repair_split_e_rules_and_e5_second_revision(tmp_path):
