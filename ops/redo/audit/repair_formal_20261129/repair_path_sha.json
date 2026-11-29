@@ -1,0 +1,100 @@
+{
+  "schema": "vacant.repair.formal_repair_path_sha/1",
+  "compare": {
+    "base_commit": "821dc01c4",
+    "head_commit": "271a417ece8346f937642e44e37aafb0681341a0"
+  },
+  "result": "L/R repair-path functions unchanged; whole files differ only because F/FP first-round evidence code changed",
+  "repair_path_unchanged": true,
+  "files": [
+    {
+      "file": "ops/d2/run_expT.py",
+      "whole_file_sha256_821dc01c4": "6fccf7f7e049df2dd0100306606075d404e1adafb73ea7b9c898408d332d46a2",
+      "whole_file_sha256_HEAD": "1737379e8eeccd01a3ff93c44cc0e442f26fcb8c025a9b835466b59c8641f9ab",
+      "whole_file_unchanged": false,
+      "repair_path_functions": [
+        {
+          "function": "write_prompt",
+          "sha256_821dc01c4": "aa2325a378dea6c639fd40608b4fa8e8c468da1bf904cf6ad97c363e50469586",
+          "sha256_HEAD": "aa2325a378dea6c639fd40608b4fa8e8c468da1bf904cf6ad97c363e50469586",
+          "unchanged": true
+        },
+        {
+          "function": "set_route",
+          "sha256_821dc01c4": "de0280ab69908f06529d1eba68172c9e74b4d5e0aa97dbd0614267d113e7555d",
+          "sha256_HEAD": "de0280ab69908f06529d1eba68172c9e74b4d5e0aa97dbd0614267d113e7555d",
+          "unchanged": true
+        },
+        {
+          "function": "run_agent",
+          "sha256_821dc01c4": "cade7bee9f8991cd4d981f14bdc1e77ba6d35806ee3d6af3a6f609529221f9db",
+          "sha256_HEAD": "cade7bee9f8991cd4d981f14bdc1e77ba6d35806ee3d6af3a6f609529221f9db",
+          "unchanged": true
+        },
+        {
+          "function": "_setup_live_fresh",
+          "sha256_821dc01c4": "23dcdefd6b840d2a206229ab5b58ea7eaf1d8a168b250b37df01fc1c93c46d53",
+          "sha256_HEAD": "23dcdefd6b840d2a206229ab5b58ea7eaf1d8a168b250b37df01fc1c93c46d53",
+          "unchanged": true
+        },
+        {
+          "function": "_run_arm_cell",
+          "sha256_821dc01c4": "fc5d8124f520b207ee1eb7282f19630e29559b9be403599b1905f8f273691d07",
+          "sha256_HEAD": "fc5d8124f520b207ee1eb7282f19630e29559b9be403599b1905f8f273691d07",
+          "unchanged": true
+        },
+        {
+          "function": "_run_local_repair_cell",
+          "sha256_821dc01c4": "f7370a9f11be20ea44b5494901c224f140e35380ecf4a5cc13ceb208916ce3d4",
+          "sha256_HEAD": "f7370a9f11be20ea44b5494901c224f140e35380ecf4a5cc13ceb208916ce3d4",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "file": "ops/d2/expT_feedback.py",
+      "whole_file_sha256_821dc01c4": "e6bedcc2ab305f86c716fcc90144de6be22719e16febcc7c3d732537f230502c",
+      "whole_file_sha256_HEAD": "8cec6ac8f6cdae2ea8ec94daf38eae2a53096f51b0b85cada6c7799c4bc1d3d4",
+      "whole_file_unchanged": false,
+      "repair_path_functions": [
+        {
+          "function": "compute_line_flags",
+          "sha256_821dc01c4": "4da74ac89165f6bc037980e83db184ca09cecfceacd367e92d5840d6fac65f29",
+          "sha256_HEAD": "4da74ac89165f6bc037980e83db184ca09cecfceacd367e92d5840d6fac65f29",
+          "unchanged": true
+        },
+        {
+          "function": "compute_flags_from_recorder",
+          "sha256_821dc01c4": "996cf01e564f67690867f8745c5cd113d6fbbfc1c3cae0a5fc6317fc569dfbac",
+          "sha256_HEAD": "996cf01e564f67690867f8745c5cd113d6fbbfc1c3cae0a5fc6317fc569dfbac",
+          "unchanged": true
+        },
+        {
+          "function": "compute_blank_flags",
+          "sha256_821dc01c4": "225c411654951e249920c692fa46f5cb6388f086143e0116e0d5e3e658156687",
+          "sha256_HEAD": "225c411654951e249920c692fa46f5cb6388f086143e0116e0d5e3e658156687",
+          "unchanged": true
+        },
+        {
+          "function": "compute_local_repair_flags",
+          "sha256_821dc01c4": "4c19e12fa8b43e668e59ada0fd9f8d5b8dc189f22c51298655b9a5a2eafda0bd",
+          "sha256_HEAD": "4c19e12fa8b43e668e59ada0fd9f8d5b8dc189f22c51298655b9a5a2eafda0bd",
+          "unchanged": true
+        },
+        {
+          "function": "enforce_row_lock",
+          "sha256_821dc01c4": "c19fc004e33f226c6c1906b01909b51fdcbc927e10aa6bc17befc638630097a7",
+          "sha256_HEAD": "c19fc004e33f226c6c1906b01909b51fdcbc927e10aa6bc17befc638630097a7",
+          "unchanged": true
+        },
+        {
+          "function": "render_local_repair_feedback",
+          "sha256_821dc01c4": "20f57598abd8e3adbaaeb59e400d0b658dc5c973acc6a18b67b22954ae525555",
+          "sha256_HEAD": "20f57598abd8e3adbaaeb59e400d0b658dc5c973acc6a18b67b22954ae525555",
+          "unchanged": true
+        }
+      ]
+    }
+  ],
+  "method": "Python AST function-source extraction; exact source bytes hashed with sha256. Compared functions are the write/setup/route/agent helpers used by L/R plus the L/R cell executor and feedback/flag/row-lock functions."
+}
