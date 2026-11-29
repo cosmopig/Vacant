@@ -28,6 +28,7 @@
       --out-dir "${D2_PRIVATE}/<routing_materials_dir>" --require-manifest <範本正式批 manifest>
   ```
   確認排除摘要的 `source_manifest_count` 包含範本正式批與其冒煙組；記錄 `excluded_titles_sha256`。
+  ⚠ **發射前阻擋項**：`formal_materials.py` 的 `process_set` 寫死上一批排除清單的 sha256 前綴（`EXCLUDED_TITLES_SHA256_PREFIX = "d875d9b9"`，`ops/redo/repair_materials/formal_materials.py:31,265`），新排除清單會讓每組都被拒。本 PR 不改既有檔；需由決策方決定另立新的教材包裝程式（帶本批排除清單 sha256）或其他做法，凍結前解決。
 - [ ] 4. 抓教材並 finalize（與範本同一支產生器）：
   ```
   .venv/bin/python ops/redo/repair_materials/formal_materials.py --fetch-root <fetch_root> \
@@ -70,9 +71,10 @@
 - [ ] 10. 產生計畫（只寫檔、不呼叫模型）：
   ```
   .venv/bin/python ops/redo/routing_baseline_plan.py --materials-dir "${D2_PRIVATE}/<routing_materials_dir>/final" \
+      --materials-dir-label '${D2_PRIVATE}/<routing_materials_dir>/final' \
       --n-frozen <N> --model-lock <model_lock.json> --out-dir <plans_out_dir>
   ```
-  重跑一次，兩次輸出逐位元相同（`sha256sum <plans_out_dir>/*`）。記錄 `index.json` sha256。
+  `--materials-dir-label` 必須是 runner 讀得到的教材路徑（`run_expT.py` 的 `load_materials_specs` 會展開環境變數後找 `manifest.json`，`ops/d2/run_expT.py:145-154`）；不給就留佔位、runner 會停止。重跑一次，兩次輸出逐位元相同（`sha256sum <plans_out_dir>/*`）。記錄 `index.json` sha256。
 - [ ] 11. 補 agentcfg：每個模型一份 models.json，把計畫檔內 `<LOCK_AT_LAUNCH:agentcfg_dir:..>`、`models_json_sha256`、`alignment_report` 佔位換成實值後重算 sha256；**計畫檔內不得留任何 `<LOCK_AT_LAUNCH` 字串**（`grep -c LOCK_AT_LAUNCH <plans_out_dir>/*.json` 全為 0）。
 
 ## 五、冒煙（發射前；只看欄位，不看答對率）
@@ -144,6 +146,7 @@
 | A16 | 主比較配對為 m09→m27（交辦未指明配對；草稿假設） | 交辦內容「先讓較小的本機模型做…改交較大的模型」；無檔案依據，待決策方確認 |
 | A17 | 模型時間／工具時間由 session 時間戳相減；runner 本身不記這兩項 | `ops/d2/run_expT.py:674-681` 只記總 `wall_s`；本程式 `session_stats` 自行計算 |
 | A18 | 兩階段牆鐘的 S 只在「該台有任一升級份」時加一次；`parallel>1` 時 `wall_s` 是每份的牆鐘，不是批次經過時間 | 本草稿設計；`run_expT.py:674` |
+| A20 | 逾時且沒有任何成功模型呼叫的格，runner 視為基礎設施失敗（`InfraError`→`infra_void`），本分析照作廢處理、不算 F_det 觸發；有成功呼叫的逾時才是 `rc == "timeout"` | `ops/d2/run_expT.py:665-690` |
 | A19 | `parse_error` 觸發依交辦納入，但需要評分器（讀答案種類）；部署端是否能不讀答案鍵重現，本批只記錄、不判斷 | `ops/redo/review/SCORER_V2_RULES_20261129.md`（verdict 只有四種）；交辦內容 |
 
 ## 十、目前無法計算的項目
