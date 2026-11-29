@@ -11,7 +11,7 @@
   "reasoning": "off",
   "host": "127.0.0.1",
   "port": 8000,
-  "max_model_len": "TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C",
+  "max_model_len": 131072,
   "max_tokens": 16384,
   "max_num_seqs": 2,
   "gpu_memory_utilization": 0.9,
@@ -26,6 +26,6 @@
   "extra_vllm_args": [],
   "ready_timeout_s": 1200,
   "model_id": "Qwen/Qwen3.8-27B-FP8",
-  "max_model_len_placeholder_note": "Common-context placeholder for the direction-C baseline: after the smoke throughput/memory probe, replace this string with the single integer C selected under C=min(131072, floor(27B reported KV-cache tokens / selected 27B jobs)), with a hard floor of 65536. The same integer C must be committed in the E4B, 12B, and 27B configs before any smoke/formal batch launch; this string is deliberately fail-closed because vm_setup.sh requires an integer.",
+  "max_model_len_note": "NOT USED for the direction-C formal baseline: retained only as 2026-11-29 smoke evidence under the decision-party ruling. max_model_len is filled with the same integer 131072 only so this evidence config remains parseable; formal 27B runs must use ops/redo/colab/vllm_qwen38_27b_int4.json.",
   "decision_status": "NOT_USED — 2026-11-29 decision-party ruling: FP8 is not used for the direction-C baseline; retained only as smoke evidence."
 }

@@ -218,11 +218,11 @@
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "凍結前草稿；採分段凍結：27B 探測先決定共同上下文 C 與 27B jobs，E4B／12B 在各自實際機器探測後用同一條已凍結規則填入 jobs。規則凍結、數值後填不算凍結後更正；wheel sha256 已填；填實際量化、VM 讀回值與起訖時間並 commit 後才算凍結。2026-11-29 決策方裁決另加功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。 2026-11-29 addendum: 12B preferred execution is deterministic L4 sharding (3 shards, 2-shard backup) with jobs=1 per shard; shards are execution-only and are merged for analysis. 12B must not launch before real common C; the single-GPU fallback is A100 with fresh smoke and jobs reselection.",
+  "registered": "分段凍結第一段（2026-11-29）：共同上下文 C=131072、27B jobs=3、27B 實際量化 INT4 W4A16、27B 執行機 A100 已依凍結規則填入並凍結；這些數值不得再改，且不算凍結後更正。wheel sha256 已填；VM 讀回值、實際起訖時間、12B 分片讀回一致性與用量估算仍照 §11 後填。功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
   "scope": "正式降級變體：60 題 × 2 次；只在冒煙用量估算觸發第二降級步驟時使用",
   "model": "gemma-4-12B-it QAT w4a16",
-  "backend": "Colab 首選 L4 分片（3 片優先、2 片備用）；只開得 1 個 GPU VM 時才依預註冊 §9.2 退路 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_12b_cbase.json，provider colab-vllm-nothink，reasoning off；三模型共同上下文 C 尚未填入，C 定案前不得發射。",
+  "backend": "Colab 首選 L4 分片（3 片優先、2 片備用）；只開得 1 個 GPU VM 時才依預註冊 §9.2 退路 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_12b_cbase.json，provider colab-vllm-nothink，reasoning off；共同上下文 C=131072 已定。每片正式啟動後必須讀回 KV ≥ 131072（jobs=1）。",
   "primary": "每個模型各自 P 對 A：60 題 × 2 次＝120 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
@@ -233,8 +233,8 @@
   },
   "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
   "known_limits": [
-   "12B jobs 已依 2026-11-29 L4 冒煙輸出填 1；KV=239309 tokens 對允許的 65536≤C≤131072 在 jobs 1 下都容得下。C 定案前不得發射；A100 單機退路必須重冒煙並重選 jobs。",
-   "共同上下文 C 目前是 fail-closed 占位；C 與 27B jobs 由 27B 實際執行機探測填入並 commit。12B 使用同一個 C，不得以假設 C 開跑；這不是凍結後更正。",
+   "12B jobs 已依 2026-11-29 L4 冒煙輸出填 1；共同上下文 C=131072 已定案。smoke KV=239309 是 65536 設定下的讀回，正式 131072 啟動仍必須逐片讀回 KV ≥ 131072；A100 單機退路必須重冒煙並重選 jobs。",
+   "共同上下文 C 已依凍結規則填 131072；12B 使用同一個 C。12B 的正式 vLLM ready/KV 一致性讀回仍是發射補充待填項。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
    "三個模型必須使用同一顆 wheel；wheel sha256 與來源 commit 記在 product_wheel。",
    "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。",
@@ -245,11 +245,10 @@
   ]
  },
  "common_context": {
-  "status": "UNFROZEN_PENDING_Q27B_PROBE_STAGED_FREEZE",
+  "status": "STAGE1_FILLED_20261129_C131072_Q27B_JOBS3",
   "rule": "C=min(131072, floor(27B vLLM KV cache capacity tokens / selected 27B jobs)); hard floor 65536. If 27B at jobs>=2 cannot reach 65536, reduce 27B jobs down to 1 before discussing lowering C; if even jobs=1 cannot reach 65536, STOP and return to the decision party.",
   "candidate_c": 131072,
   "minimum_c": 65536,
-  "max_model_len_placeholder": "TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C",
   "same_value_across_models": [
    "gemma-4-e4b-it-qat",
    "gemma-4-12b-it-qat",
@@ -268,16 +267,95 @@
   "freeze_instruction": "Use the 27B throughput/memory probe to fill the common integer C and the 27B jobs, then commit them first. After an E4B/12B machine is allocated, use that machine's probe and the same frozen selection rule to fill that model's jobs, commit, and only then launch that model. These later numeric fills are not post-freeze corrections. On every VM, read back the vLLM startup command max_model_len and the KV-capacity/maximum-concurrency log lines.",
   "memory_probe": "For each candidate 27B jobs level, KV capacity must be read back from an actual vLLM startup at that level; static estimates are not a substitute. Record quantization, max_num_seqs, candidate max_model_len, and startup-log sha256. Levels that cannot become ready have no capacity input and are inadmissible.",
   "staged_freeze": {
-   "c_and_q27b_jobs": "determined from the 27B throughput/KV probe, then filled and committed first",
+   "c_and_q27b_jobs": "FILLED 2026-11-29: common context C=131072 and 27B jobs=3 from the frozen rule; these values are frozen",
    "small_model_jobs": "E4B and 12B jobs are determined after their own machines are allocated, using the same frozen selection rule",
-   "not_post_freeze_correction": "the rule is frozen now; later numeric fills are rule outputs and do not count as post-freeze corrections"
+   "not_post_freeze_correction": "the rule was already frozen; these numeric fills are rule outputs and do not count as post-freeze corrections"
   },
   "q27b_quantization_decision": "2026-11-29 decision-party ruling: RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16) is primary and FP8 is not used. Reason: A100 has no native FP8; vLLM used the degraded weight-only Marlin path and KV capacity was enough only for jobs=1. INT4 is the same quantization class as the 12B w4a16 model, making quantization conditions closer. Model identity remains Qwen3.8-27B.",
-  "q27b_tool_call_parser": "qwen3_coder"
+  "q27b_tool_call_parser": "qwen3_coder",
+  "common_context_c": 131072,
+  "stage1_fill": {
+   "filled_at_utc": "2026-11-29T23:32:28Z",
+   "fill_basis": "2026-11-29 decision-party ruling / frozen-rule numeric fill; not a post-freeze correction",
+   "common_context_c": 131072,
+   "q27b_jobs": 3,
+   "q27b_execution_machine_type": "A100",
+   "q27b_a100_unavailable_l4_fallback_triggered": false,
+   "q27b_quantization": "RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16, compressed-tensors)",
+   "choose_common_context_input": {
+    "3": 486422
+   },
+   "choose_common_context_output": [
+    131072,
+    3
+   ],
+   "choose_common_context_note": "jobs=3 was the highest throughput-admissible level; 486422 // 3 = 162140 >= 65536, so C=min(131072,162140)=131072 and lower jobs capacity inputs were not needed",
+   "q27b_kv_capacity_probe": {
+    "max_num_seqs": 3,
+    "max_model_len": 131072,
+    "ready_time_s": 250,
+    "kv_cache_tokens": 486422,
+    "maximum_concurrency_for_131072_tokens": "3.71x",
+    "startup_log_sha256": "09dd83f8782d7924295febfb23e6a48ba8f185b6549dce0951d35614510c1740"
+   },
+   "q27b_throughput_probe": {
+    "deviation_control": "the smoke vLLM at max_num_seqs=2 was not probed directly at jobs>=3; after fetching smoke results, vLLM was restarted on the same VM, same model weights, same vLLM version and parser with only --max-num-seqs 8 and --max-model-len 65536 changed",
+    "levels": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     8
+    ],
+    "ctx_tokens": [
+     5000,
+     21000
+    ],
+    "rounds": 2,
+    "prefix_cache": "disabled by per-request salt; 0 probe errors",
+    "restart_kv_cache_tokens": 454656,
+    "restart_maximum_concurrency_for_65536_tokens": "6.94x",
+    "ready_startup_log_sha256": "51146b5508c2048a7e3dbb3e7b24aac234820426c4aab68be62715f899497dbb",
+    "retrieved_full_log_sha256": "5d67db62f212b750ef6fe054c652e8b836f3a89edf3746eb63c58a935215522b",
+    "mean_s_by_jobs": {
+     "ctx5000": {
+      "1": 9.2,
+      "2": 12.2,
+      "3": 15.0,
+      "4": 17.8,
+      "6": 23.4,
+      "8": 28.9
+     },
+     "ctx21000": {
+      "1": 19.5,
+      "2": 32.5,
+      "3": 45.4,
+      "4": 58.2,
+      "6": 84.0,
+      "8": 109.7
+     }
+    },
+    "cap_rate_estimate_by_jobs": {
+     "1": 0.00165,
+     "2": 0.079208,
+     "3": 0.272277,
+     "4": 0.447195,
+     "6": 0.650165,
+     "8": 0.792079
+    },
+    "archive_turn_counts_n": 606,
+    "archive_turn_counts_sha256": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8",
+    "kv_cache_tokens": 486422,
+    "common_context_c": 131072,
+    "selected_jobs": 3
+   },
+   "launch_input_note": "This plan metadata is provenance only. launch_batch.sh does not read common_context_c from the plan; the operative launch input is max_model_len=131072 in the vLLM config passed with --vllm-config."
+  }
  },
  "jobs_selection": {
-  "status": "FILLED_FROM_20261129_L4_SMOKE_PENDING_COMMON_C_FREEZE",
-  "placeholder": "The original fail-closed jobs placeholder has been replaced by the 2026-11-29 L4 smoke selection jobs=1. This is not launch authorization: common context C is still unfilled. KV=239309 tokens satisfies jobs=1 for every allowed C in 65536..131072.",
+  "status": "FILLED_FROM_20261129_L4_SMOKE_COMMON_C_FIXED_PENDING_FORMAL_KV_READBACK",
+  "placeholder": "The original fail-closed jobs placeholder has been replaced by the 2026-11-29 L4 smoke selection jobs=1, and common context C=131072 is now fixed. Formal startup must still read back KV >= 131072 on every 12B shard VM; the earlier smoke KV=239309 was measured under max_model_len=65536, not under the formal 131072 setting.",
   "probe": {
    "script": "ops/redo/colab/vllm_concurrency_probe.py",
    "run_once_per_vm_before_batch": true,
@@ -404,7 +482,7 @@
    "kv_capacity_condition": "when GPU KV cache tokens and common context C are supplied to choose_jobs, require kv_cache_tokens >= jobs * common_context_c",
    "probe_error_rule": "a jobs level with any probe transport error is ineligible because its latency was not measured cleanly"
   },
-  "freeze_instruction": "12B jobs=1 is filled from the 2026-11-29 L4 smoke output. 12B must not launch before the real common context C is fixed. Preferred execution is L4 sharding with jobs=1 in each shard; the single-GPU A100 fallback requires a fresh A100 smoke and jobs reselection under the same rule.",
+  "freeze_instruction": "12B jobs=1 is filled from the 2026-11-29 L4 smoke output and common context C=131072 is fixed. Preferred execution is L4 sharding with jobs=1 in each shard; every shard formal vLLM startup must read back KV >= 131072 and identical model/quantization/ctx/vLLM-version values. The single-GPU A100 fallback requires a fresh A100 smoke and jobs reselection under the same rule.",
   "staged_freeze": {
    "q27b": "27B jobs and common C are selected from the 27B probe and committed first",
    "e4b_g12b": "E4B/12B jobs are selected only after the actual machine type is allocated (preferred L4, or A100 solely under the fixed fallback), using the same frozen selection rule",
@@ -446,7 +524,7 @@
     "P_alphametics_rc": 40
    },
    "kv_cache_tokens": 239309,
-   "kv_capacity_note": "65536 tokens/request fits 3.65x; jobs=1 fits every allowed common C in 65536..131072",
+   "kv_capacity_note": "smoke KV=239309 tokens was read at max_model_len=65536; formal startup at C=131072 must still read back KV >= 131072 for jobs=1",
    "probe_mean_s_by_jobs": {
     "ctx5000": {
      "1": 16.7,
@@ -476,7 +554,8 @@
     "8": 0.9967
    },
    "selected_jobs": 1,
-   "selection_output_status": "jobs=1 selected by the frozen hit-rate rule; KV imposes no further reduction because jobs cannot go below 1"
+   "selection_output_status": "jobs=1 selected by the frozen hit-rate rule; KV imposes no further reduction because jobs cannot go below 1",
+   "formal_kv_requirement_at_c131072_jobs1": 131072
   }
  },
  "budget": {

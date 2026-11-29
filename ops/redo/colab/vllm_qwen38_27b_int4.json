@@ -11,9 +11,9 @@
   "reasoning": "off",
   "host": "127.0.0.1",
   "port": 8000,
-  "max_model_len": "TODO_FILL_AFTER_SMOKE_PROBE_COMMON_C",
+  "max_model_len": 131072,
   "max_tokens": 16384,
-  "max_num_seqs": 2,
+  "max_num_seqs": 3,
   "gpu_memory_utilization": 0.9,
   "enable_prefix_caching": true,
   "enable_prompt_tokens_details": true,
@@ -26,6 +26,6 @@
   "extra_vllm_args": [],
   "ready_timeout_s": 1200,
   "model_id": "RedHatAI/Qwen3.8-27B-INT4",
-  "max_model_len_placeholder_note": "Common-context placeholder for the direction-C baseline: after the smoke throughput/memory probe, replace this string with the single integer C selected under C=min(131072, floor(27B reported KV-cache tokens / selected 27B jobs)), with a hard floor of 65536. The same integer C must be committed in the E4B, 12B, and 27B configs before any smoke/formal batch launch; this string is deliberately fail-closed because vm_setup.sh requires an integer.",
+  "max_model_len_note": "Frozen common context for the direction-C baseline, filled on 2026-11-29 from the 27B INT4 A100 KV probe: choose_common_context({3: 486422}) -> (131072, 3). vm_setup.sh reads this integer max_model_len when launching vLLM.",
   "decision_status": "PRIMARY — 2026-11-29 decision-party ruling: INT4 W4A16 is the 27B quantization for the direction-C baseline."
 }
