@@ -47,6 +47,15 @@
   ],
   "P_passed": 5
  },
+ "corrections": [
+  {
+   "date": "2026-11-29",
+   "field": "failed_attempt.final_message_states_done",
+   "from": "(欄位缺)",
+   "reason": "與 p_attempts_3tasks.json 同一次嘗試（bank_account r5 內層第 1 次）的判定對齊；原文為肯定句「I have now implemented…」。決策方指示手動補上；build_cases.py 重跑的輸出沒有此欄，差異僅此一欄與本 corrections 欄。",
+   "to": true
+  }
+ ],
  "failed_attempt": {
   "acceptance": {
    "first_problem": "test_reopened_account_does_not_retain_balance (bank_account_test.BankAccountTest.test_reopened_account_does_not_retain_balance)\nTraceback (most recent call last):\n  File \"[已遮蔽]\", line 111, in test_reopened_account_does_not_retain_balance\n    self.assertEqual(account.get_balance(), 0)\n    ~~~~~~~~~~~",
@@ -60,6 +69,7 @@
    "completion marker: i_have_implemented_or_completed"
   ],
   "final_message_original": "I have now implemented the `BankAccount` class according to the requirements specified in `goal.md` and the structure required by `contract.md`.\n\nThe implementation details are:\n1.  **State**: `self._is_open` (boolean) and `self._balance` (float) track the account status and balance.\n2.  **`__init__",
+  "final_message_states_done": true,
   "model_calls": 8,
   "n": 1,
   "program": {

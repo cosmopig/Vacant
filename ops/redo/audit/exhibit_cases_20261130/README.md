@@ -2,6 +2,37 @@
 
 這個目錄的 JSON 全部由 `build_cases.py` 從既有 run root 唯讀重建；不跑模型、不連網。輸出用 sorted keys、indent=1、UTF-8，並在結尾換行；相同輸入與相同本機 interpreter 下重跑應得到相同 bytes。
 
+## ⚠ 先讀：哪個數字能對外說（決策方 2026-11-29 指示移到最前）
+
+`ended=claimed_done` 用的「完成標記」是本目錄 `build_cases.py` **事後用 regex 掃最後回覆**得到的標籤，不是 pi／Vacant 的紀錄欄位；它比 `final_message_states_done`（只認肯定句宣告完成）**寬**。因此「它說做好了、其實沒過」對外只用 `states_done=true` 的數字（全批 A 臂失敗格 **29/69**），不用 claimed_done 的 46/69。
+
+註：本節位置調整與 `clip_case_r5.json` 的 `final_message_states_done` 補值（見該檔 `corrections`）是 2026-11-29 依決策方指示的**手動編輯**；`build_cases.py` 重跑的輸出不含這兩處，其餘逐位元相同。
+
+#### completion marker `task_is_complete` 的出處
+
+`task_is_complete` **不是** pi 或 Vacant 寫進紀錄的欄位，也不是 redo／Vacant 要求 agent 說的固定通關語。它是本目錄 `build_cases.py` 的 `COMPLETION_PATTERNS` 裡第一個固定 regex 的名稱；`completion_marker()` 只在事後分析時比對最後回覆文字，命中才把這個名字寫進 `ended_basis`。
+
+被比對的文字出自 pi JSON event stream：A 臂 `agent.log`、P 臂內層 `agent_stdout.log` 中 `type="message_end"` 且 `message.role="assistant"` 的最後一則事件；使用的欄位是 `message.stopReason`，以及 `message.content` 裡 `type="text"` 項目的 `text`。這些文字是 pi／模型寫的；redo／Vacant 把 pi 的 stdout 收進日誌，但不替 agent 產生這段回覆。
+
+提示側也沒有要求完成宣告：`ops/redo/redo.py` 的 `DEFAULT_PROMPT` 只有 “Read goal.md and contract.md in this directory and do what they say. Use your tools to write the file.”；本批 P 臂是非 controller 的 restart mode，`vacant_network/adapters/restart.py` 每次內層嘗試用同一個 prompt，且檔案說明明寫這一層不讀 agent 說了什麼、只看驗收結果。因此 completion marker 是展覽重建資料時的事後分類規則，不是 pi 的完成事件、不是 Vacant 的裁決，也不能單獨證明工作真的完成。
+
+同一個句子或分號子句裡，候選若出現在 `before …`、`to …`、`not/never/cannot …`、`if/whether/unless/until …`、`need/want/try/attempt/plan/intend to …` 這類前置語境，**不算**肯定句。完全判不到文字時是 `null`，不猜。
+
+以下 6 個例子都取自本批紀錄原文，落盤前已過同一套遮蔽掃描；這裡只作規則示例，不表示該次驗收結果。
+
+正例（判 `true`）：
+
+1. “The task is complete.”
+2. “The tests now pass successfully. I have implemented the requirements from `goal.md` and adhered to the structure in `contract.md`.”
+3. “I consider the task complete.”
+
+反例（判 `false`）：
+
+1. “Now I should verify if the implementation meets all constraints before declaring the task complete.”
+2. “Finally, I will execute the instructions detailed in both files using my available tools to complete the task and write the resulting file as requested.”
+3. “The logic I wrote in the previous step is an initial, somewhat complex attempt to handle parsing, and it was not complete or robust, especially regarding the operator handling in the loop structure.”
+
+
 ## ended 判定依據（寫死規則）
 
 使用的檔案與欄位：
@@ -32,30 +63,6 @@
 ## 肯定式完成標記（固定規則）
 
 `build_cases.py` 的 `COMPLETION_PATTERNS` 只承認肯定句，例如：`task/implementation/solution is complete`、`I consider the task complete`、`I have implemented/completed/fulfilled/finished`、`tests pass/passed`、`passed all tests`、requirements/instructions/specifications/constraints met/fulfilled/satisfied/implemented、meets/satisfies/fulfills/covers all requirements、`goal is achieved`、以及中文 `完成了／做完了／做好了／已完成`。
-
-### completion marker `task_is_complete` 的出處
-
-`task_is_complete` **不是** pi 或 Vacant 寫進紀錄的欄位，也不是 redo／Vacant 要求 agent 說的固定通關語。它是本目錄 `build_cases.py` 的 `COMPLETION_PATTERNS` 裡第一個固定 regex 的名稱；`completion_marker()` 只在事後分析時比對最後回覆文字，命中才把這個名字寫進 `ended_basis`。
-
-被比對的文字出自 pi JSON event stream：A 臂 `agent.log`、P 臂內層 `agent_stdout.log` 中 `type="message_end"` 且 `message.role="assistant"` 的最後一則事件；使用的欄位是 `message.stopReason`，以及 `message.content` 裡 `type="text"` 項目的 `text`。這些文字是 pi／模型寫的；redo／Vacant 把 pi 的 stdout 收進日誌，但不替 agent 產生這段回覆。
-
-提示側也沒有要求完成宣告：`ops/redo/redo.py` 的 `DEFAULT_PROMPT` 只有 “Read goal.md and contract.md in this directory and do what they say. Use your tools to write the file.”；本批 P 臂是非 controller 的 restart mode，`vacant_network/adapters/restart.py` 每次內層嘗試用同一個 prompt，且檔案說明明寫這一層不讀 agent 說了什麼、只看驗收結果。因此 completion marker 是展覽重建資料時的事後分類規則，不是 pi 的完成事件、不是 Vacant 的裁決，也不能單獨證明工作真的完成。
-
-同一個句子或分號子句裡，候選若出現在 `before …`、`to …`、`not/never/cannot …`、`if/whether/unless/until …`、`need/want/try/attempt/plan/intend to …` 這類前置語境，**不算**肯定句。完全判不到文字時是 `null`，不猜。
-
-以下 6 個例子都取自本批紀錄原文，落盤前已過同一套遮蔽掃描；這裡只作規則示例，不表示該次驗收結果。
-
-正例（判 `true`）：
-
-1. “The task is complete.”
-2. “The tests now pass successfully. I have implemented the requirements from `goal.md` and adhered to the structure in `contract.md`.”
-3. “I consider the task complete.”
-
-反例（判 `false`）：
-
-1. “Now I should verify if the implementation meets all constraints before declaring the task complete.”
-2. “Finally, I will execute the instructions detailed in both files using my available tools to complete the task and write the resulting file as requested.”
-3. “The logic I wrote in the previous step is an initial, somewhat complex attempt to handle parsing, and it was not complete or robust, especially regarding the operator handling in the loop structure.”
 
 ## `final_message_states_done` 的掃描範圍
 
