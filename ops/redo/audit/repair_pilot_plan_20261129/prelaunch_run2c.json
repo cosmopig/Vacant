@@ -37,13 +37,14 @@
  "fetch": {
   "api_domain": "en.wikipedia.org",
   "api_path": "/w/api.php",
-  "cache_hits": 938,
+  "cache_hits": 1685,
+  "cache_hits_final_prefetch": 938,
   "elapsed_s": 4231.505,
   "http_429_count": 72,
   "http_429_count_final_prefetch": 60,
   "max_consecutive_429": 1,
   "min_interval_s": 3.0,
-  "network_requests": 875,
+  "network_requests": 1490,
   "network_requests_final_prefetch": 1231,
   "retry_after_distribution": {
    "11.0": 7,
@@ -204,7 +205,7 @@
    "pass": false
   }
  },
- "generated_utc": "2026-11-29T06:51:02Z",
+ "generated_utc": "2026-11-29T06:59:16Z",
  "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private 24-hex directory names.",
  "schema": "vacant.repair.prelaunch_run2c/1",
  "scope": "262144-context prelaunch smoke gate for newly frozen realrev football career-table materials only; formal run2c pilot was not launched",
