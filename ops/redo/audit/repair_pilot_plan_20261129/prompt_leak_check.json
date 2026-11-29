@@ -1,0 +1,174 @@
+{
+ "generated_utc": "2026-11-29T04:46:29Z",
+ "leakage_policy": "This file intentionally contains no answer values, article/item names, endpoint IP addresses, home/private absolute paths, or private directory names.",
+ "materials": {
+  "answer_values": 180,
+  "empty_canonical_values": 0,
+  "manifest_sha256": "b5926fb3e45cbe9eec33cac259bdce37895007d5f5cf5ba9e9ba13eb7c0922f8",
+  "sets": 12
+ },
+ "method": {
+  "arms": [
+   "L",
+   "R",
+   "F"
+  ],
+  "canon": "Unicode NFKC; strip edge whitespace/markdown/backticks; collapse whitespace; Unicode minus to ASCII hyphen; casefold; no semantic equivalence",
+  "comparison": "canon(answer value) is a substring of canon(prompt text); each answer value x unique prompt artifact counts once",
+  "prompt_deduplication": "identical prompt.txt bytes within the same round are one logical prompt artifact"
+ },
+ "pass": false,
+ "roots": [
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 30,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 4,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "L": {
+     "comparisons": 30,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    },
+    "R": {
+     "comparisons": 30,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 2,
+     "rounds": 2,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 2
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 90,
+   "exists": true,
+   "hit_prompt_artifacts": 0,
+   "hits": 0,
+   "label": "smoke2",
+   "pass": true,
+   "path_shape_errors": 0,
+   "prompt_files": 8,
+   "rounds": 6,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 1,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 6,
+   "unreadable_prompt_files": 0
+  },
+  {
+   "by_arm": {
+    "F": {
+     "comparisons": 60,
+     "hit_prompt_artifacts": 0,
+     "hits": 0,
+     "prompt_files": 8,
+     "rounds": 4,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 4
+    },
+    "L": {
+     "comparisons": 90,
+     "hit_prompt_artifacts": 1,
+     "hits": 1,
+     "prompt_files": 6,
+     "rounds": 6,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 6
+    },
+    "R": {
+     "comparisons": 90,
+     "hit_prompt_artifacts": 2,
+     "hits": 6,
+     "prompt_files": 6,
+     "rounds": 6,
+     "rounds_missing_prompt": 0,
+     "rounds_with_multiple_distinct_prompt_texts": 0,
+     "unique_prompt_artifacts": 6
+    }
+   },
+   "cells_dir_present": true,
+   "comparisons": 240,
+   "exists": true,
+   "hit_prompt_artifacts": 3,
+   "hits": 7,
+   "label": "smoke3",
+   "pass": false,
+   "path_shape_errors": 0,
+   "prompt_files": 20,
+   "rounds": 16,
+   "rounds_missing_prompt": 0,
+   "rounds_with_multiple_distinct_prompt_texts": 0,
+   "rounds_with_unknown_set": 0,
+   "run_roots_scanned": 3,
+   "structural_errors": 0,
+   "unique_prompt_artifacts": 16,
+   "unreadable_prompt_files": 0
+  }
+ ],
+ "schema": "vacant.repair.prompt_answer_leak_check/1",
+ "totals": {
+  "by_arm": {
+   "F": {
+    "comparisons": 90,
+    "hit_prompt_artifacts": 0,
+    "hits": 0,
+    "prompt_files": 12,
+    "rounds": 6,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 6
+   },
+   "L": {
+    "comparisons": 120,
+    "hit_prompt_artifacts": 1,
+    "hits": 1,
+    "prompt_files": 8,
+    "rounds": 8,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 8
+   },
+   "R": {
+    "comparisons": 120,
+    "hit_prompt_artifacts": 2,
+    "hits": 6,
+    "prompt_files": 8,
+    "rounds": 8,
+    "rounds_missing_prompt": 0,
+    "rounds_with_multiple_distinct_prompt_texts": 0,
+    "unique_prompt_artifacts": 8
+   }
+  },
+  "comparisons": 330,
+  "hit_prompt_artifacts": 3,
+  "hits": 7,
+  "pass": false,
+  "path_shape_errors": 0,
+  "prompt_files": 28,
+  "rounds": 22,
+  "rounds_missing_prompt": 0,
+  "rounds_with_multiple_distinct_prompt_texts": 0,
+  "rounds_with_unknown_set": 0,
+  "run_roots_scanned": 4,
+  "structural_errors": 0,
+  "unique_prompt_artifacts": 22,
+  "unreadable_prompt_files": 0
+ }
+}
