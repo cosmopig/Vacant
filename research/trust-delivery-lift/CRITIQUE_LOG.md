@@ -237,6 +237,16 @@ Record of external (Gemini) critiques and responses.
 
 | 2026-11-29 07:05 Asia/Taipei | **Supervisor + Gemini (critique-20261129-0700)** | **SIGN ERROR** in 13a00464 REPORT: wrote c>b favors MAJ3; correct is **VACANT +13 discordant**, p=0.079 NS. Repair **not tested** (76/76 `{}`). Fix denominators, costs, judgment wording, drop unverified probe; unanswerable **20/20 ESCALATE**; skip ablation. |
 
+| 2026-11-29 08:05 Asia/Taipei | **Supervisor VAC-1** | **ed8c2bb2/1e81d871** accepted: sign, repair untested, k/n, costs, unanswerable. **Study 3** authorized: fixed repair vs RESAMPLE_PATCH on fresh seed, freeze by **09:15 Taipei** else skip. |
+
+### PRE-RUN — Study 3 mini repair test (2026-11-29 08:05 Asia/Taipei)
+
+**Objection:** Study 3 could smuggle dev tuning into holdout if prompts change after peek.
+
+**Survival:** Prompts tuned on ≤10 dev only **before** prereg SHA256; new generator seed; ≤120 items; stop **10:45 Taipei**; McNemar on failed-draft cohort only; strict+lenient both reported.
+
+**Verdict:** Freeze before any Study 3 row; skip if freeze late.
+
 ## Anticipated critic targets (pre-buttress)
 
 1. **Non-paired drafts in pilot v1** — Fixed in v2: `freeze_drafts.py` + `harness.py --drafts`.
