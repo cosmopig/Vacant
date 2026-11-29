@@ -66,7 +66,8 @@ project. **It does not judge whether an answer is right.** The turn-budget remin
 requested file"; where that is common (turn caps, some inference engines) a difference shows up, where it is rare it does not.
 Wrong decisions with a source for every step, and runs cut off by a time limit, are outside what it can see. Known limits: a provided
 test script that stays red until the agent says done is not sent back; only pi was measured with a real model, all via `pi --print`
-(the interactive TUI was verified with scripted models).
+(the interactive TUI was verified with scripted models; on 2026-11-29 the pi and OpenCode TUIs were also run once each with Qwen2.5-3B locally, and `pi -p` with 3B/7B;
+see `decisions/conclusions/NOTE_20261129_P3_LOCAL_MODELS.md`).
 Conclusions: `decisions/conclusions/CONCLUSION_20261002_COLAB_DABSTEP_V37.md`, `CONCLUSION_20261002_COLAB_TASK3_V37.md`,
 `CONCLUSION_20261003_VACANTDEV_TASK3_INTERIM.md`, `CONCLUSION_20260925_ZERO_CONFIG_DABSTEP.md`, `CONCLUSION_20260926_ZERO_CONFIG_V3_LOCAL.md`.
 
