@@ -1,0 +1,24 @@
+{
+ "schema": "vacant.prereg_freeze/1",
+ "frozen_utc": "2026-11-29T13:34Z",
+ "note": "正式批預註冊凍結紀錄；決策方授權交辦方凍結（2026-11-29）。排除清單 sha d875d9b9cefbc2e40ac161ddbebec9de261cee0500620b30d88cc43b74f73429；B_cap 1,600,000。",
+ "files": {
+  "decisions/prereg/PREREG_20261129_LOCAL_REPAIR_FORMAL_DRAFT.md": "50c1b1b895b9647e1865b6d4906ef229e8493b713521ddc2d14892b3bbd5dd20",
+  "decisions/prereg/PREREG_DRAFT_20261129_LOCAL_REPAIR_PILOT_ANNEX.md": "76fd6d6c9289c3cc8b2170742d252225345a6cc4232ea04ab5f7c1323414b94d",
+  "ops/redo/analysis/formal_analysis.py": "a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3",
+  "ops/redo/repair_materials/scorer_v2.py": "3b796b3a0515833d275406752355b4e71d5cf59b634f9102c61392fdf46712ce",
+  "ops/redo/review/SCORER_V2_RULES_20261129.md": "0eae94972e77cd5564b9c9cab8f411e95a510785a96e47c730ab2aa1dbaa7f10",
+  "ops/redo/repair_materials/formal_materials.py": "500c5ebe8d29f255e4a95a160ef7f0ac9c362af841d7759a37de244832e7071b",
+  "ops/redo/repair_materials/make_wave_plans.py": "0c0ffd222aa654f4ce7d4fcb67609c4caa1820897cb1148e258e12d79bc46e25",
+  "ops/redo/analysis/prompt_answer_leak_check.py": "aafb7e039d52798c17b3d7ded51d07b6b6f09f7a1008225f31324b83d28ab7ab",
+  "ops/redo/analysis/c0_fetch_tokens.py": "d0a424c0cdf4f434e3e7c34329d2c1d85892e89e2e5a10e19918fa450e2d7f7d",
+  "ops/redo/repair_materials/realrev_slow_fetch.py": "d5032b363fc927cbba9a162da9c018e9b43ec896a4f82c820ba36c2135fee8b0",
+  "ops/redo/repair_materials/realrev_formal_exclusions.py": "64cd8d17b8b21ebd926ade90aef1a0c288c2e06547a58fdd324c8a2ab6d939d4",
+  "ops/redo/audit/repair_formal_20261129/b_cap.json": "f2d987487a0c23fb76a47711c0a079d544aaaef5cac2d67d6f08d2798569540d",
+  "ops/redo/audit/repair_formal_20261129/repair_path_sha.json": "19326656608e09af962199520813175229fa7bb14859ec3d9f803e4d1175d9a0",
+  "ops/d2/run_expT.py": "1737379e8eeccd01a3ff93c44cc0e442f26fcb8c025a9b835466b59c8641f9ab",
+  "ops/d2/expT_feedback.py": "8cec6ac8f6cdae2ea8ec94daf38eae2a53096f51b0b85cada6c7799c4bc1d3d4",
+  "ops/redo/review/PREREG_FORMAL_REVIEW_20261129.md": "7a700c46cf504823efb1aa662ac27b8e74c2ae2baed166ed26ed8277e223ce86",
+  "ops/redo/review/PREREG_FORMAL_REVIEW_RESPONSE_20261129.md": "563c893ba4af59958a55e8f69331da3db74ab7127fc95a0dc0b8e6c74d027f87"
+ }
+}
