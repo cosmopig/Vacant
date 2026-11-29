@@ -69,3 +69,30 @@ def test_install_warns_loudly_and_does_not_just_say_done_on_an_old_pi(tmp_path, 
     from vacant_network.statusboard import install_status
     row = [a for a in install_status()["agents"] if a["name"] == "pi"][0]
     assert row["health"] == "unsupported_version"
+
+
+def test_top_level_help_lists_the_current_journey_and_version_works(capsys):
+    from vacant_network import __version__
+    from vacant_network.cli import main
+    assert main(["--help"]) == 0
+    out = capsys.readouterr().out
+    for cmd in ("install", "dashboard", "uninstall", "contract", "check", "submit", "release", "do",
+                "demo gate", "trace show"):
+        assert f"  {cmd}" in out
+    assert main(["--version"]) == 0
+    assert capsys.readouterr().out.strip() == f"vacant-network {__version__}"
+
+
+def test_top_level_help_has_no_banned_terms():
+    from tests.test_cleanroom_blockers import _scan
+    from vacant_network.cli import _TOP_HELP
+    assert _scan(_TOP_HELP, "vacant --help") == []
+
+
+def test_release_with_a_file_path_explains_what_artifact_means(tmp_path, monkeypatch, capsys):
+    from vacant_network.intake.cli import main
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "report.md").write_text("x")
+    assert main(["release", "--artifact", "report.md"]) == 2
+    err = capsys.readouterr().err
+    assert "is a file path" in err and "vacant submit" in err and "artifact_sha256" in err

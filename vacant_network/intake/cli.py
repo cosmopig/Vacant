@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import re
 import sys
 from typing import Any
 
@@ -433,18 +434,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("claim")
     p.add_argument("verdict", choices=["pass", "fail"])
     p.add_argument("--reason", required=True)
-    p.add_argument("--artifact")
+    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
     common(p, sandbox=True)
     p.set_defaults(func=cmd_review)
 
     p = sp.add_parser("reverify", help="re-run the verifiers on a quarantined candidate")
-    p.add_argument("--artifact")
+    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
     common(p, sandbox=True)
     p.set_defaults(func=cmd_reverify)
 
     p = sp.add_parser("approve", help="sign a single-use approval bound to one artifact and "
                                       "one destination")
-    p.add_argument("--artifact")
+    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
     p.add_argument("--to")
     p.add_argument("--ttl", type=float, default=24 * 3600.0)
     p.add_argument("--out", help="also write the approval document to this file")
@@ -453,7 +454,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sp.add_parser("release", help="publish an accepted candidate through the recipient "
                                       "gate and read it back")
-    p.add_argument("--artifact")
+    p.add_argument("--artifact", help="full 64-hex artifact id (`vacant submit --json` prints artifact_sha256); default: the latest candidate")
     p.add_argument("--to")
     p.add_argument("--approval", help="approval document file (default: the latest recorded)")
     common(p)
@@ -494,6 +495,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    art = getattr(args, "artifact", None)
+    if art and not re.fullmatch(r"[0-9a-f]{64}", str(art)):
+        what = "a file path" if pathlib.Path(str(art)).exists() else "not a full artifact id"
+        print(f"vacant {args.cmd}: --artifact {art!r} is {what}. --artifact takes the 64-hex id of a "
+              f"submitted candidate (`vacant submit --json` prints it as artifact_sha256). Leave "
+              f"--artifact out to use the latest candidate; submit files first with `vacant submit` "
+              f"(it checks the project root, or --dir DIR).", file=sys.stderr)
+        return 2
     if args.cmd == "keys":
         args.name = args.name_opt or args.name
     try:
