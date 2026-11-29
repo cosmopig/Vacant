@@ -243,7 +243,74 @@ def status() -> dict[str, dict]:
         cp = agent_compat(n, found.get(n)) if ops else None
         if cp:
             out[n]["compat"] = cp
+        if ops:
+            out[n]["hook_python"] = _hook_python(ops)
+    if any(v["installed"] for v in out.values()):
+        last = _last_events()
+        for n, v in out.items():
+            if v["installed"]:
+                v["last_event"] = last.get(n, {}).get("any")
+                v["last_check"] = last.get(n, {}).get("stop")
     return out
+
+
+_PY_RE = None
+
+
+def _hook_python(ops: list[dict]) -> dict:
+    """The interpreter the installed hook runs (`<python> -m vacant_network hook ...`) and whether it
+    still exists: reinstalling Vacant into another venv silently leaves hooks pointing at the old one."""
+    import re
+    global _PY_RE
+    _PY_RE = _PY_RE or re.compile(r"""["']?(/[^"'\s,\]]+)["']?\s*,?\s*["']?-m["']?\s*,?\s*["']?vacant_network""")
+    for op in ops:
+        try:
+            txt = pathlib.Path(op["path"]).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        m = _PY_RE.search(txt)
+        if m:
+            path = m.group(1)
+            return {"path": path, "exists": pathlib.Path(path).exists()}
+    return {"path": None, "exists": None}
+
+
+def _last_events(max_bytes: int = 4 * 1024 * 1024) -> dict[str, dict[str, float]]:
+    """Per agent: time of the last hook event of any kind, and of the last delivery check (stop)."""
+    p = INS.state_root().parent / "intake" / "hooks" / "events.jsonl"
+    out: dict[str, dict[str, float]] = {}
+    try:
+        with p.open("rb") as f:
+            f.seek(0, 2)
+            size = f.tell()
+            f.seek(max(0, size - max_bytes))
+            lines = f.read().splitlines()
+    except OSError:
+        return out
+    for ln in lines:
+        try:
+            e = json.loads(ln)
+            a, ts = str(e.get("agent")), float(e.get("ts"))
+        except (ValueError, TypeError, AttributeError):
+            continue
+        d = out.setdefault(a, {})
+        d["any"] = max(d.get("any", 0.0), ts)
+        # a stop event, or the after-the-end check of a run that had no stop (`opencode run`)
+        if e.get("kind") == "stop" or e.get("event") == "stop" or \
+                ((e.get("ended") or {}).get("checked") if isinstance(e.get("ended"), dict) else False):
+            d["stop"] = max(d.get("stop", 0.0), ts)
+    return out
+
+
+def _ago(ts: float | None) -> str:
+    import time
+    if not ts:
+        return "never"
+    s = max(0, int(time.time() - ts))
+    for unit, n in (("d", 86400), ("h", 3600), ("min", 60)):
+        if s >= n:
+            return f"{s // n} {unit} ago"
+    return f"{s} s ago"
 
 
 def cmd_adapters(args) -> int:
@@ -258,11 +325,28 @@ def cmd_adapters(args) -> int:
                    "DRIFTED: " + ", ".join(f"{c['path']} {c['state']}" for c in s["config"]
                                            if c["state"] != "present"))
         print(f"  {n:<9} binary={s['binary'] or '-':<40} {summary}")
+        if not s["installed"]:
+            continue
         cp = s.get("compat") or {}
+        hp = s.get("hook_python") or {}
+        bits = []
+        if cp and cp.get("package"):
+            bits.append(f"version: {cp['package']} {cp.get('version') or '?'} ({cp.get('status')})")
+        elif cp:
+            bits.append("version: not checked (" + (cp.get("message") or "unknown") + ")")
+        if hp.get("path"):
+            bits.append("hook python: " + ("ok" if hp.get("exists") else f"MISSING ({hp['path']})"))
+        bits.append(f"last delivery check: {_ago(s.get('last_check'))}")
+        bits.append(f"last hook event: {_ago(s.get('last_event'))}")
+        print("            " + " | ".join(bits))
         if cp.get("status") == "unsupported":
             print(f"            WARNING: {cp['message']}")
-    print("  ('configured' means the files are in place; whether a hook fires is only known "
-          "from its events in ~/.vacant/intake/hooks/events.jsonl)")
+        if hp.get("path") and not hp.get("exists"):
+            print("            WARNING: the hook's python is gone (Vacant was reinstalled elsewhere?); "
+                  "run `vacant install` again")
+    print("  ('configured' means the files are in place; 'last delivery check' is the last time the "
+          "agent actually ran Vacant's check when it said it was done; 'never' after you have used the"
+          " agent for a real task means the hook is not firing.)")
     return 0
 
 
