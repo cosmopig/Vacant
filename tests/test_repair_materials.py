@@ -428,3 +428,30 @@ def test_formal_finalize_orders_by_completion_sequence(tmp_path, monkeypatch):
     assert final["completion_sequences"] == [1, 2]
     assert final["n_sets"] == 2
     assert (materials / "final" / "manifest.sha256").is_file()
+
+
+def test_wave_plans_assign_by_completion_parity_and_runner_can_read(tmp_path, monkeypatch):
+    from ops.d2.run_expT import ExpTRun
+    from ops.redo.repair_materials import make_wave_plans as MW
+
+    materials, _manifest = _build(tmp_path / "materials")
+    models = tmp_path / "models.json"
+    models.write_text('{"fixed": true}\n', encoding="utf-8")
+    monkeypatch.setattr(MW, "MODELS_JSON", models)
+    out = tmp_path / "plans"
+    index = MW.generate(materials_dir=materials, out_dir=out, b_cap=1600000)
+    # Synthetic fixture has one set (sequence 1), so it belongs to wave 1 host 1003.
+    assert index["plans"][0]["root_name"] == "repairformal_w01_q9_1003"
+    assert index["plans"][0]["completion_sequences"] == [1]
+    plan_path = out / "repairformal_w01_q9_1003.json"
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    assert plan["arms"] == ["A", "TB", "L", "R", "F"]
+    assert plan["reps"] == 2
+    assert plan["token_budget"] == 1600000
+    assert plan["runner_memory_max"] == "4G"
+    assert plan["scoring"]["scorer_version"] == "v2.1"
+    assert plan["scoring"]["sensitivity_scorer_version"] == "v2"
+    assert plan["scoring"]["score_after_batch_complete"] is True
+    runner = ExpTRun(plan_path, tmp_path / "runner_root", fake=True)
+    assert runner.all_sets == ["set_01"]
+    assert runner.token_budget == 1600000
