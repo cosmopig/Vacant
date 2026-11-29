@@ -51,7 +51,7 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -365,6 +365,22 @@ def _bank_for_run(d: Path, banks: dict[str, Any]) -> dict[str, Any]:
         info["match"] = "by_task_id_prefix"
         return info
     lcb_ids = {i for i in ids if i.startswith("lcb_")}
+    meta_p = d / "meta.json"
+    if meta_p.exists():
+        try:
+            meta = json.loads(meta_p.read_text())
+        except ValueError:
+            meta = {}
+        bank_name = PurePath(str(meta.get("bank", ""))).name
+        m = re.fullmatch(r"lcb_bank_(v[123])\.jsonl", bank_name)
+        if m and m.group(1) in banks:
+            v = m.group(1)
+            repo_bank = ROOT / banks[v]["path"]
+            got = hashlib.sha256(repo_bank.read_bytes()).hexdigest()
+            if meta.get("bank_sha256") == got:
+                info["version"] = v
+                info["match"] = "meta_bank_sha256"
+                return info
     cands = [v for v in ("v1", "v2", "v3")
              if v in banks and lcb_ids <= banks[v]["ids"]]
     info["candidates"] = cands

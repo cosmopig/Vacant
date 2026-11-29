@@ -78647,13 +78647,10 @@
       },
       "bank": {
         "family": "lcb",
-        "version": "v1",
+        "version": "v2",
         "n_task_ids": 1,
-        "candidates": [
-          "v1",
-          "v2"
-        ],
-        "match": "ambiguous_subset"
+        "candidates": [],
+        "match": "meta_bank_sha256"
       },
       "arms": [
         "len1b"
@@ -114106,8 +114103,7 @@
         "known_bad_source": "ops/gain/check_bank_precision.py::KNOWN_BAD",
         "used_by_runs": [
           "g_e2q_off_lcb_qwenonly_20260902",
-          "g_r443_gemma_lcb",
-          "sb_qwen27_freshhint_20260925"
+          "g_r443_gemma_lcb"
         ],
         "also_consistent_with_runs": []
       },
@@ -114189,12 +114185,12 @@
           "g_r532_lcb2_a3",
           "g_r532_lcb2_a4",
           "g_r532_lcb2_a5",
-          "g_r532_lcb2_a6"
+          "g_r532_lcb2_a6",
+          "sb_qwen27_freshhint_20260925"
         ],
         "also_consistent_with_runs": [
           "g_e2q_off_lcb_qwenonly_20260902",
-          "g_r443_gemma_lcb",
-          "sb_qwen27_freshhint_20260925"
+          "g_r443_gemma_lcb"
         ]
       },
       "v3": {
