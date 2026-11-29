@@ -32,7 +32,7 @@
 
 ## M8 — power 數字忽略 Holm 加嚴，且未評估 +0.2
 
-處理：採納。定稿照實列 n=80 的近似檢定力：+0.3/組為 0.71（L−S）／0.61（L−R）；+0.2/組為 0.39／0.29。並明示這是使用 pilot 差分變異數的粗算且偏樂觀，不是保證；本批對 +0.2 的檢定力本來不足，「正但未定」是合法結論。v2/v2.1 版本差異也透過主／並列評分器固定，不再混用。
+處理：採納；2026-11-29 自審再更正標示。定稿照實寫明原四個數是用 L−S pilot 差分 SD、N=60（下限）的常態近似：+0.3/組為 0.71（未校正）／0.61（決策方所稱「計入 Holm 的最好情況」）；+0.2/組為 0.39／0.29。它們不是 N=80，也不是 L−S／L−R 各別數字。定稿附公式，並列出同一公式求得的 N=60/N=80、L−S/L−R 數字；這些仍是 8 組 pilot 粗算且偏樂觀，不是保證。本批對 +0.2 的檢定力本來不足，「正但未定」是合法結論。v2/v2.1 版本差異也透過主／並列評分器固定，不再混用。
 
 ## M9 — v2.1 scorer 實作與封閉規則不符，validity 未跑正式 scorer
 
@@ -48,7 +48,7 @@
 
 ## M12 — E5 仍有再修訂、單位混用、準確腿不明與程式不可重用
 
-處理：部分採納並由決策方明示第二次修訂。定稿明寫 E5 是第二次修訂，不是附註第一版：準確腿為 F 整份全對數 ≥ L；成本腿為逐格 `(F used_tokens_total + 同格 c0_fetch_tokens) / L used_tokens_total`，先組內平均，再取組層平均比值，bootstrap 95% 上界 ≤1.0。成本資料缺失報「不可評」，不插補。c0 fetch token 的 input/output 排除 cache、F/L used total 含 cache 的限制已在定稿明示；這是凍結定義的一部分，不得事後改成對 F 更不利或更有利。正式分析程式使用泛化的逐格 `analyze_c0_dir`，不用 run2c 硬編碼摘要。E5 結論句固定為：「在已有一份找過頁的初稿的前提下，一開始就給片段不比局部修復差、也不比它貴，閉環修復在此任務上不是必要。」
+處理：部分採納並由決策方明示第二次修訂。定稿明寫 E5 是第二次修訂，不是附註第一版：準確腿為 F 整份全對數 ≥ L；成本腿為逐格 `(F used_tokens_total + 同格 c0_fetch_tokens) / L used_tokens_total`，先組內平均，再取組層平均比值，bootstrap 95% 上界 ≤1.0。成本資料缺失報「不可評」，不插補。c0 fetch token 的 input/output 排除 cache、F/L used total 含 cache 的限制已在定稿明示；這是凍結定義的一部分，不得事後改成對 F 更不利或更有利。正式分析程式使用泛化的逐格 `analyze_c0_dir`，不用 run2c 硬編碼摘要。2026-11-29 自審補齊 F 的讀法限制：F 用 c0 找到的頁，只回答「頁面找到之後，一開始就給片段是否足夠」，不是完整做法。E5 結論句固定為：「在已有一份找過頁的初稿的前提下，一開始就給片段不比局部修復差、也不比它貴，閉環修復在此任務上不是必要。」
 
 ## M13 — token 預算不是硬上限；牆鐘與 cache 計量未寫清
 
@@ -60,11 +60,20 @@
 
 ## M15 — 冒煙擋門不可機械執行，洩漏掃描漏掉 S/TB 與 F′
 
-處理：採納。定稿第十節逐項寫死 (a)–(h) 的輸入、欄位與通過條件，並指定 `sandbox_negctl.py --formal-shape` 與 `netns_selftest.py` 作為 negative/selftest 入口。(d) 定義「真的走完」所需 artifact，並寫入正式批例外：一台 4 組無可修行時，只有其餘七項全過、另一台過 (d)、且 `repair_path_sha.json` 證明 L/R 修復路徑逐函式未變才可放行。洩漏檢查已擴充到 c0/S(TB)/L/R/F/FP 與數字組名；結構異常或遮罩後命中皆非零即不通過。row-lock restore error >0 整批作廢。
+處理：採納。定稿第十節逐項寫死 (a)–(h) 的輸入、欄位與通過條件，並指定 `sandbox_negctl.py --formal-shape` 與 `netns_selftest.py` 作為 negative/selftest 入口。(d) 定義「真的走完」所需 artifact；2026-11-29 自審補齊決策方核可的機械放行條款：一台 4 組冒煙都沒有「有填且被標的錯行」、其餘 (a)(b)(c)(e)(f)(g)(h) 全過、另一台已過 (d)、且 `repair_path_sha.json` 記錄 `repair_path_unchanged: true` 時才放行；這是機械條件，不是人工放行。repo 目前沒有正式批 (a)–(h) 冒煙擋門的機械檢查程式；補上之前由交辦方依同一機械條件判定。洩漏檢查已擴充到 c0/S(TB)/L/R/F/FP 與數字組名；結構異常或遮罩後命中皆非零即不通過。row-lock restore error >0 整批作廢。
 
 ## M16 — 排除清單與教材效度檢查可重現性不足
 
 處理：採納。排除摘要已封存為 `ops/redo/audit/repair_formal_20261129/exclusion_summary.json`（sha256 `47b107bb05698506b471d9fdb8d4fb3241ecc56a89a76f737f795821e40b33f9`），內含 14 個 source key、每個 manifest sha256、sets/titles counts、總數 411；排除清單本身 sha256 `d875d9b9cefbc2e40ac161ddbebec9de261cee0500620b30d88cc43b74f73429`。`realrev_formal_exclusions.py` 支援 required manifests，缺一不可靜默漏收。效度入口固定為 `formal_materials.py::process_set`／`finalize`，並引用 `audit_validity.py` sha256 `9acb1b8fe12c32745445762dce7e1a323d0ee150066bdf81136d0ea6365c6ca5`、`validity.py` sha256 `d34efd493f32db30f44d987ee4d71e96489ff4565e0126be18461ed03bd97632`；任一效度項失敗即整組排除。
+
+## 自審修正（2026-11-29）
+
+交辦方自審後，定稿候選另作 4 處修正；本節與主文修正處優先於前文對應摘要：
+
+1. 第五節整份全對定義改為「該組該 r 的報告中全部必填 claim（模板全部行）皆為 correct」。`formal_analysis.py` 第 292 行原實作 `correct == lines_total` 正確，未改程式；sha256 維持 `a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3`。
+2. 第六節檢定力數字更正：原四個數是以 N=60（下限）與 L−S pilot SD 作的常態近似；0.71／0.39 為未校正，0.61／0.29 為決策方所稱「計入 Holm 的最好情況」，不是 L−S／L−R。主文附算式，以及用 `ops/redo/audit/repair_pilot_run2c_20261129/sample_size.json` 的 SD 與同一公式算出的 N=80 數字。
+3. F 臂讀法與 E5 結論句補齊：F 用 c0 找到的頁，回答的是「頁面找到之後，一開始就給片段是否足夠」，不是完整做法；兩腿都成立時逐字輸出「在已有一份找過頁的初稿的前提下，一開始就給片段不比局部修復差、也不比它貴，閉環修復在此任務上不是必要。」
+4. 第十節冒煙擋門 (d) 補上決策方核可的機械放行條款：一台 4 組冒煙都沒有「有填且被標的錯行」、其餘 (a)(b)(c)(e)(f)(g)(h) 全過、另一台已過 (d)，且 `repair_path_sha.json` 記錄 `repair_path_unchanged: true` 才放行；有任一相關函式不同即不適用。repo 尚無正式批 (a)–(h) 冒煙擋門的機械檢查程式，補上前由交辦方依此機械條件判定。
 
 ## 凍結前聲明
 
