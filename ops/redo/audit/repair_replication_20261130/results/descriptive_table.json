@@ -1,0 +1,214 @@
+{
+ "arm_full_correct": {
+  "v2": {
+   "cells_per_arm": 160,
+   "counts": {
+    "A": 83,
+    "F": 146,
+    "L": 125,
+    "R": 99,
+    "S": 86
+   }
+  },
+  "v2.1": {
+   "cells_per_arm": 160,
+   "counts": {
+    "A": 83,
+    "F": 146,
+    "L": 125,
+    "R": 99,
+    "S": 86
+   }
+  }
+ },
+ "c0_shape_review": [
+  {
+   "bullet_rows": 20,
+   "page_acquisition_shape": "未取頁：完成送出的工具呼叫只有一次 read，且因 ENOENT 失敗；沒有完成的 bash/curl/wget，也沒有讀本地 index 或頁面 HTML；記錄在下一個工具呼叫生成中途結束（rc=-15）。",
+   "rep": 2,
+   "report_lines_total": 24,
+   "report_shape_note": "未寫入；report.md 保持模板形狀，20 個列出行全是空白占位。",
+   "rows_still_blank_placeholder": 20,
+   "rows_with_filled_value": 0,
+   "set": "set_66"
+  }
+ ],
+ "e5_cost_leg_v2_1": {
+  "accuracy_leg": {
+   "f_full_correct_count": 146,
+   "holds": true,
+   "l_full_correct_count": 125
+  },
+  "both_legs_hold": false,
+  "cost_leg": {
+   "bootstrap_95": {
+    "lower": 0.658172621385537,
+    "method": "group-level nonparametric percentile bootstrap; linear interpolation",
+    "replicates": 2000,
+    "seed": 20261129,
+    "upper": 0.8008189278802965
+   },
+   "cost_computable_cells": 159,
+   "cost_missing_cells": 1,
+   "evaluable": false,
+   "formula": "per-cell (F used_tokens_total + same-cell c0_fetch_tokens) / L used_tokens_total; mean within group; group-level mean bootstrap",
+   "group_mean_ratios_used": 79,
+   "paired_cells": 160,
+   "point_estimate": null,
+   "point_estimate_note": "formal_analysis.json 未輸出成本腿比值點估計；本表不重算。",
+   "unit": "token",
+   "upper_at_most_1": null
+  },
+  "missing_cost_cells_shape_only": [
+   {
+    "reasons": [
+     "no_source_host_fetch_tool_call"
+    ],
+    "rep": 2,
+    "set": "set_66"
+   }
+  ],
+  "not_evaluable_reason": "成本資料不完整：1 格缺少 c0_fetch_tokens（原因欄位均為 no_source_host_fetch_tool_call）；依凍結條文不得插補，成本腿報不可評。"
+ },
+ "host_stratified_descriptive_v2_1": {
+  "L-R": {
+   "1003": {
+    "diff_counts": {
+     "-1.0": 1,
+     "0.0": 25,
+     "1.0": 11,
+     "2.0": 3
+    },
+    "n_groups": 40,
+    "point_estimate_descriptive": 0.4
+   },
+   "1004": {
+    "diff_counts": {
+     "-1.0": 4,
+     "0.0": 24,
+     "1.0": 10,
+     "2.0": 2
+    },
+    "n_groups": 40,
+    "point_estimate_descriptive": 0.25
+   }
+  },
+  "L-S": {
+   "1003": {
+    "diff_counts": {
+     "0.0": 22,
+     "1.0": 13,
+     "2.0": 5
+    },
+    "n_groups": 40,
+    "point_estimate_descriptive": 0.575
+   },
+   "1004": {
+    "diff_counts": {
+     "-1.0": 1,
+     "0.0": 24,
+     "1.0": 13,
+     "2.0": 2
+    },
+    "n_groups": 40,
+    "point_estimate_descriptive": 0.4
+   }
+  }
+ },
+ "schema": "vacant.redo.repair_replication_descriptive_table/1",
+ "scope_notes": [
+  "本表只重排 formal_analysis.json 已輸出的欄位；整份全對數與 token 均值／比值由 formal_analysis.json 的 cell_scoring_summary 逐格加總。",
+  "v2.1 是主評分版本，v2 只並列；本表不做新檢定、不做插補、不重新評分。",
+  "c0 形狀節是人工閱讀 1 份 c0 的 agent 事件流與 report.md 後的形狀記錄；只列行數與工具行為類型，不含候選值、答案、實體名、頁名或路徑。"
+ ],
+ "source": {
+  "analysis_program_sha256": "a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3",
+  "formal_analysis_generated_utc": "2026-11-30T06:42:29Z",
+  "formal_analysis_json_sha256": "ca2471153b01621093ab25920ee3d20bdd01666327a8bd210d737f6103e92852",
+  "manifest_n_groups": 80
+ },
+ "token_means_v2_1": {
+  "A/F_reference_means": {
+   "cells_first_arm": 160,
+   "cells_second_arm": 160,
+   "comparison_kind": "means_only_no_ratio",
+   "first_arm": "A",
+   "infra_void_cells_first_arm": 0,
+   "infra_void_cells_second_arm": 0,
+   "mean_tokens_first_arm": 942054.90625,
+   "mean_tokens_second_arm": 47701.7375,
+   "missing_used_tokens_first_arm": 0,
+   "missing_used_tokens_second_arm": 0,
+   "ratio": null,
+   "second_arm": "F"
+  },
+  "L-A_mean_difference": {
+   "cells_first_arm": 160,
+   "cells_second_arm": 160,
+   "comparison_kind": "mean_difference_descriptive",
+   "difference_first_minus_second": 14976.956250000047,
+   "first_arm": "L",
+   "infra_void_cells_first_arm": 0,
+   "infra_void_cells_second_arm": 0,
+   "mean_tokens_first_arm": 957031.8625,
+   "mean_tokens_second_arm": 942054.90625,
+   "missing_used_tokens_first_arm": 0,
+   "missing_used_tokens_second_arm": 0,
+   "second_arm": "A"
+  },
+  "L/R": {
+   "cells_L": 160,
+   "cells_denominator_arm": 160,
+   "denominator_arm": "R",
+   "infra_void_cells_L": 0,
+   "infra_void_cells_denominator_arm": 0,
+   "mean_tokens_L": 957031.8625,
+   "mean_tokens_denominator_arm": 956914.5875,
+   "missing_used_tokens_L": 0,
+   "missing_used_tokens_denominator_arm": 0,
+   "ratio": 1.0001225553477102
+  },
+  "L/S": {
+   "cells_L": 160,
+   "cells_denominator_arm": 160,
+   "denominator_arm": "S",
+   "infra_void_cells_L": 0,
+   "infra_void_cells_denominator_arm": 0,
+   "mean_tokens_L": 957031.8625,
+   "mean_tokens_denominator_arm": 965578.9375,
+   "missing_used_tokens_L": 0,
+   "missing_used_tokens_denominator_arm": 0,
+   "ratio": 0.9911482379450722
+  }
+ },
+ "transitions_v2_1": {
+  "L": {
+   "broad_W_to_C_count": 480,
+   "cells_used": 160,
+   "format_completion_to_correct": {
+    "den": 455,
+    "num": 208,
+    "rate": 0.45714285714285713
+   },
+   "strict_wrong_to_correct": {
+    "den": 342,
+    "num": 272,
+    "rate": 0.7953216374269005
+   }
+  },
+  "R": {
+   "broad_W_to_C_count": 301,
+   "cells_used": 160,
+   "format_completion_to_correct": {
+    "den": 455,
+    "num": 185,
+    "rate": 0.4065934065934066
+   },
+   "strict_wrong_to_correct": {
+    "den": 342,
+    "num": 116,
+    "rate": 0.3391812865497076
+   }
+  }
+ }
+}
