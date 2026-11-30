@@ -577,7 +577,7 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
     if lines and lines[0].entry is not None and lines[0].entry.type == "trace_genesis":
         w = (lines[0].entry.payload or {}).get("workspace")
         ws = str(w) if w else None
-    do_runs: dict[str, dict[str, Any]] = {}
+    do_runs: dict[str, list[tuple[int, dict[str, Any]]]] = {}
     for ln in lines:
         pl0 = ln.entry.payload if ln.entry and isinstance(ln.entry.payload, dict) else {}
         a = pl0.get("actor")
@@ -585,8 +585,8 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
             plat.setdefault(str(a["session"]), str(a["platform"]))
             # `vacant do` 的任務訊息記在 session="do:<run>"；那一跑開出的工作階段在 session_seen 帶 do_run
             if ln.entry is not None and ln.entry.type == "session_seen" and pl0.get("do_run"):
-                do_runs.setdefault(f"do:{pl0['do_run']}", {"platform": str(a["platform"]),
-                                                          "session": str(a["session"])})
+                do_runs.setdefault(f"do:{pl0['do_run']}", []).append(
+                    (ln.entry.seq, {"platform": str(a["platform"]), "session": str(a["session"])}))
     for ln in lines:
         e = ln.entry
         if verifier_break and not broken and ln.file == verifier_break.get("file") \
@@ -613,7 +613,9 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
         if not actor and e.type in ("prompt", "review"):
             sess = str(pl.get("session") or "")
             if sess in do_runs:
-                actor = dict(do_runs[sess])
+                # 同一跑的重試：任務訊息／回饋給的是它之後才開出來的那個工作階段；之後沒有就歸最後一個
+                runs = do_runs[sess]
+                actor = dict(next((w for q, w in runs if q > e.seq), runs[-1][1]))
             elif ":" in sess and sess.split(":", 1)[1] in plat:
                 actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
             else:
