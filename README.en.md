@@ -10,10 +10,10 @@
 
 **Run a coding agent inside a copy of your project and accept the result with your project's own tests; if it fails, throw away the copy and start over (up to 3 times). If an attempt passes, ship that one; if none pass, return the one that passed the most tests and state plainly that not all tests passed.**
 
-> ⚠ **0.9.2 is on the GitHub `main` branch (merged 2026-11-30) and is not on PyPI yet.** `vacant-network` on PyPI is still 0.9.1, which does not have the behaviour on this page (zero-config `vacant do` restart mode and so on). To use it, install from GitHub (first line).
+> **This page describes 0.9.2.** `vacant --version` must report 0.9.2 or later for the behaviour on this page (zero-config `vacant do` restart mode and so on); if you got 0.9.1, use the GitHub install shown in the comment on the first line.
 
 ```bash
-pipx install "git+https://github.com/cosmopig/Vacant.git"
+pipx install vacant-network                                # 0.9.2 or later; or from GitHub: pipx install "git+https://github.com/cosmopig/Vacant.git"
 cd your-project && vacant do pi --prompt "fix calc.add"     # also supports claude / codex / opencode, or --cmd 'any CLI {prompt}'
 vacant do claude --prompt "fix calc.add"                   # if what you have is Claude Code
 ```
