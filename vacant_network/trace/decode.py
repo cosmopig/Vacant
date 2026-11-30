@@ -70,7 +70,10 @@ _MASKS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{12,}"), "AKIA[已遮罩]"),
     (re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{8,}"), "xox-[已遮罩]"),
     (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}"), "AIza[已遮罩]"),
-    (re.compile(r"(?i)\b([A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PASSWORD))\s*=\s*[^\s\"']{4,}"), r"\1=[已遮罩]"),
+    (re.compile(r"(?i)\b([A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PASSWORD|PASSWD))\s*=\s*"
+                r"(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"']{4,})"), r"\1=[已遮罩]"),
+    (re.compile(r"(?i)(--?(?:password|passwd|token|api-key|secret)(?:=|\s+))(?:\"[^\"\n]*\"|'[^'\n]*'|\S+)"),
+     r"\1[已遮罩]"),
 ]
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _HOME_RE = re.compile(r"(?<![\w.-])(?:/home|/Users)/[^/\s\"']+|[A-Za-z]:\\\\?Users\\\\?[^\\\s\"']+")
