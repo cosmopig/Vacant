@@ -1,0 +1,156 @@
+{
+ "analysis_status": "事後描述性分析，非預註冊比較；不做檢定；不寫勝過／不如的判定句",
+ "task_family_scope": "規則 v1 是在看過頁面結構（不看答案）後為這個任務族的表格版式寫的。所以這是「針對單一任務族、事先寫好專用解析器」的上限參考，不代表通用擷取。",
+ "schema": "vacant.repair.posthoc_det_extract_score_summary/1",
+ "rules_version": "v1",
+ "scorer_version": "v2.1",
+ "counts": {
+  "cells": 160,
+  "e_a": {
+   "fetched": {
+    "required_lines": 2864,
+    "filled_lines": 2838,
+    "filled_ratio": 0.9909217877094972,
+    "correct_filled_lines": 2838,
+    "correct_among_filled_ratio": 1.0,
+    "full_correct_cells": 156,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.975,
+    "unfilled_reason_counts": {
+     "page_not_in_pool": 24,
+     "table_parse_failed": 0,
+     "ambiguous_multi_row": 2,
+     "other": 0
+    }
+   },
+   "site_frozen": {
+    "required_lines": 2864,
+    "filled_lines": 2862,
+    "filled_ratio": 0.9993016759776536,
+    "correct_filled_lines": 2862,
+    "correct_among_filled_ratio": 1.0,
+    "full_correct_cells": 158,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.9875,
+    "unfilled_reason_counts": {
+     "page_not_in_pool": 0,
+     "table_parse_failed": 0,
+     "ambiguous_multi_row": 2,
+     "other": 0
+    }
+   }
+  },
+  "e_b": {
+   "fetched": {
+    "full_correct_cells": 147,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.91875
+   },
+   "site_frozen": {
+    "full_correct_cells": 149,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.93125
+   }
+  },
+  "formal_full_correct_recomputed": {
+   "c0": {
+    "full_correct_cells": 83,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.51875
+   },
+   "A": {
+    "full_correct_cells": 83,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.51875
+   },
+   "L": {
+    "full_correct_cells": 125,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.78125
+   },
+   "F": {
+    "full_correct_cells": 146,
+    "full_correct_denominator_cells": 160,
+    "full_correct_ratio": 0.9125
+   }
+  },
+  "expected_formal_values_check": {
+   "items_checked": 3,
+   "matching_count": 3,
+   "mismatching_count": 0,
+   "expected_full_correct_cells": {
+    "L": 125,
+    "F": 146,
+    "A": 83
+   },
+   "recomputed_full_correct_cells": {
+    "L": 125,
+    "F": 146,
+    "A": 83
+   }
+  },
+  "e_c": {
+   "E-b_fetched": {
+    "row_count": 2864,
+    "requested_transition_counts": {
+     "W_to_C": 764,
+     "B_to_C": 96,
+     "C_to_W": 0,
+     "B_to_W": 0
+    },
+    "formal_c_to_w_or_d_aggregate": 0
+   },
+   "E-b_site_frozen": {
+    "row_count": 2864,
+    "requested_transition_counts": {
+     "W_to_C": 764,
+     "B_to_C": 120,
+     "C_to_W": 0,
+     "B_to_W": 0
+    },
+    "formal_c_to_w_or_d_aggregate": 0
+   },
+   "L": {
+    "row_count": 2864,
+    "requested_transition_counts": {
+     "W_to_C": 480,
+     "B_to_C": 94,
+     "C_to_W": 0,
+     "B_to_W": 0
+    },
+    "formal_c_to_w_or_d_aggregate": 0
+   },
+   "replacement_coverage": {
+    "fetched": {
+     "flagged_rows_total": 884,
+     "extraction_unavailable_rows": 24,
+     "replaced_rows": 860,
+     "restored_missing_rows": 5,
+     "target_missing_rows": 5
+    },
+    "site_frozen": {
+     "flagged_rows_total": 884,
+     "extraction_unavailable_rows": 0,
+     "replaced_rows": 884,
+     "restored_missing_rows": 5,
+     "target_missing_rows": 5
+    }
+   }
+  },
+  "entity_page_check": {
+   "entity_page_pairs": 240,
+   "exact_link_match_entities": 240,
+   "same_as_pinned_entities": 240,
+   "same_as_pinned_ratio": 1.0,
+   "different_from_pinned_entities": 0,
+   "no_exact_link_entities": 0,
+   "ambiguous_exact_link_entities": 0,
+   "href_target_not_in_frozen_site_entities": 0,
+   "missing_index_entities": 0,
+   "inconsistent_entity_pin_pairs": 0,
+   "r1_r2_index_sha_mismatch_sets": 0
+  }
+ },
+ "private_rows_sha256": "8295f02d75b0a6a56b9b559b2b8bfec666ed2f2029ba0588861ccd14f09a9624",
+ "private_rows_bytes": 5993104
+}
