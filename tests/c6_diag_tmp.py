@@ -154,7 +154,33 @@ def fsync_bench() -> None:
             print(f"{mb:>6} {med(a):>16.3f} {med(b):>15.3f}")
 
 
+def testwin(k: int) -> None:
+    """照抄 test_g3_c6_append_cost_flat_with_volume_growth 的窗與設定，只印數字。"""
+    for r in range(k):
+        tmp = Path(tempfile.mkdtemp(prefix="c6tw_"))
+        vh, ws = tmp / "vh", tmp / "ws"
+        ws.mkdir(parents=True)
+        for i in range(5):
+            (ws / f"f{i}.txt").write_text("x\n")
+        os.environ["VACANT_HOME"] = str(vh)
+        keys.init_local()
+        rec = R.Recorder(ws)
+        rec.volume_max_bytes = 10 ** 12
+        rec.volume_max_entries = 10 ** 9
+        m = R.Actor("c6f", "s1")
+        times = []
+        for i in range(6000):
+            t0 = time.perf_counter()
+            rec.pre(f"t{i}", m, "Write", {"file_path": f"f{i % 5}.txt"})
+            rec.post(f"t{i}", m, "Write", {"file_path": f"f{i % 5}.txt"}, "ok")
+            times.append((time.perf_counter() - t0) * 1000)
+        early, late = med(times[600:1000]), med(times[5600:6000])
+        print(f"testwin run{r}: early {early:.3f}ms late {late:.3f}ms delta {late - early:.3f}ms")
+
+
 if __name__ == "__main__":
+    print(f"\n=== test windows (same as C6-flat test) {platform.system()} ===")
+    testwin(3)
     fsync_bench()
     for mode in sys.argv[1:] or ["real", "nofsync"]:
         run(mode)
