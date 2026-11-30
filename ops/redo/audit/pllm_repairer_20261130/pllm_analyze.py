@@ -207,7 +207,7 @@ def analyze_group(spec: DatasetSpec, group_set: str, run_dir: Path,
     }
 
 
-def sandbox_and_generation_metrics(run_dir: Path, group_ids: Sequence[str]) -> dict[str, Any]:
+def sandbox_and_generation_metrics(run_dir: Path, group_ids: Sequence[str], spec: DatasetSpec | None = None) -> dict[str, Any]:
     generated = 0
     transport_failures = 0
     executable = 0
@@ -245,13 +245,19 @@ def sandbox_and_generation_metrics(run_dir: Path, group_ids: Sequence[str]) -> d
                     gunknown[key] += 1
         generated += actual_here
         executable_indices: set[int] = set()
+        reps_to_check: tuple[int, ...] = (1, 2)
+        if spec is not None:
+            group = next((g for g in spec.groups if g.set_id == set_id), None)
+            if group is None:
+                raise PllmError(f"unknown group in execution metrics: {set_id}")
+            reps_to_check = tuple(rep for rep in (1, 2) if fetched_page_paths(group, rep))
         for cand in gen.get("candidates") or []:
             if cand.get("transport_failure"):
                 continue
             idx = int(cand.get("candidate_index"))
-            ok_all = True
-            saw_all = True
-            for rep in (1, 2):
+            ok_all = bool(reps_to_check)
+            saw_all = bool(reps_to_check)
+            for rep in reps_to_check:
                 res = read_json_if(gdir / "sandbox" / f"r{rep}" / f"candidate_{idx:02d}.result.json")
                 if res is None:
                     saw_all = False
@@ -456,7 +462,7 @@ def analyze_dataset(spec: DatasetSpec, run_dir: Path, *, public_out: Path | None
         "n_groups": 0, "point_estimate": None, "diff_counts": {}, "bootstrap_95": None, "permutation": None,
     }
     sentence = fixed_sentence(stats["point_estimate"], ((stats.get("permutation") or {}).get("p")), spec.name) if not batch_invalid else {"category": None, "sentence": None, "sentence_markdown": None}
-    exec_metrics = sandbox_and_generation_metrics(run_dir, group_ids)
+    exec_metrics = sandbox_and_generation_metrics(run_dir, group_ids, spec)
     adopt = adoption_metrics(rows)
     transitions = transition_totals(rows)
     damage_num = sum(int(r["correct_flagged_damage_num"]) for r in rows)

@@ -113,6 +113,7 @@ def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict
         gen = json.loads((gdir / "generation_summary.json").read_text(encoding="utf-8"))
         labels = claim_row_labels(spec.public_claims_by_set[set_id])
         write_json(gdir / "row_labels.json", labels)
+        page_paths_by_rep = {rep: fetched_page_paths(group, rep) for rep in (1, 2)}
         for cand in gen.get("candidates") or []:
             idx = int(cand["candidate_index"])
             source = gdir / "generation" / f"candidate_{idx:02d}.py"
@@ -120,6 +121,10 @@ def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict
                 out_dir = gdir / "sandbox" / f"r{rep}"
                 out_dir.mkdir(parents=True, exist_ok=True)
                 out_path = out_dir / f"candidate_{idx:02d}.result.json"
+                if not page_paths_by_rep[rep]:
+                    result = {"ok": False, "error_type": "no_fetched_pages", "sandbox_status": "not_executed", "page_count": 0}
+                    write_json(out_path, result)
+                    continue
                 if cand.get("transport_failure"):
                     result = {"ok": False, "error_type": "transport_failure_not_executed", "sandbox_status": "not_executed"}
                     write_json(out_path, result)
@@ -128,7 +133,7 @@ def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict
                     result = {"ok": False, "error_type": "model_output_not_candidate", "sandbox_status": "rejected_before_execution"}
                     write_json(out_path, result)
                     continue
-                result = run_candidate(source, fetched_page_paths(group, rep), labels, out_dir, work_parent=run_dir / "tmp")
+                result = run_candidate(source, page_paths_by_rep[rep], labels, out_dir, work_parent=run_dir / "tmp")
                 if out_path.name != "result.json" and (out_dir / "result.json").is_file():
                     (out_dir / "result.json").replace(out_path)
                 rows.append({"set": set_id, "candidate_index": idx, "rep": rep, "ok": bool(result.get("ok")), "error_type": result.get("error_type")})
@@ -142,8 +147,6 @@ def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict
         aggregate["error_type_counts"][key] = aggregate["error_type_counts"].get(key, 0) + 1
     write_json(run_dir / "sandbox_aggregate.json", aggregate)
     return aggregate
-
-
 def selection_stage(spec, run_dir: Path, group_ids: Sequence[str], tau: float) -> dict[str, Any]:
     groups = {g.set_id: g for g in spec.groups}
     rows = []
@@ -151,13 +154,15 @@ def selection_stage(spec, run_dir: Path, group_ids: Sequence[str], tau: float) -
         group = groups[set_id]
         gdir = run_dir / "groups" / set_id
         gen = json.loads((gdir / "generation_summary.json").read_text(encoding="utf-8"))
-        reports = {rep: load_c0_report(group, rep) for rep in (1, 2)}
-        flagged = {rep: load_flagged_ids(group, rep) for rep in (1, 2)}
+        page_reps = [rep for rep in (1, 2) if fetched_page_paths(group, rep)]
+        empty_page_reps = [rep for rep in (1, 2) if rep not in page_reps]
+        reports = {rep: load_c0_report(group, rep) for rep in page_reps}
+        flagged = {rep: load_flagged_ids(group, rep) for rep in page_reps}
         outputs: dict[int, dict[int, dict[str, Any]]] = {}
         for cand in gen.get("candidates") or []:
             idx = int(cand["candidate_index"])
             outputs[idx] = {}
-            for rep in (1, 2):
+            for rep in page_reps:
                 path = gdir / "sandbox" / f"r{rep}" / f"candidate_{idx:02d}.result.json"
                 outputs[idx][rep] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"ok": False, "error_type": "missing_sandbox_result"}
         inp = {
@@ -165,10 +170,24 @@ def selection_stage(spec, run_dir: Path, group_ids: Sequence[str], tau: float) -
             "claims": list(spec.public_claims_by_set[set_id]),
             "flagged_ids": {str(k): v for k, v in flagged.items()},
             "candidate_outputs": {str(ci): {str(r): res for r, res in reps.items()} for ci, reps in outputs.items()},
+            "page_reps_used": page_reps,
+            "empty_page_pool_reps": empty_page_reps,
             "tau": tau,
         }
         write_json(gdir / "selection_input_private.json", inp)
-        result = select_candidate(reports, inp["claims"], flagged, outputs, tau)
+        if not page_reps:
+            result = {
+                "adopted": False,
+                "reason": "no_fetched_pages",
+                "selected_candidate_index": None,
+                "selected_rate": None,
+                "best_rate": None,
+                "tau": tau,
+                "denominator": 0,
+                "candidates": [],
+            }
+        else:
+            result = select_candidate(reports, inp["claims"], flagged, outputs, tau)
         write_json(gdir / "selection.json", result)
         rows.append({"set": set_id, "adopted": result["adopted"], "reason": result["reason"], "best_rate": result.get("best_rate")})
     aggregate = {
@@ -181,8 +200,6 @@ def selection_stage(spec, run_dir: Path, group_ids: Sequence[str], tau: float) -
         aggregate["reason_counts"][key] = aggregate["reason_counts"].get(key, 0) + 1
     write_json(run_dir / "selection_aggregate.json", aggregate)
     return aggregate
-
-
 def rebuild_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict[str, Any]:
     groups = {g.set_id: g for g in spec.groups}
     failures = 0
@@ -192,20 +209,24 @@ def rebuild_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict[str, An
         sel = json.loads((gdir / "selection.json").read_text(encoding="utf-8"))
         idx = sel.get("selected_candidate_index")
         for rep in (1, 2):
+            rep_has_pages = bool(fetched_page_paths(group, rep))
             merged = {}
-            if sel.get("adopted") and idx is not None:
+            if sel.get("adopted") and idx is not None and rep_has_pages:
                 res = json.loads((gdir / "sandbox" / f"r{rep}" / f"candidate_{int(idx):02d}.result.json").read_text(encoding="utf-8"))
                 merged = dict(res.get("merged") or {})
             c0 = load_c0_report(group, rep)
             flagged = load_flagged_ids(group, rep)
-            rebuilt, audit = rebuild_report(c0, spec.public_claims_by_set[set_id], flagged, merged, bool(sel.get("adopted")))
+            rep_adopted = bool(sel.get("adopted")) and rep_has_pages
+            rebuilt, audit = rebuild_report(c0, spec.public_claims_by_set[set_id], flagged, merged, rep_adopted)
             out_dir = gdir / "rebuilt" / f"r{rep}"
             write_json(out_dir / "rebuild_input_private.json", {
                 "c0_report": c0,
                 "claims": list(spec.public_claims_by_set[set_id]),
                 "flagged_ids": flagged,
                 "extracted_by_label": merged,
-                "adopted": bool(sel.get("adopted")),
+                "adopted": rep_adopted,
+                "group_adopted": bool(sel.get("adopted")),
+                "application_skipped_reason": None if rep_has_pages else "no_fetched_pages",
             })
             from pllm_common import write_text
             write_text(out_dir / "report.md", rebuilt)
@@ -214,14 +235,27 @@ def rebuild_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict[str, An
     aggregate = {"reports": len(group_ids) * 2, "failures": failures, "pass": failures == 0}
     write_json(run_dir / "rebuild_aggregate.json", aggregate)
     return aggregate
-
-
 def sandbox_gate(spec, private_root: Path, run_dir: Path, group_ids: Sequence[str], endpoints: Mapping[str, Mapping[str, str]]) -> dict[str, Any]:
     groups = {g.set_id: g for g in spec.groups}
-    first = groups[group_ids[0]]
-    pages = fetched_page_paths(first, 1)
-    if not pages:
-        raise PllmError("no assigned page available for sandbox positive control")
+    assigned_page = None
+    for set_id in group_ids:
+        for rep in (1, 2):
+            pages = fetched_page_paths(groups[set_id], rep)
+            if pages:
+                assigned_page = pages[0]
+                break
+        if assigned_page is not None:
+            break
+    if assigned_page is None:
+        public = {
+            "schema": "vacant.pllm_sandbox_selftest_summary/1",
+            "generated_utc": utc_now(),
+            "result": {"ok": True, "checks": {}, "timed_out": False, "returncode": None, "skipped": "no_fetched_pages"},
+            "limits": {"cpu_s": CPU_LIMIT_S, "memory_bytes": MEMORY_LIMIT_BYTES, "wall_clock_s": WALL_CLOCK_LIMIT_S},
+            "executor_sha256": sha256_file(HERE / "pllm_sandbox.py"),
+        }
+        write_json(AUDIT_DIR / "sandbox_selftest_summary.json", public)
+        return public
     negative = {
         "private_root_other_location": private_root,
         "answer_key_manifest": spec.manifest_path,
@@ -232,7 +266,7 @@ def sandbox_gate(spec, private_root: Path, run_dir: Path, group_ids: Sequence[st
         split = urllib.parse.urlsplit(str(cfg.get("baseUrl") or ""))
         if split.hostname and split.port:
             targets.append((split.hostname, int(split.port)))
-    result = run_sandbox_selftest(pages[0], negative, run_dir / "sandbox_selftest", work_parent=run_dir / "tmp", network_targets=targets)
+    result = run_sandbox_selftest(assigned_page, negative, run_dir / "sandbox_selftest", work_parent=run_dir / "tmp", network_targets=targets)
     public = {
         "schema": "vacant.pllm_sandbox_selftest_summary/1",
         "generated_utc": utc_now(),
@@ -244,8 +278,6 @@ def sandbox_gate(spec, private_root: Path, run_dir: Path, group_ids: Sequence[st
     if not result.get("ok"):
         raise PllmError("sandbox positive/negative control failed")
     return public
-
-
 def program_hashes() -> dict[str, str]:
     names = [
         "pllm_common.py", "pllm_generate.py", "pllm_sandbox.py", "pllm_select.py",

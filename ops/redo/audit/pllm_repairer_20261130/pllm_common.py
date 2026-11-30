@@ -299,11 +299,15 @@ def _egress_fetched_pages(group: GroupRef, rep: int) -> list[str]:
 
 
 def fetched_pages(group: GroupRef, rep: int) -> list[str]:
+    """Return the mechanically observed fetched-page pool, possibly empty.
+
+    An empty pool is an experimental input state (that replicate keeps c0), not
+    a harness exception.  Callers that require at least one page must check for
+    emptiness explicitly.
+    """
     pages = _access_fetched_pages(group, rep)
     if pages is None:
         pages = _egress_fetched_pages(group, rep)
-    if not pages:
-        raise PllmError(f"empty fetched page pool for {group.set_id} r{rep}")
     return pages
 
 

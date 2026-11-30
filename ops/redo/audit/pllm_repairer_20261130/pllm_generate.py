@@ -146,8 +146,15 @@ def build_prompt(spec: DatasetSpec, group: GroupRef, prompt_version: str) -> tup
     page_inputs: list[dict[str, Any]] = []
     seen_sha: set[str] = set()
     ordinal = 0
+    page_reps_used: list[int] = []
+    empty_page_pool_reps: list[int] = []
     for rep in (1, 2):
-        for path in fetched_page_paths(group, rep):
+        paths = fetched_page_paths(group, rep)
+        if paths:
+            page_reps_used.append(rep)
+        else:
+            empty_page_pool_reps.append(rep)
+        for path in paths:
             sha = sha256_file(path)
             if sha in seen_sha:
                 continue
@@ -181,6 +188,8 @@ def build_prompt(spec: DatasetSpec, group: GroupRef, prompt_version: str) -> tup
         "prompt_template_sha256": sha256_file(prompt_path(prompt_version)),
         "page_fragment_count": sum(len(x["tables"]) for x in page_inputs),
         "deduplicated_page_count": len(page_inputs),
+        "page_reps_used": page_reps_used,
+        "empty_page_pool_reps": empty_page_pool_reps,
         "row_label_count": len(labels),
     }
     return text, meta
@@ -286,6 +295,34 @@ def generate_group(spec: DatasetSpec, group: GroupRef, endpoints: Mapping[str, M
                    run_dir: Path, k: int, temperature: float, prompt_version: str) -> dict[str, Any]:
     group_dir = run_dir / "groups" / group.set_id
     gen_dir = group_dir / "generation"
+    page_counts = {rep: len(fetched_page_paths(group, rep)) for rep in (1, 2)}
+    if not any(page_counts.values()):
+        claims = list(spec.public_claims_by_set[group.set_id])
+        summary = {
+            "set": group.set_id,
+            "host": group.host,
+            "k_requested": k,
+            "temperature": temperature,
+            "prompt_version": prompt_version,
+            "prompt_sha256": None,
+            "prompt_meta": {
+                "prompt_version": prompt_version,
+                "prompt_template_sha256": sha256_file(prompt_path(prompt_version)),
+                "page_fragment_count": 0,
+                "deduplicated_page_count": 0,
+                "page_reps_used": [],
+                "empty_page_pool_reps": [1, 2],
+                "row_label_count": len(claim_row_labels(claims)),
+            },
+            "infra_void": False,
+            "no_fetched_pages": True,
+            "empty_page_pool_reps": [1, 2],
+            "candidates": [],
+            "generated_candidate_count": 0,
+            "source_extracted_count": 0,
+        }
+        write_json(group_dir / "generation_summary.json", summary)
+        return summary
     prompt, meta = build_prompt(spec, group, prompt_version)
     prompt_sha = write_text(group_dir / "prompt.txt", prompt)
     cfg = endpoints[group.host]
@@ -306,6 +343,8 @@ def generate_group(spec: DatasetSpec, group: GroupRef, endpoints: Mapping[str, M
         "prompt_sha256": prompt_sha,
         "prompt_meta": meta,
         "infra_void": infra_void,
+        "no_fetched_pages": False,
+        "empty_page_pool_reps": [rep for rep in (1, 2) if not page_counts[rep]],
         "candidates": rows,
         "generated_candidate_count": len(rows),
         "source_extracted_count": sum(1 for r in rows if r.get("source_extracted")),
@@ -336,6 +375,7 @@ def generate_dataset(spec: DatasetSpec, endpoints: Mapping[str, Mapping[str, str
         "generated_utc": utc_now(),
         "groups": [r["set"] for r in rows],
         "infra_void_groups": sum(1 for r in rows if r["infra_void"]),
+        "no_fetched_pages_groups": sum(1 for r in rows if r.get("no_fetched_pages")),
         "candidate_count": sum(r["generated_candidate_count"] for r in rows),
         "source_extracted_count": sum(r["source_extracted_count"] for r in rows),
         "usage_totals": usage_totals(rows),
