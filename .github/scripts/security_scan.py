@@ -18,7 +18,8 @@
 被封鎖的 uid 連得上」）本身就是實驗條件；`ops/eval/codesuite/make_lcb_suite.py` 的
 sha256 被釘進已歸檔的建置 manifest，`check` 會拿現在的檔去比。改這幾支＝讓歸檔證據
 和產生它的程式碼對不起來，所以逐項寫理由、不改碼。**新寫的程式碼沒有這個藉口**——
-`vacant_network/` 底下目前沒有任何例外，要加就得先說服自己為什麼修不了。
+`vacant_network/` 底下只有一筆例外（`adapters/restart.py` 的 `--check`：執行使用者自己給的
+shell 指令就是那個參數的規格，理由見名單），要再加就得先說服自己為什麼修不了。
 
 ⚠ **這是單邊保證**：擋得住已知壞法 ≠ 涵蓋真需求（`vacant_network/suitegauge.py`
 的同一句話）。bandit 是語法層樣式比對，它看不出邏輯上的權限錯誤。
@@ -77,7 +78,7 @@ KNOWN: dict[tuple[str, str], str] = {
         "才證明「門不終結 HTTP 的話 /admin 到得了上游」，所以不改它的行為。"
         "⚠ 同機任何 uid 都連得上、而且不看內容——**它不能當正式的門**；正式的門"
         "（`wireproxy.py`，bind 之後 `chmod 0o600`、`proxyd` 的 `sentinel=\"\"` 不持有金鑰）"
-        "沒有這個放寬，`vacant_network/` 也沒有任何 HIGH。不進 wheel。",
+        "沒有這個放寬，`vacant_network/` 也沒有這類 socket 權限的 HIGH。不進 wheel。",
     ("B103", "ops/vacantrun/enclosure_20260920/bin/targets_up.py"):
         "0o666 開在 enclosure 圍牆探針的**目標** socket（`unix_path` 模式：`/tmp/vacant_enc_target_$$.sock`，"
         "只回固定的 `ALIVE`、不讀不存任何資料，`run_probes.sh` 的 cleanup 會刪掉它）。"
@@ -97,6 +98,18 @@ KNOWN: dict[tuple[str, str], str] = {
         "sha1 在這裡是**分組用的短鍵**不是安全雜湊：它把同一個 prompt 的呼叫"
         "併成一格好做重放比對。鏈上的簽章與 RECORD_SPEC 的逐檔雜湊一律 sha256"
         "（`vacant_network/logbook.py`、`vacant_network/record.py`），沒有用到 sha1。",
+    ("B602", "vacant_network/adapters/restart.py"):
+        "`vacant do --check \"<指令>\"` 的驗收執行（`_run_external_command`，只在 `spec.kind == \"check\"`）。"
+        "**誰提供指令**：只有使用者自己在命令列打的 `--check`（`adapters/cli.py` 的 argparse `--check` → "
+        "`_run_restart_and_report` 傳 `check=` 給 `restart.run` → `detect_acceptance(check=...)` 取 `check.strip()` "
+        "建出唯一的 `kind=\"check\"` 規格；沒有設定檔、契約或環境變數會填這個值。"
+        "**為什麼要 shell**：`--check` 的規格就是「一行 shell 指令，exit 0＝通過」（`&&`、管線、環境變數、萬用字元都是"
+        "使用者會寫的），拆成 argv 就不是使用者給的那一行；它跟使用者自己在終端機打同一行的權限相同（沿用使用者環境）。"
+        "**agent 能不能影響這個字串**：不能——字串在任務開始、agent 啟動之前就定在規格裡，agent 只拿到同一份 prompt，"
+        "之後的每次驗收都用這份規格。agent 改得到的是指令**會讀的專案檔**：指令裡點名的專案檔、npm/make/cargo/go 的 "
+        "manifest 由 `_check_command_protections`＋`_analyze_acceptance_command` 列進 `spec.protected`，開始時讀下原內容，"
+        "每次驗收前在隔離副本裡覆寫回去（`_populate_acceptance_work`），`scripts.test` 另外比對鎖定值；追不到的動態輸入"
+        "標成 `inputs not fully traced`（`integrity=untraced`）並印給使用者。驗收跑在快照副本、獨立 session、共用期限。",
     ("B602", "ops/progress.py"):
         "shell=True 的輸入是本檔自己寫死的字串常數（進度顯示用的 git 指令），"
         "不吃外部輸入。這支是開發期的終端機小工具，不進 wheel"
