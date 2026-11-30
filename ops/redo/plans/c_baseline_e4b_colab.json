@@ -83,7 +83,7 @@
    "name": "colab",
    "provider": "colab-vllm-nothink",
    "model": "gemma-4-e4b-it-qat",
-   "jobs": 3,
+   "jobs": 1,
    "health_url": "http://127.0.0.1:8000/v1/models",
    "health_contains": "gemma-4-e4b-it-qat"
   }
@@ -218,11 +218,11 @@
  },
  "prereg": {
   "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
-  "registered": "分段凍結第一段（2026-11-29）：共同上下文 C=131072、27B jobs=3、27B 實際量化 INT4 W4A16、27B 執行機 A100 已依凍結規則填入並凍結；這些數值不得再改，且不算凍結後更正。wheel sha256 已填；VM 讀回值、實際起訖時間、12B 分片讀回一致性與用量估算仍照 §11 後填。功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。",
+  "registered": "分段凍結第一段（2026-11-29）：共同上下文 C=131072、27B jobs=3、27B 實際量化 INT4 W4A16、27B 執行機 A100 已依凍結規則填入並凍結；分段凍結第二段（2026-11-29）：E4B 正式啟動 KV 讀回 234994 tokens，依同一條凍結規則把 E4B jobs 填為 1。這些數值不得再改，且不算凍結後更正。wheel sha256 已填；27B 已依寫死降級順序第一步改 A-only，12B 分片讀回一致性、實際起訖時間與用量紀錄仍照 §11 後填。功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。",
   "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
   "scope": "正式：60 題 × 3 次",
   "model": "gemma-4-E4B-it QAT w4a16",
-  "backend": "Colab 首選 L4；只有固定退路條件成立時才用 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_e4b_cbase.json，provider colab-vllm-nothink，reasoning off；共同上下文 C=131072 已定。正式啟動後必須從 vLLM 日誌讀回 KV；jobs=3 需要 KV ≥ 393216，否則照同一條凍結規則降 jobs。",
+  "backend": "Colab 首選 L4；只有固定退路條件成立時才用 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_e4b_cbase.json，provider colab-vllm-nothink，reasoning off；共同上下文 C=131072 已定。正式啟動在 L4 session redo-cbase_e4b-234740 讀回 KV=234994 tokens（131072/請求 concurrency 1.79x），依同一條凍結規則 jobs 填為 1；vLLM 設定不改。",
   "primary": "每個模型各自 P 對 A：60 題 × 3 次＝180 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
   "states": {
    "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
@@ -233,8 +233,8 @@
   },
   "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
   "known_limits": [
-   "E4B jobs 已依 2026-11-29 L4 冒煙撞頂率輸出填 3；共同上下文 C=131072 已定案，但正式啟動時仍必須從 vLLM 日誌補讀 KV，若 KV < 3×131072＝393216 就照同一條凍結規則下修；未讀回前不得發射。",
-   "共同上下文 C 已依凍結規則填 131072；E4B 使用同一個 C。E4B jobs=3 目前只是撞頂率輸出，正式啟動 KV 讀回仍可能要求下修，該下修也是同一條凍結規則的輸出。",
+   "E4B jobs 已依 2026-11-29 正式 L4 vLLM 啟動 KV 讀回填 1：KV=234994 tokens，jobs 3 需 393216、jobs 2 需 262144 都不合格，jobs 1 需 131072 合格且撞頂率估計 0.2%；這是同一條凍結規則的輸出，不是凍結後更正。",
+   "共同上下文 C 已依凍結規則填 131072；E4B 使用同一個 C。初次以 jobs=3 啟動的批次在任何 cell 完成前停止（0 cell.json），執行目錄標 VOID、不進分析、紀錄保留。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
    "三個模型必須使用同一顆 wheel；wheel sha256 與來源 commit 記在 product_wheel。",
    "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。",
@@ -268,7 +268,7 @@
   "memory_probe": "For each candidate 27B jobs level, KV capacity must be read back from an actual vLLM startup at that level; static estimates are not a substitute. Record quantization, max_num_seqs, candidate max_model_len, and startup-log sha256. Levels that cannot become ready have no capacity input and are inadmissible.",
   "staged_freeze": {
    "c_and_q27b_jobs": "FILLED 2026-11-29: common context C=131072 and 27B jobs=3 from the frozen rule; these values are frozen",
-   "small_model_jobs": "E4B and 12B jobs are determined after their own machines are allocated, using the same frozen selection rule",
+   "small_model_jobs": "E4B jobs is now filled as 1 from the formal startup KV readback under the same frozen rule; 12B jobs remain determined by its shard startup readbacks under the same frozen rule",
    "not_post_freeze_correction": "the rule was already frozen; these numeric fills are rule outputs and do not count as post-freeze corrections"
   },
   "q27b_quantization_decision": "2026-11-29 decision-party ruling: RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16) is primary and FP8 is not used. Reason: A100 has no native FP8; vLLM used the degraded weight-only Marlin path and KV capacity was enough only for jobs=1. INT4 is the same quantization class as the 12B w4a16 model, making quantization conditions closer. Model identity remains Qwen3.8-27B.",
@@ -351,11 +351,42 @@
     "selected_jobs": 3
    },
    "launch_input_note": "This plan metadata is provenance only. launch_batch.sh does not read common_context_c from the plan; the operative launch input is max_model_len=131072 in the vLLM config passed with --vllm-config."
+  },
+  "e4b_stage2_fill": {
+   "filled_at_utc": "2026-11-30T00:01:37Z",
+   "fill_basis": "2026-11-29 formal vLLM startup KV readback; numeric output of the frozen §4.1/§3.1 rule, not a post-freeze correction",
+   "machine_type": "L4",
+   "session": "redo-cbase_e4b-234740",
+   "formal_vllm_started_utc": "2026-11-29T23:47:40Z",
+   "vllm_version": "0.30.0",
+   "max_model_len": 131072,
+   "max_num_seqs": 16,
+   "tool_call_parser": "gemma4",
+   "startup_log": "vllm_server.log",
+   "startup_log_sha256": "ef487c0a72cb970c90048b3cea55050ba7cd8267973265c15fcc47c2f9bfadf3",
+   "kv_cache_tokens": 234994,
+   "maximum_concurrency_for_131072_tokens": "1.79x",
+   "kv_required_by_jobs_at_c131072": {
+    "1": 131072,
+    "2": 262144,
+    "3": 393216
+   },
+   "kv_ok_by_jobs": {
+    "1": true,
+    "2": false,
+    "3": false
+   },
+   "cap_rate_estimate_jobs1": 0.00165,
+   "cap_rate_estimate_jobs1_percent_text": "0.2%",
+   "selected_jobs": 1,
+   "selection_reason": "234994 < 3×131072=393216, so jobs=3 is inadmissible; 234994 < 2×131072=262144, so jobs=2 is inadmissible; 234994 >= 1×131072 and the jobs=1 ceiling-hit estimate is 0.2%, so the frozen rule selects jobs=1",
+   "vllm_config_changed": false,
+   "initial_jobs3_launch_disposition": "VOID: the commissioning party stopped the initial jobs=3 batch before any cell completed (0 cell.json); excluded from analysis; records retained"
   }
  },
  "jobs_selection": {
-  "status": "FILLED_HIT_RATE_SELECTION_COMMON_C_FIXED_PENDING_FORMAL_KV_CONFIRMATION",
-  "placeholder": "The original fail-closed jobs placeholder has been replaced by the 2026-11-29 L4 smoke hit-rate selection jobs=3, and common context C=131072 is now fixed. This is still not launch authorization: E4B KV capacity was not obtained in the smoke because the colab exec readback failed, and formal launch must reread KV from the vLLM startup log. If KV < 3 x 131072 = 393216, lower jobs under the same frozen rule before filling/launching.",
+  "status": "FILLED_20261129_E4B_JOBS1_FORMAL_KV_RULE_OUTPUT",
+  "placeholder": "E4B jobs is filled as 1. The 2026-11-29 smoke hit-rate-only output was jobs=3, but the formal L4 vLLM startup read back KV=234994 tokens at C=131072. That is below 3×C=393216 and below 2×C=262144, while jobs=1 requires only 131072 and has an estimated 600 s hit rate of 0.2%; therefore the frozen KV-plus-hit-rate rule selects jobs=1. This numeric fill is not a post-freeze correction.",
   "probe": {
    "script": "ops/redo/colab/vllm_concurrency_probe.py",
    "run_once_per_vm_before_batch": true,
@@ -482,13 +513,13 @@
    "kv_capacity_condition": "when GPU KV cache tokens and common context C are supplied to choose_jobs, require kv_cache_tokens >= jobs * common_context_c",
    "probe_error_rule": "a jobs level with any probe transport error is ineligible because its latency was not measured cleanly"
   },
-  "freeze_instruction": "E4B jobs=3 is filled from the 2026-11-29 L4 smoke hit-rate output and common context C=131072 is fixed. At formal vLLM startup, read back KV; jobs=3 requires KV >= 393216. If KV is lower, choose the largest lower jobs level satisfying both the <=35% hit-rate rule and the KV rule, commit the numeric postfill, then launch. Do not use a hypothetical C.",
+  "freeze_instruction": "E4B jobs=1 is now the frozen-rule output from the formal vLLM startup KV readback and is the value to launch after this postfill commit. The initial jobs=3 startup was stopped before any cell completed and is VOID. Do not use a hypothetical C or resurrect jobs=3 without a new decision-party ruling.",
   "staged_freeze": {
    "q27b": "27B jobs and common C are selected from the 27B probe and committed first",
    "e4b_g12b": "E4B/12B jobs are selected only after the actual machine type is allocated (preferred L4, or A100 solely under the fixed fallback), using the same frozen selection rule",
    "rule_frozen_now": true,
    "numeric_postfill_is_not_correction": true,
-   "e4b": "hit-rate output jobs=3 is recorded now; KV/common-C confirmation or downgrade remains a required numeric postfill before launch"
+   "e4b": "final jobs=1 filled from formal startup KV=234994 tokens at C=131072; numeric postfill under the frozen rule, not a correction"
   },
   "functional_gate": {
    "script": "ops/redo/colab/c_baseline_functional_gate.py",
@@ -547,9 +578,43 @@
     "8": 0.722772
    },
    "hit_rate_selected_jobs_without_kv": 3,
-   "selection_output_status": "jobs=3 is the hit-rate-only output; final use is conditional on startup KV >= 3 x 131072 = 393216 tokens",
+   "selection_output_status": "jobs=3 was the hit-rate-only smoke output; final formal selection is jobs=1 after the startup KV readback",
    "kv_downgrade_rule": "if the startup-log KV capacity is below jobs x C, choose the largest lower jobs level satisfying both the <=35% hit-rate rule and the KV rule",
-   "formal_kv_requirement_at_c131072": 393216
+   "formal_kv_requirement_at_c131072": 393216,
+   "formal_kv_requirement_at_selected_jobs1": 131072,
+   "selected_jobs_final_after_formal_kv": 1,
+   "initial_jobs3_batch_disposition": "VOID: stopped before any cell completed (0 cell.json), excluded from analysis, records retained"
+  },
+  "formal_startup_readback_20261129": {
+   "filled_at_utc": "2026-11-30T00:01:37Z",
+   "fill_basis": "2026-11-29 formal vLLM startup KV readback; numeric output of the frozen §4.1/§3.1 rule, not a post-freeze correction",
+   "machine_type": "L4",
+   "session": "redo-cbase_e4b-234740",
+   "formal_vllm_started_utc": "2026-11-29T23:47:40Z",
+   "vllm_version": "0.30.0",
+   "max_model_len": 131072,
+   "max_num_seqs": 16,
+   "tool_call_parser": "gemma4",
+   "startup_log": "vllm_server.log",
+   "startup_log_sha256": "ef487c0a72cb970c90048b3cea55050ba7cd8267973265c15fcc47c2f9bfadf3",
+   "kv_cache_tokens": 234994,
+   "maximum_concurrency_for_131072_tokens": "1.79x",
+   "kv_required_by_jobs_at_c131072": {
+    "1": 131072,
+    "2": 262144,
+    "3": 393216
+   },
+   "kv_ok_by_jobs": {
+    "1": true,
+    "2": false,
+    "3": false
+   },
+   "cap_rate_estimate_jobs1": 0.00165,
+   "cap_rate_estimate_jobs1_percent_text": "0.2%",
+   "selected_jobs": 1,
+   "selection_reason": "234994 < 3×131072=393216, so jobs=3 is inadmissible; 234994 < 2×131072=262144, so jobs=2 is inadmissible; 234994 >= 1×131072 and the jobs=1 ceiling-hit estimate is 0.2%, so the frozen rule selects jobs=1",
+   "vllm_config_changed": false,
+   "initial_jobs3_launch_disposition": "VOID: the commissioning party stopped the initial jobs=3 batch before any cell completed (0 cell.json); excluded from analysis; records retained"
   }
  },
  "budget": {
