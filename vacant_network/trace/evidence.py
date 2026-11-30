@@ -1350,7 +1350,11 @@ class Evidence:
         unread_applicable = bool([f for f in named if f not in deliv_set]) or (
             has_doc_cue and bool(dir_docs) and (data_observed or bool(delivs))
         )
-        has_deliv_or_out = bool(delivs) or bool(outs)
+        existing_outs = [
+            rel for rel, _ in outs
+            if rel in latest or any(f.endswith("/" + rel) for f in latest)
+        ]
+        has_existing_output = bool(delivs) or bool(existing_outs)
         check_specs: list[tuple[str, bool]] = [
             ("unread", unread_applicable),
             ("unsourced", int(value_notes.get("checked") or 0) > 0),
@@ -1360,12 +1364,12 @@ class Evidence:
             ("unfetched", has_url_in_task),
             ("claimed_write", bool(self.final_text)),
             ("missing_output", bool(outs)),
-            ("invalid_output", has_deliv_or_out),
-            ("copy_of_task", has_deliv_or_out),
-            ("skeleton", has_deliv_or_out),
-            ("stale_output", bool(outs)),
-            ("copy_of_input", has_deliv_or_out and bool(named)),
-            ("copy_of_inline", has_deliv_or_out),
+            ("invalid_output", has_existing_output),
+            ("copy_of_task", has_existing_output),
+            ("skeleton", has_existing_output),
+            ("stale_output", bool(existing_outs)),
+            ("copy_of_input", has_existing_output and bool(named)),
+            ("copy_of_inline", has_existing_output),
         ]
         fail_counts: dict[str, int] = {}
         for fd in findings:
