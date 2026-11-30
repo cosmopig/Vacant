@@ -507,9 +507,9 @@ def public_row_detail(row: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def analyze_review_load(roots: Sequence[Path], manifest_path: Path, frozen_analysis_path: Path) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
-    fa, program_hashes, repo = load_formal_analysis()
+    fa, program_hashes, _repo = load_formal_analysis()
     set_order, claims_by_set, _manifest = fa.load_manifest(manifest_path)
-    scanned, scan_mode = scan_inputs(fa, roots, set_order, claims_by_set)
+    scanned, _scan_mode = scan_inputs(fa, roots, set_order, claims_by_set)
     require_no_harness_errors(scanned)
     cells = scanned["cells"]
     fa.score_cells(cells, claims_by_set, PRIMARY_SCORER)
@@ -557,13 +557,10 @@ def analyze_review_load(roots: Sequence[Path], manifest_path: Path, frozen_analy
             **program_hashes,
         },
         "inputs": {
-            "root_names": [x["root_name"] for x in scanned["root_infos"]],
             "root_count": len(scanned["root_infos"]),
             "manifest_sha256": sha256_file(manifest_path),
             "frozen_analysis_sha256": sha256_file(frozen_analysis_path),
             "scorer_version": PRIMARY_SCORER,
-            "scan_mode": scan_mode,
-            "input_shape": scanned.get("input_shape"),
         },
         "validity": {
             "assigned_cells": len(cells),
@@ -670,7 +667,7 @@ def render_markdown(result: Mapping[str, Any]) -> str:
     lines.extend([
         f"- 欄位狀態：{l_final['status']}",
         f"- 使用欄位：`{cov['field_name']}`",
-        f"- 欄位覆蓋：{cov['cells_with_valid_field']}/{cov['cells_after_infra_exclusion']} 份（infra-void 排除 {cov['infra_void_cells_excluded']} 份；缺或无效欄位 {cov['cells_missing_or_invalid_field']} 份）",
+        f"- 欄位覆蓋：{cov['cells_with_valid_field']}/{cov['cells_after_infra_exclusion']} 份（infra-void 排除 {cov['infra_void_cells_excluded']} 份；缺或無效欄位 {cov['cells_missing_or_invalid_field']} 份）",
         f"- 最後一輪交查：有輪次 metadata {cov['rounds_metadata']['cells_with_rounds']} 份；final 等於最後 post {cov['rounds_metadata']['final_equals_last_post_flagged_ids']} 份；不一致 {cov['rounds_metadata']['final_differs_from_last_post_flagged_ids']} 份",
         "",
     ])
