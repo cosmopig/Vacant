@@ -1,0 +1,156 @@
+{
+ "analysis_status": "事後描述性分析，非預註冊比較；不做檢定；不寫勝過／不如的判定句",
+ "task_family_scope": "規則 v1 是在看過頁面結構（不看答案）後為這個任務族的表格版式寫的。所以這是「針對單一任務族、事先寫好專用解析器」的上限參考，不代表通用擷取。",
+ "schema": "vacant.repair.posthoc_det_extract_score_summary/1",
+ "rules_version": "v1",
+ "scorer_version": "v2.1",
+ "counts": {
+  "cells": 156,
+  "e_a": {
+   "fetched": {
+    "required_lines": 2818,
+    "filled_lines": 2705,
+    "filled_ratio": 0.9599006387508872,
+    "correct_filled_lines": 2705,
+    "correct_among_filled_ratio": 1.0,
+    "full_correct_cells": 142,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.9102564102564102,
+    "unfilled_reason_counts": {
+     "page_not_in_pool": 107,
+     "table_parse_failed": 0,
+     "ambiguous_multi_row": 6,
+     "other": 0
+    }
+   },
+   "site_frozen": {
+    "required_lines": 2818,
+    "filled_lines": 2812,
+    "filled_ratio": 0.9978708303761533,
+    "correct_filled_lines": 2812,
+    "correct_among_filled_ratio": 1.0,
+    "full_correct_cells": 150,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.9615384615384616,
+    "unfilled_reason_counts": {
+     "page_not_in_pool": 0,
+     "table_parse_failed": 0,
+     "ambiguous_multi_row": 6,
+     "other": 0
+    }
+   }
+  },
+  "e_b": {
+   "fetched": {
+    "full_correct_cells": 133,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.8525641025641025
+   },
+   "site_frozen": {
+    "full_correct_cells": 141,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.9038461538461539
+   }
+  },
+  "formal_full_correct_recomputed": {
+   "c0": {
+    "full_correct_cells": 87,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.5576923076923077
+   },
+   "A": {
+    "full_correct_cells": 87,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.5576923076923077
+   },
+   "L": {
+    "full_correct_cells": 119,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.7628205128205128
+   },
+   "F": {
+    "full_correct_cells": 145,
+    "full_correct_denominator_cells": 156,
+    "full_correct_ratio": 0.9294871794871795
+   }
+  },
+  "expected_formal_values_check": {
+   "items_checked": 3,
+   "matching_count": 3,
+   "mismatching_count": 0,
+   "expected_full_correct_cells": {
+    "L": 119,
+    "F": 145,
+    "A": 87
+   },
+   "recomputed_full_correct_cells": {
+    "L": 119,
+    "F": 145,
+    "A": 87
+   }
+  },
+  "e_c": {
+   "E-b_fetched": {
+    "row_count": 2818,
+    "requested_transition_counts": {
+     "W_to_C": 544,
+     "B_to_C": 96,
+     "C_to_W": 0,
+     "B_to_W": 0
+    },
+    "formal_c_to_w_or_d_aggregate": 0
+   },
+   "E-b_site_frozen": {
+    "row_count": 2818,
+    "requested_transition_counts": {
+     "W_to_C": 544,
+     "B_to_C": 203,
+     "C_to_W": 0,
+     "B_to_W": 0
+    },
+    "formal_c_to_w_or_d_aggregate": 0
+   },
+   "L": {
+    "row_count": 2818,
+    "requested_transition_counts": {
+     "W_to_C": 367,
+     "B_to_C": 77,
+     "C_to_W": 0,
+     "B_to_W": 2
+    },
+    "formal_c_to_w_or_d_aggregate": 0
+   },
+   "replacement_coverage": {
+    "fetched": {
+     "flagged_rows_total": 767,
+     "extraction_unavailable_rows": 108,
+     "replaced_rows": 659,
+     "restored_missing_rows": 10,
+     "target_missing_rows": 29
+    },
+    "site_frozen": {
+     "flagged_rows_total": 767,
+     "extraction_unavailable_rows": 1,
+     "replaced_rows": 766,
+     "restored_missing_rows": 29,
+     "target_missing_rows": 29
+    }
+   }
+  },
+  "entity_page_check": {
+   "entity_page_pairs": 234,
+   "exact_link_match_entities": 234,
+   "same_as_pinned_entities": 234,
+   "same_as_pinned_ratio": 1.0,
+   "different_from_pinned_entities": 0,
+   "no_exact_link_entities": 0,
+   "ambiguous_exact_link_entities": 0,
+   "href_target_not_in_frozen_site_entities": 0,
+   "missing_index_entities": 0,
+   "inconsistent_entity_pin_pairs": 0,
+   "r1_r2_index_sha_mismatch_sets": 0
+  }
+ },
+ "private_rows_sha256": "02c85f1589e9777b72aa901337caad9ce1971ff44a5857f6697314bccbd1d281",
+ "private_rows_bytes": 5891782
+}

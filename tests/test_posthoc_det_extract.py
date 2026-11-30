@@ -17,6 +17,13 @@ EX = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = EX
 spec.loader.exec_module(EX)
 
+SCORE_MODULE_PATH = REPO / "ops" / "redo" / "audit" / "repair_formal_20261129" / "posthoc_deterministic_extract" / "score.py"
+score_spec = importlib.util.spec_from_file_location("posthoc_det_extract_score", SCORE_MODULE_PATH)
+assert score_spec is not None and score_spec.loader is not None
+SC = importlib.util.module_from_spec(score_spec)
+sys.modules[score_spec.name] = SC
+score_spec.loader.exec_module(SC)
+
 
 def career_html(rows: list[tuple[str, str, str, str]]) -> str:
     body = "".join(
@@ -118,3 +125,104 @@ def test_unmatched_row_is_other_not_parse_failure():
     assert rows[0]["filled"] is False
     assert rows[0]["unfilled_reason"] == "other"
     assert rows[0]["unfilled_detail"] == "row_not_found"
+
+
+def replacement_claim(cid: str, label: str) -> dict[str, str]:
+    return {
+        "id": cid,
+        "entity": "Fixture Entity",
+        "label": label,
+        "template_line": f"- Fixture Entity — {label}: ",
+    }
+
+
+def replacement_claims() -> list[dict[str, str]]:
+    return [
+        replacement_claim("c01", "2021 Alpha Club apps (goals)"),
+        replacement_claim("c02", "2022 Beta Club apps (goals)"),
+        replacement_claim("c03", "2023 Gamma Club apps (goals)"),
+    ]
+
+
+def test_eb_replacement_changes_only_flagged_line_and_preserves_other_lines():
+    claims = replacement_claims()
+    original = (
+        "header exact text\n"
+        "- Fixture Entity — 2021 Alpha Club apps (goals): 1 (0)\n"
+        "middle exact text\n"
+        "- Fixture Entity — 2022 Beta Club apps (goals): 2 (1)\n"
+        "- Fixture Entity — 2023 Gamma Club apps (goals): \n"
+    )
+    replaced, actions = SC.replace_flagged_lines_with_extracted(
+        original,
+        claims,
+        ["c02"],
+        {"c02": "7 (3)"},
+    )
+    assert replaced == (
+        "header exact text\n"
+        "- Fixture Entity — 2021 Alpha Club apps (goals): 1 (0)\n"
+        "middle exact text\n"
+        "- Fixture Entity — 2022 Beta Club apps (goals): 7 (3)\n"
+        "- Fixture Entity — 2023 Gamma Club apps (goals): \n"
+    )
+    assert actions["c02"] == {
+        "target_present": True,
+        "extraction_available": True,
+        "replaced": True,
+        "restored_missing": False,
+    }
+
+
+def test_eb_unavailable_extraction_preserves_original_flagged_value():
+    claims = replacement_claims()
+    original = "- Fixture Entity — 2021 Alpha Club apps (goals): 1 (0)\n"
+    replaced, actions = SC.replace_flagged_lines_with_extracted(original, claims, ["c01"], {})
+    assert replaced == original
+    assert actions["c01"]["target_present"] is True
+    assert actions["c01"]["extraction_available"] is False
+    assert actions["c01"]["replaced"] is False
+
+
+def test_eb_restores_missing_flagged_line_only_when_extraction_exists():
+    claims = replacement_claims()
+    original = (
+        "- Fixture Entity — 2021 Alpha Club apps (goals): 1 (0)\n"
+        "- Fixture Entity — 2023 Gamma Club apps (goals): 4 (2)\n"
+    )
+    replaced, actions = SC.replace_flagged_lines_with_extracted(
+        original,
+        claims,
+        ["c02", "c03"],
+        {"c02": "7 (3)"},
+    )
+    assert replaced == original + "- Fixture Entity — 2022 Beta Club apps (goals): 7 (3)\n"
+    assert actions["c02"]["restored_missing"] is True
+    assert actions["c02"]["replaced"] is True
+    assert actions["c03"]["restored_missing"] is False
+    assert actions["c03"]["replaced"] is False
+
+
+def test_eb_missing_restore_separates_final_unterminated_line():
+    claims = replacement_claims()
+    original = "- Fixture Entity — 2021 Alpha Club apps (goals): 1 (0)"
+    replaced, actions = SC.replace_flagged_lines_with_extracted(
+        original,
+        claims,
+        ["c02"],
+        {"c02": "7 (3)"},
+    )
+    assert replaced == (
+        "- Fixture Entity — 2021 Alpha Club apps (goals): 1 (0)\n"
+        "- Fixture Entity — 2022 Beta Club apps (goals): 7 (3)\n"
+    )
+    assert actions["c02"]["restored_missing"] is True
+
+
+def test_eb_duplicate_flagged_ids_are_rejected():
+    try:
+        SC.replace_flagged_lines_with_extracted("", replacement_claims(), ["c01", "c01"], {})
+    except ValueError as exc:
+        assert "duplicates" in str(exc)
+    else:
+        raise AssertionError("duplicate flagged ids were not rejected")
