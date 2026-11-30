@@ -917,9 +917,10 @@ def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path],
             if ln.entry is None:
                 continue
             pl = ln.entry.payload if isinstance(ln.entry.payload, dict) else {}
-            if ln.entry.type == "trace_head" and pl.get("project") == project_name:
-                out.append({"ledger": p.name, "line": ln.line, "sha256": ln.sha256,
-                            "seq": pl.get("seq"), "hash": pl.get("hash"), "t_ms": ln.entry.ts_ms,
+            if ln.entry.type in ("trace_head", "trace_broken") and pl.get("project") == project_name:
+                out.append({"type": ln.entry.type, "ledger": p.name, "line": ln.line,
+                            "sha256": ln.sha256, "seq": pl.get("seq"), "hash": pl.get("hash"),
+                            "why": pl.get("why"), "t_ms": ln.entry.ts_ms,
                             "ledger_verified": ok, "ledger_problem": why or None})
     return out
 
@@ -947,8 +948,17 @@ def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | No
         vr["notes"].extend(f"{w}; its trace anchor is not used" for w in bad_ledgers)
         vr["ledger_unverified"] = True
         vr["summary"] += "；任務帳本驗不過，沒拿它的鏈頭對（截短查不出來）"
-    good = [a for a in anchors if a["ledger_verified"]]
-    if good:
+    good = [a for a in anchors if a["ledger_verified"] and a["type"] == "trace_head"]
+    broke = [a for a in anchors if a["ledger_verified"] and a["type"] == "trace_broken"]
+    if broke:
+        # 收件端記過「這條鏈驗不過了」＝永久失敗（同 `stopcheck.ledger_anchor`），之後鏈再驗得過也不算數
+        b = broke[0]
+        vr["ok"] = False
+        vr["ledger_broken"] = {"seq": b["seq"], "why": b["why"], "ledger": b["ledger"]}
+        vr["notes"].append(f"the task ledger recorded that this trace stopped verifying at entry "
+                           f"{b['seq']} ({b['why']})")
+        vr["summary"] = f"鏈驗證失敗：任務帳本記錄這條鏈在第 {b['seq']} 筆起驗不過（{b['why']}）"
+    if good and not broke:
         last = good[-1]
         hit = next((r for r in rows if r["seq"] == last["seq"]), None)
         vr["ledger_anchor"] = {"seq": last["seq"], "ledger": last["ledger"],
