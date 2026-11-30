@@ -976,7 +976,11 @@ class Recorder:
             while self.dir.is_dir():
                 self.emit_overdue_step_starts(delay_s=delay_s)
                 st = self._state()
-                if st.get("pending"):
+                has_unemitted = any(
+                    isinstance(p, dict) and not p.get("step_start_emitted")
+                    for p in (st.get("pending") or {}).values()
+                )
+                if has_unemitted:
                     idle_since = None
                 else:
                     if idle_since is None:
