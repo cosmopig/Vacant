@@ -72,6 +72,8 @@ _MASKS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}"), "AIza[已遮罩]"),
     (re.compile(r"(?i)\b([A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PASSWORD|PASSWD))\s*=\s*"
                 r"(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"']{4,})"), r"\1=[已遮罩]"),
+    (re.compile(r"(?i)(\\?[\"'][A-Za-z0-9_-]*(?:password|passwd|secret|token|api_?key|apikey|credential)"
+                r"[A-Za-z0-9_-]*\\?[\"']\s*:\s*)(\\?[\"'])(?:\\.|[^\"'\\\n])*\2"), r"\1\2[已遮罩]\2"),
     (re.compile(r"(?i)(--?(?:password|passwd|token|api-key|secret)(?:=|\s+))(?:\"[^\"\n]*\"|'[^'\n]*'|\S+)"),
      r"\1[已遮罩]"),
 ]
@@ -508,16 +510,20 @@ def _review_row(pl: dict[str, Any]) -> dict[str, Any]:
         res, act = "fail", "check"
         summary = f"退回第 {pl.get('round')} 次：{len(pl.get('sent') or [])} 項沒過"
     elif action == "allow":
-        left = pl.get("left_open") or []
+        # 觀察模式／檢查出錯時是 fail-open 的放行：`left_open` 是空的，但查出的項目還在（`findings`）
+        left = list(pl.get("left_open") or []) or [f.get("finding_id") or _finding_label(f) for f in findings]
         res, act = ("fail" if left else "ok"), "deliver"
         summary = f"放行交件（仍有 {len(left)} 項沒過）" if left else "放行交件：沒有沒過的項目"
+        if left and not pl.get("left_open"):
+            summary += f"（{pl.get('mode') or UNKNOWN} 模式沒有退回）"
     else:
         res, act = "none", "check"
         summary = f"驗收：{action or UNKNOWN}"
     return {"action": act, "object": [summary], "result": res, "dur_ms": None,
             "check": {"review_action": action, "round": pl.get("round"), "findings": failed,
                       "finding_ids": [f.get("finding_id") for f in findings],
-                      "resolved": resolved, "left_open": list(pl.get("left_open") or []),
+                      "resolved": resolved,
+                      "left_open": (left if action == "allow" else list(pl.get("left_open") or [])),
                       "mode": pl.get("mode")}}
 
 
@@ -958,9 +964,10 @@ def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path],
             if ln.entry is None:
                 continue
             pl = ln.entry.payload if isinstance(ln.entry.payload, dict) else {}
-            if ln.entry.type == "trace_head" and pl.get("project") == project_name:
-                out.append({"ledger": p.name, "line": ln.line, "sha256": ln.sha256,
-                            "seq": pl.get("seq"), "hash": pl.get("hash"), "t_ms": ln.entry.ts_ms,
+            if ln.entry.type in ("trace_head", "trace_broken") and pl.get("project") == project_name:
+                out.append({"type": ln.entry.type, "ledger": p.name, "line": ln.line,
+                            "sha256": ln.sha256, "seq": pl.get("seq"), "hash": pl.get("hash"),
+                            "why": pl.get("why"), "t_ms": ln.entry.ts_ms,
                             "ledger_verified": ok, "ledger_problem": why or None})
     return out
 
@@ -988,8 +995,17 @@ def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | No
         vr["notes"].extend(f"{w}; its trace anchor is not used" for w in bad_ledgers)
         vr["ledger_unverified"] = True
         vr["summary"] += "；任務帳本驗不過，沒拿它的鏈頭對（截短查不出來）"
-    good = [a for a in anchors if a["ledger_verified"]]
-    if good:
+    good = [a for a in anchors if a["ledger_verified"] and a["type"] == "trace_head"]
+    broke = [a for a in anchors if a["ledger_verified"] and a["type"] == "trace_broken"]
+    if broke:
+        # 收件端記過「這條鏈驗不過了」＝永久失敗（同 `stopcheck.ledger_anchor`），之後鏈再驗得過也不算數
+        b = broke[0]
+        vr["ok"] = False
+        vr["ledger_broken"] = {"seq": b["seq"], "why": b["why"], "ledger": b["ledger"]}
+        vr["notes"].append(f"the task ledger recorded that this trace stopped verifying at entry "
+                           f"{b['seq']} ({b['why']})")
+        vr["summary"] = f"鏈驗證失敗：任務帳本記錄這條鏈在第 {b['seq']} 筆起驗不過（{b['why']}）"
+    if good and not broke:
         last = good[-1]
         hit = next((r for r in rows if r["seq"] == last["seq"]), None)
         vr["ledger_anchor"] = {"seq": last["seq"], "ledger": last["ledger"],

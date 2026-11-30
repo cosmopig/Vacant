@@ -411,3 +411,18 @@ def test_bad_ledger_signature_and_do_retry_mapping(tmp_path):
     lines.append(L("5", "session_seen", {"actor": {"platform": "claude", "session": "C"}, "do_run": "r1"}))
     lines.append(L("x", "prompt", {"session": "do:r1", "source": "user"}))
     assert len(D.decode_lines(lines, D.Blobs(None))) == 6
+
+
+def test_json_secrets_ledger_broken_and_observe_mode_allow(tmp_path):
+    m = D.mask('{"password": "hunter2", "api_key":"abc", "tokens": 5}')
+    assert "hunter2" not in m and "abc" not in m and '"tokens": 5' in m
+    r = D._review_row({"action": "allow", "mode": "observe", "left_open": [],
+                       "findings": [{"finding_id": "z1", "kind": "unread", "path": "a.csv"}]})
+    assert r["result"] == "fail" and r["check"]["left_open"] == ["z1"]
+    assert D._review_row({"action": "allow", "left_open": [], "findings": []})["result"] == "ok"
+    # trace_broken：帳本得自己驗得過——用真的 Ledger 寫
+    from vacant_network.intake.ledger import Ledger
+    led = Ledger("t-broken", root=tmp_path / "vh")
+    led.append("trace_broken", {"project": PI_FIX.name, "seq": 3, "why": "signature"})
+    d = D.decode_project(PI_FIX, objects_root=PI_FIX / "objects", ledger_paths=[led.path])
+    assert d["verify"]["ok"] is False and d["verify"]["ledger_broken"]["seq"] == 3
