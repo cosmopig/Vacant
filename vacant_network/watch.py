@@ -63,6 +63,7 @@ class ProjectTail:
         self.live: dict[str, Any] = D.live_state(self.dir)
         self.turns: list[dict[str, Any]] = []
         self._turn_json: dict[int, str] = {}
+        self._turn_rev: dict[int, int] = {}
         self.verify: dict[str, Any] = {}
         self.counts: dict[str, Any] = {}
         self.agents: list[dict[str, Any]] = []
@@ -220,6 +221,7 @@ class ProjectTail:
             j = json.dumps(t, ensure_ascii=False, sort_keys=True, default=str)
             if full or self._turn_json.get(t["id"]) != j:
                 self._turn_json[t["id"]] = j
+                self._turn_rev[t["id"]] = self.version + 1
                 changed.append(t)
         self.agents = D.agent_tree(self.rows, self.live)
         info = dict(self.info, torn_bytes=self._torn)
@@ -275,7 +277,7 @@ class ProjectTail:
         with self.lock:
             for r in self._ingest(new):
                 r["_rev"] = self.version + 1
-            self._changed_turns = self._refresh()
+            self._refresh()
             self.lock.notify_all()
         return True
 
@@ -319,8 +321,7 @@ class ProjectTail:
         with self.lock:
             out = self._head()
             out["rows"] = [_public(r) for r in self.rows if r.get("_rev", 0) > since]
-            out["turns"] = self.turns if len(self.turns) < 400 else [
-                t for t in self.turns if t["id"] in {x["id"] for x in getattr(self, "_changed_turns", [])}]
+            out["turns"] = [t for t in self.turns if self._turn_rev.get(t["id"], 0) > since]
             out["since"] = since
             return out
 
