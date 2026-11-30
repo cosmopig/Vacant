@@ -78,7 +78,7 @@
    - [`POST_FREEZE_NOTE_03_gate_bc_runtime_config.md`](../../ops/redo/audit/repair_replication_20261130/POST_FREEZE_NOTE_03_gate_bc_runtime_config.md)：擋門 (b)/(c) 第一次因驅動路徑失敗，修正路徑後重跑通過；但重跑擋門組態與正式格實際組態在 **run 目錄**一項不一致，見下兩條。
 5. 擋門 (b)/(c) 驗的組態與實際組態在 run 目錄一項不一致：正式格的 pi `--session-dir` 在 runner root 底下、即在私有區底下；擋門重跑用私有區外短目錄。依說明 03，決策方裁決不改判準、照正式批實際組態發射；兩批的實際執行組態相同。給下一份預註冊的備註是擋門 (b) 應以正式格實際組態執行。
 6. [`visibility_realcfg.json`](../../ops/redo/audit/repair_replication_20261130/visibility_realcfg.json) 的實際組態可見範圍檢查結果：1003 看到 11 個目錄、1 個檔案；1004 看到 11 個目錄、1 個檔案；兩台鏈外目錄皆 0、自己格以外檔案皆 0；`pass: true`。
-7. E5 成本腿不可評估：160 個可配對 cells 中 159 個成本可算、1 個成本缺失（原因欄位為 `no_source_host_fetch_tool_call`），只用 79 組可算組均值；凍結條文規定成本資料不完整時報「不可評」，不得插補，因此 formal_analysis 未輸出成本腿點估計。
+7. E5 成本腿不可評估：160 個可配對 cells 中 159 個成本可算、1 個成本缺失（原因欄位為 `no_source_host_fetch_tool_call`），描述表只把 79 個可算組的均值比值列為描述；凍結條文規定成本資料不完整時該腿報「不可評」、不得插補，因此 formal_analysis 未輸出成本腿點估計，也不據此判定。
 8. E5 成本單位限制：`c0_fetch_tokens` 依凍結定義只計 session 中 input＋output、排除 cache；F／L 的 `used_tokens_total` 含 cache，兩者 cache 覆蓋範圍不同。
 9. F 用 c0 找到的頁，只回答「頁面找到之後，一開始就給片段是否足夠」；它不是完整做法。
 10. 1 格 c0 無抓頁工具呼叫的形狀已列入描述表；該節只記錄行數與工具行為類型，不含候選值、答案、實體名、頁名或路徑。
@@ -90,7 +90,7 @@
 - 分析程式：[`ops/redo/analysis/formal_analysis.py`](../../ops/redo/analysis/formal_analysis.py)，sha256 `a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3`。
 - 分析輸出 JSON：[`ops/redo/audit/repair_replication_20261130/results/formal_analysis.json`](../../ops/redo/audit/repair_replication_20261130/results/formal_analysis.json)，sha256 `ca2471153b01621093ab25920ee3d20bdd01666327a8bd210d737f6103e92852`；generated_utc `2026-11-30T06:42:29Z`。
 - 凍結紀錄：[`ops/redo/audit/repair_replication_20261130/freeze.json`](../../ops/redo/audit/repair_replication_20261130/freeze.json)，sha256 `ad854659f3d13d504e0d59063aade2ea473ced0bf22592050369a032de9b70e5`；`frozen_utc=2026-11-30T04:02:38Z`。其中預註冊文件 sha256 `a78f55d5c89bcf2c339f248a7acb1caf6234032ee18ca5c83f2a17a707ed28d8`，教材 manifest sha256 `8f24bcf9915a5cc353c022df96b814f701ae2c8b499830a9c8b125a0b8dd80be`。
-- `git log -- ops/redo/audit/repair_replication_20261130/` 中由 `vacant-auto` 提交的雜湊：
+- `git log -- ops/redo/audit/repair_replication_20261130/` 的提交雜湊（作者欄皆為 repo 設定的 `vacant-auto`；其中凍結後說明 03 與兩份事後描述性分析由交辦方手動提交，其餘由無人值守驅動自動提交）：
   - 預註冊與凍結前補救：`222ae6536`、`f3e5596ba`、`ac9d71904`
   - 凍結紀錄：`c2dfcd955`
   - 凍結後說明 03：`453576657`
