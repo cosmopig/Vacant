@@ -334,3 +334,56 @@ def test_mask_patterns():
     for bad in ("abcdefghijklmnop", "ghp_abcdef", "AKIAABCDEF", "sk-proj", "alice", "bob", "AAAA"):
         assert bad not in m
     assert "~/x" in m and "~/y" in m and "[已遮罩：私鑰]" in m
+
+
+# ── 審查回歸（PR #117 Devin Review）────────────────────────────────────
+def test_blob_reference_is_never_a_path(tmp_path):
+    (tmp_path / "objects").mkdir()
+    (tmp_path / "secret.txt").write_text("x")
+    b = D.Blobs(tmp_path / "objects")
+    assert b.get("../secret.txt") is None and b.get("..") is None and b.get("ab/../../secret.txt") is None
+
+
+def test_quoted_and_flag_credentials_are_masked():
+    m = D.mask('export DB_PASSWORD="hunter two" && mysql --password s3cr3tpw; TOKEN=\'abc def\'')
+    for bad in ("hunter", "s3cr3tpw", "abc def"):
+        assert bad not in m
+
+
+def test_damaged_actor_and_unfinished_step_do_not_claim_success():
+    assert D._who(["x"])["role"] == "main" and D._session_key(["x"]) is None
+    assert D._step_row({"tool": "Bash", "post_missing": "session ended"}, D.Blobs(None))["result"] == "unknown"
+
+
+def _r(i, typ, **kw):
+    who = {"platform": "claude", "session": "S", "agent": None}
+    base = {"idx": i, "seq": i + 1, "t_ms": i, "type": typ, "who": who, "collapsed": False, "flags": [],
+            "action": "other", "object": [], "result": "none", "reads": [], "writes": []}
+    base.update(kw)
+    return base
+
+
+def test_review_links_only_steps_of_its_own_request_and_turn_counts_only_observed_files():
+    rows = [_r(0, "prompt", action="request", prompt_preview="a"),
+            _r(1, "step", action="read", object=["missing.txt"], result="fail"),
+            _r(2, "step", action="edit", object=["denied.txt"], result="blocked"),
+            _r(3, "step", action="read", object=["*.py"], result="ok", object_is_pattern=True),
+            _r(4, "prompt", action="request", prompt_preview="b"),
+            _r(5, "step", action="read", object=["ok.txt"], result="ok"),
+            _r(6, "review", action="check", result="ok",
+               check={"review_action": "allow", "round": 1, "findings": [], "resolved": [], "left_open": []})]
+    D.link_checks(rows)
+    assert rows[1]["check_seq"] is None and rows[2]["check_seq"] is None and rows[5]["check_seq"] == 7
+    t1, t2 = D.build_turns(rows)
+    assert t1["reads"] == [] and t1["edits"] == [] and t2["reads"] == ["ok.txt"]
+
+
+def test_unverified_ledger_anchor_is_not_used(tmp_path):
+    proj = PI_FIX
+    fake = tmp_path / "t.ndjson"
+    fake.write_text(json.dumps({"stream_id": "0" * 64, "branch_id": "main", "seq": 1, "prev_hash": "0" * 64,
+                                "ts_ms": 1, "type": "trace_head", "sig": "00",
+                                "payload": {"project": proj.name, "seq": 1, "hash": "0" * 64}}) + "\n")
+    d = D.decode_project(proj, objects_root=proj / "objects", ledger_paths=[fake])
+    assert "ledger_anchor" not in d["verify"] and d["ledger_anchors"][0]["ledger_verified"] is False
+    assert any("its trace anchor is not used" in n for n in d["verify"]["notes"])
