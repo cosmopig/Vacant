@@ -53,7 +53,7 @@ ACTIONS = {
     "SubagentStop": "subagent_stop", "SubagentStart": "subagent_start",
     "Stop": "stop", "SessionEnd": "session_end",
     "pre_tool": "pre", "post_tool": "post", "stop": "stop", "session_end": "session_end",
-    "subagent_stop": "subagent_stop", "turn_end": "turn_end",
+    "subagent_start": "subagent_start", "subagent_stop": "subagent_stop", "turn_end": "turn_end",
 }
 MAX_TRANSCRIPT = 64 * 1024 * 1024
 #: Stop 掛鉤裡讀逐字稿算 model_usage 的大小上限（不阻塞／拖慢回合結束掛鉤）
@@ -239,6 +239,75 @@ def _claude_envelope(t: str) -> str | None:
     if not re.search(r'(?:^|[ \t])' + re.escape(_ENVELOPE_ATTR[tag]) + r'="', m.group(2)):
         return None
     return tag if f"</{tag}>" in t[m.end():] else None
+
+
+_TASK_ID = re.compile(r"<task-id>([^<]+)</task-id>")
+_ATTR_RE = re.compile(r'([a-zA-Z0-9_-]+)="([^"]*)"')
+
+
+def _extract_message_parties(
+    agent: str,
+    payload: dict[str, Any],
+    text: str,
+    src: str,
+    tid: str | None,
+    actor: R.Actor,
+    spawned_by: str | None,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """從拿得到的 agent 之間訊息抽出寄件方／收件方（拿不到就回 None，不猜）。"""
+    recipient = actor.to_json()
+    t = _HOOK_WRAPPER.sub("", text).lstrip()
+    if src == "subagent_result":
+        m_id = _TASK_ID.search(t)
+        task_id = m_id.group(1).strip() if m_id else None
+        sender: dict[str, Any] = {"role": "subagent", "source": "task_notification"}
+        if task_id:
+            sender["agent"] = task_id
+        if tid:
+            sender["tool_use_id"] = tid
+        return sender, recipient
+    if src == "other_actor" and agent == "claude":
+        tag = _claude_envelope(t)
+        if tag is not None:
+            head_end = t.find(">")
+            head = t[:head_end + 1] if head_end != -1 else t[:200]
+            attrs = dict(_ATTR_RE.findall(head))
+            if tag == "teammate-message":
+                sender = {"role": "teammate", "envelope": tag, "source": "claude_envelope"}
+                if attrs.get("teammate_id"):
+                    sender["id"] = attrs["teammate_id"]
+                return sender, recipient
+            if tag == "cross-session-message":
+                sender = {"role": "peer_session", "envelope": tag, "source": "claude_envelope"}
+                if attrs.get("from"):
+                    sender["id"] = attrs["from"]
+                if attrs.get("from-name"):
+                    sender["name"] = attrs["from-name"]
+                return sender, recipient
+            if tag == "event":
+                sender = {"role": "external_event", "envelope": tag, "source": "claude_envelope"}
+                if attrs.get("kind"):
+                    sender["kind"] = attrs["kind"]
+                return sender, recipient
+            if tag == "wake":
+                sender = {"role": "external_event", "envelope": tag, "source": "claude_envelope"}
+                if attrs.get("reason"):
+                    sender["reason"] = attrs["reason"]
+                return sender, recipient
+        return {"role": "other_actor", "source": "claude_envelope"}, recipient
+    if src == "parent_agent":
+        sender = {
+            "role": "parent",
+            "platform": actor.platform,
+            "session": _s(payload.get("parent_session_id")) or actor.session,
+            "source": "hook_payload",
+        }
+        if payload.get("parent_agent_id"):
+            sender["agent"] = str(payload["parent_agent_id"])
+        if spawned_by:
+            sender["spawned_by"] = spawned_by
+        return sender, recipient
+    return None, None
 
 
 def prompt_source(agent: str, payload: dict[str, Any], text: str) -> tuple[str, str | None]:
@@ -517,6 +586,7 @@ def observe(agent: str, event: str, payload: dict[str, Any], *, cwd: str | None,
         return None
     rec = R.Recorder(ws)
     rec.scan_deadline_s = R.HOOK_SCAN_S      # 在掛鉤裡：掃描有時限（第一次看改到背景）
+    rec.step_start_spawn_watcher = os.environ.get("VACANT_STEP_START_WATCHER", "1") != "0"
     actor = actor_of(agent, payload)
     run = os.environ.get(DO_RUN_ENV, "").strip()
     if run:
@@ -524,7 +594,11 @@ def observe(agent: str, event: str, payload: dict[str, Any], *, cwd: str | None,
         rec.tag_do_run(actor, run)
     link: dict[str, Any] = {}
     if agent == "pi" and actor.agent:
-        task = str(payload.get("prompt")) if action == "prompt" and payload.get("prompt") else None
+        task: str | None = None
+        if action == "prompt" and payload.get("prompt"):
+            task = str(payload.get("prompt"))
+        elif action == "subagent_start" and (payload.get("task") or payload.get("prompt")):
+            task = str(payload.get("task") or payload.get("prompt"))
         link = rec.link_child(actor, _s(payload.get("parent_agent_id")), task)
         if link.get("agent_type"):
             actor = dataclasses.replace(actor, agent_type=str(link["agent_type"]))
@@ -545,22 +619,64 @@ def observe(agent: str, event: str, payload: dict[str, Any], *, cwd: str | None,
         if text:
             # `vacant do` 的重試提示只記任務那一段（接在後面的回饋不是任何值的來源）
             src, tid, keep = classify(agent, payload, str(text), cwd, contract)
+            sender, recipient = _extract_message_parties(
+                agent, payload, str(text), src, tid, actor, link.get("spawned_by"),
+            )
             out = rec.prompt(keep, session=actor.session, source=src, tool_use_id=tid,
                              agent=actor.agent if src == "parent_agent" else None,
-                             spawned_by=link.get("spawned_by"))
+                             spawned_by=link.get("spawned_by"),
+                             sender=sender, recipient=recipient)
     elif action == "stop":
         out = rec.settle(actor, "turn_end")      # 已經在裁決之前收過一次（hook.handle）；冪等
         record_model_usage(rec, actor, agent, payload, scope="turn")
     elif action == "turn_end":
         out = record_model_usage(rec, actor, agent, payload, scope="turn")
     elif action == "subagent_start":
-        out = rec.subagent_state(actor, running=True)
+        sb_payload = _s(payload.get("tool_use_id") or payload.get("spawned_by"))
+        sb = sb_payload or _s(link.get("spawned_by"))
+        srcs: dict[str, str] = {}
+        if sb_payload:
+            srcs["spawned_by"] = "hook_payload"
+        elif sb:
+            srcs["spawned_by"] = "link_child"
+        task_txt = _s(payload.get("task") or payload.get("prompt"))
+        out = rec.subagent(
+            actor,
+            phase="start",
+            reason=_s(payload.get("reason")),
+            task=task_txt,
+            spawned_by=sb,
+            parent_session_id=_s(payload.get("parent_session_id")),
+            parent_agent_id=_s(payload.get("parent_agent_id")),
+            sources=srcs,
+        )
     elif action == "subagent_stop":
-        rec.subagent_state(actor, running=False)
+        sb_payload = _s(payload.get("tool_use_id") or payload.get("spawned_by"))
+        sb = sb_payload or _s(link.get("spawned_by"))
+        srcs = {}
+        if sb_payload:
+            srcs["spawned_by"] = "hook_payload"
+        elif sb:
+            srcs["spawned_by"] = "link_child"
+        reason_txt = _s(payload.get("reason") or payload.get("stop_reason"))
+        report_txt = _s(payload.get("last_assistant_message")
+                        or payload.get("final_text")
+                        or payload.get("report"))
+        sub_ev = rec.subagent(
+            actor,
+            phase="stop",
+            reason=reason_txt,
+            report=report_txt,
+            spawned_by=sb,
+            parent_session_id=_s(payload.get("parent_session_id")),
+            parent_agent_id=_s(payload.get("parent_agent_id")),
+            sources=srcs,
+        )
         path = payload.get("agent_transcript_path")
-        out, tdata, trunc = _seal_transcript_with_bytes(rec, actor, agent, path, role="subagent") if path else (None, None, False)
+        tx_ev, tdata, trunc = _seal_transcript_with_bytes(rec, actor, agent, path, role="subagent") if path else (None, None, False)
         record_model_usage(rec, actor, agent, payload, scope="subagent",
                            transcript_data=tdata, transcript_truncated=trunc)
+        out = tx_ev or sub_ev
     elif action == "session_end":
         tp = payload.get("transcript_path")
         tdata: bytes | None = None

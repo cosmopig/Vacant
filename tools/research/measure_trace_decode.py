@@ -22,14 +22,21 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 
-def synth(n: int, base: pathlib.Path) -> pathlib.Path:
-    """n 筆（含維護事件）：每 50 步一個使用者要求＋一次驗收（交替退回／放行），每 5 步一個子 agent 步。"""
+def synth(n: int, base: pathlib.Path, *, phase3: bool = False,
+          step_start_mode: str = "default") -> pathlib.Path:
+    """n 筆（含維護事件）：每 50 步一個使用者要求＋一次驗收（交替退回／放行），每 5 步一個子 agent 步。
+    `phase3=True` 時加入第三期事件：子 agent start／stop、review checks／delivery 連結、與慢工具（5%）的
+    `step_start`。`step_start_mode="every"` 時每一步都寫 `step_start`（用於量測 +30% 門檻）。"""
     from vacant_network.intake import keys
     from vacant_network.trace.recorder import Actor, Recorder
     keys.init_local()
     ws = base / "ws"
     ws.mkdir()
     rec = Recorder(ws)
+    if step_start_mode == "every":
+        rec.step_start_delay_s = 0.0
+    elif step_start_mode == "none":
+        rec.step_start_delay_s = -1.0
     main, child = Actor("claude", "S"), Actor("claude", "S", agent="a1", agent_type="Explore")
     i = 0
     while True:
@@ -38,21 +45,47 @@ def synth(n: int, base: pathlib.Path) -> pathlib.Path:
             break
         if i % 50 == 0:
             rec.prompt(f"request {i}: update the files and run the tests", session="S")
+            if phase3:
+                rec.subagent(child, phase="start", task=f"explore task {i}",
+                             parent_session_id="S")
         who = child if i % 5 == 4 else main
         tool, inp = (("Bash", {"command": f"python3 -m pytest -q tests/t{i % 9}.py"}) if i % 3 == 0 else
                      ("Read", {"file_path": str(ws / f"f{i % 11}.txt")}) if i % 3 == 1 else
                      ("Write", {"file_path": str(ws / f"f{i % 11}.txt"), "content": f"v{i}"}))
-        rec.pre(f"t{i}", who, tool, inp)
+        pend = rec.pre(f"t{i}", who, tool, inp)
+        if phase3 and step_start_mode == "default" and i % 20 == 0:
+            # 模擬 5% 的工具跑超過門檻秒數（> 3.0s）而寫入簽章 step_start
+            rec.emit_overdue_step_starts(now=float(pend["t0"]) + rec.step_start_delay_s + 0.1)
         if tool == "Write":
             (ws / f"f{i % 11}.txt").write_text(f"v{i}\n")
         rec.post(f"t{i}", who, tool, inp, {"stdout": "ok"})
         if i % 50 == 49:
+            if phase3:
+                rec.subagent(child, phase="stop", reason="completed", report=f"done {i}",
+                             parent_session_id="S")
             act = "continue" if (i // 50) % 2 == 0 else "allow"
-            rec.append("review", {"session": "claude:S", "action": act, "round": 1, "mode": "evidence",
-                                  "findings": [{"finding_id": f"z{i}", "kind": "missing_output",
-                                                "path": "report.md"}] if act == "continue" else [],
-                                  "sent": [f"z{i}"] if act == "continue" else [], "resolved": [],
-                                  "left_open": []})
+            rev: dict = {"session": "claude:S", "action": act, "round": 1, "mode": "evidence",
+                         "findings": [{"finding_id": f"z{i}", "kind": "missing_output",
+                                       "path": "report.md"}] if act == "continue" else [],
+                         "sent": [f"z{i}"] if act == "continue" else [], "resolved": [],
+                         "left_open": []}
+            if phase3:
+                rev["checks"] = [
+                    {"name": "unread", "status": "pass"},
+                    {"name": "failed_step", "status": "pass"},
+                    {"name": "missing_output", "status": "fail", "failed": 1}
+                    if act == "continue" else {"name": "missing_output", "status": "pass"},
+                ]
+                rev["checks_summary"] = ({"total": 3, "passed": 2, "failed": 1}
+                                         if act == "continue" else {"total": 3, "passed": 3, "failed": 0})
+                md_b = f"# Vacant delivery note\nTurn {i}\n".encode()
+                js_b = json.dumps({"turn": i, "action": act}).encode()
+                rev["delivery"] = {
+                    "file": "delivery.md",
+                    "md_blob": rec.blobs.put_bytes(md_b), "md_bytes": len(md_b),
+                    "json_blob": rec.blobs.put_bytes(js_b), "json_bytes": len(js_b),
+                }
+            rec.append("review", rev)
         i += 1
     return rec.dir
 
@@ -60,6 +93,8 @@ def synth(n: int, base: pathlib.Path) -> pathlib.Path:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=10000)
+    ap.add_argument("--phase3", action="store_true")
+    ap.add_argument("--step-start-mode", choices=("default", "every", "none"), default="default")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="vacant-measure-"))
@@ -71,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         from vacant_network.trace import htmlexport as H
         from vacant_network.trace.recorder import Recorder
         t0 = time.perf_counter()
-        pdir = synth(args.n, tmp)
+        pdir = synth(args.n, tmp, phase3=args.phase3, step_start_mode=args.step_start_mode)
         gen_s = time.perf_counter() - t0
         vols = D.volume_paths(pdir)
         disk = sum(p.stat().st_size for p in vols)

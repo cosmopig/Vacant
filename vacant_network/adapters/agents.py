@@ -368,6 +368,7 @@ function loadParent() {
 }
 
 const PARENT = loadParent();
+let CHILD_STARTED = false;
 
 function mark(ctx) {   // what a pi started from this process will read
   const me = sid(ctx);
@@ -392,7 +393,12 @@ export default function (pi) {
     LAST_TEXT = "";
     LAST_STOP = null;
     if (BUDGET === null) BUDGET = readBudget(event && event.systemPrompt);
-    await ask("prompt", { ...who(ctx), prompt: event && event.prompt });
+    const w = who(ctx);
+    if (w.parent_session_id && !CHILD_STARTED) {
+      CHILD_STARTED = true;
+      await ask("subagent_start", { ...w, task: (event && event.prompt) || undefined });
+    }
+    await ask("prompt", { ...w, prompt: event && event.prompt });
     return undefined;
   });
   // A request typed while the agent is still running (queued as a steer / follow-up) never reaches
@@ -472,6 +478,7 @@ export default function (pi) {
               { ...w, reason: (event && event.reason) || undefined, turn: TURNS, budget: BUDGET,
                 aborted: ABORTED, final_answer: LAST_FINAL,
                 final_text: late ? LAST_TEXT || undefined : undefined,
+                report: w.parent_session_id && LAST_TEXT ? LAST_TEXT : undefined,
                 model_usage: usageSnapshot() },
               !w.parent_session_id && (late || ABORTED) ? TIMEOUT.stop : undefined);
   });
@@ -628,6 +635,12 @@ function who(sessionID) {
 
 // Session end: one submission per root session (not only the first one this process saw).
 async function endAll(directory) {
+  for (const cid of g.__vacantChildSessions.keys()) {
+    g.__vacantStoppedChildren = g.__vacantStoppedChildren || new Set();
+    if (g.__vacantStoppedChildren.has(cid)) continue;
+    g.__vacantStoppedChildren.add(cid);
+    await ask("subagent_stop", { cwd: directory, ...who(cid), reason: "session_end" });
+  }
   const roots = [...g.__vacantRoots].filter((id) => !g.__vacantEndedSessions.has(id));
   if (roots.length === 0) {
     if (g.__vacantEnded) return;
@@ -735,12 +748,21 @@ async function stopCheck(id, directory, finalText, send, toast) {
   }
 }
 
+async function reopenChildIfStopped(id, directory, task) {
+  if (!id || !g.__vacantChildSessions.has(id)) return;
+  if (g.__vacantStoppedChildren && g.__vacantStoppedChildren.has(id)) {
+    g.__vacantStoppedChildren.delete(id);
+    await ask("subagent_start", { cwd: directory, ...who(id), reason: "resumed", ...(task ? { task } : {}) });
+  }
+}
+
 // OpenCode 1.x: `server` receives { client, directory } and returns the hook map.
 async function server({ client, directory }) {
   if (g.__vacantApi === "v2") return {};   // the 2.x setup already hooked this process
   g.__vacantApi = "v1";
   return {
     "tool.execute.before": async (input, output) => {
+      await reopenChildIfStopped(input && input.sessionID, directory);
       const args = (output && output.args) || {};
       if (input && input.callID) g.__vacantArgs.set(input.callID, args);
       const d = await ask("pre_tool", { tool: input && input.tool, input: args,
@@ -759,6 +781,7 @@ async function server({ client, directory }) {
       const text = parts.filter((p) => p && p.type === "text" && !p.synthetic)
                         .map((p) => p.text || "").join("\n");
       if (!text.trim()) return;
+      await reopenChildIfStopped(input && input.sessionID, directory, text);
       await ask("prompt", { prompt: text, cwd: directory, ...who(input && input.sessionID) });
     },
     // Accountable trace: what each step returned (the step's writes are Vacant's own diff).
@@ -775,8 +798,24 @@ async function server({ client, directory }) {
       const props = event.properties || {};
       if (event.type === "session.created" && props.info && props.info.parentID) {
         noteChild(props.info.id, props.info.parentID);
+        await ask("subagent_start", { cwd: directory, ...who(props.info.id) });
       } else if (event.type === "session.created" && props.info) {
         noteRoot(props.info.id);
+      } else if (event.type === "session.deleted" && props.info && g.__vacantChildSessions.has(props.info.id)) {
+        g.__vacantStoppedChildren = g.__vacantStoppedChildren || new Set();
+        if (!g.__vacantStoppedChildren.has(props.info.id)) {
+          g.__vacantStoppedChildren.add(props.info.id);
+          await ask("subagent_stop", { cwd: directory, ...who(props.info.id), reason: "deleted" });
+        }
+      }
+      if (event.type === "session.idle" && g.__vacantChildSessions.has(props.sessionID)) {
+        g.__vacantStoppedChildren = g.__vacantStoppedChildren || new Set();
+        if (!g.__vacantStoppedChildren.has(props.sessionID)) {
+          g.__vacantStoppedChildren.add(props.sessionID);
+          const ft = await lastTextV1(client, props.sessionID);
+          await ask("subagent_stop", { cwd: directory, ...who(props.sessionID), reason: "idle",
+                                       ...(ft ? { report: ft } : {}) });
+        }
       }
       if (event.type === "session.idle" && !NONINTERACTIVE) {
         const id = props.sessionID;
