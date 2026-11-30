@@ -594,7 +594,11 @@ def observe(agent: str, event: str, payload: dict[str, Any], *, cwd: str | None,
         rec.tag_do_run(actor, run)
     link: dict[str, Any] = {}
     if agent == "pi" and actor.agent:
-        task = str(payload.get("prompt")) if action == "prompt" and payload.get("prompt") else None
+        task: str | None = None
+        if action == "prompt" and payload.get("prompt"):
+            task = str(payload.get("prompt"))
+        elif action == "subagent_start" and (payload.get("task") or payload.get("prompt")):
+            task = str(payload.get("task") or payload.get("prompt"))
         link = rec.link_child(actor, _s(payload.get("parent_agent_id")), task)
         if link.get("agent_type"):
             actor = dataclasses.replace(actor, agent_type=str(link["agent_type"]))

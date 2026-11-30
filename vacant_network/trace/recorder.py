@@ -1243,7 +1243,7 @@ class Recorder:
                 if prev_link.get("spawned_by"):
                     spawned_by = str(prev_link["spawned_by"])
                     src_map.setdefault("spawned_by", str(prev_link.get("source") or "link_child"))
-                elif phase == "start":
+                elif phase == "start" and actor.platform != "pi":
                     cands: list[str] = []
                     for step, pend in sorted((st.get("pending") or {}).items()):
                         a = pend.get("actor") or {}
