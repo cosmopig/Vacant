@@ -1,6 +1,6 @@
-# 本地修復獨立複製批結論檔草稿
+# 本地修復獨立複製批結論檔
 
-> 文件狀態：**草稿，待決策方審**。本文只列固定句原文、機械判定、描述表與洩漏檢查連結、凍結後說明與限制；**不作詮釋**。
+> 文件狀態：**決策方 vacant-hope 2026-11-30 核可**。本文只列固定句原文、機械判定、描述表與洩漏檢查連結、凍結後說明與限制；**不作詮釋**。
 >
 > 依據：[`decisions/prereg/PREREG_20261130_LOCAL_REPAIR_REPLICATION_DRAFT.md`](../prereg/PREREG_20261130_LOCAL_REPAIR_REPLICATION_DRAFT.md)（凍結 2026-11-29T19:20Z）。依該預註冊第〇節第 4 條，固定句字面的「正式批」在本批輸出中指當次被分析的本獨立複製批；固定句文字不改。
 
@@ -77,7 +77,7 @@
    - [`POST_FREEZE_NOTE_02_exclusion_input.md`](../../ops/redo/audit/repair_replication_20261130/POST_FREEZE_NOTE_02_exclusion_input.md)：凍結教材處理程式寫死只接受正式批 411 清單 sha 前綴，不能直接吃 651 聯集；實際做法是凍結程式仍用 411 清單，另以獨立機械檢查在 finalize 前對效度通過組全部 cycle-0 標題做 651 全量比對。最後檢查輸出：80 組、240 次標題比對、命中 0。
    - [`POST_FREEZE_NOTE_03_gate_bc_runtime_config.md`](../../ops/redo/audit/repair_replication_20261130/POST_FREEZE_NOTE_03_gate_bc_runtime_config.md)：擋門 (b)/(c) 第一次因驅動路徑失敗，修正路徑後重跑通過；但重跑擋門組態與正式格實際組態在 **run 目錄**一項不一致，見下兩條。
 5. 擋門 (b)/(c) 驗的組態與實際組態在 run 目錄一項不一致：正式格的 pi `--session-dir` 在 runner root 底下、即在私有區底下；擋門重跑用私有區外短目錄。依說明 03，決策方裁決不改判準、照正式批實際組態發射；兩批的實際執行組態相同。給下一份預註冊的備註是擋門 (b) 應以正式格實際組態執行。
-6. [`visibility_realcfg.json`](../../ops/redo/audit/repair_replication_20261130/visibility_realcfg.json) 的實際組態可見範圍檢查結果：1003 看到 11 個目錄、1 個檔案；1004 看到 11 個目錄、1 個檔案；兩台鏈外目錄皆 0、自己格以外檔案皆 0；`pass: true`。
+6. [`visibility_realcfg.json`](../../ops/redo/audit/repair_replication_20261130/visibility_realcfg.json) 的實際組態可見範圍檢查結果：1003 看到 11 個目錄、1 個檔案；1004 看到 11 個目錄、1 個檔案；兩台鏈外目錄皆 0、自己格以外檔案皆 0；`pass: true`。正式批的回溯查核見 [`CONCLUSION_20261129_LOCAL_REPAIR_FORMAL_POSTHOC_NOTE_01_sandbox_rundir.md`](CONCLUSION_20261129_LOCAL_REPAIR_FORMAL_POSTHOC_NOTE_01_sandbox_rundir.md)（可見目錄 8、檔案 1）。兩者的目錄層數不同只因路徑形狀：正式批 run 目錄在私有區下第 7 層；複製批正式格的 root 多一層父目錄（`repairrepl_roots_20261130`），run 目錄在第 8 層；本批的可見範圍檢查用的是冒煙 root 形狀的路徑（第 10 層）。三種形狀的判定規則相同，結果都只看得到通往自己 run 目錄的那一串目錄與自己格的內容。
 7. E5 成本腿不可評估：160 個可配對 cells 中 159 個成本可算、1 個成本缺失（原因欄位為 `no_source_host_fetch_tool_call`），描述表只把 79 個可算組的均值比值列為描述；凍結條文規定成本資料不完整時該腿報「不可評」、不得插補，因此 formal_analysis 未輸出成本腿點估計，也不據此判定。
 8. E5 成本單位限制：`c0_fetch_tokens` 依凍結定義只計 session 中 input＋output、排除 cache；F／L 的 `used_tokens_total` 含 cache，兩者 cache 覆蓋範圍不同。
 9. F 用 c0 找到的頁，只回答「頁面找到之後，一開始就給片段是否足夠」；它不是完整做法。
