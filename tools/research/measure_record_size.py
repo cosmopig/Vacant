@@ -23,12 +23,16 @@ import gzip
 import json
 import os
 import pathlib
+import re
 import statistics
 import sys
 from collections import defaultdict
 from typing import Any
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+#: 病歷鏈的活動卷與封印卷（封印卷首行不是 trace_genesis，只能靠檔名認）
+TRACE_VOLUME = re.compile(r"^chain(-\d{6})?\.ndjson(\.gz)?$")
+PLATFORMS = ("claude", "codex", "opencode", "pi")
 DEFAULT_ROOTS = ("tests/data", "ops/eval", "ops/accountability", "ops/intake", "ops/redo", "runs",
                  "examples", "docs")
 #: logbook 每筆的固定欄位（不含 payload）：stream_id／prev_hash 各 64 hex、sig 128 hex 等
@@ -70,7 +74,7 @@ def classify(p: pathlib.Path, first: dict[str, Any]) -> str | None:
     if "payload_sha256" in first and "payload" not in first:
         return "hashed"
     t = first.get("type")
-    if t == "trace_genesis":
+    if t == "trace_genesis" or TRACE_VOLUME.match(p.name):
         return "trace"
     if t == "ledger_genesis":
         return "ledger"
@@ -143,9 +147,10 @@ def measure_file(p: pathlib.Path) -> dict[str, Any] | None:
                                     blob_refs.add(v)
                 a = pl.get("actor") if isinstance(pl.get("actor"), dict) else {}
                 s = a.get("session") or pl.get("session")
-                if s and kind == "trace":
-                    key = f"{a.get('platform', '?')}:{a.get('agent') or 'main'}"
-                    sessions[str(hash((s, key)) & 0xFFFFFFFF)] += size
+                if isinstance(s, str) and s and kind == "trace":
+                    # review／nudge 的 session 帶「平台:」前綴，step／prompt 沒有：去掉後才同組
+                    s = s.split(":", 1)[1] if ":" in s and s.split(":", 1)[0] in PLATFORMS else s
+                    sessions[f"{s}\x00{a.get('agent') or pl.get('agent') or 'main'}"] += size
     out: dict[str, Any] = {
         "path": _rel(p), "kind": kind, "disk_bytes": raw_disk, "logical_bytes": len(data),
         "entries": len(lines), "malformed": malformed,

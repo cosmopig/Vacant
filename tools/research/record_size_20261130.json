@@ -408,13 +408,13 @@
    "envelope_bytes": 4474,
    "blob_refs_distinct": 23,
    "per_actor_session_bytes": {
-    "n": 2,
+    "n": 1,
     "sum": 11434,
-    "min": 544,
-    "median": 5717.0,
-    "p95": 10890,
-    "max": 10890,
-    "mean": 5717.0
+    "min": 11434,
+    "median": 11434,
+    "p95": 11434,
+    "max": 11434,
+    "mean": 11434.0
    },
    "objects": {
     "path": "tests/data/zeroconfig_s40c0_curl/objects",
@@ -492,13 +492,13 @@
    "envelope_bytes": 7089,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 16481,
-    "min": 515,
-    "median": 544,
-    "p95": 15422,
-    "max": 15422,
-    "mean": 5493.7
+    "min": 16481,
+    "median": 16481,
+    "p95": 16481,
+    "max": 16481,
+    "mean": 16481.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -573,13 +573,13 @@
    "envelope_bytes": 7089,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 16530,
-    "min": 544,
-    "median": 564,
-    "p95": 15422,
-    "max": 15422,
-    "mean": 5510.0
+    "min": 16530,
+    "median": 16530,
+    "p95": 16530,
+    "max": 16530,
+    "mean": 16530.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -663,13 +663,13 @@
    "envelope_bytes": 7462,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 16999,
-    "min": 544,
-    "median": 1042,
-    "p95": 15413,
-    "max": 15413,
-    "mean": 5666.3
+    "min": 16999,
+    "median": 16999,
+    "p95": 16999,
+    "max": 16999,
+    "mean": 16999.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -753,13 +753,13 @@
    "envelope_bytes": 7462,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 17057,
-    "min": 544,
-    "median": 1091,
-    "p95": 15422,
-    "max": 15422,
-    "mean": 5685.7
+    "min": 17057,
+    "median": 17057,
+    "p95": 17057,
+    "max": 17057,
+    "mean": 17057.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -834,13 +834,13 @@
    "envelope_bytes": 7089,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 16521,
-    "min": 544,
-    "median": 564,
-    "p95": 15413,
-    "max": 15413,
-    "mean": 5507.0
+    "min": 16521,
+    "median": 16521,
+    "p95": 16521,
+    "max": 16521,
+    "mean": 16521.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -924,13 +924,13 @@
    "envelope_bytes": 7462,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 17048,
-    "min": 544,
-    "median": 1091,
-    "p95": 15413,
-    "max": 15413,
-    "mean": 5682.7
+    "min": 17048,
+    "median": 17048,
+    "p95": 17048,
+    "max": 17048,
+    "mean": 17048.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1005,13 +1005,13 @@
    "envelope_bytes": 7089,
    "blob_refs_distinct": 32,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 16521,
-    "min": 544,
-    "median": 564,
-    "p95": 15413,
-    "max": 15413,
-    "mean": 5507.0
+    "min": 16521,
+    "median": 16521,
+    "p95": 16521,
+    "max": 16521,
+    "mean": 16521.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1095,13 +1095,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 9,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5807,
-    "min": 544,
-    "median": 1309,
-    "p95": 3954,
-    "max": 3954,
-    "mean": 1935.7
+    "min": 5807,
+    "median": 5807,
+    "p95": 5807,
+    "max": 5807,
+    "mean": 5807.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1188,13 +1188,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 9,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5819,
-    "min": 544,
-    "median": 1309,
-    "p95": 3966,
-    "max": 3966,
-    "mean": 1939.7
+    "min": 5819,
+    "median": 5819,
+    "p95": 5819,
+    "max": 5819,
+    "mean": 5819.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1281,13 +1281,13 @@
    "envelope_bytes": 3005,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4479,
-    "min": 544,
-    "median": 585,
-    "p95": 3350,
-    "max": 3350,
-    "mean": 1493.0
+    "min": 4479,
+    "median": 4479,
+    "p95": 4479,
+    "max": 4479,
+    "mean": 4479.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1374,13 +1374,13 @@
    "envelope_bytes": 3005,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4491,
-    "min": 544,
-    "median": 585,
-    "p95": 3362,
-    "max": 3362,
-    "mean": 1497.0
+    "min": 4491,
+    "median": 4491,
+    "p95": 4491,
+    "max": 4491,
+    "mean": 4491.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1467,13 +1467,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 9,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5807,
-    "min": 544,
-    "median": 1309,
-    "p95": 3954,
-    "max": 3954,
-    "mean": 1935.7
+    "min": 5807,
+    "median": 5807,
+    "p95": 5807,
+    "max": 5807,
+    "mean": 5807.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1560,13 +1560,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 9,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5819,
-    "min": 544,
-    "median": 1309,
-    "p95": 3966,
-    "max": 3966,
-    "mean": 1939.7
+    "min": 5819,
+    "median": 5819,
+    "p95": 5819,
+    "max": 5819,
+    "mean": 5819.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1653,13 +1653,13 @@
    "envelope_bytes": 3005,
    "blob_refs_distinct": 6,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4700,
-    "min": 544,
-    "median": 585,
-    "p95": 3571,
-    "max": 3571,
-    "mean": 1566.7
+    "min": 4700,
+    "median": 4700,
+    "p95": 4700,
+    "max": 4700,
+    "mean": 4700.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1746,13 +1746,13 @@
    "envelope_bytes": 3005,
    "blob_refs_distinct": 6,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4712,
-    "min": 544,
-    "median": 585,
-    "p95": 3583,
-    "max": 3583,
-    "mean": 1570.7
+    "min": 4712,
+    "median": 4712,
+    "p95": 4712,
+    "max": 4712,
+    "mean": 4712.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1839,13 +1839,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5875,
-    "min": 544,
-    "median": 1307,
-    "p95": 4024,
-    "max": 4024,
-    "mean": 1958.3
+    "min": 5875,
+    "median": 5875,
+    "p95": 5875,
+    "max": 5875,
+    "mean": 5875.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -1932,13 +1932,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5875,
-    "min": 544,
-    "median": 1307,
-    "p95": 4024,
-    "max": 4024,
-    "mean": 1958.3
+    "min": 5875,
+    "median": 5875,
+    "p95": 5875,
+    "max": 5875,
+    "mean": 5875.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2007,13 +2007,13 @@
    "envelope_bytes": 2620,
    "blob_refs_distinct": 7,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4477,
-    "min": 544,
-    "median": 1307,
-    "p95": 2626,
-    "max": 2626,
-    "mean": 1492.3
+    "min": 4477,
+    "median": 4477,
+    "p95": 4477,
+    "max": 4477,
+    "mean": 4477.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2100,13 +2100,13 @@
    "envelope_bytes": 3005,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4548,
-    "min": 544,
-    "median": 584,
-    "p95": 3420,
-    "max": 3420,
-    "mean": 1516.0
+    "min": 4548,
+    "median": 4548,
+    "p95": 4548,
+    "max": 4548,
+    "mean": 4548.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2175,13 +2175,13 @@
    "envelope_bytes": 2247,
    "blob_refs_distinct": 3,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 3150,
-    "min": 544,
-    "median": 584,
-    "p95": 2022,
-    "max": 2022,
-    "mean": 1050.0
+    "min": 3150,
+    "median": 3150,
+    "p95": 3150,
+    "max": 3150,
+    "mean": 3150.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2268,13 +2268,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5875,
-    "min": 544,
-    "median": 1307,
-    "p95": 4024,
-    "max": 4024,
-    "mean": 1958.3
+    "min": 5875,
+    "median": 5875,
+    "p95": 5875,
+    "max": 5875,
+    "mean": 5875.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2361,13 +2361,13 @@
    "envelope_bytes": 3378,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5875,
-    "min": 544,
-    "median": 1307,
-    "p95": 4024,
-    "max": 4024,
-    "mean": 1958.3
+    "min": 5875,
+    "median": 5875,
+    "p95": 5875,
+    "max": 5875,
+    "mean": 5875.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2436,13 +2436,13 @@
    "envelope_bytes": 2620,
    "blob_refs_distinct": 7,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4477,
-    "min": 544,
-    "median": 1307,
-    "p95": 2626,
-    "max": 2626,
-    "mean": 1492.3
+    "min": 4477,
+    "median": 4477,
+    "p95": 4477,
+    "max": 4477,
+    "mean": 4477.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2529,13 +2529,13 @@
    "envelope_bytes": 3005,
    "blob_refs_distinct": 6,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4769,
-    "min": 544,
-    "median": 584,
-    "p95": 3641,
-    "max": 3641,
-    "mean": 1589.7
+    "min": 4769,
+    "median": 4769,
+    "p95": 4769,
+    "max": 4769,
+    "mean": 4769.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2604,13 +2604,13 @@
    "envelope_bytes": 2247,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 3371,
-    "min": 544,
-    "median": 584,
-    "p95": 2243,
-    "max": 2243,
-    "mean": 1123.7
+    "min": 3371,
+    "median": 3371,
+    "p95": 3371,
+    "max": 3371,
+    "mean": 3371.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2679,13 +2679,13 @@
    "envelope_bytes": 1884,
    "blob_refs_distinct": 4,
    "per_actor_session_bytes": {
-    "n": 2,
+    "n": 1,
     "sum": 2587,
-    "min": 538,
-    "median": 1293.5,
-    "p95": 2049,
-    "max": 2049,
-    "mean": 1293.5
+    "min": 2587,
+    "median": 2587,
+    "p95": 2587,
+    "max": 2587,
+    "mean": 2587.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2752,13 +2752,13 @@
    "envelope_bytes": 1884,
    "blob_refs_distinct": 4,
    "per_actor_session_bytes": {
-    "n": 2,
+    "n": 1,
     "sum": 2587,
-    "min": 538,
-    "median": 1293.5,
-    "p95": 2049,
-    "max": 2049,
-    "mean": 1293.5
+    "min": 2587,
+    "median": 2587,
+    "p95": 2587,
+    "max": 2587,
+    "mean": 2587.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2834,13 +2834,13 @@
    "envelope_bytes": 3001,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4929,
-    "min": 694,
-    "median": 1087,
-    "p95": 3148,
-    "max": 3148,
-    "mean": 1643.0
+    "min": 4929,
+    "median": 4929,
+    "p95": 4929,
+    "max": 4929,
+    "mean": 4929.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -2918,13 +2918,13 @@
    "envelope_bytes": 3374,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 5536,
-    "min": 1087,
-    "median": 1301,
-    "p95": 3148,
-    "max": 3148,
-    "mean": 1845.3
+    "min": 5536,
+    "median": 5536,
+    "p95": 5536,
+    "max": 5536,
+    "mean": 5536.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3002,13 +3002,13 @@
    "envelope_bytes": 3001,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4928,
-    "min": 694,
-    "median": 1087,
-    "p95": 3147,
-    "max": 3147,
-    "mean": 1642.7
+    "min": 4928,
+    "median": 4928,
+    "p95": 4928,
+    "max": 4928,
+    "mean": 4928.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3086,13 +3086,13 @@
    "envelope_bytes": 4494,
    "blob_refs_distinct": 10,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 7859,
-    "min": 1636,
-    "median": 2100,
-    "p95": 4123,
-    "max": 4123,
-    "mean": 2619.7
+    "min": 7859,
+    "median": 7859,
+    "p95": 7859,
+    "max": 7859,
+    "mean": 7859.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3170,13 +3170,13 @@
    "envelope_bytes": 2628,
    "blob_refs_distinct": 4,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 3669,
-    "min": 538,
-    "median": 581,
-    "p95": 2550,
-    "max": 2550,
-    "mean": 1223.0
+    "min": 3669,
+    "median": 3669,
+    "p95": 3669,
+    "max": 3669,
+    "mean": 3669.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3254,13 +3254,13 @@
    "envelope_bytes": 2628,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 3887,
-    "min": 538,
-    "median": 581,
-    "p95": 2768,
-    "max": 2768,
-    "mean": 1295.7
+    "min": 3887,
+    "median": 3887,
+    "p95": 3887,
+    "max": 3887,
+    "mean": 3887.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3329,13 +3329,13 @@
    "envelope_bytes": 2993,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4944,
-    "min": 1087,
-    "median": 1301,
-    "p95": 2556,
-    "max": 2556,
-    "mean": 1648.0
+    "min": 4944,
+    "median": 4944,
+    "p95": 4944,
+    "max": 4944,
+    "mean": 4944.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3404,13 +3404,13 @@
    "envelope_bytes": 2247,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 3292,
-    "min": 538,
-    "median": 581,
-    "p95": 2173,
-    "max": 2173,
-    "mean": 1097.3
+    "min": 3292,
+    "median": 3292,
+    "p95": 3292,
+    "max": 3292,
+    "mean": 3292.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3479,13 +3479,13 @@
    "envelope_bytes": 1884,
    "blob_refs_distinct": 4,
    "per_actor_session_bytes": {
-    "n": 2,
+    "n": 1,
     "sum": 2588,
-    "min": 538,
-    "median": 1294.0,
-    "p95": 2050,
-    "max": 2050,
-    "mean": 1294.0
+    "min": 2588,
+    "median": 2588,
+    "p95": 2588,
+    "max": 2588,
+    "mean": 2588.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3552,13 +3552,13 @@
    "envelope_bytes": 2993,
    "blob_refs_distinct": 8,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 4944,
-    "min": 1087,
-    "median": 1301,
-    "p95": 2556,
-    "max": 2556,
-    "mean": 1648.0
+    "min": 4944,
+    "median": 4944,
+    "p95": 4944,
+    "max": 4944,
+    "mean": 4944.0
    },
    "objects": null,
    "sidecar_bytes": {
@@ -3627,13 +3627,13 @@
    "envelope_bytes": 2247,
    "blob_refs_distinct": 5,
    "per_actor_session_bytes": {
-    "n": 3,
+    "n": 1,
     "sum": 3292,
-    "min": 538,
-    "median": 581,
-    "p95": 2173,
-    "max": 2173,
-    "mean": 1097.3
+    "min": 3292,
+    "median": 3292,
+    "p95": 3292,
+    "max": 3292,
+    "mean": 3292.0
    },
    "objects": null,
    "sidecar_bytes": {
