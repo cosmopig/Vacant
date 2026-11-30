@@ -171,6 +171,12 @@ def test_volume_rotation_loses_and_duplicates_nothing(env):
     got = [r["seq"] for r in tail.rows]
     assert got == want and len(set(got)) == len(got)
     assert tail.verify["ok"], tail.verify
+    # 增量解碼和事後一次解碼的結果一樣（who、動作、結果；回合）
+    batch = D.decode_lines(lines, D.Blobs(None))
+    pick = ("who", "action", "result", "object", "type")
+    assert [{k: r[k] for k in pick} for r in tail.rows] == [{k: r[k] for k in pick} for r in batch]
+    D.link_checks(batch)
+    assert [t["rows"] for t in tail.turns] == [t["rows"] for t in D.build_turns(batch)]
     # src 指得回去：卷檔名（封印後的名字，壓縮與否）＋行號＋該行 sha256 都對得上
     by_seq = {ln.entry.seq: ln for ln in lines}
     for r in tail.rows:

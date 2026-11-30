@@ -582,7 +582,7 @@ class RowDecoder:
         self.blobs = blobs
         self.ws: str | None = None
         self.plat: dict[str, str] = {}
-        self.do_runs: dict[str, dict[str, Any]] = {}
+        self.do_runs: dict[str, list[tuple[int, dict[str, Any]]]] = {}
         self._waiting: dict[str, list[dict[str, Any]]] = {}
         self.patched: list[dict[str, Any]] = []
 
@@ -607,10 +607,11 @@ class RowDecoder:
                 self.plat[sess] = pf
                 self._resolve(sess, {"platform": pf})
             if e.type == "session_seen" and e.payload.get("do_run"):
+                # 同一跑的重試：任務訊息／回饋給的是它之後才開出來的那個工作階段
                 key = f"do:{e.payload['do_run']}"
-                if key not in self.do_runs:
-                    self.do_runs[key] = {"platform": pf, "session": sess}
-                    self._resolve(key, self.do_runs[key])
+                who = {"platform": pf, "session": sess}
+                self.do_runs.setdefault(key, []).append((e.seq, who))
+                self._resolve(key, who)
 
     def row(self, ln: RawLine, verify: str) -> dict[str, Any]:
         """`verify`：ok／bad／after_break／unverified。先 `learn` 再 `row`。"""
@@ -636,14 +637,17 @@ class RowDecoder:
         wait_for: str | None = None
         if not actor and e.type in ("prompt", "review"):
             sess = str(pl.get("session") or "")
-            if sess in self.do_runs:
-                actor = dict(self.do_runs[sess])
+            if sess in self.do_runs and any(q > e.seq for q, _ in self.do_runs[sess]):
+                actor = dict(next(w for q, w in self.do_runs[sess] if q > e.seq))
             elif ":" in sess and sess.split(":", 1)[1] in self.plat:
                 actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
             else:
                 # 裸 id：平台從同一 session 的其他事件拿；拿不到就留空（不猜）
                 actor = {"platform": self.plat.get(sess), "session": sess or None}
-                if sess and actor["platform"] is None:
+                if sess in self.do_runs:             # 之後沒有新的嘗試：歸最後一個（之後出現就回填）
+                    actor = dict(self.do_runs[sess][-1][1])
+                    wait_for = sess
+                elif sess and actor["platform"] is None:
                     wait_for = sess
             if pl.get("agent"):
                 actor["agent"] = pl.get("agent")
@@ -927,8 +931,11 @@ def _ledger_verified(data: bytes, trust: Any) -> tuple[bool, str]:
         pub = PublicIdentity.from_hex("ledger", signer)
     except Exception:  # noqa: BLE001
         return False, "task ledger signer is not a valid public key"
-    book = Logbook(entries)
-    if not book.verify_chain(pub):
+    try:
+        good = Logbook(entries).verify_chain(pub)
+    except Exception:  # noqa: BLE001 — 壞簽章（非 hex 等）＝驗不過，不讓解碼中止
+        good = False
+    if not good:
         return False, "task ledger chain does not verify"
     return True, ""
 
@@ -978,6 +985,8 @@ def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | No
     bad_ledgers = sorted({a["ledger_problem"] for a in anchors if not a["ledger_verified"]})
     if bad_ledgers:
         vr["notes"].extend(f"{w}; its trace anchor is not used" for w in bad_ledgers)
+        vr["ledger_unverified"] = True
+        vr["summary"] += "；任務帳本驗不過，沒拿它的鏈頭對（截短查不出來）"
     good = [a for a in anchors if a["ledger_verified"]]
     if good:
         last = good[-1]
