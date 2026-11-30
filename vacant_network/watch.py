@@ -56,7 +56,7 @@ class ProjectTail:
         self.head: Any = None
         self._fd: Any = None
         self._ino: int | None = None
-        self._buf = b""
+        self._torn = 0                       # 活動卷尾巴半行的位元組數（fd 停在半行開頭，下次重讀）
         self._line_no = 0
         self._pending_checks: dict[str, list[dict[str, Any]]] = {}
         self._state_mtime: int | None = None
@@ -78,21 +78,24 @@ class ProjectTail:
         if self._fd is not None:
             self._fd.close()
         self._fd, self._ino = fd, os.fstat(fd.fileno()).st_ino
-        self._buf, self._line_no = b"", 0
+        self._torn, self._line_no = 0, 0
         return True
 
     def _drain(self) -> list[D.RawLine]:
-        """把目前 fd 讀到檔尾；只回完整行，半行留在緩衝。"""
+        """把目前 fd 讀到檔尾；只回完整行。fd 停在半行的開頭（不留緩衝）：Recorder 修半行
+        （`_repair_tail` 截掉再接新行）時，下次從同一個位置重讀到的就是新的那一行。"""
         if self._fd is None:
             return []
+        start = self._fd.tell()
         chunk = self._fd.read()
         if not chunk:
+            self._torn = 0
             return []
-        data = self._buf + chunk
-        got, torn = D.split_lines("chain.ndjson", data, self._line_no + 1)
-        cut = len(data) - torn
-        self._line_no += data[:cut].count(b"\n")
-        self._buf = data[cut:]
+        got, torn = D.split_lines("chain.ndjson", chunk, self._line_no + 1)
+        cut = len(chunk) - torn
+        self._line_no += chunk[:cut].count(b"\n")
+        self._fd.seek(start + cut)
+        self._torn = torn
         return got
 
     def _sealed_lines(self, lo: int, hi: int | None) -> list[D.RawLine]:
@@ -218,14 +221,14 @@ class ProjectTail:
                 self._turn_json[t["id"]] = j
                 changed.append(t)
         self.agents = D.agent_tree(self.rows, self.live)
-        info = dict(self.info, torn_bytes=len(self._buf))
+        info = dict(self.info, torn_bytes=self._torn)
         self.verify, _ = D.verify_lines(self.lines, info, None, self.trust, head=self.head,
                                         verifier=self.verifier)
         self.verify["mode"] = "啟動時全驗一次，之後每一行增量驗"
         collapsed = sum(1 for r in self.rows if r["collapsed"])
         self.counts = {"raw": len(self.lines), "rows": len(self.rows) - collapsed,
                        "collapsed": collapsed,
-                       "volumes": len(D.volume_paths(self.dir)), "torn_bytes": len(self._buf)}
+                       "volumes": len(D.volume_paths(self.dir)), "torn_bytes": self._torn}
         self.version += 1
         if full:
             for r in self.rows:
@@ -242,7 +245,7 @@ class ProjectTail:
             ino = None
         if self._fd is None or (ino is not None and ino != self._ino):
             new += self._drain()          # 舊卷讀乾淨再換（封卷改名後 fd 還指著舊 inode）
-            if self._buf:
+            if self._torn:
                 self.info.setdefault("notes", []).append("rotated volume ended with a partial line")
             if ino is not None and self._open_active():
                 new += self._drain()
@@ -255,7 +258,7 @@ class ProjectTail:
             self._state_mtime = m
             self.live = D.live_state(self.dir)
             live_changed = True
-        if not new and not live_changed and len(self._buf) == self.counts.get("torn_bytes"):
+        if not new and not live_changed and self._torn == self.counts.get("torn_bytes"):
             return False
         with self.lock:
             for r in self._ingest(new):
