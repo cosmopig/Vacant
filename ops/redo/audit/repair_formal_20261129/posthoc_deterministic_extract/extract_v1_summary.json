@@ -1,0 +1,46 @@
+{
+ "analysis_status": "post-hoc descriptive extraction reference; not a preregistered comparison; no statistical test; no scoring; no superiority or inferiority judgment",
+ "counts": {
+  "c0_cells": 156,
+  "fetched_page_count_hist": {
+   "0": 4,
+   "2": 2,
+   "3": 2,
+   "4": 148
+  },
+  "output_records": 5636,
+  "pool_definitions": {
+   "fetched": {
+    "filled_lines": 2705,
+    "other_detail_counts": {},
+    "required_lines": 2818,
+    "unfilled_lines": 113,
+    "unfilled_reason_counts": {
+     "ambiguous_multi_row": 6,
+     "other": 0,
+     "page_not_in_pool": 107,
+     "table_parse_failed": 0
+    }
+   },
+   "site_frozen": {
+    "filled_lines": 2812,
+    "other_detail_counts": {},
+    "required_lines": 2818,
+    "unfilled_lines": 6,
+    "unfilled_reason_counts": {
+     "ambiguous_multi_row": 6,
+     "other": 0,
+     "page_not_in_pool": 0,
+     "table_parse_failed": 0
+    }
+   }
+  },
+  "pool_source_counts": {
+   "access_jsonl": 156
+  }
+ },
+ "private_output_bytes": 2413695,
+ "private_output_sha256": "bd3d5ccb229e8f8811703a5e735d97182dbf4cb0b794458d032484cc8530b920",
+ "rules_version": "v1",
+ "schema": "vacant.repair.posthoc_det_extract_summary/1"
+}

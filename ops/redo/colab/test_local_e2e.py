@@ -361,8 +361,9 @@ def main() -> int:
             and "VLLM_USE_FLASHINFER_SAMPLER=0" in r.stdout
             and "--enable-prompt-tokens-details" in r.stdout
             and "--host 127.0.0.1" in r.stdout
-            and "vllm==0.30.0" in r.stdout,
-            "dry-run: vm_setup.sh prints pinned vLLM, FlashInfer=0, prompt-tokens-details, 127.0.0.1",
+            and "vllm==0.30.0" in r.stdout
+            and "[dry-run] export PATH=/content/venv-vllm/bin:$PATH" in r.stdout,
+            "dry-run: vm_setup.sh prints pinned vLLM, FlashInfer=0, prompt-tokens-details, 127.0.0.1, and venv PATH prefix",
         )
 
         r = run_cmd(["bash", str(HERE / "vm_setup.sh"), "--config", str(HERE / "vllm_qwen3_27b.json"), "--dry-run"], env=trap_env)

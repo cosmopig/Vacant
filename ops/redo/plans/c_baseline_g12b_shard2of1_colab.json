@@ -1,0 +1,666 @@
+{
+ "id": "c_baseline_g12b_shard2of1_colab",
+ "schema": "vacant.redo.plan/1",
+ "seed": 20261129,
+ "bank": "/srv/redo/bank",
+ "bank_candidates": [],
+ "arms": {
+  "A": {
+   "policy": "single",
+   "attempt_timeout_s": 1800
+  },
+  "P": {
+   "policy": "single",
+   "attempt_timeout_s": 1900,
+   "agent": {
+    "argv": [
+     "/opt/redo/rc_venv/bin/vacant",
+     "do",
+     "pi",
+     "--prompt",
+     "{prompt}",
+     "--timeout",
+     "1800",
+     "--attempt-timeout",
+     "600",
+     "--",
+     "--session-dir",
+     "{logs}/sessions",
+     "--provider",
+     "{provider}",
+     "--model",
+     "{model}"
+    ],
+    "env": {
+     "PI_SKIP_VERSION_CHECK": "1",
+     "VACANT_WORK": "{logs}/vacant-work"
+    },
+    "usage": "none",
+    "config_dir": {
+     "env": "PI_CODING_AGENT_DIR",
+     "from": "~/.pi/agent",
+     "copy": [
+      "models.json"
+     ]
+    }
+   }
+  }
+ },
+ "pair": [
+  "A",
+  "P"
+ ],
+ "attempt_timeout_s": 1800,
+ "agent": {
+  "argv": [
+   "pi",
+   "-p",
+   "--mode",
+   "json",
+   "--session-dir",
+   "{logs}/sessions",
+   "--provider",
+   "{provider}",
+   "--model",
+   "{model}",
+   "{prompt}"
+  ],
+  "env": {
+   "PI_SKIP_VERSION_CHECK": "1"
+  },
+  "config_dir": {
+   "env": "PI_CODING_AGENT_DIR",
+   "from": "~/.pi/agent",
+   "copy": [
+    "models.json"
+   ]
+  },
+  "log_drop_re": "\"type\":\"message_update\"",
+  "usage": "pi_json"
+ },
+ "providers": [
+  {
+   "name": "colab",
+   "provider": "colab-vllm-nothink",
+   "model": "gemma-4-12b-it-qat",
+   "jobs": 1,
+   "health_url": "http://127.0.0.1:8000/v1/models",
+   "health_contains": "gemma-4-12b-it-qat"
+  }
+ ],
+ "acceptance": {
+  "kind": "workspace_tests",
+  "patterns": [
+   "*_test.py",
+   "test_*.py"
+  ],
+  "timeout_s": 120
+ },
+ "grader": {
+  "timeout_s": 240,
+  "suite_timeout_s": 60,
+  "visible_equals_grader": true
+ },
+ "analysis": {
+  "alpha": 0.05,
+  "test": "exact two-sided McNemar on (task, rep) pairs",
+  "routing_unit": "task-level pass proportion within each task; paired task-cluster bootstrap percentile 95%, 2000 resamples, seed 20261129; all routing differences reported in percentage points",
+  "routing_permutation_test": "paired task-level sign-flip permutation test, two-sided, 20000 permutations, seed 20261129",
+  "threshold_units": "percentage points of pass rate; identical numeric thresholds for reps=3 and reps=2 variants",
+  "routing_interpretation": {
+   "units": "percentage points of task-level pass rate; identical numeric thresholds for reps=3 and reps=2",
+   "task_unit": "pass proportion within each task over the rep indices completed on both sides of the contrast",
+   "bootstrap": "paired task-cluster percentile bootstrap, 2000 resamples, seed 20261129",
+   "permutation_test": "paired task-level sign-flip permutation test, two-sided, 20000 permutations, seed 20261129",
+   "valid_task": "a task with completed cells on both sides of the contrast; completed means finished, not missing, not infra_void, and trigger not UNKNOWN where trigger is required; at least one shared completed rep is required",
+   "min_valid_tasks_for_decision": 40,
+   "model_pairs": [
+    "E4B→12B",
+    "E4B→27B",
+    "12B→27B"
+   ],
+   "worth_confirmation_requires_all": [
+    "large-native-A minus small-native-A point estimate >= +10 percentage points and permutation p < 0.05",
+    "two-stage minus direct-large-native-A 95% CI lower bound >= -5 percentage points",
+    "wall-clock ratio (two-stage / direct large) point estimate <= 0.80 and 95% CI upper bound < 0.90"
+   ],
+   "direct_larger_model_if_either": [
+    "wall-clock ratio 95% CI lower bound >= 0.85",
+    "two-stage minus direct-large-native-A 95% CI upper bound < -5 percentage points"
+   ],
+   "otherwise": "undecided; any decision contrast with fewer than 40 valid tasks is always undecided",
+   "descriptive_only": "small-model-restart-P minus two-stage difference and interval; never enters the decision rule"
+  },
+  "context_overflow": {
+   "classification": "a cell is context-overflow if any counted attempt has usage.final_error containing case-insensitive \"context length exceeded\" (typically \"400 context length exceeded\"); this is the same pi message_end.message.errorMessage source summarized as final_errors_counted_as_attempts",
+   "primary_analysis": "count as not passing and keep in the denominator; never classify as infra_void solely because of this error",
+   "report": "report context-overflow cell count per model",
+   "sensitivity": "also report a version excluding context-overflow cells; descriptive only and never changes the interpretation"
+  },
+  "backend_slow_posthoc_rule": {
+   "rule": "post-hoc backend-slowness clause fixed before launch: for each model, compute the share of P-arm inner vacant-do attempts that hit the 600 s timeout. If that share is >50%, the model conclusion sentence must add '後端過慢、多數嘗試撞時限', and that model is excluded from the routing three-way interpretation (reported descriptively only).",
+   "hit_600s_definition": "read attempt_*/logs/vacant-work/restart-*/result.json under each P cell; an inner attempt hits 600 s exactly when that restart result's attempts[] record has timed_out=true and time_limit_s=600",
+   "denominator": "inner attempts in those restart result.json records with a boolean timed_out field; missing/unparseable restart records are UNKNOWN, listed, and never counted as zero",
+   "threshold": 0.5,
+   "purpose": "prevents repeating the confirm2c failure mode in interpretation; it does not alter completed-cell inclusion or pass/fail scoring"
+  }
+ },
+ "tasks": [
+  "ex_alphametics",
+  "ex_binary_search_tree",
+  "ex_change",
+  "ex_custom_set",
+  "ex_killer_sudoku_helper",
+  "ex_largest_series_product",
+  "ex_meetup",
+  "ex_palindrome_products",
+  "ex_rail_fence_cipher",
+  "ex_relative_distance",
+  "ex_spiral_matrix",
+  "ex_tournament",
+  "ex_word_search",
+  "pg_beer_song",
+  "pg_bottle_song",
+  "pg_connect",
+  "pg_dot_dsl",
+  "pg_forth",
+  "pg_grade_school",
+  "pg_hangman",
+  "pg_paasio",
+  "pg_pig_latin",
+  "pg_pov",
+  "pg_react",
+  "pg_robot_name",
+  "pg_sgf_parsing",
+  "pg_transpose",
+  "pg_two_bucket",
+  "pg_wordy",
+  "pg_zipper"
+ ],
+ "reps": 3,
+ "product_wheel": {
+  "source": "auto/redo HEAD at launch; built by the commissioning party and uploaded with launch_batch.sh --extra-wheel",
+  "sha256": "7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390",
+  "source_commit": "e008aae64",
+  "file": "vacant_network-0.9.2-py3-none-any.whl",
+  "install_target": "/opt/redo/rc_venv",
+  "same_wheel_across_models": true
+ },
+ "prereg": {
+  "document": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md",
+  "registered": "分段凍結第一段（2026-11-29）：共同上下文 C=131072、27B jobs=3、27B 實際量化 INT4 W4A16、27B 執行機 A100 已依凍結規則填入並凍結；這些數值不得再改，且不算凍結後更正。wheel sha256 已填；VM 讀回值、實際起訖時間、12B 分片讀回一致性與用量估算仍照 §11 後填。功能擋門：至少一格同時證明模型發出工具呼叫、工作區有檔案寫入、測試載入並實際執行；整格 assistant content 為空或全部 infra_void 不得發該模型。",
+  "question": "同一個 60 題 Python 寫程式題庫、同樣 1800 秒：三個模型各自的原生單次 pi（A）與 vacant do 重開（P）通過率差多少；並離線估算小模型第一次驗收失敗後升級到大模型 A 的兩階段路由。",
+  "scope": "正式：60 題 × 3 次",
+  "model": "gemma-4-12B-it QAT w4a16",
+  "backend": "Colab 首選 L4 分片（3 片優先、2 片備用）；只開得 1 個 GPU VM 時才依預註冊 §9.2 退路 A100。vLLM 設定 ops/redo/colab/vllm_gemma4_12b_cbase.json，provider colab-vllm-nothink，reasoning off；共同上下文 C=131072 已定。每片正式啟動後必須讀回 KV ≥ 131072（jobs=1）。",
+  "primary": "每個模型各自 P 對 A：60 題 × 3 次＝180 對；精確雙尾 McNemar，α＝0.05；不合併三個模型。",
+  "states": {
+   "EFFECTIVE": "全部對完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。c＝只有 P 通過的對，b＝只有 A 通過的對。",
+   "UNRESOLVED": "完成但 p ≥ 0.05（不論方向），或 A 接近天花板／地板。只記方向與大小；不是負結果。",
+   "CONTRADICTS": "b > c 且 p < 0.05。不下任何正向效果結論；停下來回報。",
+   "INCOMPLETE": "還沒跑完。只能續跑，不能看了一半的數字改計畫。",
+   "MIXED_GRADER": "同一批裡出現兩種評分方式。不下結論，查題庫。"
+  },
+  "exclusions": "infra_void 的格不進分母、逐一列在報告；一對裡任一臂 infra_void，整對不計。路由分析另依預註冊的 UNKNOWN 規則排除。",
+  "known_limits": [
+   "12B jobs 已依 2026-11-29 L4 冒煙輸出填 1；共同上下文 C=131072 已定案。smoke KV=239309 是 65536 設定下的讀回，正式 131072 啟動仍必須逐片讀回 KV ≥ 131072；A100 單機退路必須重冒煙並重選 jobs。",
+   "共同上下文 C 已依凍結規則填 131072；12B 使用同一個 C。12B 的正式 vLLM ready/KV 一致性讀回仍是發射補充待填項。",
+   "P 的模型呼叫數 harness 量不到（usage=none），結案時用 ops/redo/analysis/p_model_calls.py 補算；證據不足報 UNKNOWN，不當 0。",
+   "三個模型必須使用同一顆 wheel；wheel sha256 與來源 commit 記在 product_wheel。",
+   "這份計畫只描述本題庫、本後端、本時限下的配對結果與一個事前判讀；不宣稱產品效果。",
+   "執行 VM 准許錯開；12B 首選 L4 分片（3 片優先、2 片備用），分片只是執行切分，分析合併後照原 60 題計畫。所有 VM 不共用狀態，配對是同題同 rep 的離線組合。",
+   "12B 首選 L4 分片；開不了 3 個 GPU VM 時可用 2 片備案，只開得 1 個時改 A100 並重冒煙／重選 jobs。不得用 T4 或其他機型，不得調高 600 秒上限，也不得只對 12B 降重複數。",
+   "孤兒機、配機失敗與本方預算看門誤停的消耗在每小時用量紀錄的非實驗欄另列：不算進實驗格單位估算，但算進 U=155。",
+   "正式批後端過慢事後條款：P 臂內層嘗試實際撞 600 秒比例 >50% 時，該模型結論句必加「後端過慢、多數嘗試撞時限」，且該模型不進路由三選一判讀（只描述）；撞頂由 vacant do restart result.json 的 timed_out=true 且 time_limit_s=600 判定。"
+  ]
+ },
+ "common_context": {
+  "status": "STAGE1_FILLED_20261129_C131072_Q27B_JOBS3",
+  "rule": "C=min(131072, floor(27B vLLM KV cache capacity tokens / selected 27B jobs)); hard floor 65536. If 27B at jobs>=2 cannot reach 65536, reduce 27B jobs down to 1 before discussing lowering C; if even jobs=1 cannot reach 65536, STOP and return to the decision party.",
+  "candidate_c": 131072,
+  "minimum_c": 65536,
+  "same_value_across_models": [
+   "gemma-4-e4b-it-qat",
+   "gemma-4-12b-it-qat",
+   "qwen38-27b"
+  ],
+  "config_files": {
+   "e4b": "ops/redo/colab/vllm_gemma4_e4b_cbase.json",
+   "g12b": "ops/redo/colab/vllm_gemma4_12b_cbase.json",
+   "q27b_int4": "ops/redo/colab/vllm_qwen38_27b_int4.json",
+   "q27b_fp8_not_used": "ops/redo/colab/vllm_qwen38_27b_fp8.json"
+  },
+  "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
+  "selection_function": "choose_common_context",
+  "capacity_parser": "parse_vllm_startup_capacity; parses '--max-model-len N' plus vLLM 0.30.0 lines 'GPU KV cache size: N tokens' and 'Maximum concurrency for X tokens per request: Yx'",
+  "jobs_input_rule": "Pass only throughput-admissible 27B jobs levels into choose_common_context; the memory rule may lower but never raise the throughput-selected jobs.",
+  "freeze_instruction": "Use the 27B throughput/memory probe to fill the common integer C and the 27B jobs, then commit them first. After an E4B/12B machine is allocated, use that machine's probe and the same frozen selection rule to fill that model's jobs, commit, and only then launch that model. These later numeric fills are not post-freeze corrections. On every VM, read back the vLLM startup command max_model_len and the KV-capacity/maximum-concurrency log lines.",
+  "memory_probe": "For each candidate 27B jobs level, KV capacity must be read back from an actual vLLM startup at that level; static estimates are not a substitute. Record quantization, max_num_seqs, candidate max_model_len, and startup-log sha256. Levels that cannot become ready have no capacity input and are inadmissible.",
+  "staged_freeze": {
+   "c_and_q27b_jobs": "FILLED 2026-11-29: common context C=131072 and 27B jobs=3 from the frozen rule; these values are frozen",
+   "small_model_jobs": "E4B and 12B jobs are determined after their own machines are allocated, using the same frozen selection rule",
+   "not_post_freeze_correction": "the rule was already frozen; these numeric fills are rule outputs and do not count as post-freeze corrections"
+  },
+  "q27b_quantization_decision": "2026-11-29 decision-party ruling: RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16) is primary and FP8 is not used. Reason: A100 has no native FP8; vLLM used the degraded weight-only Marlin path and KV capacity was enough only for jobs=1. INT4 is the same quantization class as the 12B w4a16 model, making quantization conditions closer. Model identity remains Qwen3.8-27B.",
+  "q27b_tool_call_parser": "qwen3_coder",
+  "common_context_c": 131072,
+  "stage1_fill": {
+   "filled_at_utc": "2026-11-29T23:32:28Z",
+   "fill_basis": "2026-11-29 decision-party ruling / frozen-rule numeric fill; not a post-freeze correction",
+   "common_context_c": 131072,
+   "q27b_jobs": 3,
+   "q27b_execution_machine_type": "A100",
+   "q27b_a100_unavailable_l4_fallback_triggered": false,
+   "q27b_quantization": "RedHatAI/Qwen3.8-27B-INT4 (INT4 W4A16, compressed-tensors)",
+   "choose_common_context_input": {
+    "3": 486422
+   },
+   "choose_common_context_output": [
+    131072,
+    3
+   ],
+   "choose_common_context_note": "jobs=3 was the highest throughput-admissible level; 486422 // 3 = 162140 >= 65536, so C=min(131072,162140)=131072 and lower jobs capacity inputs were not needed",
+   "q27b_kv_capacity_probe": {
+    "max_num_seqs": 3,
+    "max_model_len": 131072,
+    "ready_time_s": 250,
+    "kv_cache_tokens": 486422,
+    "maximum_concurrency_for_131072_tokens": "3.71x",
+    "startup_log_sha256": "09dd83f8782d7924295febfb23e6a48ba8f185b6549dce0951d35614510c1740"
+   },
+   "q27b_throughput_probe": {
+    "deviation_control": "the smoke vLLM at max_num_seqs=2 was not probed directly at jobs>=3; after fetching smoke results, vLLM was restarted on the same VM, same model weights, same vLLM version and parser with only --max-num-seqs 8 and --max-model-len 65536 changed",
+    "levels": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     8
+    ],
+    "ctx_tokens": [
+     5000,
+     21000
+    ],
+    "rounds": 2,
+    "prefix_cache": "disabled by per-request salt; 0 probe errors",
+    "restart_kv_cache_tokens": 454656,
+    "restart_maximum_concurrency_for_65536_tokens": "6.94x",
+    "ready_startup_log_sha256": "51146b5508c2048a7e3dbb3e7b24aac234820426c4aab68be62715f899497dbb",
+    "retrieved_full_log_sha256": "5d67db62f212b750ef6fe054c652e8b836f3a89edf3746eb63c58a935215522b",
+    "mean_s_by_jobs": {
+     "ctx5000": {
+      "1": 9.2,
+      "2": 12.2,
+      "3": 15.0,
+      "4": 17.8,
+      "6": 23.4,
+      "8": 28.9
+     },
+     "ctx21000": {
+      "1": 19.5,
+      "2": 32.5,
+      "3": 45.4,
+      "4": 58.2,
+      "6": 84.0,
+      "8": 109.7
+     }
+    },
+    "cap_rate_estimate_by_jobs": {
+     "1": 0.00165,
+     "2": 0.079208,
+     "3": 0.272277,
+     "4": 0.447195,
+     "6": 0.650165,
+     "8": 0.792079
+    },
+    "archive_turn_counts_n": 606,
+    "archive_turn_counts_sha256": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8",
+    "kv_cache_tokens": 486422,
+    "common_context_c": 131072,
+    "selected_jobs": 3
+   },
+   "launch_input_note": "This plan metadata is provenance only. launch_batch.sh does not read common_context_c from the plan; the operative launch input is max_model_len=131072 in the vLLM config passed with --vllm-config."
+  }
+ },
+ "jobs_selection": {
+  "status": "FILLED_FROM_20261129_L4_SMOKE_COMMON_C_FIXED_PENDING_FORMAL_KV_READBACK",
+  "placeholder": "The original fail-closed jobs placeholder has been replaced by the 2026-11-29 L4 smoke selection jobs=1, and common context C=131072 is now fixed. Formal startup must still read back KV >= 131072 on every 12B shard VM; the earlier smoke KV=239309 was measured under max_model_len=65536, not under the formal 131072 setting.",
+  "probe": {
+   "script": "ops/redo/colab/vllm_concurrency_probe.py",
+   "run_once_per_vm_before_batch": true,
+   "levels": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "ctx_tokens": [
+    5000,
+    21000
+   ],
+   "rounds": 2,
+   "max_tokens": 400,
+   "ctx_basis": "Archived P inner assistant message_end usage rows from the two task-family runs were rechecked. Valid pooled rows n=6139 exclude 11 stopReason=error rows whose usage was all zero. In 6139/6139 valid rows, usage.totalTokens = usage.input + usage.cacheRead + usage.output and usage.cacheWrite=0; therefore usage.input is uncached input tokens, and per-round total context (including cache hits, excluding that round's output) is usage.input + usage.cacheRead, equivalently usage.totalTokens - usage.output. Pooled total-context median 4841 and p90 21253; uncached usage.input median 773 and p90 3454 (p90 uses the same nearest-index convention as ops/redo/analysis/turn_latency.py). Per batch: E4B hardpy26 n=2799 total-context median 5717/p90 28771, uncached median 775/p90 3629; confirm2c polyglot n=3340 total-context median 4319.5/p90 18251, uncached median 714/p90 3336. Probe lengths 5000 and 21000 are the pooled total-context median and p90 rounded to thousands. vllm_concurrency_probe.py salts every request to avoid prefix cache; because real runs benefit from prefix caching, this makes the probe conservative deliberately.",
+   "token_usage_fields": {
+    "source": "P-arm inner restart attempt agent_stdout.log; type=message_end rows with message.role=assistant; valid rows exclude stopReason=error rows with all-zero usage",
+    "valid_pooled_n": 6139,
+    "excluded_error_rows": 11,
+    "uncached_input_tokens_field": "usage.input",
+    "cache_hit_input_tokens_field": "usage.cacheRead",
+    "cache_write_field_observed": "usage.cacheWrite was 0 in all valid rows",
+    "total_context_formula": "usage.input + usage.cacheRead (verified equal to usage.totalTokens - usage.output in 6139/6139 valid rows)",
+    "p90_method": "nearest-index convention used by ops/redo/analysis/turn_latency.py",
+    "pooled": {
+     "total_context": {
+      "median": 4841,
+      "p90": 21253
+     },
+     "uncached_input": {
+      "median": 773,
+      "p90": 3454
+     }
+    },
+    "per_batch": {
+     "e4b_hardpy26_vacantdo_rc5_colab": {
+      "n": 2799,
+      "total_context": {
+       "median": 5717,
+       "p90": 28771
+      },
+      "uncached_input": {
+       "median": 775,
+       "p90": 3629
+      }
+     },
+     "confirm2c_vacantdo_rel092_pi_gemma12b_colab": {
+      "n": 3340,
+      "total_context": {
+       "median": 4319.5,
+       "p90": 18251
+      },
+      "uncached_input": {
+       "median": 714,
+       "p90": 3336
+      }
+     }
+    },
+    "rounding": "CTX_TOKENS [5000, 21000] are pooled total-context median/p90 rounded to the nearest thousand",
+    "probe_cache_bias": "the probe salts every request to avoid prefix cache; real runs have prefix cache hits, so the probe is deliberately conservative"
+   }
+  },
+  "selection_program": "ops/redo/colab/c_baseline_pick_jobs.py",
+  "selection_rule": {
+   "choose": "maximum jobs satisfying the fixed KV-capacity and 600 s ceiling-hit criteria",
+   "ceiling_hit_latency_basis": "for each jobs level, the mean_s of the p90 context row only (ctx_tokens=21000); this is fixed for the 600 s ceiling-hit estimate and is not the cross-context maximum",
+   "inner_attempt_ceiling_s": 600,
+   "ceiling_hit_rate_limit": 0.35,
+   "ceiling_hit_estimate": "using archived per-attempt turn-count distribution, share with turn_count * p90_context_row_mean_s > 600",
+   "archive_turn_counts": {
+    "batches": [
+     {
+      "plan_id": "e4b_hardpy26_vacantdo_rc5_colab",
+      "plan_sha256": "cb0012349ce91daa84594e59b8bbf997b2da077f66ce4736b3a23207a7166119",
+      "report_sha256": "1bd4ab7886cb52850e88f418c93c4b5538e368b31a776d23a727d47a8187a947",
+      "scope": "26 hardpy tasks, Colab L4"
+     },
+     {
+      "plan_id": "confirm2c_vacantdo_rel092_pi_gemma12b_colab",
+      "plan_sha256": "3da3a7eeaecbda2fb1376a3a24ea3a00d010ebc6943d9a9b4c1c965912ff9042",
+      "report_sha256": "e43bbf648d61ead95117966f2ca00dae6ba5530836eb160f7aa112df965f9949",
+      "scope": "34 polyglot tasks, Colab L4"
+     }
+    ],
+    "turn_count_source": "P-arm inner restart attempts; one count per attempt = pi turn_start events in that attempt agent_stdout.log; pooled n=606, no missing logs in the two archived run roots",
+    "pooled_histogram": {
+     "2": 2,
+     "3": 2,
+     "4": 20,
+     "5": 102,
+     "6": 42,
+     "7": 44,
+     "8": 39,
+     "9": 51,
+     "10": 33,
+     "11": 42,
+     "12": 33,
+     "13": 31,
+     "14": 32,
+     "15": 25,
+     "16": 22,
+     "17": 26,
+     "18": 12,
+     "19": 6,
+     "20": 11,
+     "21": 9,
+     "22": 2,
+     "23": 7,
+     "24": 3,
+     "25": 3,
+     "26": 4,
+     "27": 2,
+     "31": 1
+    },
+    "pooled_counts_sha256_sorted_json": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8"
+   },
+   "if_no_archive_available": "use the turn counts observed in the 2-task smoke as a fallback and label the estimate WEAK in the launch supplement; otherwise do not treat it as equally strong evidence",
+   "if_no_level_eligible": "selected_jobs is null; do not launch, stop and return to the decision party",
+   "common_context_memory_rule": "27B final jobs may be lowered by choose_common_context using per-jobs KV capacity; if even jobs=1 cannot reach common-C floor 65536, STOP and return to the decision party",
+   "latency_description": "mean_s at both probed context lengths (ctx_tokens=5000 and 21000) is reported descriptively; there is no per-round average-latency hard threshold",
+   "kv_capacity_condition": "when GPU KV cache tokens and common context C are supplied to choose_jobs, require kv_cache_tokens >= jobs * common_context_c",
+   "probe_error_rule": "a jobs level with any probe transport error is ineligible because its latency was not measured cleanly"
+  },
+  "freeze_instruction": "12B jobs=1 is filled from the 2026-11-29 L4 smoke output and common context C=131072 is fixed. Preferred execution is L4 sharding with jobs=1 in each shard; every shard formal vLLM startup must read back KV >= 131072 and identical model/quantization/ctx/vLLM-version values. The single-GPU A100 fallback requires a fresh A100 smoke and jobs reselection under the same rule.",
+  "staged_freeze": {
+   "q27b": "27B jobs and common C are selected from the 27B probe and committed first",
+   "e4b_g12b": "E4B/12B jobs are selected only after the actual machine type is allocated (preferred L4, or A100 solely under the fixed fallback), using the same frozen selection rule",
+   "rule_frozen_now": true,
+   "numeric_postfill_is_not_correction": true,
+   "g12b": "hit-rate output jobs=1 is recorded now; launch remains blocked until common C is real and committed"
+  },
+  "functional_gate": {
+   "script": "ops/redo/colab/c_baseline_functional_gate.py",
+   "required_before_launch": true,
+   "same_cell_required": [
+    "model issued a tool call, evidenced in pi JSON records by assistant content toolCall or tool_execution_start",
+    "a workspace file was written, evidenced by files.json origin/final digest differences or workspace_changed=true",
+    "acceptance tests loaded and actually ran, evidenced by acc.status=ok with acc.run>0 and discovered tests"
+   ],
+   "forbid_launch_if": [
+    "any cell has only empty-content non-error assistant message_end records",
+    "every cell is infra_void",
+    "no single cell carries all three evidence classes"
+   ],
+   "e4b_smoke_status": "PASS in the 2026-11-29 smoke facts supplied by the decision party",
+   "g12b_smoke_status": "PASS in the 2026-11-29 smoke facts supplied by the decision party",
+   "q27b_smoke_status": "27B FP8 failed; exactly one 27B smoke rerun is allowed with INT4 W4A16 and qwen3_coder. If INT4 cannot load or this gate fails, stop and return to the decision party without further setting changes"
+  },
+  "smoke_20261129": {
+   "machine_type": "L4",
+   "window_utc": "17:49-19:06Z",
+   "allocation_note": "L4 was allocated only on the 8th retry",
+   "functional_gate": "PASS",
+   "cell_wall_s": {
+    "A": [
+     23.2,
+     106.5
+    ],
+    "P": [
+     27.7,
+     1344.9
+    ],
+    "P_alphametics_rc": 40
+   },
+   "kv_cache_tokens": 239309,
+   "kv_capacity_note": "smoke KV=239309 tokens was read at max_model_len=65536; formal startup at C=131072 must still read back KV >= 131072 for jobs=1",
+   "probe_mean_s_by_jobs": {
+    "ctx5000": {
+     "1": 16.7,
+     "2": 23.0,
+     "3": 27.4,
+     "4": 33.4,
+     "6": 45.7,
+     "8": 57.2
+    },
+    "ctx21000": {
+     "1": 44.3,
+     "2": 74.0,
+     "3": 104.3,
+     "4": 134.7,
+     "6": 197.2,
+     "8": 255.4
+    }
+   },
+   "archive_turn_counts_n": 606,
+   "archive_turn_counts_sha256": "817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8",
+   "cap_rate_estimate_by_jobs": {
+    "1": 0.272277,
+    "2": 0.585809,
+    "3": 0.792079,
+    "4": 0.960396,
+    "6": 0.993399,
+    "8": 0.9967
+   },
+   "selected_jobs": 1,
+   "selection_output_status": "jobs=1 selected by the frozen hit-rate rule; KV imposes no further reduction because jobs cannot go below 1",
+   "formal_kv_requirement_at_c131072_jobs1": 131072
+  }
+ },
+ "budget": {
+  "account": "first Colab account (colab) only; colab2 balance was 0.00 in the decision input",
+  "batch_cap_units": 155,
+  "reserved_for_step2_web_extraction_27b_units": 48,
+  "balance_floor_units": 5,
+  "reference_balance_at_decision": 208.24,
+  "watchdog": "batch spend cap U=155 means the watchdog threshold is (balance measured at launch time - 155); the account-level hard floor is 5. Start the account budget watchdog before smoke with hard floor 5 and batch spend cap 155, and record the exact command, launch balance, and threshold in the launch supplement. Do not launch through the existing ops_scripts/colab_launch.sh wrapper or copy colab_queue.json defaults unchanged: their first-account floor/cap defaults are not this batch's values; the actual command or queue copy must explicitly use hard floor 5 and cap 155",
+  "at_cap": "cells already completed and retrieved count as-is; incomplete cells are neither rerun nor imputed, and the report lists the incomplete count",
+  "safety_margin_units": 5,
+  "safety_margin_note": "the 5-unit safety margin exists only so results can be retrieved before shutdown; it is not a reserved budget allocation",
+  "balance_arithmetic": "208.24 - 155 - 48 ≈ 5",
+  "hourly_usage_log": {
+   "required": true,
+   "columns": [
+    "timestamp_utc",
+    "experiment_vm_units",
+    "non_experiment_units_orphan_or_allocation_failure",
+    "total_units_counted_toward_U",
+    "note"
+   ],
+   "non_experiment_units_rule": "orphan machines, allocation-failure consumption, and the commissioning party's budget-watchdog mistaken stop are recorded in a separate column; they are not included in experiment-cell unit estimates but do count toward U=155"
+  }
+ },
+ "scale_rule": {
+  "estimate_once_after_smoke": true,
+  "formula": "estimated_units = sum over all actual execution VMs of (actual-machine-type units/hour) x (estimated hours on that VM); without sharding, estimated hours = smoke mean wall-clock seconds per cell x planned cell count for that model / chosen_jobs / 3600. For 12B sharding, compute each shard separately from that shard's cell count and sum the shard VM-hours; with identical per-cell wall time and jobs, sharding parallelizes wall-clock time but does not reduce total VM-hours or units. If E4B/12B use A100 under the fixed fallback, A100 unit prices must be used in the honest recalculation.",
+  "if_over_155": [
+   "step 1: 27B degrades to A-arm only, using c_baseline_q27b_aonly_colab.json",
+   "step 2 if still over: all three models use 2 reps per task (c_baseline_{e4b,g12b,q27b}_r2_colab.json); if 27B was already degraded, use c_baseline_q27b_aonly_r2_colab.json for 27B",
+   "if still over: stop and return to the decision party"
+  ],
+  "forbidden": "no other degradation: do not reduce task count or reps for only one model; machine-type changes are forbidden except the prewritten fallbacks, T4 or any other machine type is forbidden; never raise the 600 s inner-attempt ceiling; never reduce reps only for 12B",
+  "colab2_replenishment": "if colab2 is later replenished, only the not-yet-started 27B part may move to colab2 with the same plan and jobs, and the original 27B P arm may be restored; movement is allowed only when colab2 balance >= estimated units for that part + 5 safety margin, and must not inspect any results",
+  "a100_fallback_budget": "A100 has a higher unit price; if the fixed fallback is used, recompute the estimate with the actual machine type. U=155 and the degradation order still constrain the batch."
+ },
+ "launch_schedule": {
+  "staggered_launch_allowed": true,
+  "launch_order": "27B has priority while A100 allocation is scarce and launches only after its INT4 rerun smoke passes; E4B and 12B must not launch before common context C is fixed from real 27B readback, and a hypothetical C is forbidden. After C is fixed, E4B may freeze and launch once its jobs are confirmed or lowered under the KV rule and the fill is committed, without waiting for 12B. 12B launches only after C is fixed, using the preferred concurrent L4 shard plans when shard-capable VMs are available, the two-shard backup when exactly two are available, or the single-GPU A100 fallback; its shard VMs may run concurrently.",
+  "same_across_models": "same preregistration, same common context C, same wheel, same tasks and reps; only the start times differ",
+  "state_sharing": "none across the three VMs; pairing is offline by same task and rep, so staggered starts do not affect pairing",
+  "actual_times_recorded_in": "preregistration §11.2 (not in this frozen plan)",
+  "e4b_need_not_wait_for_g12b": true,
+  "c_final_required_before_e4b_g12b_launch": true,
+  "hypothetical_common_c_forbidden": true
+ },
+ "machine_allocation": {
+  "planned_machine_type": "L4 shard VMs preferred (3 shards, with a 2-shard backup); A100 only under the single-GPU fallback",
+  "fallback_allowed": true,
+  "fallback_sequence": [
+   "request enough L4 capacity for three concurrent shard VMs, keeping the background retry within the existing 2-hour L4 limit",
+   "if exactly two shard-capable GPU VMs can be opened, use the deterministic two-shard backup plans",
+   "if only one GPU VM can be opened, use A100 for 12B, run a fresh A100 smoke, and reselect jobs on that A100 under the same frozen rule",
+   "when capacity competes with 27B/E4B, run 27B and E4B first and queue 12B shards behind them"
+  ],
+  "fallback_jobs_rule": "preferred L4 shards use jobs=1 from the completed L4 smoke; the single-GPU A100 fallback must probe and reselect jobs on the actual A100",
+  "rationale": "the user asked to make good use of Colab; L4 shortage is outside our control; using the same machine type as 27B removes one confound",
+  "budget_rule": "A100 unit price is higher; recompute usage honestly with the actual machine type, still under U=155 and the fixed degradation order",
+  "not_a_speed_substitution": "do not move an already allocated L4 run to A100 merely for speed",
+  "forbidden": "T4 or any machine type other than L4/A100 is forbidden",
+  "actual_values_recorded_in": "preregistration §11.1/§11.2 launch supplement (not in this frozen plan)",
+  "single_gpu_budget_rule": "if the A100 single-GPU estimate exceeds U=155, stop and return to the decision party; do not reduce reps unilaterally",
+  "c_final_required_before_launch": true
+ },
+ "colab_session_cleanup": {
+  "known_colab_failure": "an allocation request can report Service Unavailable while a machine was actually assigned, leaving an orphan session burning units",
+  "retry_script_rule": "after every failed allocation attempt, clear residual sessions with this model's session-name prefix before the next allocation attempt",
+  "session_name_prefix": "model-specific prefix for 12B; exact prefix recorded in the launch supplement",
+  "residual_only": "do not stop an active experiment session or a session whose results have not yet been retrieved",
+  "cleanup_log_fields": [
+   "time_utc",
+   "prefix",
+   "sessions_cleared",
+   "allocation_error_summary"
+  ],
+  "prefix_assignment_rule": "the retry script must use session names carrying this model-specific prefix so residual sessions can be identified unambiguously"
+ },
+ "post_fill_record": {
+  "record_location": "decisions/prereg/PREREG_20261129_C_CODE_BASELINE_COLAB.md §11.3",
+  "rule": "common context C, 27B jobs, E4B jobs, 12B jobs, 27B actual quantization, each model's VM readback values, the actual 12B shard count/plans and per-shard readback consistency, and any 27B machine-change reason/time must be recorded with fill time UTC and commit sha. These values are outputs of the frozen rule or readbacks, not post-freeze corrections."
+ },
+ "execution_sharding": {
+  "status": "PREFERRED_EXECUTION_PLAN",
+  "preferred_shard_count": 3,
+  "task_order_rule": "sort task ids lexicographically; zero-based position i goes to shard i mod shard_count",
+  "three_shard_plans": [
+   "ops/redo/plans/c_baseline_g12b_shard0_colab.json",
+   "ops/redo/plans/c_baseline_g12b_shard1_colab.json",
+   "ops/redo/plans/c_baseline_g12b_shard2_colab.json"
+  ],
+  "two_shard_backup_plans": [
+   "ops/redo/plans/c_baseline_g12b_shard2of0_colab.json",
+   "ops/redo/plans/c_baseline_g12b_shard2of1_colab.json"
+  ],
+  "generator": "ops/redo/colab/c_baseline_make_shards.py",
+  "jobs_per_shard": 1,
+  "cell_conditions": "unchanged: same tasks overall, reps, arms, prompts, timeouts, wheel, provider/model, acceptance/grader, and common context C",
+  "unit_effect": "total experiment units are unchanged; concurrent shards reduce wall-clock time to approximately 1/shard_count",
+  "analysis": "execution-only split; do not analyze shards separately, merge all shards and analyze under the original 60-task plan",
+  "readback_consistency_required": [
+   "model_id",
+   "quantization",
+   "max_model_len/common_context_c",
+   "kv_cache_tokens",
+   "vllm_version"
+  ],
+  "inconsistent_shard_rule": "invalidate and rerun any shard whose VM readback differs; never impute or merge an inconsistent shard",
+  "gpu_priority": "when competing for A100/GPU capacity, 27B and E4B go first and 12B shards queue behind them",
+  "single_gpu_fallback": "if only one GPU VM can be opened, use A100, run a fresh smoke, and reselect jobs under the same <=35% ceiling-hit and KV rule; if estimated units exceed U=155 return to the decision party without reducing reps",
+  "forbidden": [
+   "raising the 600 second inner-attempt ceiling",
+   "reducing reps only for 12B"
+  ]
+ },
+ "execution_shard": {
+  "execution_only": true,
+  "not_an_experimental_condition": true,
+  "source_plan": "ops/redo/plans/c_baseline_g12b_colab.json",
+  "source_plan_id": "c_baseline_g12b_colab",
+  "shard_count": 2,
+  "shard_index": 1,
+  "shard_token": "shard2of1",
+  "task_order_rule": "sort task ids lexicographically; zero-based position i goes to shard i mod shard_count",
+  "tasks_in_shard": 30,
+  "same_cell_conditions": "reps, arms, pair, prompt, timeouts, wheel, provider/model, acceptance/grader, and common context C are unchanged",
+  "unit_effect": "total experiment units are unchanged; concurrent shards reduce wall-clock time to approximately 1/shard_count",
+  "analysis_rule": "do not analyze a shard separately; merge all shards for the model and analyze under the original 60-task plan",
+  "vm_readback_consistency_required": [
+   "model_id",
+   "quantization",
+   "max_model_len/common_context_c",
+   "kv_cache_tokens",
+   "vllm_version"
+  ],
+  "inconsistent_shard_rule": "invalidate and rerun any shard whose VM readback differs; never impute or merge an inconsistent shard"
+ }
+}
