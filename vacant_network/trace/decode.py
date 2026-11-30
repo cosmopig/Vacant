@@ -631,6 +631,8 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
         if blobs_ref:
             row["blobs"] = blobs_ref
         rows.append(row)
+    for i, r in enumerate(rows):
+        r["idx"] = i                         # 回合卡片用列號指回事件列（鏈斷掉時 seq 可能重複）
     if verifier_break and verifier_break.get("line") is None and verifier_break.get("file"):
         for r in rows:
             if r["src"]["file"] == verifier_break["file"]:
@@ -684,7 +686,7 @@ def build_turns(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             t = _new_turn(len(turns) + 1, key, r)
             turns.append(t)
             open_by[key] = t
-            t["rows"].append(r["seq"])
+            t["rows"].append(r["idx"])
             t["t_end"] = r["t_ms"]
             continue
         if r.get("collapsed") and r["type"] != "model_usage":
@@ -698,7 +700,7 @@ def build_turns(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if r["type"] in ("session_closed", "transcript") or key is None:
                 for cand in reversed(turns):
                     if cand["session"] == key:
-                        cand["rows"].append(r["seq"])
+                        cand["rows"].append(r["idx"])
                         if r["type"] == "session_closed" and r.get("flags"):
                             cand["gaps"]["open_steps"] = cand["gaps"].get("open_steps", 0) + len(r.get("open_steps") or [])
                         break
@@ -708,7 +710,7 @@ def build_turns(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             t["t_start"] = r["t_ms"]
             turns.append(t)
             open_by[key] = t
-        t["rows"].append(r["seq"])
+        t["rows"].append(r["idx"])
         t["t_end"] = r["t_ms"]
         for f in r.get("flags") or []:
             t["gaps"][f] = t["gaps"].get(f, 0) + 1

@@ -100,10 +100,10 @@ def test_container_chains_every_event_has_a_row_and_its_source_hash(chain):
     _assert_rows_match_source(chain.parent, d)
     assert d["verify"]["ok"], d["verify"]
     # 每一個驗收（review）都落在某個回合的卡片上
-    in_turn = {s for t in d["turns"] for s in t["rows"]}
+    in_turn = {i for t in d["turns"] for i in t["rows"]}
     for r in d["events"]:
         if r["type"] in ("review", "step"):
-            assert r["seq"] in in_turn
+            assert r["idx"] in in_turn
 
 
 def test_container_fixture_has_sent_back_turns():
