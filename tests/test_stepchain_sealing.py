@@ -646,6 +646,10 @@ def test_g3_c6_verify_30k_under_5s(chain30k, tmp_path_factory):
 # 實測分離度（2026-11-05 本機、ops/audits/c6_discrim_check.py；行均 ≈927B、掃描 ≈0.3 ms/MB）：
 #   未修 a85dd2a1^：delta ∈ [2.25, 2.45] ms/step ⇒ FAIL；修後：delta ∈ [0.42, 0.66] ms ⇒ PASS；
 #   兩帶不重疊（3/3 跑鑑別成立；舊 4000 步規模有一跑未修 1.41 < 1.5 未鑑別，故放大到 6000 步）。
+# 2026-11-30（PR #119 macOS 紅燈）：修後碼的「公共殘差」其實還有一段 O(卷大小)——`_repair_tail`
+#   每次追加都 read_bytes 整個活動卷只為了看最後一個位元組。Linux 讀頁快取快（CI ubuntu 窗內
+#   差分 <1.5 ms）所以沒紅；macOS runner 晚期−早期＝1.89／2.24 ms。改成只讀最後一個位元組後成本平坦，
+#   各卷大小實測（含 fsync 與否分開量）見 PR #119 留言；門檻不動。
 # 紅線：1.5 ms 門檻落在兩機制實測分離帶內（未修 ≥1.5× 過、修後 ≥2.3× 裕量）；改門檻
 #   （任何方向）須走審查輪，不得單方調整。舊 10% P99 預註準則的 xfail 測試已於
 #   2026-11-05 審查定案後移除（vq-ifn/vq-p9g 關閉；取代依據見上方移除註）。
@@ -736,3 +740,36 @@ def test_set_aside_and_repair_tail_invalidates_vol_cache(env):
 
 
 
+
+
+def test_append_does_not_read_whole_active_volume(env, monkeypatch):
+    """C6：追加時查撕裂尾只看最後一個位元組，不把整個活動卷讀進來（否則每次追加 O(卷大小)；
+    macOS 上讀檔較慢，C6-flat 的晚期−早期差分因此約 2 ms）。撕裂尾照舊被修。"""
+    import pathlib
+
+    ws, rec = env
+    m = R.Actor("c6r", "s1")
+    for i in range(3):
+        rec.pre(f"a{i}", m, "Write", {"file_path": "f.txt"})
+        rec.post(f"a{i}", m, "Write", {"file_path": "f.txt"}, "ok")
+    whole_reads: list[str] = []
+    real_read_bytes = pathlib.Path.read_bytes
+
+    def spy(self):
+        if self == rec.chain_path:
+            whole_reads.append(str(self))
+        return real_read_bytes(self)
+
+    monkeypatch.setattr(pathlib.Path, "read_bytes", spy)
+    for i in range(3):
+        rec.pre(f"b{i}", m, "Write", {"file_path": "f.txt"})
+        rec.post(f"b{i}", m, "Write", {"file_path": "f.txt"}, "ok")
+    assert whole_reads == [], f"append read the whole active volume {len(whole_reads)} times"
+
+    with rec.chain_path.open("ab") as f:
+        f.write(b'{"torn": ')
+    rec.pre("c0", m, "Write", {"file_path": "f.txt"})
+    rec.post("c0", m, "Write", {"file_path": "f.txt"}, "ok")
+    assert rec.chain_path.read_bytes().endswith(b"\n")
+    assert list(rec.dir.glob("chain.torn.*")), "torn tail must still be set aside"
+    assert rec.verify()[0]

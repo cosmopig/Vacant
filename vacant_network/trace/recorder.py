@@ -405,6 +405,14 @@ class Recorder:
         否則之後每一次追加都失敗、整個專案從此沒有紀錄（2026-09-24 審查 recorder#6）。"""
         if not self.chain_path.is_file():
             return None
+        # 平常的情形只看最後一個位元組：每次追加都整卷讀進來＝成本隨卷大小線性長（C6）
+        with self.chain_path.open("rb") as f:
+            f.seek(0, os.SEEK_END)
+            if f.tell() == 0:
+                return None
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) == b"\n":
+                return None
         data = self.chain_path.read_bytes()
         if not data or data.endswith(b"\n"):
             return None
