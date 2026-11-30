@@ -606,7 +606,7 @@ class RowDecoder:
             if sess not in self.plat:
                 self.plat[sess] = pf
                 self._resolve(sess, {"platform": pf})
-            if e.type == "session_seen" and e.payload.get("do_run"):
+            if e.type == "session_seen" and e.payload.get("do_run") and isinstance(e.seq, int):
                 # 同一跑的重試：任務訊息／回饋給的是它之後才開出來的那個工作階段
                 key = f"do:{e.payload['do_run']}"
                 who = {"platform": pf, "session": sess}
@@ -637,8 +637,9 @@ class RowDecoder:
         wait_for: str | None = None
         if not actor and e.type in ("prompt", "review"):
             sess = str(pl.get("session") or "")
-            if sess in self.do_runs and any(q > e.seq for q, _ in self.do_runs[sess]):
-                actor = dict(next(w for q, w in self.do_runs[sess] if q > e.seq))
+            here = e.seq if isinstance(e.seq, int) else -1
+            if sess in self.do_runs and any(q > here for q, _ in self.do_runs[sess]):
+                actor = dict(next(w for q, w in self.do_runs[sess] if q > here))
             elif ":" in sess and sess.split(":", 1)[1] in self.plat:
                 actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
             else:

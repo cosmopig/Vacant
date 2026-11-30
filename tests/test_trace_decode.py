@@ -407,3 +407,7 @@ def test_bad_ledger_signature_and_do_retry_mapping(tmp_path):
              L(4, "session_seen", {"actor": {"platform": "claude", "session": "B"}, "do_run": "r1"})]
     rows = D.decode_lines(lines, D.Blobs(None))
     assert rows[0]["who"]["session"] == "A" and rows[2]["who"]["session"] == "B"
+    # 壞掉的 seq（字串）不讓解碼中止
+    lines.append(L("5", "session_seen", {"actor": {"platform": "claude", "session": "C"}, "do_run": "r1"}))
+    lines.append(L("x", "prompt", {"session": "do:r1", "source": "user"}))
+    assert len(D.decode_lines(lines, D.Blobs(None))) == 6
