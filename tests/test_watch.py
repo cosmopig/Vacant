@@ -289,3 +289,15 @@ def test_ten_thousand_entries_first_load(env):
         srv.stop()
     assert _tree(tmp / "vh") == before
     assert total <= LOAD_TARGET_S, f"first load {total:.2f}s > {LOAD_TARGET_S}s"
+
+
+def test_explicit_workspace_wins_over_parent_project_root(env):
+    """巢狀工作區與它的 git 根都有病歷：明講 `--workspace` 的那一個先用，不被上層的蓋過。"""
+    tmp, ws = env
+    (ws / ".git").mkdir()
+    sub = ws / "sub"
+    sub.mkdir()
+    _step(Recorder(ws), 1)
+    _step(Recorder(sub), 1)
+    assert W.find_project(sub, exact_first=True) == D.find_project_dir(sub)
+    assert W.find_project(sub) == D.find_project_dir(ws)

@@ -502,13 +502,14 @@ class WatchServer:
         self.tail.close()
 
 
-def find_project(start: str | os.PathLike) -> pathlib.Path:
+def find_project(start: str | os.PathLike, exact_first: bool = False) -> pathlib.Path:
     """從工作區或它的子目錄找病歷：契約的專案、掛鉤用的專案根（`capture.workspace_for`／
-    `project_root`），最後才是目錄本身；第一個有病歷的就是。都沒有 ⇒ 回目錄本身的（之後報沒有病歷）。"""
+    `project_root`），最後才是目錄本身；第一個有病歷的就是。都沒有 ⇒ 回目錄本身的（之後報沒有病歷）。
+    `exact_first`（人明講 `--workspace`）⇒ 目錄本身有病歷就先用它，不被上層專案根的病歷蓋過。"""
     from .intake import contract as C
     from .trace import capture as CAP
     here = pathlib.Path(start).resolve()
-    cands: list[pathlib.Path] = []
+    cands: list[pathlib.Path] = [here] if exact_first else []
     try:
         cp = C.find(here)
         if cp is not None:
@@ -546,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.project_dir:
         pdir = pathlib.Path(args.project_dir)
     else:
-        pdir = find_project(args.workspace or os.getcwd())
+        pdir = find_project(args.workspace or os.getcwd(), exact_first=bool(args.workspace))
     if not D.volume_paths(pdir):
         print(f"[vacant] no trace yet at {D.mask(str(pdir))} (tracing starts when the agent runs "
               f"under Vacant); run `vacant watch` again after the first step", file=sys.stderr)
