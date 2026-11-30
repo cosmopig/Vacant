@@ -288,12 +288,16 @@ def _read_json(p: pathlib.Path) -> Any:
 
 def verify_lines(lines: Iterable[RawLine], info: dict[str, Any] | None = None,
                  project_dir: pathlib.Path | None = None,
-                 trust: Any = None) -> tuple[dict[str, Any], ChainVerifier]:
-    """驗鏈並寫出人看得懂的結論；`trust`（`intake.keys.Trust`）給了才判斷簽章者在不在清單上。"""
-    v = ChainVerifier()
-    for ln in lines:
-        if not v.feed(ln):
-            break
+                 trust: Any = None, *, head: Any = None,
+                 verifier: ChainVerifier | None = None) -> tuple[dict[str, Any], ChainVerifier]:
+    """驗鏈並寫出人看得懂的結論；`trust`（`intake.keys.Trust`）給了才判斷簽章者在不在清單上。
+    `head`：先讀好的 head.json（即時模式要在讀鏈**之前**讀，免得寫入中的新鏈頭被當成截短）。
+    `verifier`：已經餵過的驗證器（增量模式），給了就不重驗 `lines`。"""
+    v = verifier or ChainVerifier()
+    if verifier is None:
+        for ln in lines:
+            if not v.feed(ln):
+                break
     info_d: dict[str, Any] = info or {}
     out: dict[str, Any] = {"ok": v.ok, "entries_verified": v.n, "first_bad": v.first_bad,
                            "signer": v.signer, "signer_listed": None, "notes": []}
@@ -304,8 +308,9 @@ def verify_lines(lines: Iterable[RawLine], info: dict[str, Any] | None = None,
             out["first_bad"] = {"file": ve["file"], "line": None, "seq": None, "reason": ve["reason"]}
     if info_d.get("torn_bytes"):
         out["notes"].append(f"active volume ends with a partial line ({info_d['torn_bytes']} bytes, not counted)")
-    if project_dir is not None and v.last is not None and v.ok:
-        head = _read_json(pathlib.Path(project_dir) / "head.json")
+    if (project_dir is not None or head is not None) and v.last is not None and v.ok:
+        if head is None and project_dir is not None:
+            head = _read_json(pathlib.Path(project_dir) / "head.json")
         if isinstance(head, dict):
             seq = head.get("seq")
             if (not isinstance(seq, int) or isinstance(seq, bool) or seq > v.last.seq
@@ -557,62 +562,93 @@ def _other_row(etype: str, pl: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
-def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, Any] | None = None
-                 ) -> list[dict[str, Any]]:
-    """原始行 → 事件列（一筆一列；維護事件 `collapsed=True`）。"""
-    rows: list[dict[str, Any]] = []
-    broken = False
-    plat: dict[str, str] = {}
-    ws: str | None = None
-    if lines and lines[0].entry is not None and lines[0].entry.type == "trace_genesis":
-        w = (lines[0].entry.payload or {}).get("workspace")
-        ws = str(w) if w else None
-    for ln in lines:
-        a = (ln.entry.payload or {}).get("actor") if ln.entry and isinstance(ln.entry.payload, dict) else None
-        if isinstance(a, dict) and a.get("session") and a.get("platform"):
-            plat.setdefault(str(a["session"]), str(a["platform"]))
-    for ln in lines:
+class RowDecoder:
+    """原始行 → 事件列，可增量（`vacant watch` 每吃到一行就餵一次；`decode_lines` 一次餵完）。
+    prompt／review 只帶裸 session 時，平台從同一 session 的其他事件拿；之後才出現的也會回填
+    （回填過的列記在 `patched`，給增量推送用）。"""
+
+    def __init__(self, blobs: Blobs) -> None:
+        self.blobs = blobs
+        self.ws: str | None = None
+        self.plat: dict[str, str] = {}
+        self._waiting: dict[str, list[dict[str, Any]]] = {}
+        self.patched: list[dict[str, Any]] = []
+
+    def learn(self, ln: RawLine) -> None:
         e = ln.entry
-        if verifier_break and not broken and ln.file == verifier_break.get("file") \
-                and ln.line == verifier_break.get("line"):
-            broken = True
+        if e is None or not isinstance(e.payload, dict):
+            return
+        if e.type == "trace_genesis" and self.ws is None:
+            w = e.payload.get("workspace")
+            self.ws = str(w) if w else None
+        a = e.payload.get("actor")
+        if isinstance(a, dict) and a.get("session") and a.get("platform"):
+            sess, pf = str(a["session"]), str(a["platform"])
+            if sess not in self.plat:
+                self.plat[sess] = pf
+                for r in self._waiting.pop(sess, []):
+                    r["who"]["platform"] = pf
+                    self.patched.append(r)
+
+    def row(self, ln: RawLine, verify: str) -> dict[str, Any]:
+        """`verify`：ok／bad／after_break／unverified。先 `learn` 再 `row`。"""
+        e = ln.entry
         src = {"file": ln.file, "line": ln.line, "seq": e.seq if e else None,
                "sha256": ln.sha256, "entry_hash": e.hash() if e else None}
         if e is None:
-            rows.append({"seq": None, "t_ms": None, "type": "malformed", "who": _who(None),
-                         "action": "other", "object": [ln.error or "malformed"], "result": "none",
-                         "dur_ms": None, "src": src, "signed": False, "collapsed": False,
-                         "verify": "bad" if broken else "unverified", "flags": ["malformed"]})
-            continue
+            return {"seq": None, "t_ms": None, "type": "malformed", "who": _who(None),
+                    "action": "other", "object": [ln.error or "malformed"], "result": "none",
+                    "dur_ms": None, "src": src, "signed": False, "collapsed": False,
+                    "verify": "bad" if verify in ("bad", "after_break") else "unverified",
+                    "flags": ["malformed"]}
         pl = e.payload if isinstance(e.payload, dict) else {}
         if e.type == "step":
-            row = _step_row(pl, blobs, ws)
+            row = _step_row(pl, self.blobs, self.ws)
         elif e.type == "review":
             row = _review_row(pl)
         elif e.type == "prompt":
-            row = _prompt_row(pl, blobs)
+            row = _prompt_row(pl, self.blobs)
         else:
             row = _other_row(e.type, pl)
         actor = pl.get("actor")
+        wait_for: str | None = None
         if not actor and e.type in ("prompt", "review"):
             sess = str(pl.get("session") or "")
-            if ":" in sess and sess.split(":", 1)[1] in plat:
+            if ":" in sess and sess.split(":", 1)[1] in self.plat:
                 actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
             else:
-                # prompt 的 session 是裸 id：平台從同一 session 的其他事件拿；拿不到就留空（不猜）
-                actor = {"platform": plat.get(sess), "session": sess or None}
+                # 裸 id：平台從同一 session 的其他事件拿；拿不到就留空（不猜）
+                actor = {"platform": self.plat.get(sess), "session": sess or None}
+                if sess and actor["platform"] is None:
+                    wait_for = sess
             if pl.get("agent"):
                 actor["agent"] = pl.get("agent")
         row.update(seq=e.seq, t_ms=e.ts_ms, type=e.type, who=_who(actor), src=src, signed=True,
                    collapsed=e.type in COLLAPSED_TYPES)
         row.setdefault("flags", [])
-        row["verify"] = "after_break" if broken else "ok"
-        if verifier_break and ln.file == verifier_break.get("file") and ln.line == verifier_break.get("line"):
-            row["verify"] = "bad"
+        row["verify"] = verify
         blobs_ref = {k: pl.get(k) for k in ("input_blob", "output_blob", "text_blob") if pl.get(k)}
         if blobs_ref:
             row["blobs"] = blobs_ref
-        rows.append(row)
+        if wait_for:
+            self._waiting.setdefault(wait_for, []).append(row)
+        return row
+
+
+def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, Any] | None = None
+                 ) -> list[dict[str, Any]]:
+    """原始行 → 事件列（一筆一列；維護事件 `collapsed=True`）。"""
+    dec = RowDecoder(blobs)
+    for ln in lines:
+        dec.learn(ln)
+    rows: list[dict[str, Any]] = []
+    broken = False
+    for ln in lines:
+        here = bool(verifier_break and ln.file == verifier_break.get("file")
+                    and ln.line == verifier_break.get("line"))
+        if here:
+            broken = True
+        rows.append(dec.row(ln, "bad" if here else "after_break" if broken else "ok"))
     if verifier_break and verifier_break.get("line") is None and verifier_break.get("file"):
         for r in rows:
             if r["src"]["file"] == verifier_break["file"]:

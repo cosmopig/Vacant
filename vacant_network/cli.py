@@ -11,6 +11,7 @@
     vacant demo                                               # 跑 §11 對照實驗（原樣保留，預設 kind=eco）
     vacant selftest                                           # 端到端冒煙測試（暫存目錄）
     vacant gc [--dry-run] [--aggressive]                      # 清理工作區副本與冗餘物件（保留簽章鏈可驗）
+    vacant watch [--port 7791] [--open]                       # 即時看 agent／子 agent 在做什麼（只讀、只在本機）
     vacant dashboard [--port 7790] [--open]                   # 裝完之後看每一個狀態（只讀、只在本機；
                                                               # vacant_network/statusboard.py）
 
@@ -853,6 +854,8 @@ def build_parser() -> argparse.ArgumentParser:
     # 狀態 / 常駐 / 選單
     spd = sub.add_parser("dashboard", help="本機狀態頁（只讀、只開 127.0.0.1；--json 免起伺服器）")
     spd.set_defaults(func=_fwd(_board_main))
+    spw = sub.add_parser("watch", help="即時看 agent／子 agent 正在做什麼（只讀、只開 127.0.0.1）")
+    spw.set_defaults(func=lambda _a: __import__("vacant_network.watch", fromlist=["main"]).main(sys.argv[2:]))
     spp = sub.add_parser("possess", help="模型通道常駐（install / uninstall / status / detect）")
     spp.set_defaults(func=_fwd(_possess_main))
     spo = sub.add_parser("on", help="主選單：選一個本機 agent，在 Vacant 底下開（＝裸 vacant）")
@@ -1303,6 +1306,9 @@ def main(argv: list[str] | None = None) -> int:
     if raw[:1] in (["gc"], ["clean"], ["usage"]):
         from .retention import main as retention_main
         return retention_main(raw)
+    if raw[:1] == ["watch"]:
+        from .watch import main as watch_main
+        return watch_main(raw[1:])
     if raw[:1] == ["dashboard"]:
         from .statusboard import main as board_main
         return board_main(raw[1:])

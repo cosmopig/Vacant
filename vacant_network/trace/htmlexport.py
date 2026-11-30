@@ -92,12 +92,14 @@ function evRow(tb,r,D,bySeq){
   var s=r.src||{};td.appendChild(el('div','mono','src：'+s.file+' 第 '+s.line+' 行 · seq '+s.seq+' · 行 sha256 '+s.sha256));
   if(s.entry_hash)td.appendChild(el('div','mono muted','鏈雜湊 '+s.entry_hash));
   if(r.error)td.appendChild(el('div','small','錯誤：'+r.error));
-  var bl=r.blobs||{};Object.keys(bl).forEach(function(k){var d=el('details');d.appendChild(el('summary','small',k+' '+bl[k].slice(0,12)+'…（預設收起；已遮罩）'));var t=(D.blob_previews||{})[bl[k]];d.appendChild(el('pre',null,t===undefined?'（不在物件庫或未匯出）':t));td.appendChild(d)});
-  var raw=D.raw&&r.raw_id!==undefined?D.raw[r.raw_id]:null;if(raw){var dr=el('details');dr.appendChild(el('summary','small','原始 JSON 行（已遮罩）'));var pre=el('pre');try{pre.textContent=JSON.stringify(JSON.parse(raw),null,1)}catch(e){pre.textContent=raw}dr.appendChild(pre);td.appendChild(dr)}
+  var bl=r.blobs||{};Object.keys(bl).forEach(function(k){var d=el('details');d.appendChild(el('summary','small',k+' '+bl[k].slice(0,12)+'…（預設收起；已遮罩）'));var t=(D.blob_previews||{})[bl[k]];var pb=el('pre',null,t===undefined?(D.live_mode?'讀取中…':'（不在物件庫或未匯出）'):t);d.appendChild(pb);
+   if(t===undefined&&D.live_mode)d.addEventListener('toggle',function(){if(!d.open||pb.getAttribute('data-done'))return;pb.setAttribute('data-done','1');fetch('/api/blob?sha='+bl[k]).then(function(x){return x.json()}).then(function(j){pb.textContent=j.text!==undefined?j.text:'（不在物件庫）'})});td.appendChild(d)});
+  function showRaw(raw){var dr=el('details');dr.appendChild(el('summary','small','原始 JSON 行（已遮罩）'));var pre=el('pre');try{pre.textContent=JSON.stringify(JSON.parse(raw),null,1)}catch(e){pre.textContent=raw}dr.appendChild(pre);td.appendChild(dr)}
+  var raw=D.raw&&r.raw_id!==undefined?D.raw[r.raw_id]:null;if(raw)showRaw(raw);else if(D.live_mode&&r.raw_id!==undefined)fetch('/api/raw?id='+r.raw_id).then(function(x){return x.json()}).then(function(j){if(j.raw)showRaw(j.raw)});
   open.appendChild(td);tr.after(open)});}
 function evTable(rows,D,bySeq){var t=el('table');var h=el('tr');['時間','誰','動作','對象','結果','耗時','關聯驗收'].forEach(function(x){h.appendChild(el('th',null,x))});t.appendChild(h);rows.forEach(function(r){evRow(t,r,D,bySeq)});return t}
 function card(t,D,bySeq){
- var L=D.labels;var d=el('details','card');var s=el('summary');
+ var L=D.labels;var d=el('details','card');d.setAttribute('data-turn',String(t.id));var s=el('summary');
  var top=el('div','small muted','回合 '+t.id+' · '+tm(t.t_start)+' · 耗時 '+dur(t.dur_ms)+' · '+t.steps+' 步'+(t.session?' · '+t.session:''));
  if(t.request_source!=='prompt')top.appendChild(tag(L.unknown+'：沒有找到使用者要求','unknown'));
  if(t.after_sendback_of)top.appendChild(tag('接續回合 '+t.after_sendback_of+' 的退回','blocked'));
