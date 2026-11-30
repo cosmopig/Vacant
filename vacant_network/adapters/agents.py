@@ -748,12 +748,21 @@ async function stopCheck(id, directory, finalText, send, toast) {
   }
 }
 
+async function reopenChildIfStopped(id, directory, task) {
+  if (!id || !g.__vacantChildSessions.has(id)) return;
+  if (g.__vacantStoppedChildren && g.__vacantStoppedChildren.has(id)) {
+    g.__vacantStoppedChildren.delete(id);
+    await ask("subagent_start", { cwd: directory, ...who(id), ...(task ? { task } : {}) });
+  }
+}
+
 // OpenCode 1.x: `server` receives { client, directory } and returns the hook map.
 async function server({ client, directory }) {
   if (g.__vacantApi === "v2") return {};   // the 2.x setup already hooked this process
   g.__vacantApi = "v1";
   return {
     "tool.execute.before": async (input, output) => {
+      await reopenChildIfStopped(input && input.sessionID, directory);
       const args = (output && output.args) || {};
       if (input && input.callID) g.__vacantArgs.set(input.callID, args);
       const d = await ask("pre_tool", { tool: input && input.tool, input: args,
@@ -772,6 +781,7 @@ async function server({ client, directory }) {
       const text = parts.filter((p) => p && p.type === "text" && !p.synthetic)
                         .map((p) => p.text || "").join("\n");
       if (!text.trim()) return;
+      await reopenChildIfStopped(input && input.sessionID, directory, text);
       await ask("prompt", { prompt: text, cwd: directory, ...who(input && input.sessionID) });
     },
     // Accountable trace: what each step returned (the step's writes are Vacant's own diff).
