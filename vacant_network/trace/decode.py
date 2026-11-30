@@ -26,7 +26,7 @@ import zlib
 from typing import Any, Iterable
 
 from ..identity import PublicIdentity
-from ..logbook import EMPTY_PREV_HASH, GENESIS_STREAM_ID, LogEntry, _signed_bytes
+from ..logbook import EMPTY_PREV_HASH, GENESIS_STREAM_ID, LogEntry, Logbook, _signed_bytes
 from .tools import tool_kind
 
 SCHEMA = "vacant-decoded/1"
@@ -870,8 +870,31 @@ def agent_tree(rows: list[dict[str, Any]], live: dict[str, Any]) -> list[dict[st
 
 # ---------------------------------------------------------------- 任務帳本（選配）
 
-def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path]) -> list[dict[str, Any]]:
-    """任務帳本裡對這個專案的 `trace_head`（收件端簽的鏈頭）＋該帳本的終態事件；唯讀。"""
+def _ledger_verified(data: bytes, trust: Any) -> tuple[bool, str]:
+    """任務帳本自己的鏈驗得過、簽章者（有給 `trust` 時）在收件端清單上，才拿它的鏈頭來對。"""
+    try:
+        entries = [LogEntry.from_json(json.loads(x)) for x in data.split(b"\n") if x.strip()]
+    except Exception:  # noqa: BLE001
+        return False, "task ledger is malformed"
+    if not entries or entries[0].type != "ledger_genesis":
+        return False, "task ledger has no genesis"
+    signer = str((entries[0].payload or {}).get("signer") or "")
+    if trust is not None and trust.name_of("verifier", signer) is None:
+        return False, "task ledger signer is not on the accepted-signer list"
+    try:
+        pub = PublicIdentity.from_hex("ledger", signer)
+    except Exception:  # noqa: BLE001
+        return False, "task ledger signer is not a valid public key"
+    book = Logbook(entries)
+    if not book.verify_chain(pub):
+        return False, "task ledger chain does not verify"
+    return True, ""
+
+
+def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path],
+                   trust: Any = None) -> list[dict[str, Any]]:
+    """任務帳本裡對這個專案的 `trace_head`（收件端簽的鏈頭）；唯讀。每一筆帶 `ledger_verified`：
+    帳本本身驗不過（或簽章者不在清單上）的錨點不拿來判斷「對得上」。"""
     out: list[dict[str, Any]] = []
     for p in ledger_paths:
         p = pathlib.Path(p)
@@ -879,6 +902,7 @@ def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path]) -> l
             data = p.read_bytes()
         except OSError:
             continue
+        ok, why = _ledger_verified(data, trust)
         got, _ = split_lines(p.name, data)
         for ln in got:
             if ln.entry is None:
@@ -886,7 +910,8 @@ def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path]) -> l
             pl = ln.entry.payload if isinstance(ln.entry.payload, dict) else {}
             if ln.entry.type == "trace_head" and pl.get("project") == project_name:
                 out.append({"ledger": p.name, "line": ln.line, "sha256": ln.sha256,
-                            "seq": pl.get("seq"), "hash": pl.get("hash"), "t_ms": ln.entry.ts_ms})
+                            "seq": pl.get("seq"), "hash": pl.get("hash"), "t_ms": ln.entry.ts_ms,
+                            "ledger_verified": ok, "ledger_problem": why or None})
     return out
 
 
@@ -907,9 +932,13 @@ def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | No
     link_checks(rows)
     turns = build_turns(rows)
     live = live_state(project_dir)
-    anchors = ledger_anchors(project_dir.name, ledger_paths)
-    if anchors:
-        last = anchors[-1]
+    anchors = ledger_anchors(project_dir.name, ledger_paths, trust)
+    bad_ledgers = sorted({a["ledger_problem"] for a in anchors if not a["ledger_verified"]})
+    if bad_ledgers:
+        vr["notes"].extend(f"{w}; its trace anchor is not used" for w in bad_ledgers)
+    good = [a for a in anchors if a["ledger_verified"]]
+    if good:
+        last = good[-1]
         hit = next((r for r in rows if r["seq"] == last["seq"]), None)
         vr["ledger_anchor"] = {"seq": last["seq"], "ledger": last["ledger"],
                                "match": bool(hit and hit["src"]["entry_hash"] == last["hash"])}
