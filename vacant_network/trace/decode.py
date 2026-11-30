@@ -385,15 +385,15 @@ class Blobs:
 
 # ---------------------------------------------------------------- 事件流
 
-def _session_key(actor: dict[str, Any] | None) -> str | None:
-    a = actor or {}
+def _session_key(actor: Any) -> str | None:
+    a = actor if isinstance(actor, dict) else {}
     if not a.get("platform") or not a.get("session"):
         return None
     return f"{a['platform']}:{a['session']}"
 
 
-def _who(actor: dict[str, Any] | None) -> dict[str, Any]:
-    a = actor or {}
+def _who(actor: Any) -> dict[str, Any]:
+    a = actor if isinstance(actor, dict) else {}
     who: dict[str, Any] = {"platform": a.get("platform"), "session": a.get("session"),
                            "agent": a.get("agent"), "agent_type": a.get("agent_type"),
                            "role": "child" if a.get("agent") else "main"}
