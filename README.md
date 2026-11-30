@@ -10,10 +10,10 @@
 
 **讓 coding agent 在你專案的副本裡做事，用你專案自己的測試驗收；沒過就丟掉副本重來（最多 3 次）。通過就交那一次；都沒過就交回測試過最多的那一次，並明講測試沒有全過。**
 
-> ⚠ **尚未發布。** PyPI 上的 `vacant-network` 是 0.9.1；這一頁講的行為（零設定的 `vacant do` 重開模式等）在 GitHub 的 `auto/redo` 分支上，還沒有發布（不發 0.9.2，下一個發布是 1.0.0）。要用請從那個分支裝（第一行）。
+> ⚠ **0.9.2 在 GitHub 的 `main` 分支上（2026-11-30 合併），還沒有上 PyPI。** PyPI 上的 `vacant-network` 仍是 0.9.1，沒有這一頁講的行為（零設定的 `vacant do` 重開模式等）。要用請從 GitHub 裝（第一行）。
 
 ```bash
-pipx install "git+https://github.com/cosmopig/Vacant.git@auto/redo"
+pipx install "git+https://github.com/cosmopig/Vacant.git"
 cd your-project && vacant do pi --prompt "修好 calc.add"     # 也支援 claude／codex／opencode，或 --cmd '任何 CLI {prompt}'
 vacant do claude --prompt "修好 calc.add"                  # 手上是 Claude Code 就用這行
 ```

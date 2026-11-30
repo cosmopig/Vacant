@@ -10,10 +10,10 @@
 
 **coding agent をプロジェクトのコピーの中で動かし、プロジェクト自身のテストで受入判定する。通らなければコピーを捨ててやり直す（最大 3 回）。通ればその回を納品し、すべて通らなければ最も多くテストを通した回を返しつつ、全テストは通っていないと明示する。**
 
-> ⚠ **未リリースです。** PyPI の `vacant-network` は 0.9.1 です。このページの動作（ゼロ設定の `vacant do` 再試行モードなど）は GitHub の `auto/redo` ブランチにあり、まだリリースしていません（0.9.2 は出さず、次のリリースは 1.0.0）。使うにはそのブランチから入れてください（1 行目）。
+> ⚠ **0.9.2 は GitHub の `main` ブランチにあります（2026-11-30 にマージ）。PyPI にはまだ出していません。** PyPI の `vacant-network` は 0.9.1 のままで、このページの動作（ゼロ設定の `vacant do` 再試行モードなど）は入っていません。使うには GitHub からインストールしてください（1 行目）。
 
 ```bash
-pipx install "git+https://github.com/cosmopig/Vacant.git@auto/redo"
+pipx install "git+https://github.com/cosmopig/Vacant.git"
 cd your-project && vacant do pi --prompt "calc.add を直す"     # claude／codex／opencode にも対応。任意の CLI は --cmd '任意の CLI {prompt}'
 vacant do claude --prompt "calc.add を直す"                  # Claude Code ならこの行
 ```
