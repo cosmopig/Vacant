@@ -939,6 +939,8 @@ def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | No
     bad_ledgers = sorted({a["ledger_problem"] for a in anchors if not a["ledger_verified"]})
     if bad_ledgers:
         vr["notes"].extend(f"{w}; its trace anchor is not used" for w in bad_ledgers)
+        vr["ledger_unverified"] = True
+        vr["summary"] += "；任務帳本驗不過，沒拿它的鏈頭對（截短查不出來）"
     good = [a for a in anchors if a["ledger_verified"]]
     if good:
         last = good[-1]

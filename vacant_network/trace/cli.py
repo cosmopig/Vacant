@@ -219,6 +219,8 @@ def _print_decoded(d: dict[str, Any]) -> None:
     c = d["counts"]
     print(f"project: {d['project']}" + (f"  workspace: {d['workspace']}" if d.get("workspace") else ""))
     print(d["verify"]["summary"])
+    for n in d["verify"].get("notes") or []:
+        print(f"   !  {n}")
     print(f"   ·  raw {c['raw']} = rows {c['rows']} + collapsed {c['collapsed']} "
           f"({c['volumes']} volume file(s))")
     print("   ·  " + d["same_user_key_limit"])
