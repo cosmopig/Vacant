@@ -53,6 +53,7 @@ class ProjectTail:
         self.decoder = D.RowDecoder(self.blobs)
         self.info: dict[str, Any] = {"volumes": [], "volume_errors": [], "torn_bytes": 0}
         self.sealed_seen: set[str] = set()
+        self._plain_sealed: dict[str, list[tuple[D.RawLine, dict[str, Any]]]] = {}
         self.head: Any = None
         self._fd: Any = None
         self._ino: int | None = None
@@ -186,6 +187,7 @@ class ProjectTail:
             return
         lo, hi = seal.get("first_seq"), seal.get("last_seq")
         seal_line.file = name
+        moved = self._plain_sealed.setdefault(name, [])
         for ln, r in zip(reversed(self.lines), reversed(self.rows)):
             s = ln.entry.seq if ln.entry else None
             if ln.file != "chain.ndjson" or s is None:
@@ -194,8 +196,28 @@ class ProjectTail:
                 ln.file = name
                 r["src"]["file"] = name
                 r["_rev"] = self.version + 1
+                moved.append((ln, r))
             elif isinstance(lo, int) and s < lo:
                 break
+
+    def _settle_sealed(self) -> bool:
+        """封卷後 Recorder 會把明文卷壓成 `.gz`：壓好了就把 src 的檔名跟著改，並對它跑封印檢查。"""
+        changed = False
+        for name in list(self._plain_sealed):
+            gz = self.dir / (name + ".gz")
+            if (self.dir / name).exists() or not gz.exists():
+                continue
+            for ln, r in self._plain_sealed.pop(name):
+                ln.file = gz.name
+                r["src"]["file"] = gz.name
+                r["_rev"] = self.version + 1
+            try:
+                self._check_sealed(gz.name, D.read_volume(gz))
+            except (OSError, EOFError, zlib.error) as e:
+                self.info["volume_errors"].append({"file": gz.name, "reason":
+                                                   f"volume {gz.name} unreadable ({type(e).__name__})"})
+            changed = True
+        return changed
 
     def _link_check(self, r: dict[str, Any]) -> None:
         key = D._session_key(r.get("who"))
@@ -272,7 +294,9 @@ class ProjectTail:
             self._state_mtime = m
             self.live = D.live_state(self.dir)
             live_changed = True
-        if not new and not live_changed and self._torn == self.counts.get("torn_bytes"):
+        with self.lock:
+            settled = self._settle_sealed()
+        if not new and not live_changed and not settled and self._torn == self.counts.get("torn_bytes"):
             return False
         with self.lock:
             for r in self._ingest(new):
