@@ -215,9 +215,10 @@ def test_rc6_6_npm_node_test_human_message_and_pass_fail_only(tmp_path):
 
 
 def test_rc6_9_readmes_synced_for_vacant_do_and_selftest():
-    """rc6(9): All 3 READMEs cover `vacant do` flags, exit codes, output/receipt locations,
+    """rc6(9): All 3 reference docs (formerly the READMEs) cover `vacant do` flags, exit codes, output/receipt locations,
     markers, honest cloud-agent caveat, and updated selftest output."""
-    for name in ("README.md", "README.en.md", "README.ja.md"):
+    # 2026-11-30：README 改成精簡版；完整的旗標／結束碼／路徑說明移到 REFERENCE.*，這條改查那三份。
+    for name in ("REFERENCE.md", "REFERENCE.zh-TW.md", "REFERENCE.ja.md"):
         txt = (REPO_ROOT / name).read_text(encoding="utf-8")
         for token in (
             "vacant do claude",

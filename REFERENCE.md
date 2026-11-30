@@ -1,9 +1,9 @@
 <p align="center"><img src="https://raw.githubusercontent.com/cosmopig/Vacant/main/docs/assets/vacant-8bit.svg" width="720" alt="VACANT"></p>
 
 <p align="center">
-  <a href="README.md">繁體中文</a> ·
+  <a href="REFERENCE.zh-TW.md">繁體中文</a> ·
   <b>English</b> ·
-  <a href="README.ja.md">日本語</a>
+  <a href="REFERENCE.ja.md">日本語</a>
 </p>
 
 # Vacant
