@@ -525,7 +525,7 @@ class Recorder:
             os.fsync(f.fileno())
         if self._vol_line_count is not None:
             self._vol_line_count += len(new)
-            self._vol_size += written
+            self._vol_size += written  # type: ignore[operator]
         # 鏈頭另外記一份：鏈被從尾巴截短時 verify 看得出來（recorder#4；收件端帳本另有一份）
         atomic_write_text(self.dir / "head.json", json.dumps({"seq": e.seq, "hash": e.hash()}))
         return {"seq": e.seq, "hash": e.hash()}
@@ -1302,7 +1302,7 @@ class Recorder:
         last = book.entries[-1]
         if self._head_ahead(head, last):
             return False, (f"trace chain ends at entry {last.seq} but its recorded head is entry "
-                           f"{head.get('seq')} (truncated or replaced — or a live session was still "
+                           f"{head.get('seq')} (truncated or replaced — or a live session was still "  # type: ignore[union-attr]
                            f"writing during the check; re-run `vacant trace verify`)")
         if anchor is not None:
             try:
@@ -1366,7 +1366,7 @@ class Recorder:
             prev = e.hash()
         if self._head_ahead(head, last):
             return False, (f"trace chain ends at entry {last.seq} but its recorded head is entry "
-                           f"{head.get('seq')} (truncated or replaced — or a live session was still "
+                           f"{head.get('seq')} (truncated or replaced — or a live session was still "  # type: ignore[union-attr]
                            f"writing during the check; re-run to confirm)"), None
         return True, f"{len(es) - i - 1} new entries since entry {i + 1}" + (
             f" (+{torn} bytes of a torn last line, not counted)" if torn else ""), new_mark

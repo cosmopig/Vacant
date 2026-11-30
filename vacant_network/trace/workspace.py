@@ -182,7 +182,7 @@ def scan(root: str | os.PathLike, prev: Index | None = None, *,
     def _put(data: bytes) -> str:
         """工作區檔案內容：預設只算 sha 不落盤（store-on-change，見 docstring）。"""
         if _store_on:
-            return blobs.put_bytes(data)
+            return blobs.put_bytes(data)  # type: ignore[union-attr]
         return hashlib.sha256(data).hexdigest()
     # 熱迴圈只用字串路徑（pathlib 的物件開銷曾經佔掉大專案每次掃描的四成）
     for dirpath, dirs, files in os.walk(base_s, followlinks=False):
@@ -255,8 +255,8 @@ def scan(root: str | os.PathLike, prev: Index | None = None, *,
                         and old.mtime_ns == st.st_mtime_ns and old.exec == x_bit:
                     out[rel] = old
                     if _store_on and not prev_stored and st.st_size <= MAX_BLOB \
-                            and ":" not in old.sha256 and not blobs.has(old.sha256):
-                        blobs.put_file(pathlib.Path(full_p), old.sha256)
+                            and ":" not in old.sha256 and not blobs.has(old.sha256):  # type: ignore[union-attr]
+                        blobs.put_file(pathlib.Path(full_p), old.sha256)  # type: ignore[union-attr]
                     continue
                 if is_secret(rel):
                     out[rel] = Entry("secret:" + _sha_file(pathlib.Path(full_p), deadline),

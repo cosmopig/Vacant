@@ -1021,7 +1021,7 @@ def _discovery_record(name: str, blobs: dict[str, bytes],
                       import_roots: dict[str, frozenset[str]],
                       helpers: set[str]) -> dict:
     """P0-2 discovery 稽核筆（欄位語意見 `run_suite` 末段的註解）。"""
-    rec = {"name": name,
+    rec: dict[str, object] = {"name": name,
            "sha256": hashlib.sha256(blobs[name]).hexdigest()}
     if name not in dialects:
         # 不合測試檔命名（`test_*.py`／`*_test.py`）：永遠不執行。

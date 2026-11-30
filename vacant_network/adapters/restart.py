@@ -1549,13 +1549,13 @@ def _find_acceptance_dependencies(originals: dict[str, bytes], known_files: set[
                 for m2 in m2_direct:
                     if m2 in protected_set or m2 in m2_inits:
                         continue
-                    if is_brand_new_sole_mut and m2 not in start_files:
+                    if is_brand_new_sole_mut and m2 not in start_files:  # type: ignore[operator]
                         continue
                     _add_reason(m2, "import")
                 for m2_init in m2_inits:
                     if m2_init in protected_set:
                         continue
-                    if is_brand_new_sole_mut and m2_init not in start_files:
+                    if is_brand_new_sole_mut and m2_init not in start_files:  # type: ignore[operator]
                         continue
                     _add_reason(m2_init, "package-init")
         elif test_rel.endswith(_JS_EXTS):
@@ -2780,7 +2780,7 @@ def _collect_py_dep_modules_for_dynamic_scan(
             for m2 in (m2_direct | m2_inits):
                 if not m2.endswith(".py") or m2 in protected_set or m2 == sole_mut:
                     continue
-                if is_brand_new_sole_mut and m2 not in start_files:
+                if is_brand_new_sole_mut and m2 not in start_files:  # type: ignore[operator]
                     continue
                 reached.add(m2)
     return sorted(reached)
@@ -2933,7 +2933,7 @@ def _parse_simple_yaml(text: str) -> tuple[Any, bool]:
     """Parse YAML runner config (uses PyYAML if available, else a conservative stdlib parser).
     Returns (parsed_obj, ok)."""
     try:
-        import yaml  # type: ignore[import-not-found]
+        import yaml  # type: ignore[import-not-found,import-untyped]
         return yaml.safe_load(text), True
     except ImportError:
         pass
@@ -4982,7 +4982,7 @@ def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
             bkp, old_mode = _backup_existing(target)
             target.unlink()
             applied_deleted.append(rel)
-            undo.append(lambda t=target, b=bkp, m=old_mode: _atomic_write_from_file(b, t, m))
+            undo.append(lambda t=target, b=bkp, m=old_mode: _atomic_write_from_file(b, t, m))  # type: ignore[misc]
 
         # 2. 移除即將改為一般檔案的空目錄（由深到淺）
         for rel_dir in plan.dirs_to_remove:
@@ -5044,17 +5044,17 @@ def _apply_write_plan(project: pathlib.Path, snap: _Snapshot, plan: _WritePlan,
                 cur = cur.parent
             for md in reversed(missing_dirs):
                 md.mkdir()
-                undo.append(lambda p=md: p.rmdir())
+                undo.append(lambda p=md: p.rmdir())  # type: ignore[misc]
 
             if rel in modified_set:
                 bkp, old_mode = _backup_existing(dst)
                 _atomic_write_from_file(src, dst, snap.modes.get(rel))
                 applied_modified.append(rel)
-                undo.append(lambda t=dst, b=bkp, m=old_mode: _atomic_write_from_file(b, t, m))
+                undo.append(lambda t=dst, b=bkp, m=old_mode: _atomic_write_from_file(b, t, m))  # type: ignore[misc]
             else:
                 _atomic_write_from_file(src, dst, snap.modes.get(rel))
                 applied_added.append(rel)
-                undo.append(lambda t=dst: t.unlink(missing_ok=True))
+                undo.append(lambda t=dst: t.unlink(missing_ok=True))  # type: ignore[misc]
 
         return {
             "added": applied_added,
@@ -6137,8 +6137,8 @@ def _run_python_unittest(base: dict[str, Any], tests: list[str], work: pathlib.P
             return {**base, "status": err_status or "runner_bad_output", "first_problem": out_tail}
         if r["load_error"]:
             return {**base, "status": "load_error", "first_problem": r["load_error"], "run": agg["run"]}
-        for k in _RESULT_KEYS:
-            agg[k] += r[k]
+        for k in _RESULT_KEYS:  # type: ignore[assignment]
+            agg[k] += r[k]  # type: ignore[index]
         first = first or r["first_problem"]
 
     bad = agg["failures"] + agg["errors"] + agg["unexpected_successes"]
@@ -7523,8 +7523,8 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
             say(f"cannot read {len(unreadable_paths)} path(s) in the project (permission denied): "
                 f"{shown_up}; stopping before running the agent")
             empty_spec = AcceptanceSpec(kind="none", command=None)
-            changed = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
-            res = {
+            changed: dict[str, list[str]] = {"added": [], "modified": [], "deleted": [], "skipped": [], "conflict": []}
+            res: dict[str, Any] = {
                 "mode": "restart",
                 "project": str(project),
                 "tests": [],
@@ -7847,12 +7847,12 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
             stderr_tail = _agent_error_tail(attempt_dir / "logs", r, max_lines=5) if r["rc"] not in (0, None) else None
             if nm_start is not None:
                 t_nm = time.monotonic()
-                nm_cur = _nm_manifest(nm_root)
+                nm_cur = _nm_manifest(nm_root)  # type: ignore[arg-type]
                 nm_changed = _nm_diff(nm_start, nm_cur)
                 nm_manifest_s += time.monotonic() - t_nm
                 if not nm_changed and nm_sha_start is not None:
                     t_sh = time.monotonic()
-                    nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)
+                    nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)  # type: ignore[arg-type]
                     if nm_sha_cur is not None:
                         nm_changed = _nm_sha_diff(nm_sha_start, nm_sha_cur)
                     nm_hash_s += time.monotonic() - t_sh
@@ -7882,7 +7882,7 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
                 # R11：驗收階段一律以開始快照為基準規劃本輪改動（排除開始時就不安全的路徑如 symlink），
                 # 使驗收永遠只測試「開始狀態＋本輪嘗試改動」，不受 live 專案並發改動或逃逸寫入影響。
                 plan = _plan_write_back(
-                    start_snap.root, snap, protected, start_hashes=start_hashes,
+                    start_snap.root, snap, protected, start_hashes=start_hashes,  # type: ignore[arg-type]
                     ignore_new=spec.should_ignore_new_file,
                     ignore_new_reason=spec.ignored_new_file_reason,
                 )
@@ -7905,12 +7905,12 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
                     acc_detached = _reap_phase("acceptance", f"attempt {k} acceptance")
                     if nm_start is not None:
                         t_nm = time.monotonic()
-                        nm_cur = _nm_manifest(nm_root)
+                        nm_cur = _nm_manifest(nm_root)  # type: ignore[arg-type]
                         nm_changed = _nm_diff(nm_start, nm_cur)
                         nm_manifest_s += time.monotonic() - t_nm
                         if not nm_changed and nm_sha_start is not None:
                             t_sh = time.monotonic()
-                            nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)
+                            nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)  # type: ignore[arg-type]
                             if nm_sha_cur is not None:
                                 nm_changed = _nm_sha_diff(nm_sha_start, nm_sha_cur)
                             nm_hash_s += time.monotonic() - t_sh
@@ -8000,12 +8000,12 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
 
         if nm_start is not None and not nm_changed:
             t_nm = time.monotonic()
-            nm_cur = _nm_manifest(nm_root)
+            nm_cur = _nm_manifest(nm_root)  # type: ignore[arg-type]
             nm_changed = _nm_diff(nm_start, nm_cur)
             nm_manifest_s += time.monotonic() - t_nm
             if not nm_changed and nm_sha_start is not None:
                 t_sh = time.monotonic()
-                nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)
+                nm_sha_cur = _nm_cheap_sha_manifest(nm_root, nm_cur)  # type: ignore[arg-type]
                 if nm_sha_cur is not None:
                     nm_changed = _nm_sha_diff(nm_sha_start, nm_sha_cur)
                 nm_hash_s += time.monotonic() - t_sh
@@ -8028,7 +8028,7 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
             orig_lstat_before_wb = _project_lstat_listing(project, skip_abs=skip_abs, skip_root_nm=(nm_root is not None))
             lstat_listing_s += time.monotonic() - t_ls
             final_plan = _plan_write_back(
-                project, snaps[d], protected, start_hashes=start_hashes,
+                project, snaps[d], protected, start_hashes=start_hashes,  # type: ignore[arg-type]
                 ignore_new=spec.should_ignore_new_file,
                 ignore_new_reason=spec.ignored_new_file_reason,
             )
@@ -8051,7 +8051,7 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
             else:
                 # R11(a)：無重疊 ⇒ 照常寫回（並於 _apply_write_plan 內做 TOCTOU 複檢）
                 changed = _write_back(
-                    project, snaps[d], protected, _plan=final_plan, _backup_root=run_dir, start_hashes=start_hashes
+                    project, snaps[d], protected, _plan=final_plan, _backup_root=run_dir, start_hashes=start_hashes  # type: ignore[arg-type]
                 )
                 if changed.get("conflict"):
                     write_back_conflicts = list(changed["conflict"])
@@ -8088,7 +8088,7 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
         # A1/A2/R6：標記交件嘗試所改動、且驗收依賴的檔案（字串常值、2 層遞移匯入、fixture/mock/data 目錄）
         planned_paths = set(changed["added"]) | set(changed["modified"]) | set(changed["deleted"])
         known_files = set(start_hashes) | planned_paths
-        dep_src_root = snaps[d].root if (0 <= d < len(snaps) and snaps[d] is not None) else project
+        dep_src_root = snaps[d].root if (0 <= d < len(snaps) and snaps[d] is not None) else project  # type: ignore[union-attr]
         acc_deps_changed = _find_acceptance_dependencies(
             originals, known_files, planned_paths, source_root=dep_src_root,
             extra_unfixed=spec.unfixed_deps,
@@ -8113,7 +8113,7 @@ def run(project: pathlib.Path, build: Callable[[str, pathlib.Path], Launch], pro
                     integrity="untraced",
                     integrity_reasons=tuple(eff_reasons),
                 )
-        not_delivered = list(snaps[d].copy_skip_created) if (0 <= d < len(snaps) and snaps[d] is not None) else []
+        not_delivered = list(snaps[d].copy_skip_created) if (0 <= d < len(snaps) and snaps[d] is not None) else []  # type: ignore[union-attr]
 
         only_uncheckable = len(attempts) == 1 and attempts[0]["accept"] is None
         res = {
@@ -8575,7 +8575,7 @@ def _summary_body(res: dict) -> str:
     acc_cmd = acc_info.get("command")
     acc_reason = acc_info.get("reason")
     acc_interp = acc_info.get("interpreter") or res.get("interpreter")
-    protected = list(res.get("protected") if "protected" in res else (res.get("tests") or []))
+    protected = list(res.get("protected") if "protected" in res else (res.get("tests") or []))  # type: ignore[arg-type]
     baseline = res.get("baseline") if isinstance(res.get("baseline"), dict) else None
     baseline_err = res.get("baseline_error")
 

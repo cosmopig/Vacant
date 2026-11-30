@@ -123,8 +123,8 @@ def _compact(f: dict[str, Any]) -> dict[str, Any]:
     out = {k: f.get(k) for k in ("finding_id", "kind", "path", "line", "value", "sub", "step",
                                   "quote", "cmd", "asked", "detail", "error", "test_hint")
            if f.get(k) is not None}
-    if isinstance(out.get("error"), str) and len(out["error"]) > 400:
-        out["error"] = out["error"][:400]   # s.error 可能是多行長文；test_hint 在上游已限 240
+    if isinstance(out.get("error"), str) and len(out["error"]) > 400:  # type: ignore[arg-type]
+        out["error"] = out["error"][:400]   # type: ignore[index]  # s.error 可能是多行長文；test_hint 在上游已限 240
     return out
 
 

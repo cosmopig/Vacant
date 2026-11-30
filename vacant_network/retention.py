@@ -266,7 +266,7 @@ def envelope_accounting(root: pathlib.Path | str | None = None) -> dict[str, Any
     if r.is_dir():
         for entry in sorted(r.iterdir(), key=lambda p: p.name):
             if entry.name in known:
-                comp = {"name": entry.name, "bytes": _tree_size(entry)}
+                comp: dict[str, Any] = {"name": entry.name, "bytes": _tree_size(entry)}
                 cap = total_caps.get(entry.name)
                 if cap is not None and comp["bytes"] > cap:
                     overrun[entry.name] = {"bytes": comp["bytes"], "cap_bytes": cap}
@@ -1064,11 +1064,11 @@ def compact_trace(
                     cache_key = (rel, fsha)
                     if cache_key not in seen_idx_entries:
                         live_ok = False
-                        src = ws_path / rel
+                        src = ws_path / rel  # type: ignore[assignment]
                         with contextlib.suppress(OSError):
-                            st_live = src.lstat()
+                            st_live = src.lstat()  # type: ignore[attr-defined]
                             if not os.path.islink(src) and st_live.st_size == entry.size:
-                                if st_live.st_mtime_ns == entry.mtime_ns or W._sha_file(src) == fsha:
+                                if st_live.st_mtime_ns == entry.mtime_ns or W._sha_file(src) == fsha:  # type: ignore[arg-type]
                                     live_ok = True
                         seen_idx_entries[cache_key] = live_ok
                     if seen_idx_entries[cache_key]:

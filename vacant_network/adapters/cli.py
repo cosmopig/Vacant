@@ -160,7 +160,7 @@ def _do_restart(args) -> int:
                   f"{', '.join(spec.binaries)}); nothing was run, project unchanged", file=sys.stderr)
             return EXIT["void"]
 
-        def build(p, ws, _spec=spec):
+        def build(p, ws, _spec=spec):  # type: ignore[misc]
             return _spec.build(p, ws, hooks=bool(args.hooks), extra=args.extra)
     # rc6：run() 結束（含它的寫回臨界區）到 summary 印完、結束碼決定之間，Ctrl-C／SIGTERM 一律只記下、不打斷——
     # 否則會被 main() 的總攔截接住，印出不知道專案狀態的訊息、蓋掉真正的交件摘要。run() 執行中會換上自己的處理器

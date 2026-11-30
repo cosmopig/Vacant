@@ -540,7 +540,7 @@ def _collect_intake_ledgers(
 
         if unreadable_entirely:
             result = "unreadable"
-            raw_status = "unreadable"
+            raw_status: str | None = "unreadable"
             attempts_count: int | None = None
             checks_passed: int | None = None
             checks_total: int | None = None
@@ -1163,7 +1163,7 @@ def _build_trace_record(info: dict[str, Any]) -> dict[str, Any]:
     acceptance_kind: str | None = None
     if unreadable_entirely or not has_chain_files:
         result = "unreadable"
-        raw_status = "unreadable"
+        raw_status: str | None = "unreadable"
         gaps.append(_gap("unreadable_source", "error", sig_reason))
     elif last_consequence_outcome is not None:
         oc_map = {
@@ -1529,7 +1529,7 @@ def _collect_vrun(vrun_dirs: list[pathlib.Path]) -> list[dict[str, Any]]:
 
                         # Reconcile attestation_sha256 if both present
                         if verdicts and isinstance((run_obj or {}).get("attestation"), dict):
-                            last_vp = verdicts[-1].payload if isinstance(verdicts[-1].payload, dict) else {}
+                            last_vp: dict[str, Any] = verdicts[-1].payload if isinstance(verdicts[-1].payload, dict) else {}
                             chain_att_sha = _as_str(last_vp.get("attestation_sha256"))
                             if chain_att_sha:
                                 got_sha = _attestation_digest(run_obj["attestation"])  # type: ignore[index]
@@ -1600,7 +1600,7 @@ def _collect_vrun(vrun_dirs: list[pathlib.Path]) -> list[dict[str, Any]]:
                     started_ms = started_ms or ended_ms
 
             # Payload extraction (prefer verified/parsed verdict + run_obj)
-            last_vp: dict[str, Any] = {}
+            last_vp = {}
             if verdicts and isinstance(verdicts[-1].payload, dict):
                 last_vp = verdicts[-1].payload
             first_ap: dict[str, Any] = {}
@@ -1649,7 +1649,7 @@ def _collect_vrun(vrun_dirs: list[pathlib.Path]) -> list[dict[str, Any]]:
 
             if unreadable_all:
                 result = "unreadable"
-                raw_status = "unreadable"
+                raw_status: str | None = "unreadable"
             elif infra_void_val:
                 result = "void"
                 raw_status = stop_reason or str(infra_void_val)
@@ -1757,7 +1757,7 @@ def _collect_vrun(vrun_dirs: list[pathlib.Path]) -> list[dict[str, Any]]:
                 tier = _as_str(not_cert_obj.get("tier")) or "C"
             attested_val = _as_bool(att_dim.get("attested"))
             if attested_val is None and isinstance((run_obj or {}).get("attestation"), dict):
-                attested_val = _as_bool(run_obj["attestation"].get("attested"))
+                attested_val = _as_bool(run_obj["attestation"].get("attested"))  # type: ignore[index]
             if not_cert_obj is not None or (tier is not None and tier != "A") or attested_val is False:
                 gaps.append(
                     _gap(
@@ -1769,7 +1769,7 @@ def _collect_vrun(vrun_dirs: list[pathlib.Path]) -> list[dict[str, Any]]:
 
             unexplained = _as_int(last_vp.get("unexplained"))
             if unexplained is None and isinstance((run_obj or {}).get("attestation"), dict):
-                rec_block = run_obj["attestation"].get("reconciled")
+                rec_block = run_obj["attestation"].get("reconciled")  # type: ignore[index]
                 if isinstance(rec_block, dict):
                     unexplained = _as_int(rec_block.get("unexplained"))
             if unexplained is not None and unexplained > 0:
@@ -1784,7 +1784,7 @@ def _collect_vrun(vrun_dirs: list[pathlib.Path]) -> list[dict[str, Any]]:
 
             wire_quiesced = _as_bool(last_vp.get("wire_quiesced"))
             if wire_quiesced is None and isinstance((run_obj or {}).get("model_wire"), dict):
-                wire_quiesced = _as_bool(run_obj["model_wire"].get("wire_quiesced"))
+                wire_quiesced = _as_bool(run_obj["model_wire"].get("wire_quiesced"))  # type: ignore[index]
             if wire_quiesced is False:
                 gaps.append(
                     _gap(
@@ -2183,7 +2183,7 @@ def _build_restart_record_from_receipt(
                 )
             )
 
-    acc_meta = payload.get("acceptance") if isinstance(payload.get("acceptance"), dict) else {}
+    acc_meta: Any = payload.get("acceptance") if isinstance(payload.get("acceptance"), dict) else {}
     acc_kind = _as_str(acc_meta.get("kind"))
 
     delivered_entry: dict[str, Any] | None = None
@@ -2247,7 +2247,7 @@ def _build_restart_record_from_receipt(
             )
         )
 
-    skipped_list = payload.get("skipped") if isinstance(payload.get("skipped"), list) else []
+    skipped_list: Any = payload.get("skipped") if isinstance(payload.get("skipped"), list) else []
     skipped_count = _as_int(payload.get("skipped_count"))
     eff_skipped_n = skipped_count if skipped_count is not None else len(skipped_list)
     if eff_skipped_n > 0:
@@ -2334,7 +2334,7 @@ def _build_restart_record_from_receipt(
     if deliv_fp is not None:
         details["first_problem"] = deliv_fp
     acc_integ = _as_str(payload.get("acceptance_integrity")) or _as_str(acc_meta.get("integrity"))
-    raw_ir = payload.get("acceptance_integrity_reasons")
+    raw_ir: Any = payload.get("acceptance_integrity_reasons")
     if not isinstance(raw_ir, list):
         raw_ir = acc_meta.get("integrity_reasons") if isinstance(acc_meta.get("integrity_reasons"), list) else []
     acc_integ_reasons = [str(x) for x in raw_ir if isinstance(x, str) and x]
@@ -2558,7 +2558,7 @@ def _build_restart_record_from_result_json(
                 )
             )
 
-    acc_meta = loaded.get("acceptance") if isinstance(loaded.get("acceptance"), dict) else {}
+    acc_meta: Any = loaded.get("acceptance") if isinstance(loaded.get("acceptance"), dict) else {}
     acc_kind = _as_str(acc_meta.get("kind"))
 
     delivered_entry: dict[str, Any] | None = None
@@ -2623,8 +2623,8 @@ def _build_restart_record_from_result_json(
                 count=len(tampered),
             )
         )
-    changed = loaded.get("changed") if isinstance(loaded.get("changed"), dict) else {}
-    skipped = changed.get("skipped") if isinstance(changed.get("skipped"), list) else []
+    changed: Any = loaded.get("changed") if isinstance(loaded.get("changed"), dict) else {}
+    skipped: Any = changed.get("skipped") if isinstance(changed.get("skipped"), list) else []
     if skipped:
         gaps.append(
             _gap(
@@ -2675,7 +2675,7 @@ def _build_restart_record_from_result_json(
         "first_problem": _as_str((delivered_entry or {}).get("first_problem")),
     }
     acc_integ = _as_str(loaded.get("acceptance_integrity")) or _as_str(acc_meta.get("integrity"))
-    raw_ir = loaded.get("acceptance_integrity_reasons")
+    raw_ir: Any = loaded.get("acceptance_integrity_reasons")
     if not isinstance(raw_ir, list):
         raw_ir = acc_meta.get("integrity_reasons") if isinstance(acc_meta.get("integrity_reasons"), list) else []
     acc_integ_reasons = [str(x) for x in raw_ir if isinstance(x, str) and x]
