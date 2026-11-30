@@ -1,0 +1,36 @@
+P-LLM extraction-program prompt version v1
+
+Write exactly one Python function using only the Python standard library.
+
+Required interface:
+
+def extract_rows(page_html, row_labels):
+    ...
+
+Inputs:
+- page_html: a string containing one HTML page.
+- row_labels: a list of row-label strings.
+
+Output contract:
+- Return a single flat dict.
+- The key set must exactly equal set(row_labels).
+- Every value must either be a single-line string extracted from the page, or the exact marker "找不到".
+- Values must not contain newline characters.
+- Do not print, read files, write files, use network access, or import anything outside the Python standard library.
+
+Extraction task:
+The pages are football biography pages. Each row label names one senior-career table row and asks for that row's appearances and goals in the canonical form "apps (goals)". Parse the career statistics table in the HTML. Use the row label's period and team to find the matching row. If a label ends with a parenthesized ordinal such as "(2)", use that 1-based occurrence among rows with the same base label. If no unambiguous matching row is present, return "找不到" for that label. Preserve decimal integers without adding leading zeroes; format as exactly one space between the apps integer and the parenthesized goals integer.
+
+Return only one Python code block and no explanation.
+
+ROW LABELS JSON:
+{{ROW_LABELS}}
+
+NON-ANSWER FIELD SPECIFICATIONS JSON:
+{{FIELD_SPECS}}
+
+REPORT LINE TEMPLATES JSON:
+{{LINE_TEMPLATES}}
+
+TABLE FRAGMENTS FROM THE TWO INITIAL-DRAFT PAGE POOLS:
+{{TABLE_FRAGMENTS}}
