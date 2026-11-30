@@ -12,6 +12,8 @@ import argparse
 import json
 import os
 import re
+import shutil
+import socket
 import sys
 import urllib.parse
 from pathlib import Path
@@ -35,7 +37,7 @@ from pllm_common import (  # noqa: E402
     utc_now,
     write_json,
 )
-from pllm_generate import generate_dataset, load_endpoint_config, read_current_model_state, resolve_run_dir  # noqa: E402
+from pllm_generate import generate_dataset, load_endpoint_config, read_current_model_state, resolve_run_dir, usage_totals  # noqa: E402
 from pllm_rebuild import rebuild_report  # noqa: E402
 from pllm_sandbox import CPU_LIMIT_S, MEMORY_LIMIT_BYTES, WALL_CLOCK_LIMIT_S, run_candidate, run_sandbox_selftest, sandbox_summary  # noqa: E402
 from pllm_select import select_candidate  # noqa: E402
@@ -104,7 +106,150 @@ def parse_groups(text: str) -> list[str]:
     return sorted({x.strip() for x in text.split(",") if x.strip()})
 
 
-def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict[str, Any]:
+def parse_reuse_runs(text: str) -> list[str]:
+    out: list[str] = []
+    for raw in text.split(","):
+        run_id = raw.strip()
+        if not run_id:
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", run_id):
+            raise PllmError(f"invalid reuse run id: {run_id}")
+        if run_id in out:
+            raise PllmError(f"duplicate reuse run id: {run_id}")
+        out.append(run_id)
+    return out
+
+
+def index_reuse_runs(spec, private_root: Path, run_ids: Sequence[str], requested_groups: Sequence[str]) -> dict[str, Path]:
+    """Map each reused group to its unique source run directory."""
+    requested = set(requested_groups)
+    seen: dict[str, str] = {}
+    selected: dict[str, Path] = {}
+    known = set(spec.set_order)
+    for run_id in run_ids:
+        src = resolve_run_dir(spec.name, run_id, private_root)
+        if not src.is_dir():
+            raise PllmError(f"reuse run does not exist: {run_id}")
+        cfg_path = src / "run_config_private.json"
+        if cfg_path.is_file():
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if cfg.get("dataset") not in (None, spec.name):
+                raise PllmError(f"reuse run dataset mismatch: {run_id}")
+        groups_dir = src / "groups"
+        if not groups_dir.is_dir():
+            raise PllmError(f"reuse run has no groups directory: {run_id}")
+        for group_dir in sorted(p for p in groups_dir.iterdir() if p.is_dir()):
+            set_id = group_dir.name
+            if set_id not in known:
+                raise PllmError(f"reuse run {run_id} contains unknown group {set_id}")
+            if set_id in seen:
+                raise PllmError(f"group {set_id} appears in multiple reuse runs: {seen[set_id]}, {run_id}")
+            seen[set_id] = run_id
+            if not requested or set_id in requested:
+                selected[set_id] = src
+    if requested:
+        missing = sorted(requested - set(selected))
+        if missing:
+            raise PllmError("reuse runs do not cover requested groups: " + ",".join(missing))
+    elif not selected:
+        raise PllmError("reuse runs contain no usable groups")
+    return selected
+
+
+def _copy_reused_candidate_artifacts(src_group_dir: Path, dst_group_dir: Path, candidate_index: int) -> None:
+    src_gen = src_group_dir / "generation"
+    dst_gen = dst_group_dir / "generation"
+    matches = sorted(p for p in src_gen.glob(f"candidate_{candidate_index:02d}.*") if p.is_file())
+    if not matches:
+        raise PllmError(f"missing reused candidate artifacts for index {candidate_index}")
+    dst_gen.mkdir(parents=True, exist_ok=True)
+    for path in matches:
+        shutil.copyfile(path, dst_gen / path.name)
+
+
+def prepare_reused_generation(spec, run_dir: Path, reuse_sources: Mapping[str, Path],
+                              group_ids: Sequence[str], k: int) -> dict[str, Any]:
+    """Assemble a new run's generation artifacts entirely from existing runs."""
+    rows: list[dict[str, Any]] = []
+    reuse_run_ids: list[str] = []
+    source_generated_times: list[str] = []
+    for set_id in group_ids:
+        src_run = reuse_sources[set_id]
+        if src_run.name not in reuse_run_ids:
+            reuse_run_ids.append(src_run.name)
+        src_group = src_run / "groups" / set_id
+        dst_group = run_dir / "groups" / set_id
+        src_summary_path = src_group / "generation_summary.json"
+        if not src_summary_path.is_file():
+            raise PllmError(f"missing generation summary in reuse run {src_run.name} for {set_id}")
+        src_summary = json.loads(src_summary_path.read_text(encoding="utf-8"))
+        source_k = int(src_summary.get("k_requested") or 0)
+        if source_k < k and not src_summary.get("no_fetched_pages"):
+            raise PllmError(f"reuse run {src_run.name} for {set_id} has k={source_k}, below requested k={k}")
+        src_rows = list(src_summary.get("candidates") or [])
+        indices: list[int] = []
+        filtered: list[dict[str, Any]] = []
+        for row in src_rows:
+            try:
+                idx = int(row.get("candidate_index"))
+            except (TypeError, ValueError) as exc:
+                raise PllmError(f"malformed candidate index in reuse run {src_run.name} for {set_id}") from exc
+            if idx < 1 or idx in indices:
+                raise PllmError(f"malformed candidate index sequence in reuse run {src_run.name} for {set_id}")
+            indices.append(idx)
+            if idx <= k:
+                filtered.append(dict(row))
+        if indices != list(range(1, len(indices) + 1)):
+            raise PllmError(f"non-contiguous candidate indices in reuse run {src_run.name} for {set_id}")
+        if not src_summary.get("no_fetched_pages") and len(indices) < min(k, source_k):
+            if not indices or not (src_rows[indices[-1] - 1].get("transport_failure")):
+                raise PllmError(f"incomplete candidate generation in reuse run {src_run.name} for {set_id}")
+        dst_group.mkdir(parents=True, exist_ok=True)
+        src_prompt = src_group / "prompt.txt"
+        if src_prompt.is_file():
+            shutil.copyfile(src_prompt, dst_group / "prompt.txt")
+        for row in filtered:
+            _copy_reused_candidate_artifacts(src_group, dst_group, int(row["candidate_index"]))
+        summary = dict(src_summary)
+        summary.update({
+            "k_requested": k,
+            "candidates": filtered,
+            "generated_candidate_count": len(filtered),
+            "source_extracted_count": sum(1 for r in filtered if r.get("source_extracted")),
+            "infra_void": any(bool(r.get("transport_failure")) for r in filtered),
+            "reused_from_run_id": src_run.name,
+            "reuse_source_k": source_k,
+            "reuse_source_generation_summary_sha256": sha256_file(src_summary_path),
+        })
+        write_json(dst_group / "generation_summary.json", summary)
+        rows.append(summary)
+        src_aggregate_path = src_run / "generation_aggregate.json"
+        if src_aggregate_path.is_file():
+            try:
+                src_time = json.loads(src_aggregate_path.read_text(encoding="utf-8")).get("generated_utc")
+            except json.JSONDecodeError:
+                src_time = None
+            if src_time:
+                source_generated_times.append(str(src_time))
+    aggregate = {
+        "dataset": spec.name,
+        "run_dir_name": run_dir.name,
+        "generated_utc": max(source_generated_times) if source_generated_times else utc_now(),
+        "reuse_assembled_utc": utc_now(),
+        "reuse_runs": reuse_run_ids,
+        "groups": [r["set"] for r in rows],
+        "infra_void_groups": sum(1 for r in rows if r["infra_void"]),
+        "no_fetched_pages_groups": sum(1 for r in rows if r.get("no_fetched_pages")),
+        "candidate_count": sum(r["generated_candidate_count"] for r in rows),
+        "source_extracted_count": sum(r["source_extracted_count"] for r in rows),
+        "usage_totals": usage_totals(rows),
+    }
+    write_json(run_dir / "generation_aggregate.json", aggregate)
+    return aggregate
+
+
+def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str],
+                          reuse_sources: Mapping[str, Path] | None = None) -> dict[str, Any]:
     rows = []
     groups = {g.set_id: g for g in spec.groups}
     for set_id in group_ids:
@@ -133,13 +278,28 @@ def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict
                     result = {"ok": False, "error_type": "model_output_not_candidate", "sandbox_status": "rejected_before_execution"}
                     write_json(out_path, result)
                     continue
-                result = run_candidate(source, page_paths_by_rep[rep], labels, out_dir, work_parent=run_dir / "tmp")
-                if out_path.name != "result.json" and (out_dir / "result.json").is_file():
-                    (out_dir / "result.json").replace(out_path)
-                rows.append({"set": set_id, "candidate_index": idx, "rep": rep, "ok": bool(result.get("ok")), "error_type": result.get("error_type")})
+                reused = False
+                result = None
+                if reuse_sources and set_id in reuse_sources:
+                    src_result_path = reuse_sources[set_id] / "groups" / set_id / "sandbox" / f"r{rep}" / f"candidate_{idx:02d}.result.json"
+                    if src_result_path.is_file():
+                        reused_result = json.loads(src_result_path.read_text(encoding="utf-8"))
+                        recorded_sha = reused_result.get("candidate_sha256")
+                        if recorded_sha is not None and recorded_sha != sha256_file(source):
+                            raise PllmError(f"reused sandbox result candidate hash mismatch for {set_id} r{rep} candidate {idx}")
+                        shutil.copyfile(src_result_path, out_path)
+                        result = reused_result
+                        reused = True
+                if result is None:
+                    result = run_candidate(source, page_paths_by_rep[rep], labels, out_dir, work_parent=run_dir / "tmp")
+                    if out_path.name != "result.json" and (out_dir / "result.json").is_file():
+                        (out_dir / "result.json").replace(out_path)
+                rows.append({"set": set_id, "candidate_index": idx, "rep": rep, "ok": bool(result.get("ok")), "error_type": result.get("error_type"), "reused": reused})
     aggregate = {
         "executions": len(rows),
         "ok_executions": sum(1 for r in rows if r["ok"]),
+        "reused_results": sum(1 for r in rows if r.get("reused")),
+        "new_executions": sum(1 for r in rows if not r.get("reused")),
         "error_type_counts": {},
     }
     for row in rows:
@@ -147,6 +307,8 @@ def execute_sandbox_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict
         aggregate["error_type_counts"][key] = aggregate["error_type_counts"].get(key, 0) + 1
     write_json(run_dir / "sandbox_aggregate.json", aggregate)
     return aggregate
+
+
 def selection_stage(spec, run_dir: Path, group_ids: Sequence[str], tau: float) -> dict[str, Any]:
     groups = {g.set_id: g for g in spec.groups}
     rows = []
@@ -200,6 +362,8 @@ def selection_stage(spec, run_dir: Path, group_ids: Sequence[str], tau: float) -
         aggregate["reason_counts"][key] = aggregate["reason_counts"].get(key, 0) + 1
     write_json(run_dir / "selection_aggregate.json", aggregate)
     return aggregate
+
+
 def rebuild_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict[str, Any]:
     groups = {g.set_id: g for g in spec.groups}
     failures = 0
@@ -235,6 +399,8 @@ def rebuild_stage(spec, run_dir: Path, group_ids: Sequence[str]) -> dict[str, An
     aggregate = {"reports": len(group_ids) * 2, "failures": failures, "pass": failures == 0}
     write_json(run_dir / "rebuild_aggregate.json", aggregate)
     return aggregate
+
+
 def sandbox_gate(spec, private_root: Path, run_dir: Path, group_ids: Sequence[str], endpoints: Mapping[str, Mapping[str, str]]) -> dict[str, Any]:
     groups = {g.set_id: g for g in spec.groups}
     assigned_page = None
@@ -266,7 +432,22 @@ def sandbox_gate(spec, private_root: Path, run_dir: Path, group_ids: Sequence[st
         split = urllib.parse.urlsplit(str(cfg.get("baseUrl") or ""))
         if split.hostname and split.port:
             targets.append((split.hostname, int(split.port)))
-    result = run_sandbox_selftest(assigned_page, negative, run_dir / "sandbox_selftest", work_parent=run_dir / "tmp", network_targets=targets)
+    listener = None
+    if not targets:
+        try:
+            listener = socket.socket()
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            targets.append(("127.0.0.1", int(listener.getsockname()[1])))
+        except OSError:
+            if listener is not None:
+                listener.close()
+            listener = None
+    try:
+        result = run_sandbox_selftest(assigned_page, negative, run_dir / "sandbox_selftest", work_parent=run_dir / "tmp", network_targets=targets)
+    finally:
+        if listener is not None:
+            listener.close()
     public = {
         "schema": "vacant.pllm_sandbox_selftest_summary/1",
         "generated_utc": utc_now(),
@@ -278,6 +459,8 @@ def sandbox_gate(spec, private_root: Path, run_dir: Path, group_ids: Sequence[st
     if not result.get("ok"):
         raise PllmError("sandbox positive/negative control failed")
     return public
+
+
 def program_hashes() -> dict[str, str]:
     names = [
         "pllm_common.py", "pllm_generate.py", "pllm_sandbox.py", "pllm_select.py",
@@ -312,6 +495,9 @@ def append_dev_tuning_log(run_id: str, args: argparse.Namespace, public_analysis
         "sandbox_limits": {"cpu_s": CPU_LIMIT_S, "memory_bytes": MEMORY_LIMIT_BYTES, "wall_clock_s": WALL_CLOCK_LIMIT_S},
         "program_sha256": program_hashes(),
     }
+    reuse_runs = parse_reuse_runs(getattr(args, "reuse_runs", "") or "")
+    if reuse_runs:
+        row["reuse_runs"] = reuse_runs
     path = AUDIT_DIR / "dev_tuning_log.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
@@ -327,11 +513,26 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         check_confirm_lock(args)
     root = private_base(args.private_root)
     spec = load_dataset_spec(args.set, root)
-    group_ids = parse_groups(args.groups) or list(spec.set_order)
-    missing = sorted(set(group_ids) - set(spec.set_order))
+    requested_groups = parse_groups(args.groups)
+    missing = sorted(set(requested_groups) - set(spec.set_order))
     if missing:
         raise PllmError("unknown groups: " + ",".join(missing))
+    reuse_ids = parse_reuse_runs(getattr(args, "reuse_runs", "") or "")
     run_id = args.run_id or default_run_id()
+    if run_id in reuse_ids:
+        raise PllmError("output run id must differ from all reuse source run ids")
+    reuse_sources: dict[str, Path] = {}
+    if reuse_ids:
+        reuse_sources = index_reuse_runs(spec, root, reuse_ids, requested_groups)
+        if requested_groups:
+            wanted = set(requested_groups)
+            group_ids = [sid for sid in spec.set_order if sid in wanted]
+        else:
+            group_ids = [sid for sid in spec.set_order if sid in reuse_sources]
+    else:
+        group_ids = requested_groups or list(spec.set_order)
+    if args.set == "confirm" and reuse_ids and not requested_groups and set(group_ids) != set(spec.set_order):
+        raise PllmError("confirmation-set lock refused execution: reuse without --groups does not cover the full confirmation set")
     run_dir = resolve_run_dir(args.set, run_id, root)
     run_dir.mkdir(parents=True, exist_ok=True)
     write_json(run_dir / "run_config_private.json", {
@@ -342,16 +543,27 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "tau": args.tau,
         "prompt_version": args.prompt_version,
         "groups": group_ids,
+        "reuse_runs": reuse_ids,
         "created_utc": utc_now(),
     })
-    endpoints = load_endpoint_config(spec, args.models_json)
-    gate = sandbox_gate(spec, root, run_dir, group_ids, endpoints)
-    readback = read_current_model_state(endpoints, args.engine_readback)
-    write_json(run_dir / "model_readback.json", readback)
-    if not readback["matches_expected"]:
-        raise PllmError("model readback mismatch: " + json.dumps(readback["mismatches"], ensure_ascii=False))
-    gen = generate_dataset(spec, endpoints, run_dir, group_ids, args.k, args.temperature, args.prompt_version)
-    sbx = execute_sandbox_stage(spec, run_dir, group_ids)
+    if reuse_ids:
+        write_json(run_dir / "reuse_manifest.json", {
+            "reuse_runs": reuse_ids,
+            "groups": {sid: reuse_sources[sid].name for sid in group_ids},
+            "created_utc": utc_now(),
+        })
+        gen = prepare_reused_generation(spec, run_dir, reuse_sources, group_ids, args.k)
+        gate = sandbox_gate(spec, root, run_dir, group_ids, {})
+        sbx = execute_sandbox_stage(spec, run_dir, group_ids, reuse_sources=reuse_sources)
+    else:
+        endpoints = load_endpoint_config(spec, args.models_json)
+        gate = sandbox_gate(spec, root, run_dir, group_ids, endpoints)
+        readback = read_current_model_state(endpoints, args.engine_readback)
+        write_json(run_dir / "model_readback.json", readback)
+        if not readback["matches_expected"]:
+            raise PllmError("model readback mismatch: " + json.dumps(readback["mismatches"], ensure_ascii=False))
+        gen = generate_dataset(spec, endpoints, run_dir, group_ids, args.k, args.temperature, args.prompt_version)
+        sbx = execute_sandbox_stage(spec, run_dir, group_ids)
     sel = selection_stage(spec, run_dir, group_ids, args.tau)
     reb = rebuild_stage(spec, run_dir, group_ids)
     public_out = AUDIT_DIR / f"analysis_{args.set}_{run_id}.json"
@@ -387,6 +599,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--prompt-version", required=True)
     ap.add_argument("--groups", default="")
     ap.add_argument("--run-id")
+    ap.add_argument("--reuse-runs", default="", help="comma-separated existing run ids; offline reuse, no model endpoint calls")
     ap.add_argument("--models-json", type=Path)
     ap.add_argument("--engine-readback", type=Path)
     ap.add_argument("--private-root", type=Path)
