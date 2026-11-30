@@ -125,7 +125,6 @@ class ProjectTail:
     def load(self) -> None:
         t0 = time.perf_counter()
         self.head = D._read_json(self.dir / "head.json")
-        have_active = self._open_active()
         sealed: list[D.RawLine] = []
         for p in D.volume_paths(self.dir):
             if p.name == "chain.ndjson":
@@ -139,7 +138,8 @@ class ProjectTail:
             self._check_sealed(p.name, data)
             got, _ = D.split_lines(p.name, data)
             sealed.extend(got)
-        active = self._drain() if have_active else []
+        # 先讀封印卷再開活動卷：中間剛好封卷的話，漏掉的那一卷照 seq 缺口回頭補（不會重讀同一卷）
+        active = self._drain() if self._open_active() else []
         with self.lock:
             self._ingest(sealed + active)
             self._refresh(full=True)
@@ -153,15 +153,14 @@ class ProjectTail:
         while queue:
             ln = queue.pop(0)
             e = ln.entry
-            if e is not None:
-                if e.seq <= last:
-                    continue
+            if e is not None and isinstance(e.seq, int):
+                # 不照 seq 去重：同一個 inode 只讀一次，重複的 seq 是鏈上真的有，交給驗證器標出來
                 if e.seq > last + 1 and ln.file == "chain.ndjson":
                     back = self._sealed_lines(last + 1, e.seq)
                     if back:
                         queue = back + [ln] + queue
                         continue
-                last = e.seq
+                last = max(last, e.seq)
             if e is not None and e.type == "volume_seal":
                 self._relabel(e.payload or {}, ln)
             ok = self.verifier.feed(ln)
