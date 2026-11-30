@@ -627,11 +627,13 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
 
 
 def link_checks(rows: list[dict[str, Any]]) -> None:
-    """每一步連到它之後、同一工作階段的第一次驗收（`review`）；沒有就 None（不猜）。"""
+    """每一步連到它之後、同一工作階段、同一個要求之內的第一次驗收（`review`）；沒有就 None（不猜）。"""
     pending: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
         key = _session_key(r.get("who"))
-        if r["type"] == "step" and key:
+        if r["type"] == "prompt" and r.get("action") == "request" and key:
+            pending.pop(key, None)           # 驗收只看當前要求的範圍；前一個要求沒被查的步驟留「沒被查到」
+        elif r["type"] == "step" and key:
             r["check_seq"] = None
             pending.setdefault(key, []).append(r)
         elif r["type"] == "review" and key:
