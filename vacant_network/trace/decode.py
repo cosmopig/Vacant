@@ -885,8 +885,11 @@ def _ledger_verified(data: bytes, trust: Any) -> tuple[bool, str]:
         pub = PublicIdentity.from_hex("ledger", signer)
     except Exception:  # noqa: BLE001
         return False, "task ledger signer is not a valid public key"
-    book = Logbook(entries)
-    if not book.verify_chain(pub):
+    try:
+        good = Logbook(entries).verify_chain(pub)
+    except Exception:  # noqa: BLE001 — 壞簽章（非 hex 等）＝驗不過，不讓解碼中止
+        good = False
+    if not good:
         return False, "task ledger chain does not verify"
     return True, ""
 
