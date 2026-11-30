@@ -584,7 +584,8 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
         if isinstance(a, dict) and a.get("session") and a.get("platform"):
             plat.setdefault(str(a["session"]), str(a["platform"]))
             # `vacant do` 的任務訊息記在 session="do:<run>"；那一跑開出的工作階段在 session_seen 帶 do_run
-            if ln.entry is not None and ln.entry.type == "session_seen" and pl0.get("do_run"):
+            if ln.entry is not None and ln.entry.type == "session_seen" and pl0.get("do_run") \
+                    and isinstance(ln.entry.seq, int):
                 do_runs.setdefault(f"do:{pl0['do_run']}", []).append(
                     (ln.entry.seq, {"platform": str(a["platform"]), "session": str(a["session"])}))
     for ln in lines:
@@ -615,7 +616,8 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
             if sess in do_runs:
                 # 同一跑的重試：任務訊息／回饋給的是它之後才開出來的那個工作階段；之後沒有就歸最後一個
                 runs = do_runs[sess]
-                actor = dict(next((w for q, w in runs if q > e.seq), runs[-1][1]))
+                here = e.seq if isinstance(e.seq, int) else -1
+                actor = dict(next((w for q, w in runs if q > here), runs[-1][1]))
             elif ":" in sess and sess.split(":", 1)[1] in plat:
                 actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
             else:
