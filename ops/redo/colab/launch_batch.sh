@@ -322,6 +322,15 @@ rm -f ${REMOTE_WORK}/VM_READY.json
 if [ -f ${REMOTE_WORK}/bootstrap.log ]; then
   mv -f ${REMOTE_WORK}/bootstrap.log ${REMOTE_WORK}/bootstrap.prev.${TS}.log || true
 fi
+RC_VENV_PREV=/opt/redo/rc_venv.prev.${TS}
+if [ -e /opt/redo/rc_venv ] || [ -L /opt/redo/rc_venv ]; then
+  if [ -e "\$RC_VENV_PREV" ] || [ -L "\$RC_VENV_PREV" ]; then
+    echo "ERROR: preserved venv target already exists: \$RC_VENV_PREV" >&2
+    exit 1
+  fi
+  mv /opt/redo/rc_venv "\$RC_VENV_PREV"
+  echo "RC_VENV_PRESERVED \$RC_VENV_PREV"
+fi
 REOF
 )
 fi
