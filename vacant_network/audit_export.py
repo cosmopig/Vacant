@@ -1024,7 +1024,7 @@ def _build_trace_record(info: dict[str, Any]) -> dict[str, Any]:
                 n_pre_missing += 1
             if ev.get("writes_unknown"):
                 n_writes_unknown += 1
-        elif et in ("session_seen", "session_closed"):
+        elif et in ("session_seen", "session_closed", "subagent", "step_start"):
             a = ev.get("actor") or {}
             if isinstance(a, dict) and _as_str(a.get("platform")):
                 agent_names.add(str(a["platform"]))

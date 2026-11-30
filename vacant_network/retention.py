@@ -847,6 +847,22 @@ def _collect_event_direct_refs(
         tb = e.get("text_blob")
         if _is_blob_sha(tb):
             direct.append((tb, "text_blob"))
+    elif t == "subagent":
+        for k in ("task_blob", "report_blob"):
+            v = e.get(k)
+            if _is_blob_sha(v):
+                direct.append((v, k))
+    elif t == "step_start":
+        v = e.get("input_blob")
+        if _is_blob_sha(v):
+            direct.append((v, "input_blob"))
+    elif t in ("review", "ended"):
+        deliv = e.get("delivery")
+        if isinstance(deliv, dict):
+            for k in ("md_blob", "json_blob"):
+                v = deliv.get(k)
+                if _is_blob_sha(v):
+                    direct.append((v, f"delivery.{k}"))
     elif t == "transcript":
         for k in ("blob", "sha256", "transcript_blob"):
             v = e.get(k)

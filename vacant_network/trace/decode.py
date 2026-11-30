@@ -498,6 +498,77 @@ def _step_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[s
         row["error"] = _short(mask(str(pl.get("error_preview") or pl.get("error"))), 200)
     if pl.get("delegated"):
         row["delegated"] = True
+    if pl.get("spawned_agent"):
+        row["spawned_agent"] = str(pl["spawned_agent"])
+    if pl.get("spawned_agents"):
+        row["spawned_agents"] = [str(x) for x in pl["spawned_agents"]]
+    return row
+
+
+def _step_start_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[str, Any]:
+    tool = str(pl.get("tool") or "")
+    kind = tool_kind(tool)
+    inp = blobs.json(pl.get("input_blob"))
+    action = {"read": "read", "search": "read", "write": "edit", "shell": "shell",
+              "agent": "subagent"}.get(kind, "other")
+    if tool.lower() in _ASK_TOOLS:
+        action = "ask_user"
+    obj: list[str] = []
+    if action == "shell":
+        cmd = _first(inp, "command", "cmd", "script")
+        if isinstance(cmd, list):
+            cmd = " ".join(map(str, cmd))
+        obj = [_short(mask(str(cmd)))] if cmd else [UNKNOWN]
+    elif action == "subagent":
+        d = _first(inp, "description", "subagent_type", "agent", "prompt", "task", "message")
+        obj = [_short(mask(str(d)), 80)] if d else [UNKNOWN]
+    elif kind == "fetch":
+        u = _first(inp, "url", "uri", "query")
+        obj = [_short(mask(str(u)), 120)] if u else [UNKNOWN]
+    else:
+        target = _first(inp, "file_path", "filePath", "path", "filename", "notebook_path")
+        if isinstance(target, str):
+            obj.append(mask(_rel(target, ws)))
+    row: dict[str, Any] = {
+        "action": action, "tool": tool, "object": obj or [tool or UNKNOWN], "result": "none",
+        "dur_ms": None, "step": pl.get("step"), "step_start": True,
+        "started_ms": pl.get("started_ms"), "observed_by": pl.get("observed_by"),
+    }
+    if pl.get("delay_s") is not None:
+        row["delay_s"] = pl.get("delay_s")
+    return row
+
+
+def _subagent_row(pl: dict[str, Any], blobs: Blobs) -> dict[str, Any]:
+    phase = str(pl.get("phase") or "")
+    ag_id = str(pl.get("agent_id") or (pl.get("actor") or {}).get("agent") or UNKNOWN)
+    ag_type = pl.get("agent_type")
+    reason = pl.get("reason")
+    label = f"子 agent {'開始' if phase == 'start' else '結束' if phase == 'stop' else phase or UNKNOWN}：{ag_id}"
+    if ag_type:
+        label += f" ({ag_type})"
+    if reason:
+        label += f" — {_short(mask(str(reason)), 80)}"
+    sub: dict[str, Any] = {
+        "phase": phase or None,
+        "agent_id": pl.get("agent_id"),
+        "agent_type": ag_type,
+        "reason": mask(str(reason)) if reason else None,
+        "spawned_by": pl.get("spawned_by"),
+        "parent_session_id": pl.get("parent_session_id"),
+        "parent_agent_id": pl.get("parent_agent_id"),
+        "task_blob": pl.get("task_blob"),
+        "task_bytes": pl.get("task_bytes"),
+        "report_blob": pl.get("report_blob"),
+        "report_bytes": pl.get("report_bytes"),
+        "sources": pl.get("sources") if isinstance(pl.get("sources"), dict) else None,
+    }
+    row: dict[str, Any] = {
+        "action": "subagent", "object": [label], "result": "none", "dur_ms": None,
+        "subagent": sub, "observed_by": pl.get("observed_by"),
+    }
+    if pl.get("spawned_by"):
+        row["spawned_by"] = pl.get("spawned_by")
     return row
 
 
@@ -519,12 +590,19 @@ def _review_row(pl: dict[str, Any]) -> dict[str, Any]:
     else:
         res, act = "none", "check"
         summary = f"驗收：{action or UNKNOWN}"
-    return {"action": act, "object": [summary], "result": res, "dur_ms": None,
-            "check": {"review_action": action, "round": pl.get("round"), "findings": failed,
-                      "finding_ids": [f.get("finding_id") for f in findings],
-                      "resolved": resolved,
-                      "left_open": (left if action == "allow" else list(pl.get("left_open") or [])),
-                      "mode": pl.get("mode")}}
+    row_out: dict[str, Any] = {
+        "action": act, "object": [summary], "result": res, "dur_ms": None,
+        "check": {"review_action": action, "round": pl.get("round"), "findings": failed,
+                  "finding_ids": [f.get("finding_id") for f in findings],
+                  "resolved": resolved,
+                  "left_open": (left if action == "allow" else list(pl.get("left_open") or [])),
+                  "mode": pl.get("mode"),
+                  "checks": pl.get("checks") if isinstance(pl.get("checks"), list) else None,
+                  "checks_summary": pl.get("checks_summary") if isinstance(pl.get("checks_summary"), dict) else None},
+    }
+    if isinstance(pl.get("delivery"), dict):
+        row_out["delivery"] = dict(pl["delivery"])
+    return row_out
 
 
 def _finding_label(f: dict[str, Any]) -> str:
@@ -545,9 +623,14 @@ def _prompt_row(pl: dict[str, Any], blobs: Blobs) -> dict[str, Any]:
         action = "subagent"
     else:
         action = "other"
-    return {"action": action, "object": [preview], "result": "none", "dur_ms": None,
-            "prompt_source": src, "prompt_preview": preview,
-            "spawned_by": pl.get("spawned_by")}
+    row: dict[str, Any] = {"action": action, "object": [preview], "result": "none", "dur_ms": None,
+                           "prompt_source": src, "prompt_preview": preview,
+                           "spawned_by": pl.get("spawned_by")}
+    if isinstance(pl.get("sender"), dict):
+        row["sender"] = pl["sender"]
+    if isinstance(pl.get("recipient"), dict):
+        row["recipient"] = pl["recipient"]
+    return row
 
 
 def _other_row(etype: str, pl: dict[str, Any]) -> dict[str, Any]:
@@ -571,6 +654,13 @@ def _other_row(etype: str, pl: dict[str, Any]) -> dict[str, Any]:
                                                               ensure_ascii=False)), 120)])
     elif etype in ("nudge", "ended"):
         row.update(action="check", object=[f"{etype}：{pl.get('reason') or pl.get('kind') or ''}".rstrip("：")])
+        if etype == "ended":
+            if isinstance(pl.get("checks"), list):
+                row["checks"] = pl["checks"]
+            if isinstance(pl.get("checks_summary"), dict):
+                row["checks_summary"] = pl["checks_summary"]
+            if isinstance(pl.get("delivery"), dict):
+                row["delivery"] = dict(pl["delivery"])
     elif etype == "consequence":
         row.update(action="check", object=["後果：" + str(pl.get("kind") or pl.get("level") or "")])
     elif etype.startswith("source_"):
@@ -633,6 +723,10 @@ class RowDecoder:
         pl = e.payload if isinstance(e.payload, dict) else {}
         if e.type == "step":
             row = _step_row(pl, self.blobs, self.ws)
+        elif e.type == "step_start":
+            row = _step_start_row(pl, self.blobs, self.ws)
+        elif e.type == "subagent":
+            row = _subagent_row(pl, self.blobs)
         elif e.type == "review":
             row = _review_row(pl)
         elif e.type == "prompt":
@@ -662,7 +756,14 @@ class RowDecoder:
                    collapsed=e.type in COLLAPSED_TYPES)
         row.setdefault("flags", [])
         row["verify"] = verify
-        blobs_ref = {k: pl.get(k) for k in ("input_blob", "output_blob", "text_blob") if pl.get(k)}
+        blobs_ref = {k: pl.get(k) for k in ("input_blob", "output_blob", "text_blob",
+                                            "task_blob", "report_blob") if pl.get(k)}
+        deliv = pl.get("delivery")
+        if isinstance(deliv, dict):
+            if deliv.get("md_blob"):
+                blobs_ref["delivery_md_blob"] = deliv["md_blob"]
+            if deliv.get("json_blob"):
+                blobs_ref["delivery_json_blob"] = deliv["json_blob"]
         if blobs_ref:
             row["blobs"] = blobs_ref
         if wait_for:
@@ -788,15 +889,36 @@ def build_turns(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if r["action"] == "shell":
                 t["commands"].append({"cmd": r["object"][0] if r["object"] else UNKNOWN,
                                       "result": r["result"], "seq": r["seq"]})
+        elif r["type"] == "subagent":
+            sub = r.get("subagent") or {}
+            ag_id = str(sub.get("agent_id") or (r.get("who") or {}).get("agent") or "")
+            if ag_id:
+                sa = t["subagents"].setdefault(ag_id, {"agent_type": sub.get("agent_type"), "steps": 0})
+                if sub.get("agent_type") and not sa.get("agent_type"):
+                    sa["agent_type"] = sub["agent_type"]
+                if sub.get("phase"):
+                    sa["phase"] = sub["phase"]
+                if sub.get("reason"):
+                    sa["reason"] = sub["reason"]
+                if sub.get("spawned_by"):
+                    sa["spawned_by"] = sub["spawned_by"]
+                if sub.get("task_bytes") is not None:
+                    sa["task_bytes"] = sub["task_bytes"]
+                if sub.get("report_bytes") is not None:
+                    sa["report_bytes"] = sub["report_bytes"]
         elif r["type"] == "review":
             c = r["check"]
             t["checks"].append({"seq": r["seq"], "action": c["review_action"], "round": c["round"],
                                 "failed": c["findings"], "resolved": c["resolved"],
-                                "left_open": c["left_open"], "result": r["result"]})
+                                "left_open": c["left_open"], "result": r["result"],
+                                "checks": c.get("checks"),
+                                "checks_summary": c.get("checks_summary")})
             if c["review_action"] == "continue":
                 t["sent_back"] += 1
             elif c["review_action"] == "allow":
                 t["delivered"] = {"seq": r["seq"], "left_open": len(c["left_open"])}
+                if isinstance(r.get("delivery"), dict):
+                    t["delivery"] = r["delivery"]
                 close(key, "delivered")
         elif r["type"] == "unrecorded_change":
             pass
@@ -820,8 +942,18 @@ def _check_summary(t: dict[str, Any]) -> None:
                 found.append(f)
     resolved = sum(len(c["resolved"]) for c in t["checks"])
     left = t["delivered"]["left_open"] if t["delivered"] else None
-    t["check_summary"] = {"reviews": len(t["checks"]), "found": len(found), "found_items": found[:10],
-                          "resolved": resolved, "left_open_at_delivery": left}
+    last_cs = None
+    for c in reversed(t["checks"]):
+        if isinstance(c.get("checks_summary"), dict):
+            last_cs = c["checks_summary"]
+            break
+    t["check_summary"] = {
+        "reviews": len(t["checks"]), "found": len(found), "found_items": found[:10],
+        "resolved": resolved, "left_open_at_delivery": left,
+        "checks_total": last_cs.get("total") if last_cs else None,
+        "checks_passed": last_cs.get("passed") if last_cs else None,
+        "checks_failed": last_cs.get("failed") if last_cs else None,
+    }
     if not t["checks"]:
         t["check_summary"]["text"] = "這個回合沒有驗收紀錄"
     elif t["delivered"] and not left:
@@ -872,29 +1004,106 @@ def live_state(project_dir: pathlib.Path) -> dict[str, Any]:
     return out
 
 
+def signed_live(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """純從簽章鏈上的 `step_start`／`step`／`subagent`／`session_closed` 推導目前進行中的工具與子 agent，
+    不依賴未簽章的 `state.json`。"""
+    open_tools: dict[str, dict[str, Any]] = {}
+    open_subs: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        t = r.get("type")
+        who = r.get("who") or {}
+        skey = _session_key(who)
+        if t == "step_start" and r.get("step"):
+            open_tools[str(r["step"])] = {
+                "step": str(r["step"]), "tool": r.get("tool"), "action": r.get("action"),
+                "object": r.get("object"), "who": who, "seq": r.get("seq"),
+                "started_ms": r.get("started_ms") or r.get("t_ms"),
+                "delay_s": r.get("delay_s"),
+            }
+        elif t == "step" and r.get("step"):
+            open_tools.pop(str(r["step"]), None)
+        elif t == "subagent":
+            sub = r.get("subagent") or {}
+            ag_id = str(sub.get("agent_id") or who.get("agent") or "")
+            if skey and ag_id:
+                k = f"{skey}:{ag_id}"
+                if sub.get("phase") == "start":
+                    open_subs[k] = {
+                        "key": k, "agent_id": ag_id, "agent_type": sub.get("agent_type"),
+                        "who": who, "spawned_by": sub.get("spawned_by"),
+                        "seq": r.get("seq"), "t_ms": r.get("t_ms"),
+                    }
+                elif sub.get("phase") == "stop":
+                    open_subs.pop(k, None)
+        elif t == "session_closed" and skey:
+            for k in [k for k, v in open_tools.items() if _session_key(v.get("who")) == skey]:
+                open_tools.pop(k, None)
+            for k in [k for k in open_subs if k.startswith(skey + ":")]:
+                open_subs.pop(k, None)
+    return {"running_tools": list(open_tools.values()),
+            "running_subagents": list(open_subs.values())}
+
+
 def agent_tree(rows: list[dict[str, Any]], live: dict[str, Any]) -> list[dict[str, Any]]:
-    """工作階段 → 主 agent → 子 agent。父子只用紀錄裡有的：`prompt.spawned_by`、`state.children`
-    （`link_child`）。派工的那一步對不到的子 agent 掛在「來源不明」底下。"""
+    """工作階段 → 主 agent → 子 agent。父子優先用簽章鏈上的紀錄：`subagent.spawned_by`／
+    `parent_session_id`／`parent_agent_id`、`step.spawned_agent`、`prompt.spawned_by`，其次才退回
+    未簽的 `state.children`（`link_child`）。對不到的子 agent 掛在「來源不明」底下。"""
     step_agent: dict[str, Any] = {}
     sessions: dict[str, dict[str, Any]] = {}
     spawned: dict[str, str] = {}
+    parent_sess: dict[str, str] = {}
+    parent_ag: dict[str, str] = {}
+    sub_meta: dict[str, dict[str, Any]] = {}
     for r in rows:
         key = _session_key(r.get("who"))
         if not key:
             continue
         s = sessions.setdefault(key, {"session": key, "platform": r["who"].get("platform"),
+                                      "raw_session": r["who"].get("session"),
                                       "steps": 0, "agents": {}})
         ag = r["who"].get("agent")
         if r["type"] == "step":
             if r.get("step"):
                 step_agent[str(r["step"])] = ag
+                if r.get("spawned_agent"):
+                    sag_id = str(r["spawned_agent"])
+                    spawned.setdefault(f"{key}:{sag_id}", str(r["step"]))
+                    s["agents"].setdefault(sag_id, {"agent": sag_id, "agent_type": None, "steps": 0})
+                for sag in r.get("spawned_agents") or []:
+                    sag_id = str(sag)
+                    spawned.setdefault(f"{key}:{sag_id}", str(r["step"]))
+                    s["agents"].setdefault(sag_id, {"agent": sag_id, "agent_type": None, "steps": 0})
             if ag:
                 a = s["agents"].setdefault(str(ag), {"agent": str(ag), "agent_type": r["who"].get("agent_type"),
                                                      "steps": 0})
                 a["steps"] += 1
             else:
                 s["steps"] += 1
-        if r["type"] == "prompt" and ag and r.get("spawned_by"):
+        elif r["type"] == "subagent":
+            sub = r.get("subagent") or {}
+            ag_id = str(sub.get("agent_id") or ag or "")
+            if ag_id:
+                a = s["agents"].setdefault(ag_id, {"agent": ag_id, "agent_type": sub.get("agent_type"),
+                                                   "steps": 0})
+                if sub.get("agent_type") and not a.get("agent_type"):
+                    a["agent_type"] = sub["agent_type"]
+                k = f"{key}:{ag_id}"
+                if sub.get("spawned_by"):
+                    spawned[k] = str(sub["spawned_by"])
+                if sub.get("parent_session_id"):
+                    parent_sess[k] = str(sub["parent_session_id"])
+                if sub.get("parent_agent_id"):
+                    parent_ag[k] = str(sub["parent_agent_id"])
+                meta = sub_meta.setdefault(k, {})
+                if sub.get("phase"):
+                    meta["phase"] = sub["phase"]
+                if sub.get("reason"):
+                    meta["reason"] = sub["reason"]
+                if sub.get("task_bytes") is not None:
+                    meta["task_bytes"] = sub["task_bytes"]
+                if sub.get("report_bytes") is not None:
+                    meta["report_bytes"] = sub["report_bytes"]
+        elif r["type"] == "prompt" and ag and r.get("spawned_by"):
             spawned[f"{key}:{ag}"] = str(r["spawned_by"])
     for k, c in (live.get("children") or {}).items():
         if c.get("spawned_by"):
@@ -905,15 +1114,34 @@ def agent_tree(rows: list[dict[str, Any]], live: dict[str, Any]) -> list[dict[st
         unknown_children: list[dict[str, Any]] = []
         main: dict[str, Any] = {"agent": None, "label": "主 agent", "steps": s["steps"],
                                 "children": main_children}
-        nodes = {a: {"agent": a, "agent_type": v["agent_type"], "steps": v["steps"], "children": [],
-                     "spawned_by": spawned.get(f"{key}:{a}")} for a, v in s["agents"].items()}
+        nodes: dict[str, dict[str, Any]] = {}
+        for a, v in s["agents"].items():
+            k = f"{key}:{a}"
+            n: dict[str, Any] = {"agent": a, "agent_type": v["agent_type"], "steps": v["steps"],
+                                 "children": [], "spawned_by": spawned.get(k)}
+            if k in parent_sess:
+                n["parent_session_id"] = parent_sess[k]
+            if k in sub_meta:
+                n.update(sub_meta[k])
+            nodes[a] = n
         for a, n in nodes.items():
+            k = f"{key}:{a}"
             sb = n["spawned_by"]
             if sb and sb in step_agent:
                 parent = step_agent[sb]
                 target = (nodes[str(parent)]["children"] if parent and str(parent) in nodes
                           and str(parent) != a else main_children)
                 target.append(n)
+            elif k in parent_ag and parent_ag[k] in nodes and parent_ag[k] != a:
+                nodes[parent_ag[k]]["children"].append(n)
+            elif k in parent_sess:
+                ps = parent_sess[k]
+                if ps in nodes and ps != a:
+                    nodes[ps]["children"].append(n)
+                elif ps == s.get("raw_session"):
+                    main_children.append(n)
+                else:
+                    unknown_children.append(n)
             else:
                 unknown_children.append(n)
         out.append({"session": key, "platform": s["platform"], "main": main,
@@ -1025,7 +1253,8 @@ def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | No
         "counts": {"raw": len(lines), "rows": len(rows) - collapsed, "collapsed": collapsed,
                    "volumes": len(info["volumes"]), "torn_bytes": info["torn_bytes"]},
         "volumes": info["volumes"], "events": rows, "turns": turns,
-        "agents": agent_tree(rows, live), "live": live, "ledger_anchors": anchors,
+        "agents": agent_tree(rows, live), "live": live, "signed_live": signed_live(rows),
+        "ledger_anchors": anchors,
         "labels": {"unsigned": UNSIGNED, "self_reported": SELF_REPORTED, "unknown": UNKNOWN,
                    "actions": ACTIONS, "results": RESULTS},
         "blob_previews": _blob_previews(rows, blobs),

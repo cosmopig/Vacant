@@ -53,7 +53,8 @@ EVENT_TYPES = frozenset({"trace_genesis", "session_seen", "step", "unrecorded_ch
                          "consequence", "prompt", "review", "nudge", "ended",
                          "checkpoint_restore", "volume_seal", "volume_reclaimed",
                          "objects_evicted", "restart_receipt", "source_check",
-                         "source_snapshot", "source_guard", "source_fetch", "model_usage"})
+                         "source_snapshot", "source_guard", "source_fetch", "model_usage",
+                         "subagent", "step_start"})
 #: 分卷封印預設門檻（DECISION_20261103_STEPCHAIN_SEALING.md Phase A）
 DEFAULT_VOLUME_MAX_BYTES = 2 * 1024 * 1024
 DEFAULT_VOLUME_MAX_ENTRIES = 2000
@@ -283,6 +284,21 @@ def compact_sealed_volume(vol_path: str | os.PathLike) -> tuple[bool, str]:
         return False, f"{type(e).__name__}: {e}"
 
 
+#: 進行中工具的 `step_start` 簽章事件門檻（秒）：0＝每步都寫；>0＝只對超過 N 秒仍在跑的工具寫；<0＝關閉。
+#: 依 10,000 筆實測，每步都寫 `step_start` 體積增幅遠超過 +30%／步，故預設為 3.0 秒。
+STEP_START_DELAY_S: float = 3.0
+
+
+def _default_step_start_delay() -> float:
+    raw = os.environ.get("VACANT_STEP_START_DELAY_S", "").strip()
+    if not raw:
+        return STEP_START_DELAY_S
+    try:
+        return float(raw)
+    except ValueError:
+        return STEP_START_DELAY_S
+
+
 class Recorder:
     """一個專案（工作區根目錄）的追緝紀錄。所有方法都是行程安全的（檔案鎖）。"""
 
@@ -308,6 +324,10 @@ class Recorder:
         # 否則每次 append 都付 O(檔大小) 計數（C6 封印開/關對照的唯一熱點，round 1015）。
         self._vol_line_count: int | None = None
         self._vol_size: int | None = None
+        #: 進行中工具 `step_start` 事件延遲秒數（0＝每步立即寫；>0＝超過 N 秒仍在跑才寫；<0＝停用）
+        self.step_start_delay_s: float = _default_step_start_delay()
+        #: 是否在 `pre()` 自動喚起單一背景監看行程以寫入延遲 `step_start`（掛鉤路徑開啟）
+        self.step_start_spawn_watcher: bool = False
 
     def _sealed_volume_paths(self) -> list[pathlib.Path]:
         """按卷號排序列舉封印卷：明文與 `.gz`（Phase B L2）都算。
@@ -867,8 +887,104 @@ class Recorder:
                     other["bound_index"] = idx_sha
             st["pending"][step] = pend
             st["last_index"] = idx_sha
+            if self.step_start_delay_s == 0.0:
+                self._emit_step_start_locked(step, pend, delay_s=0.0)
+            elif self.step_start_delay_s > 0.0:
+                self._emit_overdue_locked(st, now=float(pend["t0"]), delay_s=self.step_start_delay_s)
             self._save(st)
-            return pend
+        if self.step_start_delay_s > 0.0 and self.step_start_spawn_watcher:
+            self._ensure_step_start_watcher()
+        return pend
+
+    def _emit_step_start_locked(self, step: str, pend: dict[str, Any], *,
+                                delay_s: float) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "step": step,
+            "actor": pend.get("actor") or {},
+            "tool": pend.get("tool") or "?",
+            "input_blob": pend.get("input_blob"),
+            "started_ms": int(float(pend.get("t0", time.time())) * 1000),
+            "observed_by": "agent_hook",
+        }
+        if delay_s > 0.0:
+            payload["delay_s"] = round(delay_s, 3)
+        ref = self._append("step_start", payload)
+        pend["step_start_emitted"] = True
+        return {**payload, **ref}
+
+    def _emit_overdue_locked(self, st: dict[str, Any], *, now: float,
+                             delay_s: float) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for s_id, p in sorted((st.get("pending") or {}).items()):
+            if p.get("step_start_emitted"):
+                continue
+            if now - float(p.get("t0", now)) >= delay_s:
+                out.append(self._emit_step_start_locked(s_id, p, delay_s=delay_s))
+        return out
+
+    def emit_overdue_step_starts(self, *, now: float | None = None,
+                                 delay_s: float | None = None) -> list[dict[str, Any]]:
+        """把所有仍在執行且超過門檻秒數的 pending 工具寫入簽章 `step_start` 事件。"""
+        threshold = self.step_start_delay_s if delay_s is None else delay_s
+        if threshold < 0.0:
+            return []
+        t_now = time.time() if now is None else now
+        with self._lock():
+            st = self._state()
+            out = self._emit_overdue_locked(st, now=t_now, delay_s=threshold)
+            if out:
+                self._save(st)
+            return out
+
+    def _ensure_step_start_watcher(self) -> None:
+        """若本專案尚無延遲 `step_start` 監看行程，背景喚起一支（空轉數秒自動退出）。"""
+        import fcntl
+        import subprocess
+        import sys
+        self.dir.mkdir(parents=True, exist_ok=True)
+        lock_path = self.dir / "step_start_watch.lock"
+        try:
+            with open(lock_path, "a+") as f:
+                try:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    return
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            return
+        try:
+            subprocess.Popen(
+                [sys.executable, "-m", "vacant_network.trace.recorder",
+                 "step_start_watch", str(self.workspace), str(self.step_start_delay_s)],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        except OSError:
+            pass
+
+    def _watch_step_starts(self, delay_s: float, *, poll_s: float = 0.5,
+                           idle_exit_s: float = 5.0) -> int:
+        import fcntl
+        self.dir.mkdir(parents=True, exist_ok=True)
+        lock_path = self.dir / "step_start_watch.lock"
+        with open(lock_path, "a+") as f:
+            try:
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return 0
+            idle_since: float | None = None
+            while self.dir.is_dir():
+                self.emit_overdue_step_starts(delay_s=delay_s)
+                st = self._state()
+                if st.get("pending"):
+                    idle_since = None
+                else:
+                    if idle_since is None:
+                        idle_since = time.monotonic()
+                    elif time.monotonic() - idle_since >= idle_exit_s:
+                        break
+                time.sleep(poll_s)
+        return 0
 
     def post(self, step: str, actor: Actor, tool: str, tool_input: Any, output: Any,
              *, error: str | None = None, reads: list[Read] | None = None) -> dict[str, Any]:
@@ -924,6 +1040,20 @@ class Recorder:
                 "wall_ms": int((time.time() - pend["t0"]) * 1000) if pend else None}
             if delegated:
                 payload["delegated"] = delegated
+            if tool_kind(tool) == "agent":
+                spawned_agents: list[str] = []
+                for ag in (pend or {}).get("spawned_agents") or []:
+                    if isinstance(ag, str) and ag and ag not in spawned_agents:
+                        spawned_agents.append(ag)
+                if isinstance(output, dict):
+                    for ak in ("agentId", "agent_id"):
+                        av = output.get(ak)
+                        if isinstance(av, str) and av and av not in spawned_agents:
+                            spawned_agents.append(av)
+                if len(spawned_agents) == 1:
+                    payload["spawned_agent"] = spawned_agents[0]
+                elif len(spawned_agents) > 1:
+                    payload["spawned_agents"] = spawned_agents
             if idx is None or not base_sha:
                 payload["writes_unknown"] = st.get("scan_disabled") or "the workspace was not " \
                     "observed around this step"
@@ -1022,7 +1152,9 @@ class Recorder:
 
     def prompt(self, text: str, *, session: str = "*", source: str = "user",
                tool_use_id: str | None = None, agent: str | None = None,
-               spawned_by: str | None = None) -> dict[str, Any]:
+               spawned_by: str | None = None,
+               sender: dict[str, Any] | None = None,
+               recipient: dict[str, Any] | None = None) -> dict[str, Any]:
         """任務訊息（使用者的話、`vacant do` 送出的提示）：追緝判斷「這個值是不是任務自己給的」。
         內容只進本機版本庫，鏈上是 sha256。`session="*"`＝這個工作區裡的任何工作階段（舊病歷裡
         `vacant do` 的記法；追緝只對 `source="vacant do"` 認它）；`session="do:<run>"`＝`vacant do` 那一跑
@@ -1039,6 +1171,10 @@ class Recorder:
             payload["agent"] = agent                 # 這是哪一個子 agent 收到的任務說明
         if spawned_by:
             payload["spawned_by"] = spawned_by       # 叫它出來的那一步（父 agent 的工具呼叫）
+        if sender:
+            payload["sender"] = sender               # 寄件方（子 agent 回報、隊友訊息、父 agent 派工）
+        if recipient:
+            payload["recipient"] = recipient         # 收件方
         with self._lock():
             book = self._tail()
             last = book.entries[-1] if book.entries else None
@@ -1049,6 +1185,115 @@ class Recorder:
                 # `input`，run 剛好結束時又經過 `before_agent_start`；2026-09-25 真 pi 實測）：記一次
                 return dict(last.payload)
             return self._append("prompt", payload)
+
+    def subagent(self, actor: Actor, *, phase: str,
+                 reason: str | None = None,
+                 task: str | None = None,
+                 report: str | None = None,
+                 spawned_by: str | None = None,
+                 parent_session_id: str | None = None,
+                 parent_agent_id: str | None = None,
+                 sources: dict[str, str] | None = None) -> dict[str, Any]:
+        """子 agent 生命週期上鏈（start／stop），並同步更新 `state.json["subagents"]`。
+        收到的任務文字與回報文字存進物件庫，鏈上只留 sha256 與位元組長度；拿不到的欄位留 None 並在
+        `sources` 標明來源或 `unavailable`（不猜）。"""
+        if not actor.agent or phase not in ("start", "stop"):
+            return {}
+        src_map: dict[str, str] = dict(sources or {})
+        src_map.setdefault("agent_type", "hook_payload" if actor.agent_type else "unavailable")
+        src_map.setdefault("reason", "hook_payload" if reason else "unavailable")
+        src_map.setdefault("parent_session_id", "hook_payload" if parent_session_id else "unavailable")
+
+        task_blob: str | None = None
+        task_bytes: int | None = None
+        if isinstance(task, str) and task:
+            tb = task.encode("utf-8")[:MAX_OUTPUT_BLOB]
+            task_blob = self.blobs.put_bytes(tb)
+            task_bytes = len(tb)
+            src_map.setdefault("task", "hook_payload")
+        else:
+            src_map.setdefault("task", "unavailable")
+
+        report_blob: str | None = None
+        report_bytes: int | None = None
+        if isinstance(report, str) and report:
+            rb = report.encode("utf-8")[:MAX_OUTPUT_BLOB]
+            report_blob = self.blobs.put_bytes(rb)
+            report_bytes = len(rb)
+            src_map.setdefault("report", "hook_payload")
+        else:
+            src_map.setdefault("report", "unavailable")
+
+        with self._lock():
+            st = self._state()
+            self._ensure_session(st, actor)
+            subs = st.setdefault("subagents", {})
+            links = st.setdefault("children", {})
+            key = f"{actor.platform}:{actor.session}:{actor.agent}"
+            root = f"{actor.platform}:{actor.session}"
+
+            if spawned_by:
+                src_map.setdefault("spawned_by", "hook_payload")
+            else:
+                prev_link = links.get(key) or {}
+                if prev_link.get("spawned_by"):
+                    spawned_by = str(prev_link["spawned_by"])
+                    src_map.setdefault("spawned_by", str(prev_link.get("source") or "link_child"))
+                elif phase == "start":
+                    cands: list[str] = []
+                    for step, pend in sorted((st.get("pending") or {}).items()):
+                        a = pend.get("actor") or {}
+                        if _session_key(a) != root:
+                            continue
+                        if str(a.get("agent") or "") == str(actor.agent):
+                            continue
+                        if parent_agent_id and str(a.get("agent") or "") != str(parent_agent_id):
+                            continue
+                        if tool_kind(pend.get("tool")) != "agent":
+                            continue
+                        if pend.get("spawned_agents"):
+                            continue
+                        cands.append(step)
+                    if len(cands) == 1:
+                        spawned_by = cands[0]
+                        src_map["spawned_by"] = "single_pending_agent_call"
+                    elif len(cands) > 1:
+                        src_map["spawned_by"] = "ambiguous"
+                    else:
+                        src_map.setdefault("spawned_by", "unavailable")
+                else:
+                    src_map.setdefault("spawned_by", "unavailable")
+
+            if spawned_by:
+                links[key] = {"spawned_by": spawned_by, "agent_type": actor.agent_type,
+                              "source": src_map.get("spawned_by")}
+                pend_step = (st.get("pending") or {}).get(spawned_by)
+                if isinstance(pend_step, dict):
+                    sa = pend_step.setdefault("spawned_agents", [])
+                    if actor.agent not in sa:
+                        sa.append(actor.agent)
+
+            subs[key] = {"running": (phase == "start"), "t": time.time(),
+                         **({"spawned_by": spawned_by} if spawned_by else {})}
+            payload: dict[str, Any] = {
+                "phase": phase,
+                "actor": actor.to_json(),
+                "agent_id": actor.agent,
+                "agent_type": actor.agent_type,
+                "reason": (reason[:500] if reason else None),
+                "task_blob": task_blob,
+                "task_bytes": task_bytes,
+                "report_blob": report_blob,
+                "report_bytes": report_bytes,
+                "spawned_by": spawned_by,
+                "parent_session_id": parent_session_id,
+                "parent_agent_id": parent_agent_id,
+                "observed_by": "agent_hook",
+                "sources": src_map,
+            }
+            ref = self._append("subagent", payload)
+            self._save(st)
+            return {**payload, **ref}
 
     def subagent_state(self, actor: Actor, *, running: bool) -> dict[str, Any]:
         """子 agent 開始／結束（Claude／Codex 的 SubagentStart／SubagentStop）。只記在狀態裡：
@@ -1115,7 +1360,12 @@ class Recorder:
                     hits.append((step, typ))
             info: dict[str, Any] = {"spawned_by": None, "agent_type": None}
             if len(hits) == 1:
-                info = {"spawned_by": hits[0][0], "agent_type": hits[0][1]}
+                info = {"spawned_by": hits[0][0], "agent_type": hits[0][1], "source": "link_child"}
+                pend_step = (st.get("pending") or {}).get(hits[0][0])
+                if isinstance(pend_step, dict) and actor.agent:
+                    sa = pend_step.setdefault("spawned_agents", [])
+                    if actor.agent not in sa:
+                        sa.append(actor.agent)
             elif hits:
                 info["candidates"] = [h[0] for h in hits]
             links[key] = info
@@ -1417,14 +1667,19 @@ class Recorder:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """`python -m vacant_network.trace.recorder {baseline|rescan} <工作區>`：背景的重看。
+    """`python -m vacant_network.trace.recorder {baseline|rescan|step_start_watch} <工作區>`：背景作業。
 
     `baseline`＝第一次完整觀察（看過了就不動）；`rescan`＝重新完整觀察——救回被超時
-    停用的專案，與手動 `vacant trace rescan` 同一份程式。"""
+    停用的專案，與手動 `vacant trace rescan` 同一份程式；`step_start_watch`＝背景補寫超過
+    門檻秒數仍在跑的 `step_start` 簽章事件。"""
     import sys
     args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) in (2, 3) and args[0] == "step_start_watch":
+        rec = Recorder(args[1])
+        delay = float(args[2]) if len(args) == 3 else rec.step_start_delay_s
+        return rec._watch_step_starts(delay)
     if len(args) != 2 or args[0] not in ("baseline", "rescan"):
-        print("usage: python -m vacant_network.trace.recorder {baseline|rescan} <workspace>",
+        print("usage: python -m vacant_network.trace.recorder {baseline|rescan|step_start_watch} <workspace>",
               file=sys.stderr)
         return 2
     rec = Recorder(args[1])

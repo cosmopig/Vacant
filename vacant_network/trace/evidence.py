@@ -1346,11 +1346,52 @@ class Evidence:
         scope = self.rec.dir.name
         for fd in findings:
             fd["finding_id"] = finding_id(fd, scope)
+        has_url_in_task = any("http://" in t or "https://" in t for t in task_texts)
+        unread_applicable = bool([f for f in named if f not in deliv_set]) or (
+            has_doc_cue and bool(dir_docs) and (data_observed or bool(delivs))
+        )
+        has_deliv_or_out = bool(delivs) or bool(outs)
+        check_specs: list[tuple[str, bool]] = [
+            ("unread", unread_applicable),
+            ("unsourced", int(value_notes.get("checked") or 0) > 0),
+            ("test_claim", bool(self.final_text)),
+            ("failed_step", len(steps) > 0),
+            ("claimed_run", bool(self.final_text)),
+            ("unfetched", has_url_in_task),
+            ("claimed_write", bool(self.final_text)),
+            ("missing_output", bool(outs)),
+            ("invalid_output", has_deliv_or_out),
+            ("copy_of_task", has_deliv_or_out),
+            ("skeleton", has_deliv_or_out),
+            ("stale_output", bool(outs)),
+            ("copy_of_input", has_deliv_or_out and bool(named)),
+            ("copy_of_inline", has_deliv_or_out),
+        ]
+        fail_counts: dict[str, int] = {}
+        for fd in findings:
+            k = str(fd.get("kind") or "other")
+            fail_counts[k] = fail_counts.get(k, 0) + 1
+        checks: list[dict[str, Any]] = []
+        seen_kinds: set[str] = set()
+        for cname, applicable in check_specs:
+            seen_kinds.add(cname)
+            nf = fail_counts.get(cname, 0)
+            if nf > 0:
+                checks.append({"name": cname, "status": "fail", "failed": nf})
+            elif applicable:
+                checks.append({"name": cname, "status": "pass"})
+        for k, nf in sorted(fail_counts.items()):
+            if k not in seen_kinds:
+                checks.append({"name": k, "status": "fail", "failed": nf})
+        checks_passed = sum(1 for c in checks if c["status"] == "pass")
+        checks_summary = {"total": len(checks), "passed": checks_passed,
+                          "failed": len(checks) - checks_passed}
         return {"window_start": start, "steps": len(steps), "deliverables": sorted(delivs),
                 "materials_named": named, "materials_in_dirs": dir_members,
                 "requested_outputs": [r for r, _ in outs],
                 "observed": sorted(observed), "given_in_request": sorted(given), "unread_dir": unread_dir,
                 "values": value_notes, "findings": findings, "notes": self.notes,
+                "checks": checks, "checks_summary": checks_summary,
                 "final_text_seen": bool(self.final_text)}
 
     def _values(self, steps: list[Step], delivs: dict[str, tuple[str, str]], corpus: str,

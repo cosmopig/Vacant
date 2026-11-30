@@ -287,6 +287,10 @@ def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
                              "deliverables": res.get("deliverables"),
                              "findings": [_compact(f) for f in findings][:30],
                              "resolved": resolved, **({"last_turn_error": True} if error_stop else {})}
+    if res.get("checks") is not None:
+        event["checks"] = res["checks"]
+    if res.get("checks_summary") is not None:
+        event["checks_summary"] = res["checks_summary"]
     how = [ERROR_STOP_LINE] if error_stop else None
     # block（e014 §3，DABStep missing_output 的 blocking level）：要求的檔存在之前 session 不得結束
     # ——missing_output 不受回合上限；其他發現維持 evidence 預算（block 只放寬缺檔，不放寬全部）。
@@ -315,8 +319,12 @@ def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
         event.update(action="continue", round=n, sent=[f["finding_id"] for f in send],
                      withheld=withheld, **({"turns_left": turns_left, "budget": budget}
                                            if last_turn else {}))
+        dref: dict[str, Any] = {}
+        _write_note(rec, key, res, sess, mode, in_progress=True, context=how,
+                    delivery_ref_out=dref)
+        if dref:
+            event["delivery"] = dref
         rec.append("review", event)
-        _write_note(rec, key, res, sess, mode, in_progress=True, context=how)
         return "continue", text, {"zero": {"ran": True, "round": n, "sent": len(send),
                                            "withheld": withheld}}
     if not findings:
@@ -331,8 +339,12 @@ def _decide(rec: Recorder, agent: str, session_id: str | None, session: str,
     # 還在的都寫進說明（含回合用完之後才不再退回的「沒打開」）；觀察模式另外列
     left = findings if mode in ("evidence", "block") else []
     event.update(action="allow", rounds_used=used, left_open=[f["finding_id"] for f in left])
+    dref_allow: dict[str, Any] = {}
+    note = _write_note(rec, key, res, sess, mode, left_open=left, rounds_used=used, context=how,
+                       delivery_ref_out=dref_allow)
+    if dref_allow:
+        event["delivery"] = dref_allow
     rec.append("review", event)
-    note = _write_note(rec, key, res, sess, mode, left_open=left, rounds_used=used, context=how)
     record: dict[str, Any] = {"zero": {"ran": True, "rounds_used": used,
                                        "left_open": len(left)}}
     if note and res.get("deliverables"):
@@ -425,7 +437,8 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
                 mode: str, *, in_progress: bool = False, left_open: list[dict[str, Any]] | None = None,
                 rounds_used: int = 0, broken: dict[str, Any] | None = None,
                 after_end: str | None = None, context: list[str] | None = None,
-                extra_unverified: list[str] | None = None) -> str:
+                extra_unverified: list[str] | None = None,
+                delivery_ref_out: dict[str, Any] | None = None) -> str:
     """寫 delivery.md／.json；回畫面上的短訊息（最多 `NOTE_MAX_LINES` 行）。
     `after_end`：這一跑已經結束、檢查是事後補跑的（v3.2）——那一句放在最前面，還在的發現寫成「事後查到、沒有退回」。"""
     md = rec.dir / "delivery.md"
@@ -447,7 +460,9 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
                 f"{broken.get('set_aside')} and a new one was started. This turn was not reviewed.",
                 "", NOTE_FOOTER, ""]
         data["broken"] = broken
-        _write(md, "\n".join(out), data)
+        ref = _write(md, "\n".join(out), data, blobs=rec.blobs)
+        if delivery_ref_out is not None:
+            delivery_ref_out.update(ref)
         return (f"Vacant: the record of this project did not verify and was set aside; this turn "
                 f"was not reviewed. Note: {md}")
     assert res is not None
@@ -573,7 +588,13 @@ def _write_note(rec: Recorder, key: str, res: dict[str, Any] | None, sess: dict[
                 dir_opened=dir_opened, dir_given_in_request=dir_given,
                 fixed=fixed, unverified=unverified,
                 findings=res.get("findings") or [])
-    _write(md, "\n".join(out), data)
+    if res.get("checks") is not None:
+        data["checks"] = res["checks"]
+    if res.get("checks_summary") is not None:
+        data["checks_summary"] = res["checks_summary"]
+    ref = _write(md, "\n".join(out), data, blobs=rec.blobs)
+    if delivery_ref_out is not None:
+        delivery_ref_out.update(ref)
     if untold:
         _told(rec)
     if in_progress:
@@ -669,12 +690,20 @@ def _reminded_writes(rec: Recorder, key: str, window_start: Any
     return [n.get("turn") for n in nudges], out, unknown
 
 
-def _write(md: pathlib.Path, text: str, data: dict[str, Any]) -> None:
+def _write(md: pathlib.Path, text: str, data: dict[str, Any],
+           *, blobs: Any = None) -> dict[str, Any]:
     from ..atomic import atomic_write_text
     md.parent.mkdir(parents=True, exist_ok=True)
+    json_text = json.dumps(data, ensure_ascii=False, indent=1, default=str)
     atomic_write_text(md, text)
-    atomic_write_text(md.with_suffix(".json"), json.dumps(data, ensure_ascii=False, indent=1,
-                                                          default=str))
+    atomic_write_text(md.with_suffix(".json"), json_text)
+    md_b = text.encode("utf-8")
+    js_b = json_text.encode("utf-8")
+    ref: dict[str, Any] = {"file": md.name, "md_bytes": len(md_b), "json_bytes": len(js_b)}
+    if blobs is not None:
+        ref["md_blob"] = blobs.put_bytes(md_b)
+        ref["json_blob"] = blobs.put_bytes(js_b)
+    return ref
 
 
 # ── ended before the agent said it was done (v3) ────────────────────
@@ -763,11 +792,12 @@ def ended(agent: str, session_id: str | None, cwd: str | None, *, mode: str,
             "ended_before_delivery": True, "turn": turn_i, "budget": budget_i,
             "requested": [r for r, _ in asked], "missing": sorted(miss),
             "nudged_turns": [e.get("turn") for e in nudges]}
-    _write(md, "\n".join(out), data)
+    dref_end = _write(md, "\n".join(out), data, blobs=rec.blobs)
     # 一跑只記一筆 ended（事後檢查失敗的原因也在這一筆裡；v3.4：原本會記兩筆、評測的份數算成兩倍）
     rec.append("ended", {"session": key, "window_start": start, "turn": turn_i, "budget": budget_i,
                          "missing": sorted(miss), "nudges": len(nudges),
                          "final_answer": final_answer, "checked": False,
+                         "delivery": dref_end,
                          **({"error": error} if error else {})})
     screen = [head] + lines[1:3] + [f"Note: {md}"]
     return {"ended": {"missing": len(miss), "nudges": len(nudges)},
@@ -797,6 +827,19 @@ def _check_after_end(rec: Recorder, agent: str, session_id: str | None, key: str
                and os.path.exists(rec.workspace / str(f.get("path")))]
     if on_disk:
         res["findings"] = [f for f in res["findings"] if f not in on_disk]
+        if isinstance(res.get("checks"), list):
+            rem_miss = sum(1 for f in res["findings"] if f.get("kind") == "missing_output")
+            updated_checks: list[dict[str, Any]] = []
+            for c in res["checks"]:
+                if isinstance(c, dict) and c.get("name") == "missing_output":
+                    updated_checks.append({"name": "missing_output", "status": "fail", "failed": rem_miss}
+                                          if rem_miss else {"name": "missing_output", "status": "pass"})
+                else:
+                    updated_checks.append(c)
+            res["checks"] = updated_checks
+            cp = sum(1 for c in updated_checks if isinstance(c, dict) and c.get("status") == "pass")
+            res["checks_summary"] = {"total": len(updated_checks), "passed": cp,
+                                     "failed": len(updated_checks) - cp}
     st = _load_state(rec)
     sess = dict((st.get("sessions") or {}).get(key) or {})
     if sess.get("request") != res.get("window_start"):
@@ -804,13 +847,21 @@ def _check_after_end(rec: Recorder, agent: str, session_id: str | None, key: str
     findings = res.get("findings") or []
     extra = [f"{f.get('path')} exists on disk, but no recorded step wrote it; its content was not checked"
              for f in on_disk]
+    dref_after: dict[str, Any] = {}
     note = _write_note(rec, key, res, sess, mode,
                        left_open=findings if mode in ("evidence", "block") else [],
                        rounds_used=_rounds_used(session_id, scope(rec.workspace)), after_end=said,
-                       extra_unverified=extra)
-    rec.append("ended", {"session": key, "window_start": start, "turn": turn, "budget": budget,
-                         "missing": missing, "nudges": len(nudges), "final_answer": final_answer,
-                         "checked": True, "findings": [_compact(f) for f in findings][:30]})
+                       extra_unverified=extra, delivery_ref_out=dref_after)
+    end_ev: dict[str, Any] = {"session": key, "window_start": start, "turn": turn, "budget": budget,
+                              "missing": missing, "nudges": len(nudges), "final_answer": final_answer,
+                              "checked": True, "findings": [_compact(f) for f in findings][:30]}
+    if res.get("checks") is not None:
+        end_ev["checks"] = res["checks"]
+    if res.get("checks_summary") is not None:
+        end_ev["checks_summary"] = res["checks_summary"]
+    if dref_after:
+        end_ev["delivery"] = dref_after
+    rec.append("ended", end_ev)
     return {"ended": {"final_answer": final_answer, "checked": True, "findings": len(findings),
                       "nudges": len(nudges)},
             "user_message": note}, None

@@ -62,6 +62,7 @@ class ProjectTail:
         self._pending_checks: dict[str, list[dict[str, Any]]] = {}
         self._state_mtime: int | None = None
         self.live: dict[str, Any] = D.live_state(self.dir)
+        self.signed_live: dict[str, Any] = {"running_tools": [], "running_subagents": []}
         self.turns: list[dict[str, Any]] = []
         self._turn_json: dict[int, str] = {}
         self._turn_rev: dict[int, int] = {}
@@ -246,6 +247,7 @@ class ProjectTail:
                 self._turn_rev[t["id"]] = self.version + 1
                 changed.append(t)
         self.agents = D.agent_tree(self.rows, self.live)
+        self.signed_live = D.signed_live(self.rows)
         info = dict(self.info, torn_bytes=self._torn)
         self.verify, _ = D.verify_lines(self.lines, info, None, self.trust, head=self.head,
                                         verifier=self.verifier)
@@ -329,6 +331,7 @@ class ProjectTail:
         return {"schema": D.SCHEMA, "project": self.dir.name, "workspace": ws,
                 "verify": self.verify, "same_user_key_limit": D.SAME_USER_KEY_LIMIT,
                 "counts": self.counts, "agents": self.agents, "live": self.live,
+                "signed_live": self.signed_live,
                 "labels": {"unsigned": D.UNSIGNED, "self_reported": D.SELF_REPORTED,
                            "unknown": D.UNKNOWN, "actions": D.ACTIONS, "results": D.RESULTS},
                 "version": self.version, "reset_version": self.reset_version, "live_mode": True}
