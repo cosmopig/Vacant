@@ -1,0 +1,48 @@
+{
+ "schema": "vacant.repair.replication_wave_launch/1",
+ "wave": 8,
+ "generator": "ops/redo/repair_materials/make_wave_plans.py",
+ "note": "驅動以凍結產生器產生；只把私有絕對路徑換成 ${D2_PRIVATE}。root 名保持凍結產生器／分析程式要求的 repairformal 形狀；複製批隔離由私有父目錄與審計紀錄區分。",
+ "plans": [
+  {
+   "host": "1003",
+   "root_name": "repairformal_w08_q9_1003",
+   "completion_sequences": [
+    71,
+    73,
+    75,
+    77,
+    79
+   ],
+   "sets": [
+    "set_71",
+    "set_73",
+    "set_75",
+    "set_77",
+    "set_79"
+   ],
+   "generator_plan_sha256": "a6d1cd6948e954d0aa8a1438d2994cc945a00bcfc6230e0cac475275c306cf89",
+   "committed_plan_sha256": "be3f657b5e780ed3cce1d07bde5571e9b52dadaa8b49d87ec64718efade5834f"
+  },
+  {
+   "host": "1004",
+   "root_name": "repairformal_w08_q9_1004",
+   "completion_sequences": [
+    72,
+    74,
+    76,
+    78,
+    80
+   ],
+   "sets": [
+    "set_72",
+    "set_74",
+    "set_76",
+    "set_78",
+    "set_80"
+   ],
+   "generator_plan_sha256": "8b7aa1a40e23f6d3db9bd56aa354f50ea5eb99a926bde52713e4aa541777b13c",
+   "committed_plan_sha256": "2baac8b08fc76c612d899a89dbeede368e4e67c0f80d7c33b12e13920e2f430e"
+  }
+ ]
+}
