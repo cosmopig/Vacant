@@ -255,7 +255,7 @@ class ProjectTail:
             self._state_mtime = m
             self.live = D.live_state(self.dir)
             live_changed = True
-        if not new and not live_changed:
+        if not new and not live_changed and len(self._buf) == self.counts.get("torn_bytes"):
             return False
         with self.lock:
             for r in self._ingest(new):

@@ -803,6 +803,7 @@ def build_parser() -> argparse.ArgumentParser:
     _flag_main = lambda raw: _lazy(".trace.cli", "flag_main")(raw)  # noqa: E731
     _retention_main = lambda raw: _lazy(".retention", "main")(raw)  # noqa: E731
     _board_main = lambda raw: _lazy(".statusboard", "main")(raw)  # noqa: E731
+    _watch_main = lambda raw: _lazy(".watch", "main")(raw[1:])  # noqa: E731
     _possess_main = lambda raw: _lazy(".vrun.possess", "main")(raw)  # noqa: E731
 
     # 收件口（任務合約流；擁有者/評審者用，不是做事的 session 用）
@@ -855,7 +856,7 @@ def build_parser() -> argparse.ArgumentParser:
     spd = sub.add_parser("dashboard", help="本機狀態頁（只讀、只開 127.0.0.1；--json 免起伺服器）")
     spd.set_defaults(func=_fwd(_board_main))
     spw = sub.add_parser("watch", help="即時看 agent／子 agent 正在做什麼（只讀、只開 127.0.0.1）")
-    spw.set_defaults(func=lambda _a: __import__("vacant_network.watch", fromlist=["main"]).main(sys.argv[2:]))
+    spw.set_defaults(func=_fwd(_watch_main))
     spp = sub.add_parser("possess", help="模型通道常駐（install / uninstall / status / detect）")
     spp.set_defaults(func=_fwd(_possess_main))
     spo = sub.add_parser("on", help="主選單：選一個本機 agent，在 Vacant 底下開（＝裸 vacant）")
