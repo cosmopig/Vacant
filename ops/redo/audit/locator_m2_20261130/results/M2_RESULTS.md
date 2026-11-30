@@ -1,5 +1,26 @@
 # 列定位判定器 M2 事後描述性分析結果（2026-11-30）
 
+## 答案鍵來源查證（2026-11-30，交辦方讀程式；本檔原有數字不動）
+
+**一、答案鍵的來源欄位與擷取方式**
+- `ops/redo/repair_materials/formal_materials.py:117` 指定擷取函式為 `generator.extract_football_career_claims`。
+- `ops/redo/repair_materials/generator.py:1241-1248`：頁面先 sanitize 並改寫站內連結得到 `clean`，把 `clean` 的位元組寫成凍結站的頁面檔（就是 agent 拿到、c0 `site_frozen/` 裡的那份）；再對**同一個 `clean`** 呼叫擷取函式取 claims，claim 的 `source_pages` 即該檔名。
+- `generator.py:832-896` 的擷取規則：
+  - 表頭恰 4 格，且第一格 `years`、第二格含 `team`、第三格含 `apps`；
+  - 只取 `Senior career` 段；
+  - 每列恰 4 格：期間是四位數年份開頭，隊名的箭頭或 `(loan)` 正規化，apps 是純數字，goals 是括號數字；
+  - label＝「期間 隊名 apps (goals)」，`answer.display`＝`apps (goals)`。manifest 的 `truth` 也取 display（`formal_materials.py:126`）。
+- 所以答案鍵＝對 agent 看到的同一份 HTML 做確定性表格解析的結果，**沒有獨立來源**。
+
+**二、與確定性擷取 v1、SCOPED_ROW 的關係**
+- 確定性擷取 v1（`repair_formal_20261129/posthoc_deterministic_extract/extract.py`）：程式碼獨立，不匯入 generator，但規則幾乎逐條等同 generator（表頭條件、Senior career 段、4 格列、期間正則、loan 正規化、apps／(goals) 格式），等於重寫了一次產生器。
+- SCOPED_ROW（`locator_m2_20261130/locator_offline_53ae85a.py:256`、`387-415`）：程式碼獨立，有自己的表格列解析器。它用答案鍵的 label（期間＋隊名）在同一頁找列，再查值在不在那一列。足球列只有 4 格，「值在該列」幾乎等於「值＝答案鍵」。
+
+**三、能講與不能講**
+- 能講：這個任務族的正確答案，按設計可由確定性表格解析直接得到；原判定器漏掉的錯行，在形狀上是「抄到同頁別列」。
+- 不能講：「擷取器填出的行 100% 正確」「M2 誤標 0」是擷取器或判定器在一般情況下的品質證據。這兩個數字大部分是構造使然，只說明它們和產生答案鍵的解析器一致。要當證據，需要獨立於頁面解析的答案鍵，例如人工核對子樣本或另一來源。
+
+
 **事後描述性分析；只涵蓋單一任務族；不做檢定；不寫勝過／不如；上限估計不是實測。**
 
 本檔只含計數與比例；不含答案值、實體名、頁名、題目文字或私有路徑。兩批分開報告，不合併。
