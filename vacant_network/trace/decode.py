@@ -446,6 +446,7 @@ def _step_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[s
     reads = _paths(pl.get("reads"))
     target = _first(inp, "file_path", "filePath", "path", "filename", "notebook_path")
     obj: list[str] = []
+    pattern = False
     if action == "shell":
         cmd = _first(inp, "command", "cmd", "script")
         if isinstance(cmd, list):
@@ -464,6 +465,7 @@ def _step_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[s
             q = _first(inp, "pattern", "query", "glob")
             if q:
                 obj.append(_short(mask(str(q)), 80))
+                pattern = True
     for p in writes:
         if mask(_rel(p, ws)) not in obj:
             obj.append(mask(_rel(p, ws)))
@@ -483,6 +485,8 @@ def _step_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[s
         "writes": [mask(_rel(p, ws)) for p in writes], "flags": flags,
         "observed_by": pl.get("observed_by"),
     }
+    if pattern:
+        row["object_is_pattern"] = True
     if pl.get("error_preview") or (isinstance(pl.get("error"), str) and pl.get("error")):
         row["error"] = _short(mask(str(pl.get("error_preview") or pl.get("error"))), 200)
     if pl.get("delegated"):
@@ -709,13 +713,15 @@ def build_turns(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 sa = t["subagents"].setdefault(str(who["agent"]), {"agent_type": who.get("agent_type"),
                                                                    "steps": 0})
                 sa["steps"] += 1
-            for p in (r["object"] if r["action"] == "read" else []) + r.get("reads", []):
+            ok = r["result"] == "ok"
+            named = r["object"] if (r["action"] == "read" and ok and not r.get("object_is_pattern")) else []
+            for p in named + r.get("reads", []):
                 if p not in t["reads"] and not p.startswith("（") and p != UNKNOWN:
                     t["reads"].append(p)
-            if r["action"] == "edit" or r.get("writes"):
-                for p in r.get("writes") or r["object"]:
-                    if p not in t["edits"] and not p.startswith("（") and p != UNKNOWN:
-                        t["edits"].append(p)
+            # 改了哪些檔：看到的寫入（前後掃描比對）為準；沒有掃描結果時才用成功的改檔工具的目標
+            for p in r.get("writes") or (r["object"] if r["action"] == "edit" and ok else []):
+                if p not in t["edits"] and not p.startswith("（") and p != UNKNOWN:
+                    t["edits"].append(p)
             if r["action"] == "shell":
                 t["commands"].append({"cmd": r["object"][0] if r["object"] else UNKNOWN,
                                       "result": r["result"], "seq": r["seq"]})
