@@ -188,7 +188,81 @@ def _input_preview(rec: Recorder, e: dict, limit: int = 64) -> str:
     return first
 
 
+def _decoded(args: argparse.Namespace) -> dict[str, Any]:
+    """`show --decoded`／`export --html` 共用：只讀解碼（`trace/decode.py`）。"""
+    from . import decode as DEC
+    from ..intake.ledger import ledger_dir
+    pdir = getattr(args, "project_dir", None)
+    ledgers: list[pathlib.Path] = []
+    if pdir:
+        project = pathlib.Path(pdir)
+        objects = getattr(args, "objects_dir", None)
+        objects_root = pathlib.Path(objects) if objects else None
+    else:
+        ws, c = _workspace(args)
+        rec = Recorder(ws)
+        project, objects_root = rec.dir, rec.blobs.root
+        if c is not None:
+            lp = ledger_dir() / f"{c.task_id}.ndjson"
+            if lp.is_file():
+                ledgers.append(lp)
+    if not DEC.volume_paths(project):
+        raise SystemExit(f"vacant trace: no trace at {DEC.mask(str(project))} (tracing starts "
+                         f"when the project has a contract, or with VACANT_TRACE=1)")
+    return DEC.decode_project(project, objects_root=objects_root, ledger_paths=ledgers,
+                              trust=_keys.Trust.load(),
+                              include_raw=not getattr(args, "no_raw", False))
+
+
+def _print_decoded(d: dict[str, Any]) -> None:
+    lab = d["labels"]
+    c = d["counts"]
+    print(f"project: {d['project']}" + (f"  workspace: {d['workspace']}" if d.get("workspace") else ""))
+    print(d["verify"]["summary"])
+    print(f"   ·  raw {c['raw']} = rows {c['rows']} + collapsed {c['collapsed']} "
+          f"({c['volumes']} volume file(s))")
+    print("   ·  " + d["same_user_key_limit"])
+    for t in d["turns"]:
+        cs = t["check_summary"]
+        dur = f"{t['dur_ms'] / 1000:.1f}s" if t.get("dur_ms") is not None else "—"
+        print(f"\n== 回合 {t['id']} · {t['steps']} 步 · {dur} · {t['session'] or lab['unknown']}")
+        print(f"   要求：{t['request']}")
+        print(f"   驗收：{cs['text']}" + (f"（查出沒過：{'；'.join(cs['found_items'])}）"
+                                         if cs["found"] else ""))
+        if t.get("fixed_in_turn"):
+            print(f"   退回後在回合 {t['fixed_in_turn']} 放行")
+        if t.get("after_sendback_of"):
+            print(f"   接續回合 {t['after_sendback_of']} 的退回")
+        if t["reads_total"]:
+            more = "…" if t["reads_total"] > 5 else ""
+            print(f"   讀了 {t['reads_total']} 個檔：{'、'.join(t['reads_shown'])}{more}")
+        if t["edits"]:
+            print(f"   改了：{'、'.join(t['edits'])}")
+        for cmd in t["commands"][:8]:
+            print(f"   跑了：{cmd['cmd']}  [{lab['results'].get(cmd['result'], cmd['result'])}]")
+        if len(t["commands"]) > 8:
+            print(f"   …另有 {len(t['commands']) - 8} 個指令")
+        for a, sa in t["subagents"].items():
+            print(f"   子 agent {a}" + (f"（{sa['agent_type']}）" if sa.get("agent_type") else "")
+                  + f"：{sa['steps']} 步")
+        if t["gaps"]:
+            print("   缺口：" + "、".join(f"{k} ×{v}" for k, v in t["gaps"].items()))
+    live = d["live"]
+    if live.get("pending"):
+        print(f"\n正在跑的（{lab['unsigned']}）：")
+        for p in live["pending"]:
+            w = p["who"]
+            print(f"   {p.get('tool')}  " + (f"子 agent {w['agent']}" if w.get("agent") else "主 agent"))
+
+
 def cmd_show(args: argparse.Namespace) -> int:
+    if getattr(args, "decoded", False):
+        d = _decoded(args)
+        if args.json:
+            print(json.dumps(d, ensure_ascii=False, indent=1, default=str))
+        else:
+            _print_decoded(d)
+        return 0 if d["verify"]["ok"] else 1
     ws, _c = _workspace(args)
     rec = Recorder(ws)
     evs = rec.events()
@@ -658,6 +732,15 @@ def cmd_anchor(args: argparse.Namespace) -> int:
         return 2
 
 
+def cmd_export(args: argparse.Namespace) -> int:
+    from .htmlexport import render_html
+    d = _decoded(args)
+    out = pathlib.Path(args.html)
+    out.write_text(render_html(d), encoding="utf-8")
+    print(f"wrote {args.html} ({out.stat().st_size} bytes) — {d['verify']['summary']}")
+    return 0 if d["verify"]["ok"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="vacant trace")
     ap.add_argument("--contract")
@@ -672,7 +755,22 @@ def build_parser() -> argparse.ArgumentParser:
                         "entries without a session are not shown)")
     p.add_argument("--errors", action="store_true",
                    help="show only steps that failed")
+    p.add_argument("--decoded", action="store_true",
+                   help="decoded view: turn cards (request → steps → check → delivery) with "
+                        "every row traceable to its source line; read-only")
+    p.add_argument("--project-dir", metavar="DIR",
+                   help="with --decoded: decode this trace project directory instead of the "
+                        "current workspace's")
+    p.add_argument("--objects-dir", metavar="DIR", help="with --project-dir: blob store to read")
     p.set_defaults(func=cmd_show)
+    p = sp.add_parser("export", help="write the decoded trace as one self-contained HTML file "
+                                     "(no server, no external resources); read-only")
+    p.add_argument("--html", required=True, metavar="FILE")
+    p.add_argument("--no-raw", action="store_true",
+                   help="leave out the masked source lines (src file/line/sha256 stay); smaller file")
+    p.add_argument("--project-dir", metavar="DIR")
+    p.add_argument("--objects-dir", metavar="DIR")
+    p.set_defaults(func=cmd_export)
     p = sp.add_parser("verify")
     p.add_argument("--objects", action="store_true",
                    help="also verify that every blob referenced by the chain is present in trace/objects/")

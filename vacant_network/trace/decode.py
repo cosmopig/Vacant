@@ -1,0 +1,937 @@
+"""病歷解碼器：把一個專案已經在寫的紀錄解成「人看得懂、查得回原行」的兩層（純函式、只讀）。
+
+設計：`docs/research/RECORD_DECODER_DESIGN_20261130.md` B1（事件 schema）、B5（遮罩與不做的事）、
+B6（回合摘要）；市場定位：`docs/research/AGENT_RECORDING_LANDSCAPE_20261130.md`。
+
+承重的地方：
+- **只讀**。不開 `Recorder` 的任何寫入路徑、不碰 `state.json` 的鎖、不建目錄；`$VACANT_HOME`
+  逐位元不變（`tests/test_trace_decode.py`）。
+- **每一列都查得回原行**：`src`＝卷檔名、行號、seq、該行位元組的 sha256、該筆的鏈雜湊。
+  每一筆原始事件要嘛有一列，要嘛被明示「收起」並計數（`counts.raw == rows + collapsed`）。
+- **驗鏈自己做一次、標出第一個壞掉的位置**（卷檔、行號、seq、原因）；不改 logbook 的 canonical 欄位
+  與簽章格式，只呼叫它。之後的列標 `after_break`。
+- **對不到的不猜**：回合、子 agent 的父子、步驟和驗收的關聯，紀錄裡沒有就寫「來源不明」。
+- 未簽的來源（`state.json`、`events.jsonl`、`perf.jsonl`）標「未簽、即時狀態」；模型自己說的欄位
+  （模型 id、逐字稿裡的 `models_claimed`、`model_usage`）標「agent 自報」。
+- 遮罩只在呈現層：常見憑證樣式與家目錄在**輸出前**就換掉，原始檔不動。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+import re
+import zlib
+from typing import Any, Iterable
+
+from ..identity import PublicIdentity
+from ..logbook import EMPTY_PREV_HASH, GENESIS_STREAM_ID, LogEntry, _signed_bytes
+from .tools import tool_kind
+
+SCHEMA = "vacant-decoded/1"
+UNSIGNED = "未簽、即時狀態"
+SELF_REPORTED = "agent 自報"
+UNKNOWN = "來源不明"
+#: `docs/AUDIT_RECORD_V1.md`「Same-user key limit」原文（不弱化、不改寫）
+SAME_USER_KEY_LIMIT = (
+    "Same-user key limit (structural in 0.9.2): The signing key is a file readable by any "
+    "process running as the user, including the agent. Signed receipts protect against "
+    "tampering after the fact (change one record and every later hash stops matching); they "
+    "do NOT protect against forgery by a process running as the same user, because it "
+    "can read the key — and that includes the agent itself.")
+
+#: 動作類別（代碼 → 介面文字）
+ACTIONS = {
+    "request": "使用者要求", "read": "讀檔", "edit": "改檔", "shell": "跑指令",
+    "ask_user": "問使用者", "subagent": "子 agent 派工或回報", "check": "驗收",
+    "deliver": "交件", "gap": "缺口", "other": "其他",
+}
+RESULTS = {"ok": "成功", "fail": "失敗", "blocked": "被擋", "none": "—"}
+#: 預設收起的維護事件（仍有一列、仍查得回原行，只是 `collapsed=True` 並計數）
+COLLAPSED_TYPES = frozenset({
+    "trace_genesis", "session_seen", "volume_seal", "volume_reclaimed", "objects_evicted",
+    "coverage", "restart_receipt", "source_snapshot", "checkpoint_restore", "model_usage",
+})
+_ASK_TOOLS = frozenset({"askuserquestion", "question", "ask_user", "askuser", "request_user_input"})
+_USER_SOURCES = frozenset({"user", "vacant do"})
+BLOB_PREVIEW = 4096
+PROMPT_PREVIEW = 120
+
+# ---------------------------------------------------------------- 遮罩（B5）
+
+_MASKS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)",
+                re.S), "[已遮罩：私鑰]"),
+    (re.compile(r"(?i)\b(authorization|proxy-authorization)\s*:\s*[^\r\n\"']+"), r"\1: [已遮罩]"),
+    (re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}"), "Bearer [已遮罩]"),
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{8,}"), "sk-[已遮罩]"),
+    (re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{8,}"), "gh_[已遮罩]"),
+    (re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{12,}"), "AKIA[已遮罩]"),
+    (re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{8,}"), "xox-[已遮罩]"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}"), "AIza[已遮罩]"),
+    (re.compile(r"(?i)\b([A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PASSWORD))\s*=\s*[^\s\"']{4,}"), r"\1=[已遮罩]"),
+]
+_HOME_RE = re.compile(r"(?<![\w.-])(?:/home|/Users)/[^/\s\"']+|[A-Za-z]:\\\\?Users\\\\?[^\\\s\"']+")
+
+
+def mask(text: str) -> str:
+    """呈現層遮罩：常見憑證樣式、家目錄（換成 `~`）。原始紀錄不動。"""
+    if not text:
+        return text
+    for rx, rep in _MASKS:
+        text = rx.sub(rep, text)
+    home = os.path.expanduser("~")
+    if home and home not in ("/", "~") and len(home) > 1:
+        text = text.replace(home, "~")
+    return _HOME_RE.sub("~", text)
+
+
+def _mask_obj(o: Any) -> Any:
+    if isinstance(o, str):
+        return mask(o)
+    if isinstance(o, list):
+        return [_mask_obj(x) for x in o]
+    if isinstance(o, dict):
+        return {k: _mask_obj(v) for k, v in o.items()}
+    return o
+
+
+# ---------------------------------------------------------------- 讀卷（只讀）
+
+def _volume_num(name: str) -> int | None:
+    if not name.startswith("chain-"):
+        return None
+    for suffix in (".ndjson.gz", ".ndjson"):
+        if name.endswith(suffix):
+            stem = name[len("chain-"):-len(suffix)]
+            return int(stem) if stem.isdigit() else None
+    return None
+
+
+def volume_paths(project_dir: pathlib.Path) -> list[pathlib.Path]:
+    """封印卷（按卷號；明文與 `.gz` 並存取明文，同 `Recorder._sealed_volume_paths`）＋活動卷。"""
+    project_dir = pathlib.Path(project_dir)
+    if not project_dir.is_dir():
+        return []
+    best: dict[int, pathlib.Path] = {}
+    for p in project_dir.iterdir():
+        num = _volume_num(p.name)
+        if num is None or not p.is_file():
+            continue
+        if num not in best or (best[num].name.endswith(".gz") and not p.name.endswith(".gz")):
+            best[num] = p
+    out = [best[k] for k in sorted(best)]
+    active = project_dir / "chain.ndjson"
+    if active.is_file():
+        out.append(active)
+    return out
+
+
+def read_volume(p: pathlib.Path) -> bytes:
+    data = p.read_bytes()
+    if p.name.endswith(".gz"):
+        return zlib.decompress(data, 16 + zlib.MAX_WBITS)
+    return data
+
+
+class RawLine:
+    """一行原始紀錄：在哪個卷檔第幾行、原始位元組的 sha256、解析出的筆（壞行＝None）。"""
+    __slots__ = ("file", "line", "sha256", "obj", "entry", "error", "raw")
+
+    def __init__(self, file: str, line: int, raw: bytes):
+        self.file, self.line, self.raw = file, line, raw
+        self.sha256 = hashlib.sha256(raw).hexdigest()
+        self.obj: dict[str, Any] | None = None
+        self.entry: LogEntry | None = None
+        self.error: str | None = None
+        try:
+            obj = json.loads(raw)
+            self.obj = obj
+            self.entry = LogEntry.from_json(obj)
+        except Exception as e:  # noqa: BLE001 — 壞行照樣有一列，原因寫出來
+            self.error = f"malformed line ({type(e).__name__})"
+
+
+def split_lines(file: str, data: bytes, start_line: int = 1) -> tuple[list[RawLine], int]:
+    """只吃完整行；回傳（行、尾巴半行的位元組數）。空白行不算一筆（同 `Recorder._book`）。"""
+    cut = data.rfind(b"\n") + 1
+    torn = len(data) - cut
+    out: list[RawLine] = []
+    for i, x in enumerate(data[:cut].split(b"\n")[:-1]):
+        if x.strip():
+            out.append(RawLine(file, start_line + i, x))
+    return out, torn
+
+
+def check_sealed_volume(name: str, raw: bytes) -> str | None:
+    """封印卷自己的完整性（同 `Recorder.verify` 的逐卷檢查）；對 ⇒ None。"""
+    lines = [x for x in raw.split(b"\n") if x.strip()]
+    if not lines:
+        return f"sealed volume {name} is empty"
+    try:
+        seal = LogEntry.from_json(json.loads(lines[-1]))
+    except Exception:
+        return f"sealed volume {name} tail is malformed"
+    if seal.type != "volume_seal":
+        return f"sealed volume {name} does not end with volume_seal"
+    pl = seal.payload or {}
+    cut = raw.rfind(b"\n", 0, len(raw) - 1)
+    if hashlib.sha256(raw[:cut + 1] if cut >= 0 else b"").hexdigest() != pl.get("sha256_prefix"):
+        return f"sealed volume {name} sha256_prefix mismatch (tampered or truncated)"
+    if pl.get("entry_count") != len(lines):
+        return f"sealed volume {name} entry_count mismatch"
+    if len(lines) >= 2:
+        try:
+            if pl.get("last_entry_hash") != LogEntry.from_json(json.loads(lines[-2])).hash():
+                return f"sealed volume {name} last_entry_hash mismatch"
+        except Exception:
+            return f"sealed volume {name} prior entry malformed"
+    return None
+
+
+class ChainVerifier:
+    """逐筆驗鏈（可增量：`vacant watch` 每吃到一行就餵一次）。判準同 `Logbook.verify_chain`：
+    seq 連續、prev_hash 串對、stream／branch 一致、每筆簽章用創世筆記下的簽章者公鑰驗。
+    第一個壞掉的位置記在 `first_bad`，之後不再往下驗（後面的列一律 `after_break`）。"""
+
+    def __init__(self) -> None:
+        self.n = 0
+        self.expected_seq = 1
+        self.prev_hash = EMPTY_PREV_HASH
+        self.stream: str | None = None
+        self.branch: str | None = None
+        self.signer: str | None = None
+        self._pub: PublicIdentity | None = None
+        self.last: LogEntry | None = None
+        self.first_bad: dict[str, Any] | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.first_bad is None
+
+    def _bad(self, ln: RawLine, why: str) -> bool:
+        self.first_bad = {"file": ln.file, "line": ln.line,
+                          "seq": ln.entry.seq if ln.entry else None, "reason": why}
+        return False
+
+    def feed(self, ln: RawLine) -> bool:
+        if self.first_bad is not None:
+            return False
+        e = ln.entry
+        if e is None:
+            return self._bad(ln, ln.error or "malformed line")
+        if e.seq != self.expected_seq:
+            return self._bad(ln, f"seq gap (expected {self.expected_seq}, got {e.seq})")
+        if e.prev_hash != self.prev_hash:
+            return self._bad(ln, "prev_hash mismatch (an earlier line was changed or removed)")
+        if e.seq == 1:
+            if e.stream_id != GENESIS_STREAM_ID or e.type != "trace_genesis":
+                return self._bad(ln, "first entry is not trace_genesis")
+            self.signer = str((e.payload or {}).get("signer") or "")
+            try:
+                self._pub = PublicIdentity.from_hex("trace-signer", self.signer)
+            except Exception:
+                return self._bad(ln, "genesis signer is not a valid public key")
+            self.stream, self.branch = e.hash(), e.branch_id
+        elif e.stream_id != self.stream or e.branch_id != self.branch:
+            return self._bad(ln, "stream_id/branch_id mismatch")
+        assert self._pub is not None
+        try:
+            good = self._pub.verify(_signed_bytes(e.stream_id, e.branch_id, e.seq, e.prev_hash,
+                                                  e.ts_ms, e.type, e.payload), bytes.fromhex(e.sig))
+        except (ValueError, TypeError):
+            good = False
+        if not good:
+            return self._bad(ln, "signature does not verify (line content changed)")
+        self.prev_hash = e.hash()
+        self.expected_seq += 1
+        self.n += 1
+        self.last = e
+        return True
+
+    def mark(self) -> dict[str, Any]:
+        return {"seq": self.last.seq if self.last else 0,
+                "hash": self.last.hash() if self.last else None}
+
+
+def read_chain(project_dir: pathlib.Path) -> tuple[list[RawLine], dict[str, Any]]:
+    """整條鏈的原始行（跨封印卷與活動卷）＋讀取資訊（卷清單、各封印卷檢查、尾巴半行）。"""
+    lines: list[RawLine] = []
+    info: dict[str, Any] = {"volumes": [], "volume_errors": [], "torn_bytes": 0}
+    paths = volume_paths(project_dir)
+    for i, p in enumerate(paths):
+        try:
+            data = read_volume(p)
+        except (OSError, EOFError, zlib.error) as e:
+            info["volume_errors"].append({"file": p.name, "reason":
+                                          f"volume {p.name} unreadable ({type(e).__name__})"})
+            continue
+        if p.name != "chain.ndjson":
+            why = check_sealed_volume(p.name, data)
+            if why:
+                info["volume_errors"].append({"file": p.name, "reason": why})
+        got, torn = split_lines(p.name, data)
+        if torn and i == len(paths) - 1:
+            info["torn_bytes"] = torn
+        info["volumes"].append({"file": p.name, "entries": len(got), "bytes": len(data)})
+        lines.extend(got)
+    return lines, info
+
+
+def _read_json(p: pathlib.Path) -> Any:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def verify_lines(lines: Iterable[RawLine], info: dict[str, Any] | None = None,
+                 project_dir: pathlib.Path | None = None,
+                 trust: Any = None) -> tuple[dict[str, Any], ChainVerifier]:
+    """驗鏈並寫出人看得懂的結論；`trust`（`intake.keys.Trust`）給了才判斷簽章者在不在清單上。"""
+    v = ChainVerifier()
+    for ln in lines:
+        if not v.feed(ln):
+            break
+    info_d: dict[str, Any] = info or {}
+    out: dict[str, Any] = {"ok": v.ok, "entries_verified": v.n, "first_bad": v.first_bad,
+                           "signer": v.signer, "signer_listed": None, "notes": []}
+    for ve in info_d.get("volume_errors") or []:
+        out["ok"] = False
+        out["notes"].append(ve["reason"])
+        if out["first_bad"] is None:
+            out["first_bad"] = {"file": ve["file"], "line": None, "seq": None, "reason": ve["reason"]}
+    if info_d.get("torn_bytes"):
+        out["notes"].append(f"active volume ends with a partial line ({info_d['torn_bytes']} bytes, not counted)")
+    if project_dir is not None and v.last is not None and v.ok:
+        head = _read_json(pathlib.Path(project_dir) / "head.json")
+        if isinstance(head, dict):
+            seq = head.get("seq")
+            if (not isinstance(seq, int) or isinstance(seq, bool) or seq > v.last.seq
+                    or (seq == v.last.seq and head.get("hash") != v.last.hash())):
+                out["ok"] = False
+                out["first_bad"] = {"file": "head.json", "line": None, "seq": seq,
+                                    "reason": "chain tail is behind head.json (truncated)"}
+    if trust is not None and v.signer:
+        out["signer_listed"] = trust.name_of("verifier", v.signer) is not None
+        if not out["signer_listed"]:
+            out["notes"].append("trace signer is not on the accepted-signer list")
+    if not v.n and not v.first_bad:
+        out["ok"] = False
+        out["notes"].append("trace chain is empty")
+    out["summary"] = _verify_summary(out)
+    return out, v
+
+
+def _verify_summary(vr: dict[str, Any]) -> str:
+    if vr["ok"]:
+        s = f"鏈驗證通過（{vr['entries_verified']} 筆，簽章與雜湊都對得上）"
+        if vr.get("signer_listed") is False:
+            s += "；簽章者不在收件端清單上"
+        return s
+    fb = vr.get("first_bad") or {}
+    if not fb:
+        return "鏈驗證失敗：" + "; ".join(vr.get("notes") or ["trace chain is empty"])
+    where = fb.get("file") or "?"
+    if fb.get("line"):
+        where += f" 第 {fb['line']} 行"
+    if fb.get("seq") is not None:
+        where += f"（seq {fb['seq']}）"
+    return f"鏈驗證失敗：{where}——{fb.get('reason')}"
+
+
+# ---------------------------------------------------------------- 物件庫（只讀）
+
+class Blobs:
+    """`objects/<前兩碼>/<sha256>` 唯讀讀取；不在就回 None（被回收、或根本沒有物件庫）。"""
+
+    def __init__(self, root: pathlib.Path | None):
+        self.root = pathlib.Path(root) if root else None
+        self._cache: dict[str, bytes | None] = {}
+
+    def get(self, sha: Any) -> bytes | None:
+        if not self.root or not isinstance(sha, str) or len(sha) < 3:
+            return None
+        if sha not in self._cache:
+            try:
+                self._cache[sha] = (self.root / sha[:2] / sha).read_bytes()
+            except OSError:
+                self._cache[sha] = None
+        return self._cache[sha]
+
+    def text(self, sha: Any, limit: int = BLOB_PREVIEW) -> str | None:
+        b = self.get(sha)
+        if b is None:
+            return None
+        t = b[:limit].decode("utf-8", errors="replace")
+        if len(b) > limit:
+            t += f"\n…（另有 {len(b) - limit} 位元組未顯示）"
+        return mask(t)
+
+    def json(self, sha: Any) -> Any:
+        b = self.get(sha)
+        if b is None:
+            return None
+        try:
+            return json.loads(b)
+        except ValueError:
+            return None
+
+
+# ---------------------------------------------------------------- 事件流
+
+def _session_key(actor: dict[str, Any] | None) -> str | None:
+    a = actor or {}
+    if not a.get("platform") or not a.get("session"):
+        return None
+    return f"{a['platform']}:{a['session']}"
+
+
+def _who(actor: dict[str, Any] | None) -> dict[str, Any]:
+    a = actor or {}
+    who: dict[str, Any] = {"platform": a.get("platform"), "session": a.get("session"),
+                           "agent": a.get("agent"), "agent_type": a.get("agent_type"),
+                           "role": "child" if a.get("agent") else "main"}
+    if a.get("model"):
+        who["model"] = a.get("model")
+        who["model_label"] = SELF_REPORTED
+    return who
+
+
+def _first(d: Any, *keys: str) -> Any:
+    if not isinstance(d, dict):
+        return None
+    for k in keys:
+        v = d.get(k)
+        if v:
+            return v
+    return None
+
+
+def _short(s: Any, n: int = 100) -> str:
+    t = " ".join(str(s).split())
+    return t if len(t) <= n else t[: n - 1] + "…"
+
+
+def _paths(items: Any) -> list[str]:
+    out: list[str] = []
+    for x in items or []:
+        p = x.get("path") if isinstance(x, dict) else x
+        if isinstance(p, str) and p and p not in out:
+            out.append(p)
+    return out
+
+
+def _rel(p: str, ws: str | None) -> str:
+    """工作區底下的絕對路徑 → 相對路徑（呈現用）。"""
+    if ws and isinstance(p, str) and p.startswith(ws.rstrip("/") + "/"):
+        return p[len(ws.rstrip("/")) + 1:]
+    return p
+
+
+def _step_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[str, Any]:
+    tool = str(pl.get("tool") or "")
+    kind = tool_kind(tool)
+    inp = blobs.json(pl.get("input_blob"))
+    action = {"read": "read", "search": "read", "write": "edit", "shell": "shell",
+              "agent": "subagent"}.get(kind, "other")
+    if tool.lower() in _ASK_TOOLS:
+        action = "ask_user"
+    writes = _paths(pl.get("writes"))
+    reads = _paths(pl.get("reads"))
+    target = _first(inp, "file_path", "filePath", "path", "filename", "notebook_path")
+    obj: list[str] = []
+    if action == "shell":
+        cmd = _first(inp, "command", "cmd", "script")
+        if isinstance(cmd, list):
+            cmd = " ".join(map(str, cmd))
+        obj = [_short(mask(str(cmd)))] if cmd else ["（指令原文不在物件庫）" if pl.get("input_blob") else UNKNOWN]
+    elif action == "subagent":
+        d = _first(inp, "description", "subagent_type", "agent", "prompt", "task", "message")
+        obj = [_short(mask(str(d)), 80)] if d else [UNKNOWN]
+    elif kind == "fetch":
+        u = _first(inp, "url", "uri", "query")
+        obj = [_short(mask(str(u)), 120)] if u else [UNKNOWN]
+    else:
+        if isinstance(target, str):
+            obj.append(mask(_rel(target, ws)))
+        if kind == "search" and not obj:
+            q = _first(inp, "pattern", "query", "glob")
+            if q:
+                obj.append(_short(mask(str(q)), 80))
+    for p in writes:
+        if mask(_rel(p, ws)) not in obj:
+            obj.append(mask(_rel(p, ws)))
+    if pl.get("denied"):
+        result = "blocked"
+    elif pl.get("error"):
+        result = "fail"
+    else:
+        result = "ok"
+    flags = [f for f in ("pre_missing", "post_missing", "baseline_missing", "writes_unknown")
+             if pl.get(f)]
+    row: dict[str, Any] = {
+        "action": action, "tool": tool, "object": obj, "result": result,
+        "dur_ms": pl.get("wall_ms"), "step": pl.get("step"), "reads": [mask(_rel(p, ws)) for p in reads],
+        "writes": [mask(_rel(p, ws)) for p in writes], "flags": flags,
+        "observed_by": pl.get("observed_by"),
+    }
+    if pl.get("error_preview") or (isinstance(pl.get("error"), str) and pl.get("error")):
+        row["error"] = _short(mask(str(pl.get("error_preview") or pl.get("error"))), 200)
+    if pl.get("delegated"):
+        row["delegated"] = True
+    return row
+
+
+def _review_row(pl: dict[str, Any]) -> dict[str, Any]:
+    action = pl.get("action")
+    findings = [f for f in pl.get("findings") or [] if isinstance(f, dict)]
+    failed = [_finding_label(f) for f in findings]
+    resolved = [str(x) for x in pl.get("resolved") or []]
+    if action == "continue":
+        res, act = "fail", "check"
+        summary = f"退回第 {pl.get('round')} 次：{len(pl.get('sent') or [])} 項沒過"
+    elif action == "allow":
+        left = pl.get("left_open") or []
+        res, act = ("fail" if left else "ok"), "deliver"
+        summary = f"放行交件（仍有 {len(left)} 項沒過）" if left else "放行交件：沒有沒過的項目"
+    else:
+        res, act = "none", "check"
+        summary = f"驗收：{action or UNKNOWN}"
+    return {"action": act, "object": [summary], "result": res, "dur_ms": None,
+            "check": {"review_action": action, "round": pl.get("round"), "findings": failed,
+                      "finding_ids": [f.get("finding_id") for f in findings],
+                      "resolved": resolved, "left_open": list(pl.get("left_open") or []),
+                      "mode": pl.get("mode")}}
+
+
+def _finding_label(f: dict[str, Any]) -> str:
+    kind = f.get("kind") or f.get("sub") or "finding"
+    where = f.get("path") or f.get("asked") or f.get("claim") or ""
+    return mask(f"{kind}: {where}" if where else str(kind))
+
+
+def _prompt_row(pl: dict[str, Any], blobs: Blobs) -> dict[str, Any]:
+    src = pl.get("source") or ""
+    text = blobs.text(pl.get("text_blob"), 2000)
+    preview = _short(text, PROMPT_PREVIEW) if text else ("（原文不在物件庫）" if pl.get("text_blob") else UNKNOWN)
+    if src in _USER_SOURCES:
+        action = "request"
+    elif src == "vacant_feedback":
+        action = "check"
+    elif src in ("subagent_result", "parent_agent"):
+        action = "subagent"
+    else:
+        action = "other"
+    return {"action": action, "object": [preview], "result": "none", "dur_ms": None,
+            "prompt_source": src, "prompt_preview": preview,
+            "spawned_by": pl.get("spawned_by")}
+
+
+def _other_row(etype: str, pl: dict[str, Any]) -> dict[str, Any]:
+    row: dict[str, Any] = {"action": "other", "object": [etype], "result": "none", "dur_ms": None}
+    if etype == "unrecorded_change":
+        paths = _paths(pl.get("paths") or pl.get("changes") or pl.get("writes"))
+        row.update(action="gap", object=[mask(p) for p in paths] or ["沒被任何一步解釋的改動"],
+                   flags=["unrecorded_change"])
+    elif etype == "session_closed":
+        row.update(object=[f"工作階段結束（{pl.get('reason') or UNKNOWN}）"],
+                   open_steps=list(pl.get("open_steps") or []))
+        if pl.get("open_steps"):
+            row["flags"] = ["open_steps"]
+    elif etype == "transcript":
+        row.update(object=["逐字稿封存"], self_reported=["models_claimed"])
+    elif etype == "model_usage":
+        row["self_reported"] = ["model_usage"]
+    elif etype in ("finding", "flag"):
+        row.update(action="check", object=[_short(mask(json.dumps(pl.get("claim") or pl.get("note")
+                                                              or pl.get("finding") or etype,
+                                                              ensure_ascii=False)), 120)])
+    elif etype in ("nudge", "ended"):
+        row.update(action="check", object=[f"{etype}：{pl.get('reason') or pl.get('kind') or ''}".rstrip("：")])
+    elif etype == "consequence":
+        row.update(action="check", object=["後果：" + str(pl.get("kind") or pl.get("level") or "")])
+    elif etype.startswith("source_"):
+        row.update(action="read", object=[_short(mask(str(pl.get("url") or pl.get("path") or etype)), 120)])
+    return row
+
+
+def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, Any] | None = None
+                 ) -> list[dict[str, Any]]:
+    """原始行 → 事件列（一筆一列；維護事件 `collapsed=True`）。"""
+    rows: list[dict[str, Any]] = []
+    broken = False
+    plat: dict[str, str] = {}
+    ws: str | None = None
+    if lines and lines[0].entry is not None and lines[0].entry.type == "trace_genesis":
+        w = (lines[0].entry.payload or {}).get("workspace")
+        ws = str(w) if w else None
+    for ln in lines:
+        a = (ln.entry.payload or {}).get("actor") if ln.entry and isinstance(ln.entry.payload, dict) else None
+        if isinstance(a, dict) and a.get("session") and a.get("platform"):
+            plat.setdefault(str(a["session"]), str(a["platform"]))
+    for ln in lines:
+        e = ln.entry
+        if verifier_break and not broken and ln.file == verifier_break.get("file") \
+                and ln.line == verifier_break.get("line"):
+            broken = True
+        src = {"file": ln.file, "line": ln.line, "seq": e.seq if e else None,
+               "sha256": ln.sha256, "entry_hash": e.hash() if e else None}
+        if e is None:
+            rows.append({"seq": None, "t_ms": None, "type": "malformed", "who": _who(None),
+                         "action": "other", "object": [ln.error or "malformed"], "result": "none",
+                         "dur_ms": None, "src": src, "signed": False, "collapsed": False,
+                         "verify": "bad" if broken else "unverified", "flags": ["malformed"]})
+            continue
+        pl = e.payload if isinstance(e.payload, dict) else {}
+        if e.type == "step":
+            row = _step_row(pl, blobs, ws)
+        elif e.type == "review":
+            row = _review_row(pl)
+        elif e.type == "prompt":
+            row = _prompt_row(pl, blobs)
+        else:
+            row = _other_row(e.type, pl)
+        actor = pl.get("actor")
+        if not actor and e.type in ("prompt", "review"):
+            sess = str(pl.get("session") or "")
+            if ":" in sess and sess.split(":", 1)[1] in plat:
+                actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
+            else:
+                # prompt 的 session 是裸 id：平台從同一 session 的其他事件拿；拿不到就留空（不猜）
+                actor = {"platform": plat.get(sess), "session": sess or None}
+            if pl.get("agent"):
+                actor["agent"] = pl.get("agent")
+        row.update(seq=e.seq, t_ms=e.ts_ms, type=e.type, who=_who(actor), src=src, signed=True,
+                   collapsed=e.type in COLLAPSED_TYPES)
+        row.setdefault("flags", [])
+        row["verify"] = "after_break" if broken else "ok"
+        if verifier_break and ln.file == verifier_break.get("file") and ln.line == verifier_break.get("line"):
+            row["verify"] = "bad"
+        blobs_ref = {k: pl.get(k) for k in ("input_blob", "output_blob", "text_blob") if pl.get(k)}
+        if blobs_ref:
+            row["blobs"] = blobs_ref
+        rows.append(row)
+    if verifier_break and verifier_break.get("line") is None and verifier_break.get("file"):
+        for r in rows:
+            if r["src"]["file"] == verifier_break["file"]:
+                r["verify"] = "bad"
+    return rows
+
+
+def link_checks(rows: list[dict[str, Any]]) -> None:
+    """每一步連到它之後、同一工作階段的第一次驗收（`review`）；沒有就 None（不猜）。"""
+    pending: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        key = _session_key(r.get("who"))
+        if r["type"] == "step" and key:
+            r["check_seq"] = None
+            pending.setdefault(key, []).append(r)
+        elif r["type"] == "review" and key:
+            for s in pending.pop(key, []):
+                s["check_seq"] = r["seq"]
+                s["check_result"] = r["result"]
+
+
+# ---------------------------------------------------------------- 回合摘要（B6）
+
+def _new_turn(tid: int, key: str | None, prompt_row: dict[str, Any] | None) -> dict[str, Any]:
+    return {"id": tid, "session": key, "who": (prompt_row or {}).get("who"),
+            "request": (prompt_row or {}).get("prompt_preview") or UNKNOWN,
+            "request_source": "prompt" if prompt_row else UNKNOWN,
+            "request_seq": (prompt_row or {}).get("seq"),
+            "t_start": (prompt_row or {}).get("t_ms"), "t_end": None, "dur_ms": None,
+            "rows": [], "reads": [], "edits": [], "commands": [], "subagents": {},
+            "checks": [], "sent_back": 0, "delivered": None, "gaps": {}, "fixed_in_turn": None,
+            "ended_by": None, "steps": 0, "failures": 0, "blocked": 0}
+
+
+def build_turns(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """回合＝同一工作階段裡，使用者的一次要求到下一次要求或交件（放行）。純規則、不呼叫模型。"""
+    turns: list[dict[str, Any]] = []
+    open_by: dict[str | None, dict[str, Any]] = {}
+
+    def close(key: str | None, why: str) -> None:
+        t = open_by.pop(key, None)
+        if t is not None:
+            t["ended_by"] = why
+
+    for r in rows:
+        key = _session_key(r.get("who"))
+        if r["type"] == "prompt" and r.get("action") == "request":
+            close(key, "next_request")
+            t = _new_turn(len(turns) + 1, key, r)
+            turns.append(t)
+            open_by[key] = t
+            t["rows"].append(r["seq"])
+            t["t_end"] = r["t_ms"]
+            continue
+        if r.get("collapsed") and r["type"] != "model_usage":
+            continue
+        if r["type"] in ("trace_genesis", "malformed"):
+            continue
+        got = open_by.get(key)
+        if got is not None:
+            t = got
+        else:
+            if r["type"] in ("session_closed", "transcript") or key is None:
+                for cand in reversed(turns):
+                    if cand["session"] == key:
+                        cand["rows"].append(r["seq"])
+                        if r["type"] == "session_closed" and r.get("flags"):
+                            cand["gaps"]["open_steps"] = cand["gaps"].get("open_steps", 0) + len(r.get("open_steps") or [])
+                        break
+                continue
+            t = _new_turn(len(turns) + 1, key, None)
+            t["who"] = r.get("who")
+            t["t_start"] = r["t_ms"]
+            turns.append(t)
+            open_by[key] = t
+        t["rows"].append(r["seq"])
+        t["t_end"] = r["t_ms"]
+        for f in r.get("flags") or []:
+            t["gaps"][f] = t["gaps"].get(f, 0) + 1
+        if r["type"] == "step":
+            t["steps"] += 1
+            t["failures"] += r["result"] == "fail"
+            t["blocked"] += r["result"] == "blocked"
+            who = r.get("who") or {}
+            if who.get("agent"):
+                sa = t["subagents"].setdefault(str(who["agent"]), {"agent_type": who.get("agent_type"),
+                                                                   "steps": 0})
+                sa["steps"] += 1
+            for p in (r["object"] if r["action"] == "read" else []) + r.get("reads", []):
+                if p not in t["reads"] and not p.startswith("（") and p != UNKNOWN:
+                    t["reads"].append(p)
+            if r["action"] == "edit" or r.get("writes"):
+                for p in r.get("writes") or r["object"]:
+                    if p not in t["edits"] and not p.startswith("（") and p != UNKNOWN:
+                        t["edits"].append(p)
+            if r["action"] == "shell":
+                t["commands"].append({"cmd": r["object"][0] if r["object"] else UNKNOWN,
+                                      "result": r["result"], "seq": r["seq"]})
+        elif r["type"] == "review":
+            c = r["check"]
+            t["checks"].append({"seq": r["seq"], "action": c["review_action"], "round": c["round"],
+                                "failed": c["findings"], "resolved": c["resolved"],
+                                "left_open": c["left_open"], "result": r["result"]})
+            if c["review_action"] == "continue":
+                t["sent_back"] += 1
+            elif c["review_action"] == "allow":
+                t["delivered"] = {"seq": r["seq"], "left_open": len(c["left_open"])}
+                close(key, "delivered")
+        elif r["type"] == "unrecorded_change":
+            pass
+    for t in turns:
+        if t["t_start"] is not None and t["t_end"] is not None:
+            t["dur_ms"] = t["t_end"] - t["t_start"]
+        t["reads_total"] = len(t["reads"])
+        t["reads_shown"] = t["reads"][:5]
+        _check_summary(t)
+    _link_sendbacks(turns)
+    return turns
+
+
+def _check_summary(t: dict[str, Any]) -> None:
+    """驗收結果的人話：查出幾項、之後改好幾項、交件時還沒過的是哪幾項。紀錄裡沒有「總共查了幾項」
+    這個分母，所以不寫「幾項裡過了幾項」的比率（不猜）。"""
+    found: list[str] = []
+    for c in t["checks"]:
+        for f in c["failed"]:
+            if f not in found:
+                found.append(f)
+    resolved = sum(len(c["resolved"]) for c in t["checks"])
+    left = t["delivered"]["left_open"] if t["delivered"] else None
+    t["check_summary"] = {"reviews": len(t["checks"]), "found": len(found), "found_items": found[:10],
+                          "resolved": resolved, "left_open_at_delivery": left}
+    if not t["checks"]:
+        t["check_summary"]["text"] = "這個回合沒有驗收紀錄"
+    elif t["delivered"] and not left:
+        t["check_summary"]["text"] = (f"退回 {t['sent_back']} 次後放行，交件時沒有沒過的項目"
+                                      if t["sent_back"] else "驗收放行，沒有查出沒過的項目")
+    elif t["delivered"]:
+        t["check_summary"]["text"] = f"放行交件，但仍有 {left} 項沒過"
+    else:
+        t["check_summary"]["text"] = f"退回 {t['sent_back']} 次，回合內沒有看到放行"
+
+
+def _link_sendbacks(turns: list[dict[str, Any]]) -> None:
+    """退回後沒在同一回合放行 ⇒ 同一工作階段下一個回合是「退回後的回合」（只在它緊接著時才連）。"""
+    for i, t in enumerate(turns):
+        if t["sent_back"] and not t["delivered"]:
+            for nxt in turns[i + 1:]:
+                if nxt["session"] == t["session"]:
+                    t["fixed_in_turn"] = nxt["id"] if nxt["delivered"] else None
+                    nxt["after_sendback_of"] = t["id"]
+                    break
+
+
+# ---------------------------------------------------------------- 未簽的即時狀態
+
+def live_state(project_dir: pathlib.Path) -> dict[str, Any]:
+    """`state.json` 裡還在跑的步驟、工作階段、子 agent 與父子連結（未簽、即時狀態）。"""
+    st = _read_json(pathlib.Path(project_dir) / "state.json")
+    out: dict[str, Any] = {"label": UNSIGNED, "available": isinstance(st, dict), "pending": [],
+                           "sessions": [], "subagents": [], "children": {}}
+    if not isinstance(st, dict):
+        return out
+    for step, p in sorted((st.get("pending") or {}).items()):
+        if isinstance(p, dict):
+            out["pending"].append({"step": step, "tool": p.get("tool"), "who": _who(p.get("actor")),
+                                   "t0": p.get("t0")})
+    for key, s in sorted((st.get("sessions") or {}).items()):
+        if isinstance(s, dict):
+            out["sessions"].append({"session": key, "closed": bool(s.get("closed")),
+                                    "first_seen": s.get("first_seen")})
+    for key, s in sorted((st.get("subagents") or {}).items()):
+        if isinstance(s, dict):
+            out["subagents"].append({"key": key, "running": bool(s.get("running", True)),
+                                     "t": s.get("t")})
+    for key, c in sorted((st.get("children") or {}).items()):
+        if isinstance(c, dict):
+            out["children"][key] = {"spawned_by": c.get("spawned_by"), "agent_type": c.get("agent_type"),
+                                    "candidates": c.get("candidates")}
+    return out
+
+
+def agent_tree(rows: list[dict[str, Any]], live: dict[str, Any]) -> list[dict[str, Any]]:
+    """工作階段 → 主 agent → 子 agent。父子只用紀錄裡有的：`prompt.spawned_by`、`state.children`
+    （`link_child`）。派工的那一步對不到的子 agent 掛在「來源不明」底下。"""
+    step_agent: dict[str, Any] = {}
+    sessions: dict[str, dict[str, Any]] = {}
+    spawned: dict[str, str] = {}
+    for r in rows:
+        key = _session_key(r.get("who"))
+        if not key:
+            continue
+        s = sessions.setdefault(key, {"session": key, "platform": r["who"].get("platform"),
+                                      "steps": 0, "agents": {}})
+        ag = r["who"].get("agent")
+        if r["type"] == "step":
+            if r.get("step"):
+                step_agent[str(r["step"])] = ag
+            if ag:
+                a = s["agents"].setdefault(str(ag), {"agent": str(ag), "agent_type": r["who"].get("agent_type"),
+                                                     "steps": 0})
+                a["steps"] += 1
+            else:
+                s["steps"] += 1
+        if r["type"] == "prompt" and ag and r.get("spawned_by"):
+            spawned[f"{key}:{ag}"] = str(r["spawned_by"])
+    for k, c in (live.get("children") or {}).items():
+        if c.get("spawned_by"):
+            spawned.setdefault(k, str(c["spawned_by"]))
+    out = []
+    for key, s in sessions.items():
+        main_children: list[dict[str, Any]] = []
+        unknown_children: list[dict[str, Any]] = []
+        main: dict[str, Any] = {"agent": None, "label": "主 agent", "steps": s["steps"],
+                                "children": main_children}
+        nodes = {a: {"agent": a, "agent_type": v["agent_type"], "steps": v["steps"], "children": [],
+                     "spawned_by": spawned.get(f"{key}:{a}")} for a, v in s["agents"].items()}
+        for a, n in nodes.items():
+            sb = n["spawned_by"]
+            if sb and sb in step_agent:
+                parent = step_agent[sb]
+                target = (nodes[str(parent)]["children"] if parent and str(parent) in nodes
+                          and str(parent) != a else main_children)
+                target.append(n)
+            else:
+                unknown_children.append(n)
+        out.append({"session": key, "platform": s["platform"], "main": main,
+                    "unknown_parent": unknown_children})
+    return out
+
+
+# ---------------------------------------------------------------- 任務帳本（選配）
+
+def ledger_anchors(project_name: str, ledger_paths: Iterable[pathlib.Path]) -> list[dict[str, Any]]:
+    """任務帳本裡對這個專案的 `trace_head`（收件端簽的鏈頭）＋該帳本的終態事件；唯讀。"""
+    out: list[dict[str, Any]] = []
+    for p in ledger_paths:
+        p = pathlib.Path(p)
+        try:
+            data = p.read_bytes()
+        except OSError:
+            continue
+        got, _ = split_lines(p.name, data)
+        for ln in got:
+            if ln.entry is None:
+                continue
+            pl = ln.entry.payload if isinstance(ln.entry.payload, dict) else {}
+            if ln.entry.type == "trace_head" and pl.get("project") == project_name:
+                out.append({"ledger": p.name, "line": ln.line, "sha256": ln.sha256,
+                            "seq": pl.get("seq"), "hash": pl.get("hash"), "t_ms": ln.entry.ts_ms})
+    return out
+
+
+# ---------------------------------------------------------------- 入口
+
+def decode_project(project_dir: pathlib.Path, *, objects_root: pathlib.Path | None = None,
+                   ledger_paths: Iterable[pathlib.Path] = (), trust: Any = None,
+                   include_raw: bool = True) -> dict[str, Any]:
+    """一個專案的完整解碼結果（JSON 可序列化）。全程只讀。"""
+    project_dir = pathlib.Path(project_dir)
+    if objects_root is None:
+        cand = project_dir.parent.parent / "objects"
+        objects_root = cand if cand.is_dir() else None
+    blobs = Blobs(objects_root)
+    lines, info = read_chain(project_dir)
+    vr, _ = verify_lines(lines, info, project_dir, trust)
+    rows = decode_lines(lines, blobs, vr.get("first_bad"))
+    link_checks(rows)
+    turns = build_turns(rows)
+    live = live_state(project_dir)
+    anchors = ledger_anchors(project_dir.name, ledger_paths)
+    if anchors:
+        last = anchors[-1]
+        hit = next((r for r in rows if r["seq"] == last["seq"]), None)
+        vr["ledger_anchor"] = {"seq": last["seq"], "ledger": last["ledger"],
+                               "match": bool(hit and hit["src"]["entry_hash"] == last["hash"])}
+        if not vr["ledger_anchor"]["match"]:
+            vr["ok"] = False
+            vr["notes"].append("chain does not match the receiving ledger anchor")
+            vr["summary"] = _verify_summary(vr) if vr.get("first_bad") else (
+                "鏈驗證失敗：和任務帳本記下的鏈頭對不上（被截短或改寫）")
+    collapsed = sum(1 for r in rows if r["collapsed"])
+    workspace = None
+    if rows and rows[0]["type"] == "trace_genesis" and lines[0].entry is not None:
+        workspace = mask(str((lines[0].entry.payload or {}).get("workspace") or ""))
+    out: dict[str, Any] = {
+        "schema": SCHEMA, "project": project_dir.name, "workspace": workspace,
+        "verify": vr, "same_user_key_limit": SAME_USER_KEY_LIMIT,
+        "counts": {"raw": len(lines), "rows": len(rows) - collapsed, "collapsed": collapsed,
+                   "volumes": len(info["volumes"]), "torn_bytes": info["torn_bytes"]},
+        "volumes": info["volumes"], "events": rows, "turns": turns,
+        "agents": agent_tree(rows, live), "live": live, "ledger_anchors": anchors,
+        "labels": {"unsigned": UNSIGNED, "self_reported": SELF_REPORTED, "unknown": UNKNOWN,
+                   "actions": ACTIONS, "results": RESULTS},
+        "blob_previews": _blob_previews(rows, blobs),
+    }
+    if include_raw:
+        out["raw"] = {str(i): mask(ln.raw.decode("utf-8", errors="replace"))
+                      for i, ln in enumerate(lines)}
+        for i, r in enumerate(rows):
+            r["raw_id"] = str(i)
+    return out
+
+
+def _blob_previews(rows: list[dict[str, Any]], blobs: Blobs) -> dict[str, str]:
+    """事件列引用的物件：遮罩後的前 4 KB（預設收起；不在物件庫的不列）。"""
+    out: dict[str, str] = {}
+    if blobs.root is None:
+        return out
+    for r in rows:
+        for sha in (r.get("blobs") or {}).values():
+            if sha not in out:
+                t = blobs.text(sha)
+                if t is not None:
+                    out[sha] = t
+    return out
+
+
+def find_project_dir(workspace: str | os.PathLike, home: pathlib.Path | None = None) -> pathlib.Path:
+    """工作區 → 病歷目錄（不建目錄）。"""
+    from .recorder import project_key, trace_home
+    return (home or trace_home()) / "projects" / project_key(workspace)
