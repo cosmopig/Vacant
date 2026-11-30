@@ -502,6 +502,33 @@ class WatchServer:
         self.tail.close()
 
 
+def find_project(start: str | os.PathLike) -> pathlib.Path:
+    """從工作區或它的子目錄找病歷：契約的專案、掛鉤用的專案根（`capture.workspace_for`／
+    `project_root`），最後才是目錄本身；第一個有病歷的就是。都沒有 ⇒ 回目錄本身的（之後報沒有病歷）。"""
+    from .intake import contract as C
+    from .trace import capture as CAP
+    here = pathlib.Path(start).resolve()
+    cands: list[pathlib.Path] = []
+    try:
+        cp = C.find(here)
+        if cp is not None:
+            cands.append(pathlib.Path(C.load(cp).base_dir))
+    except Exception:  # noqa: BLE001 — 讀不動的契約不擋人看病歷
+        pass
+    try:
+        ws = CAP.workspace_for(str(here))
+        if ws is not None:
+            cands.append(ws)
+    except Exception:  # noqa: BLE001
+        pass
+    cands += [CAP.project_root(str(here)), here]
+    for c in cands:
+        pdir = D.find_project_dir(c)
+        if D.volume_paths(pdir):
+            return pdir
+    return D.find_project_dir(here)
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
     import sys
@@ -519,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.project_dir:
         pdir = pathlib.Path(args.project_dir)
     else:
-        pdir = D.find_project_dir(args.workspace or os.getcwd())
+        pdir = find_project(args.workspace or os.getcwd())
     if not D.volume_paths(pdir):
         print(f"[vacant] no trace yet at {D.mask(str(pdir))} (tracing starts when the agent runs "
               f"under Vacant); run `vacant watch` again after the first step", file=sys.stderr)
