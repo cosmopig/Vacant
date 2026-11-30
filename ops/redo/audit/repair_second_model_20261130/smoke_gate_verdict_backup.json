@@ -1,0 +1,42 @@
+{
+ "hosts": {
+  "1003": {
+   "a": true,
+   "b_visibility_realcfg": true,
+   "c": true,
+   "d": false,
+   "d_mechanical_release": false,
+   "d_qualifying_draft": false,
+   "e_all_blank_at_most_20pct": false,
+   "e_any_blank_fraction_recorded_only": 1.0,
+   "f": true,
+   "g": true,
+   "h": true,
+   "i_agent_timeout_at_most_35pct": true,
+   "integrity_fields_present": true,
+   "runner_rcs_zero": true,
+   "sets_attempted_count": 4
+  },
+  "1004": {
+   "a": true,
+   "b_visibility_realcfg": true,
+   "c": true,
+   "d": false,
+   "d_mechanical_release": false,
+   "d_qualifying_draft": false,
+   "e_all_blank_at_most_20pct": false,
+   "e_any_blank_fraction_recorded_only": 1.0,
+   "f": true,
+   "g": true,
+   "h": true,
+   "i_agent_timeout_at_most_35pct": true,
+   "integrity_fields_present": true,
+   "runner_rcs_zero": true,
+   "sets_attempted_count": 4
+  }
+ },
+ "model_slot": "backup",
+ "note": "verdict computed from value-free inputs; any-blank fraction is recorded but is not a gate; timeout audit reads flags/wall clock only",
+ "pass": false,
+ "schema": "vacant.repair.second_model_smoke_gate_verdict/1"
+}
