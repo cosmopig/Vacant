@@ -1,0 +1,39 @@
+{
+ "hosts": {
+  "1003": {
+   "a": true,
+   "b": true,
+   "c": true,
+   "d": true,
+   "d_mechanical_release": false,
+   "d_qualifying_draft": true,
+   "e_all_blank_at_most_20pct": true,
+   "e_any_blank_fraction_recorded_only": 0.0,
+   "f": true,
+   "g": true,
+   "h": true,
+   "integrity_fields_present": true,
+   "runner_rcs_zero": true,
+   "sets_attempted_count": 1
+  },
+  "1004": {
+   "a": true,
+   "b": true,
+   "c": true,
+   "d": true,
+   "d_mechanical_release": false,
+   "d_qualifying_draft": true,
+   "e_all_blank_at_most_20pct": true,
+   "e_any_blank_fraction_recorded_only": 0.125,
+   "f": true,
+   "g": true,
+   "h": true,
+   "integrity_fields_present": true,
+   "runner_rcs_zero": true,
+   "sets_attempted_count": 4
+  }
+ },
+ "note": "verdict computed from value-free inputs built by the formal smoke gate builder; any-blank fraction is recorded but is not a gate under the frozen preregistration",
+ "pass": true,
+ "schema": "vacant.repair.replication_smoke_gate_verdict/1"
+}
