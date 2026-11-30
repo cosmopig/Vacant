@@ -1,0 +1,31 @@
+{
+ "hosts": [
+  {
+   "host": "1003",
+   "result": {
+    "chain_depth_below_d2": 10,
+    "d2_listable": true,
+    "dirs_outside_chain_or_own": 0,
+    "dirs_seen": 11,
+    "files_outside_own": 0,
+    "files_seen": 1,
+    "own_run_files": 1
+   }
+  },
+  {
+   "host": "1004",
+   "result": {
+    "chain_depth_below_d2": 10,
+    "d2_listable": true,
+    "dirs_outside_chain_or_own": 0,
+    "dirs_seen": 11,
+    "files_outside_own": 0,
+    "files_seen": 1,
+    "own_run_files": 1
+   }
+  }
+ ],
+ "note": "real sandbox config (ops/d2/bwrap_expT_agent.sh as invoked by run_expT.py, bwrap_netns), live root outside D2_PRIVATE, run dir under the smoke root inside D2_PRIVATE (fresh sibling dir of the same depth as a smoke cell run dir); counts only",
+ "pass": true,
+ "schema": "vacant.repair.replication_visibility_realcfg/1"
+}
