@@ -33,8 +33,9 @@ NUDGE_FOOTER = "This reminder is only about the file; it does not say whether an
 for _t in (REVIEW_HEADER, PERSONA, FOOTER, WITHHELD, NUDGE_HEADER, NUDGE_FOOTER):
     assert_ks1_clean(_t)
 
-#: 退回的先後：要求的檔不存在、失敗的步驟、測試說法最先（最確定），值其次，點名沒讀最後
-ORDER = {"missing_output": 0, "failed_step": 1, "test_claim": 2, "unsourced": 3, "unread": 4}
+#: 退回的先後：要求的檔不存在／無效、失敗的步驟、測試說法最先（最確定），值其次，點名沒讀最後
+ORDER = {"missing_output": 0, "invalid_output": 1, "failed_step": 2, "test_claim": 3,
+         "unsourced": 4, "unread": 5}
 
 
 def q(s: Any, n: int = 80) -> str:
@@ -66,7 +67,28 @@ def line_for(f: dict[str, Any], budget_note: str = "") -> str:
     if k == "missing_output":
         return (f"- The request asks for {q(f.get('asked') or f['path'])}, but it does not exist. "
                 f"Finish the task and write it.{budget_note}")
+    if k == "invalid_output":
+        sub = f.get("sub")
+        if sub == "empty":
+            return f"- {f['path']} is empty. Write the complete output to {f['path']}.{budget_note}"
+        if sub == "syntax":
+            loc = f" line {f['line']}" if f.get("line") else ""
+            return (f"- {f['path']}{loc} cannot be parsed ({q(f.get('detail') or 'syntax error')}). "
+                    f"Fix the format and write a valid file.")
+        if sub == "stub":
+            return (f"- {f['path']} still has an unfinished placeholder or error output "
+                    f"({q(f.get('detail') or 'stub')}). Compute and write the actual result.")
+        if sub == "empty_filter":
+            return (f"- {f['path']} contains a zero/empty/not-applicable result produced by a filter that "
+                    f"matched 0 rows. Verify actual column values (e.g. print df[col].unique() or value_counts()) "
+                    f"to check spelling, case sensitivity, or data types, and recompute {f['path']}.")
+        return (f"- {f['path']} does not match the format asked for in the task "
+                f"({q(f.get('detail') or 'format mismatch')}). Rewrite {f['path']} in the requested format.")
     if k == "unread":
+        if f.get("sub") == "unread_doc":
+            return (f"- Documentation in the data folder ({q(f['path'])}) has not been read. "
+                    f"Inspect the documentation first to verify business rules and definitions "
+                    f"before computing and confirming {f.get('target', 'the answer')}.")
         return (f"- {f['path']} was named in the task but was not opened in the recorded steps. "
                 f"Inspect it (for example with head, or load it in code) and redo the parts that "
                 f"depend on it.")
@@ -83,6 +105,10 @@ def line_for(f: dict[str, Any], budget_note: str = "") -> str:
         return (f"- The final message says \"{q(f['quote'])}\", but no test or build command ran in "
                 f"the recorded steps. Run it and report the actual result.")
     if k == "failed_step":
+        if f.get("sub") == "test_failed":
+            hint = f" ({q(f['test_hint'], 120)})" if f.get("test_hint") else ""
+            return (f"- Step {f['step']} ({q(f['cmd'], 60)}) failed: \"{q(f['error'])}\"{hint} and no later "
+                    f"test run passed. Fix the implementation and re-run the tests.")
         return (f"- Step {f['step']} ({q(f['cmd'], 60)}) failed: \"{q(f['error'])}\". The "
                 f"deliverable was written after it without that output. Fix and re-run it, or say "
                 f"in the final message that it failed.")
@@ -119,10 +145,16 @@ def render_nudge(asked: list[str], *, turns_left: int, budget: int,
     toks = actor_tokens or set()
     body, withheld = [], 0
     for a in asked[: MAX_LINES - 2]:
-        ln = (f"- The request asks for {q(a)}, and it does not exist yet. Model turns left in the "
-              f"stated budget: {turns_left} of {budget}. Write your current best answer to {q(a)} "
-              f"now, in the format the request asks for; you can keep checking afterwards and "
-              f"overwrite it if the answer changes.")
+        if turns_left == 1:
+            ln = (f"- [URGENT BUDGET WARNING] The request asks for {q(a)}, and it does not exist yet. "
+                  f"Model turns left in the stated budget: {turns_left} of {budget}. Write your current "
+                  f"best answer to {q(a)} now, in the format the request asks for; otherwise the task "
+                  f"will end with zero points.")
+        else:
+            ln = (f"- The request asks for {q(a)}, and it does not exist yet. Model turns left in the "
+                  f"stated budget: {turns_left} of {budget}. Write your current best answer to {q(a)} "
+                  f"now, in the format the request asks for; you can keep checking afterwards and "
+                  f"overwrite it if the answer changes.")
         try:
             feedback_ks1_clean(ln, toks)
         except (KS1FeedbackError, ValueError, KS1Violation):

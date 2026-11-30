@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import signal
 import sys
 
 from ..intake import contract as C
@@ -32,13 +33,22 @@ def _home() -> pathlib.Path:
     return pathlib.Path.home()
 
 
+def _trigger_auto_gc(agent: str) -> None:
+    """在 `vacant do` 結束後觸發既有背景 auto-gc（單例鎖＋1 小時頻率限制＋時間預算，fail-open）。"""
+    import os
+    if os.environ.get("VACANT_HOOK_NO_GC"):
+        return
+    try:
+        from .hook import _spawn_auto_gc
+        _spawn_auto_gc(agent, "do")
+    except Exception:  # noqa: BLE001 — fail-open：自動清理失敗不得影響交件或退出碼
+        pass
+
+
 def cmd_do(args) -> int:
     cpath = pathlib.Path(args.contract) if args.contract else C.find(pathlib.Path.cwd())
     if cpath is None:
-        print("vacant do: no task contract found (create one with `vacant contract quick "
-              "--deliverable FILE --lock`, or `vacant contract init`)",
-              file=sys.stderr)
-        return 2
+        return _do_restart(args)
     task = flow.open_task(cpath)
     if args.prompt_file:
         prompt = pathlib.Path(args.prompt_file).read_text(encoding="utf-8")
@@ -70,6 +80,10 @@ def cmd_do(args) -> int:
             return 2
         spec = A.AGENTS[args.agent]
         agent = spec.name
+        if not A.which(spec.binaries):
+            print(f"vacant do: {args.agent} is not installed or not on PATH (looked for: "
+                  f"{', '.join(spec.binaries)}); nothing was run, project unchanged", file=sys.stderr)
+            return EXIT["void"]
 
         def build(p, ws, _spec=spec):
             return _spec.build(p, ws, hooks=not args.no_hooks, extra=args.extra)
@@ -97,9 +111,121 @@ def cmd_do(args) -> int:
             print(f"  open issues: {tr['report']}")
         if oc == "accept":
             print("  next: `vacant release` (nothing has been published yet)")
+    _trigger_auto_gc(agent)
     if res.get("void"):
         return EXIT["void"]
     return EXIT.get(str(res.get("outcome")), 2)
+
+
+#: `vacant` 指令本身（行程入口）才設 True：見 _do_restart 的 finally。
+KEEP_SIGNAL_GUARD_UNTIL_EXIT = False
+
+
+def _do_restart(args) -> int:
+    """沒有契約：零設定重開模式（`restart.py`；政策＝ops/redo 的 R3）。
+
+    預設不掛 Vacant 的每步掛鉤：這一層的檢查是專案自己的測試＋重開，同一個工作階段裡的退回
+    在原生 agent 上沒有量到差別（e001／e002／e016），兩個疊在一起只會讓量到的數字分不清來源。
+    """
+    from . import restart as RS
+    if args.prompt_file:
+        prompt = pathlib.Path(args.prompt_file).read_text(encoding="utf-8")
+    else:
+        prompt = args.prompt or ""
+    if not prompt:
+        print("vacant do: give the task with --prompt or --prompt-file", file=sys.stderr)
+        return 2
+    if args.cmd:
+        import shlex
+        argv0 = (shlex.split(args.cmd) or [""])[0]
+        import shutil as _sh
+        if not argv0 or not (_sh.which(argv0) or (pathlib.Path(argv0).is_file() and "/" in argv0)):
+            print(f"vacant do: command not found: {argv0!r} (from --cmd); nothing was run, project unchanged",
+                  file=sys.stderr)
+            return EXIT["void"]
+        gb = A.generic_build(shlex.split(args.cmd))
+
+        def build(p, ws):
+            return gb(p, ws, hooks=False, extra=args.extra)
+        agent = "generic"
+    else:
+        if args.agent not in A.AGENTS:
+            print(f"vacant do: unknown agent {args.agent!r} (known: {', '.join(A.AGENTS)}; "
+                  f"or use --cmd)", file=sys.stderr)
+            return 2
+        spec = A.AGENTS[args.agent]
+        agent = spec.name
+        if not A.which(spec.binaries):
+            print(f"vacant do: {args.agent} is not installed or not on PATH (looked for: "
+                  f"{', '.join(spec.binaries)}); nothing was run, project unchanged", file=sys.stderr)
+            return EXIT["void"]
+
+        def build(p, ws, _spec=spec):  # type: ignore[misc]
+            return _spec.build(p, ws, hooks=bool(args.hooks), extra=args.extra)
+    # rc6：run() 結束（含它的寫回臨界區）到 summary 印完、結束碼決定之間，Ctrl-C／SIGTERM 一律只記下、不打斷——
+    # 否則會被 main() 的總攔截接住，印出不知道專案狀態的訊息、蓋掉真正的交件摘要。run() 執行中會換上自己的處理器
+    # （寫回前中斷＝乾淨收尾、寫回中延後），結束時還原成這裡的「只記下」處理器，所以兩段之間沒有空窗。
+    from . import restart as RS
+    pending = RS.OUTSIDE_RUN_SIGNALS  # run() 開始時看這份：處理器還沒裝上時收到的訊號＝一開始就被中斷
+    pending.clear()
+
+    def _record(signum, _frame):
+        try:
+            pending.append(signal.Signals(signum).name)
+        except ValueError:
+            pending.append(f"SIG{signum}")
+
+    saved = {}
+    for _sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            saved[_sig] = signal.signal(_sig, _record)
+        except (ValueError, OSError):
+            pass
+    try:
+        return _run_restart_and_report(args, build, prompt, agent, pending)
+    finally:
+        # 當成指令執行時（`vacant do`，由 vacant_network.cli.main 設旗標）不還原：結束碼已定，之後到行程結束前
+        # 再按 Ctrl-C 只記下、不改結束碼（否則 sys.exit 途中的 KeyboardInterrupt 會把結束碼變成 -2）。
+        # 在同一個行程裡被當函式呼叫（測試、程式庫）就照常還原。
+        if KEEP_SIGNAL_GUARD_UNTIL_EXIT:
+            saved = {}
+        for _sig, _h in saved.items():
+            try:
+                signal.signal(_sig, _h)
+            except (ValueError, OSError):
+                pass
+
+
+def _run_restart_and_report(args, build, prompt, agent, pending: list[str]) -> int:
+    from . import restart as RS
+    if pending:  # 還沒開始跑就收到中斷：什麼都沒做
+        print(f"[vacant] interrupted ({pending[0]}) before the run started; nothing was run, project unchanged.",
+              file=sys.stderr)
+        return 130
+    res = RS.run(pathlib.Path.cwd(), build, prompt, max_attempts=args.attempts or 3,
+                 attempt_timeout_s=args.attempt_timeout, budget_s=args.timeout,
+                 check=getattr(args, "check", None),
+                 protect=getattr(args, "protect", None) or None,
+                 agent=agent,
+                 log=lambda m: print(f"[vacant do] {agent}: {m}", flush=True),
+                 stream=bool(getattr(args, "stream", False)))
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(RS.summary(res))
+    if res.get("interrupted"):
+        return 130
+    if pending and not res.get("interrupt_deferred"):
+        # 這裡的 pending 只會是 run() 回傳之後收到的（之前的在 run() 開始時已被當成中斷處理並清掉）
+        print(f"  {pending[0]} arrived after the result was written; nothing was interrupted (the outcome above is final).",
+              flush=True)
+    _trigger_auto_gc(agent)
+    if (res.get("baseline_error") or res.get("agent_error")
+            or res.get("node_modules_changed") or res.get("project_not_writable")
+            or res.get("unreadable_paths")
+            or res.get("write_back_conflicts")):
+        return EXIT["void"]
+    return EXIT["reject"] if res["accepted"] is False else 0
 
 
 def cmd_install(args) -> int:
@@ -129,8 +255,10 @@ def cmd_install(args) -> int:
     if skipped:
         print(f"  not found on this machine: {', '.join(skipped)} (skipped; `vacant install "
               f"--force` writes their config anyway)")
-    # 零設定（產品原則）：裝了就有作用；人自己改過 mode 就不動它
+    # 零設定（產品原則）：裝了就有作用；人自己改過 mode 就不動它；明確傳 --mode 才改
     m.data.setdefault("mode", "evidence")
+    if getattr(args, "mode", None):
+        m.data["mode"] = args.mode
     # 回合預算提醒預設關（v3.6）；人明確說要才開、說不要才關，沒說就不動上一次的選擇
     if getattr(args, "budget_reminder", None) is not None:
         m.data["budget_reminder"] = bool(args.budget_reminder)
@@ -252,7 +380,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="vacant")
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("do", help="run an agent headless in an isolated workspace, then submit "
-                                 "its work to the intake")
+                                 "its work to the intake",
+                      epilog="Summary markers: + added, ~ modified, - deleted; N/M = passed/total tests; "
+                             "exit codes: 0 accepted/unchecked, 40 acceptance failed, 43 void/conflict, 130 interrupted.")
     p.add_argument("agent", nargs="?", default="",
                    help=f"one of {', '.join(A.AGENTS)}, or `auto` (pick by this task family's "
                         f"record; explores until each has enough runs)")
@@ -271,6 +401,17 @@ def build_parser() -> argparse.ArgumentParser:
                    default="localized",
                    help="what the next attempt is told: the traced findings (default), the "
                         "generic check summary, or nothing (a fresh re-draw)")
+    p.add_argument("--attempt-timeout", type=float, default=600.0,
+                   help="without a contract: seconds per attempt (total stays under --timeout)")
+    p.add_argument("--check",
+                   help="without a contract: shell command used as acceptance (exit 0 = accept)")
+    p.add_argument("--protect", action="append", default=[], metavar="PATH_OR_GLOB",
+                   help="without a contract: file, directory, or glob to restore before acceptance "
+                        "and never write back (repeatable)")
+    p.add_argument("--hooks", action="store_true",
+                   help="without a contract: also add Vacant's per-step hooks (off by default)")
+    p.add_argument("--stream", action="store_true",
+                   help="without a contract: stream agent stdout/stderr directly to the terminal while running (off by default)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_do, extra=[])
 
@@ -282,6 +423,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="also install the optional model-traffic proxy (`vacant possess`)")
     p.add_argument("--skill", action="store_true",
                    help="also add Vacant's skill file (it becomes part of the agent's prompt)")
+    from . import mode as _mode
+    p.add_argument("--mode", choices=list(_mode.MODES), default=None,
+                   help="feedback level after install (default evidence): block keeps sending the "
+                        "work back until the requested file exists")
     p.add_argument("--budget-reminder", action=argparse.BooleanOptionalAction, default=None,
                    help="remind the agent to write the requested file when its stated turn budget is "
                         "nearly used up (off by default: in the preregistered local batch, more of the "
@@ -312,6 +457,10 @@ def main(argv: list[str] | None = None) -> int:
     args.extra = extra
     try:
         return int(args.func(args))
+    except KeyboardInterrupt:
+        # 這裡不知道專案的狀態（install／uninstall／hook／有契約的 do 都會落到這裡），只說已中斷
+        print("[vacant] interrupted.", file=sys.stderr)
+        return 130
     except C.ContractError as e:
         print("vacant: contract problems:\n" + "\n".join(f"  - {p}" for p in e.problems),
               file=sys.stderr)

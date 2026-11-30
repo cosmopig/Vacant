@@ -30,11 +30,13 @@
 from __future__ import annotations
 
 import dataclasses
+import gzip
 import hashlib
 import json
 import os
 import pathlib
 import time
+import zlib
 from typing import Any
 
 from ..atomic import atomic_write_text, file_lock
@@ -48,7 +50,12 @@ from .tools import tool_kind
 TRACE_SCHEMA = "vacant-trace/1"
 EVENT_TYPES = frozenset({"trace_genesis", "session_seen", "step", "unrecorded_change",
                          "transcript", "session_closed", "finding", "flag", "coverage",
-                         "consequence", "prompt", "review", "nudge", "ended"})
+                         "consequence", "prompt", "review", "nudge", "ended",
+                         "checkpoint_restore", "volume_seal", "volume_reclaimed",
+                         "restart_receipt"})
+#: 分卷封印預設門檻（DECISION_20261103_STEPCHAIN_SEALING.md Phase A）
+DEFAULT_VOLUME_MAX_BYTES = 2 * 1024 * 1024
+DEFAULT_VOLUME_MAX_ENTRIES = 2000
 MAX_OUTPUT_BLOB = 2 * 1024 * 1024
 #: 一個步驟開著超過這麼久還沒等到 `post`，就當它不會來了（和 Stop 掛鉤的上限同一個數量級）
 STALE_S = 900.0
@@ -61,11 +68,32 @@ SUBAGENT_MAX_S = 3600.0
 MAX_DEFERRALS = 3
 #: 背景的第一次完整觀察最多等這麼久；過了還沒寫回來 ⇒ 當它失敗了，這個專案不再逐步掃描
 BASELINE_WAIT_S = 600.0
+# 增量掃描超時之後，自動在背景試 `rescan` 救回的最多次數（每次＝背景完整讀一次工作區）。
+# 預算用完 ⇒ 維持停用；手動 `vacant trace rescan` 照舊可用，成功並重置預算。
+AUTO_RESCAN_MAX = 5
 #: 檔案數到這裡以上，工作區狀態存成對上一份完整索引的差異（見 `_index_blob`）
 DELTA_MIN_FILES = 1000
 #: 事件裡直接列出的清單上限；超過的整份存進版本庫，事件帶它的 sha256（鏈上每筆有 64KB 上限）
 INLINE_LIST = 64
 _LIST_KEYS = ("writes", "reads", "changes")
+#: 失敗步的錯誤預覽多長：留在簽名條目裡（不是 blob），gc 之後還在；夠看到「為什麼」，
+#: 不夠塞進每一步的簽名裡浪費空間。
+ERROR_PREVIEW_LIMIT = 160
+
+
+def error_preview(output: Any, limit: int = ERROR_PREVIEW_LIMIT) -> str | None:
+    """失敗步的錯誤預覽：輸出最後一非空行（空白正規化、截到 limit）。
+
+    平台回報的 `error` 常常只有一句 `tool reported an error`（pi 只報 `is_error`），
+    真正的文字在輸出 blob 裡；blob 會被 gc 掉，條目不會。取最後一行是因為錯誤
+    文字（例外、`Error:`、`FAILED`）慣常落在輸出結尾——和 evidence 層取法一致。"""
+    if not isinstance(output, str):
+        return None
+    for ln in reversed(output.strip().splitlines()):
+        ln = " ".join(ln.split())
+        if ln:
+            return ln[:limit]
+    return None
 
 
 def _fit(payload: dict[str, Any], blobs: W.Blobs) -> dict[str, Any]:
@@ -90,7 +118,7 @@ def trace_home() -> pathlib.Path:
 
 
 def project_key(root: str | os.PathLike) -> str:
-    return hashlib.sha256(str(pathlib.Path(root).resolve()).encode()).hexdigest()[:16]
+    return hashlib.sha256(os.fsencode(pathlib.Path(root).resolve())).hexdigest()[:16]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -186,6 +214,74 @@ def _explains_own_writes(pend: dict[str, Any]) -> bool:
     return bool(pend.get("pre_index")) and not pend.get("bound_index")
 
 
+class MixedSignerRefused(RuntimeError):
+    """病歷鏈已存在、但它的簽章者不是本機這把金（例如還原了舊狀態目錄、本機金已丟）。
+
+    用另一把金寫進去＝混簽章鏈：`verify` 以 genesis 的簽者驗全鏈，整條就不可驗了。
+    拒的是**寫入**（保持單簽章鏈 intact）；掛鉤路徑捕獲此例外後照舊放行（fail-open，誠實邊界 1）。
+    """
+
+
+def _volume_num(name: str) -> int | None:
+    """從卷檔名取出卷號（`chain-NNNNNN.ndjson` 或 `chain-NNNNNN.ndjson.gz`）；畸形回 None。
+
+    活動卷 `chain.ndjson` 沒有 `chain-` 前綴⇒不是分卷（Phase B：活動卷永不封印、永不壓縮）。"""
+    if not name.startswith("chain-"):
+        return None
+    for suffix in (".ndjson.gz", ".ndjson"):
+        if name.endswith(suffix):
+            stem = name[len("chain-"):-len(suffix)]
+            return int(stem) if stem.isdigit() else None
+    return None
+
+
+def _volume_bytes(p: pathlib.Path) -> bytes:
+    """讀一個封印卷全量：`.gz` 解 gzip（Phase B L2 冷壓縮；seal payload 的 `sha256_prefix`
+    是**未壓縮**流的哈希，gunzip 後照舊驗＝零語義變化）；明文照讀。
+    讀不出（損壞的 .gz 等）上拋 OSError/EOFError——由呼叫端裁定：`verify()` 報 BROKEN 族、
+    `_book()`／`_tail()` 降級為空讀（讀路徑永不崩潰）。"""
+    if p.name.endswith(".gz"):
+        with gzip.open(p, "rb") as f:
+            return f.read()
+    return p.read_bytes()
+
+
+def compact_sealed_volume(vol_path: str | os.PathLike) -> tuple[bool, str]:
+    """Phase B（L2 冷壓縮，DECISION_20261103_STEPCHAIN_SEALING.md §9）：把一個**已封印**卷 gzip。
+
+    `chain-NNNNNN.ndjson` → `chain-NNNNNN.ndjson.gz`。best-effort、fail-open（C5 精神）：
+    任何失敗⇒原檔原封、回原因、不上拋。寫 temp→gunzip 回讀逐位元組對源→`os.replace`→刪原檔。
+    seal payload 的 `sha256_prefix` 是**未壓縮**流的哈希⇒驗章端 gunzip 後照舊驗＝零語義變化。
+    活動卷（`chain.ndjson`）永不壓縮；已存在的 `.gz` 永不覆蓋（保守）。
+    回 `(ok, detail)`。"""
+    tmp: pathlib.Path | None = None
+    try:
+        vol_path = pathlib.Path(vol_path)
+        if _volume_num(vol_path.name) is None or not vol_path.name.endswith(".ndjson"):
+            return False, f"refused: not a sealed volume (got {vol_path.name!r})"
+        final = vol_path.with_name(vol_path.name + ".gz")
+        if final.exists():
+            return False, f"refused: {final.name} already exists"
+        src = vol_path.read_bytes()
+        tmp = vol_path.with_name(f".{vol_path.name}.gz.tmp")
+        with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as f:
+            f.write(src)
+        with gzip.open(tmp, "rb") as f:
+            if f.read() != src:
+                raise ValueError("gunzip roundtrip mismatch")
+        os.replace(tmp, final)
+        tmp = None
+        os.unlink(vol_path)
+        return True, f"{vol_path.name} -> {final.name}"
+    except Exception as e:  # fail-open：壓縮失敗留原檔，絕不擋寫入
+        try:
+            if tmp is not None and tmp.is_file():
+                tmp.unlink()
+        except OSError:
+            pass
+        return False, f"{type(e).__name__}: {e}"
+
+
 class Recorder:
     """一個專案（工作區根目錄）的追緝紀錄。所有方法都是行程安全的（檔案鎖）。"""
 
@@ -201,6 +297,36 @@ class Recorder:
         #: 在掛鉤裡用時由 `capture.py` 設成 `HOOK_SCAN_S`；命令列與 `vacant do` 不設（沒有上限）
         self.scan_deadline_s: float | None = None
         self._idx_cache: dict[str, W.Index] = {}
+        self.volume_max_bytes: int = DEFAULT_VOLUME_MAX_BYTES
+        self.volume_max_entries: int | None = DEFAULT_VOLUME_MAX_ENTRIES
+        # Phase B（L2 冷壓縮）：封印當下對新封印卷 best-effort gzip（fail-open）；可關（測試顯式
+        # 壓縮路徑／營運回退）；既有明文卷永不強遷（C2 向後相容）。
+        self.compact_on_seal = True
+        # 活動卷行數＝分卷**觸發器**（完整性是 verify 的職責）。程內隨寫遞增；只在「未知，
+        # 或檔案大小已變（他程寫入／_repair_tail 截斷／set_aside 移卷）」時全量數一次。
+        # 否則每次 append 都付 O(檔大小) 計數（C6 封印開/關對照的唯一熱點，round 1015）。
+        self._vol_line_count: int | None = None
+        self._vol_size: int | None = None
+
+    def _sealed_volume_paths(self) -> list[pathlib.Path]:
+        """按卷號排序列舉封印卷：明文與 `.gz`（Phase B L2）都算。
+
+        同一卷號明文與 `.gz` 共存時**取明文**（保守：壓縮失敗會留明文＋殘 `.gz`，
+        取明文使 verify 不受半殘狀態影響；`.gz` 只在明文已移除後才被讀）。"""
+        if not self.dir.is_dir():
+            return []
+        best: dict[int, pathlib.Path] = {}
+        for p in self.dir.iterdir():
+            if not p.is_file():
+                continue
+            num = _volume_num(p.name)
+            if num is None:
+                continue
+            cur = best.get(num)
+            if cur is not None and p.name.endswith(".gz") and not cur.name.endswith(".gz"):
+                continue    # 已有明文：取明文
+            best[num] = p
+        return [best[k] for k in sorted(best)]
 
     # ── state ────────────────────────────────────────────────────────
     def _state(self) -> dict[str, Any]:
@@ -226,31 +352,67 @@ class Recorder:
         return file_lock(self.dir / "lock", timeout=timeout)
 
     def _tail(self) -> Logbook:
-        """只讀創世與最後一筆（接鏈只需要這兩筆；整條讀進來每一步都是 O(n)）。"""
-        if not self.chain_path.is_file():
+        """只讀創世與最後一筆（接鏈只需要這兩筆；整條讀進來每一步都是 O(n)）。
+        分卷時：創世取自卷 1（或單一活動卷）首行；最後一筆取自當前活動卷（或最後一卷）尾行。"""
+        vols = self._sealed_volume_paths()
+        first_file = vols[0] if vols else self.chain_path
+        if not first_file.is_file():
             return Logbook()
-        with self.chain_path.open("rb") as f:
-            first = f.readline()
-            f.seek(0, os.SEEK_END)
-            end = f.tell()
-            back = min(end, 1 << 16)
-            while True:
-                f.seek(end - back)
-                lines = f.read(back).rstrip(b"\n").split(b"\n")
-                if len(lines) > 1 or back == end:
-                    break
-                back = min(end, back * 4)
-        entries = [LogEntry.from_json(json.loads(first))]
-        last = LogEntry.from_json(json.loads(lines[-1]))
-        if last.seq != entries[0].seq:
-            entries.append(last)
-        return Logbook(entries)
+        try:
+            if first_file.name.endswith(".gz"):
+                with gzip.open(first_file, "rb") as f:
+                    first = f.readline()
+            else:
+                with first_file.open("rb") as f:
+                    first = f.readline()
+            if not first.strip():
+                return Logbook()
+        except (OSError, EOFError, zlib.error):
+            return Logbook()
+
+        last_file = self.chain_path if self.chain_path.is_file() else (vols[-1] if vols else None)
+        if not last_file or not last_file.is_file():
+            return Logbook()
+
+        try:
+            if last_file.name.endswith(".gz"):
+                raw = _volume_bytes(last_file)
+                lines = [x for x in raw.split(b"\n") if x.strip()]
+            else:
+                with last_file.open("rb") as f:
+                    f.seek(0, os.SEEK_END)
+                    end = f.tell()
+                    back = min(end, 1 << 16)
+                    while True:
+                        f.seek(end - back)
+                        lines = f.read(back).rstrip(b"\n").split(b"\n")
+                        if len(lines) > 1 or back == end:
+                            break
+                        back = min(end, back * 4)
+            if not lines:
+                return Logbook()
+            entries = [LogEntry.from_json(json.loads(first))]
+            last = LogEntry.from_json(json.loads(lines[-1]))
+            if last.seq != entries[0].seq:
+                entries.append(last)
+            return Logbook(entries)
+        except (OSError, EOFError, zlib.error, json.JSONDecodeError, ValueError, KeyError):
+            book, _ = self._book()
+            return book
 
     def _repair_tail(self) -> dict[str, Any] | None:
         """寫到一半被砍（當機、磁碟滿）留下的半行：搬到旁邊的檔、截掉，之後照常接鏈——
         否則之後每一次追加都失敗、整個專案從此沒有紀錄（2026-09-24 審查 recorder#6）。"""
         if not self.chain_path.is_file():
             return None
+        # 平常的情形只看最後一個位元組：每次追加都整卷讀進來＝成本隨卷大小線性長（C6）
+        with self.chain_path.open("rb") as f:
+            f.seek(0, os.SEEK_END)
+            if f.tell() == 0:
+                return None
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) == b"\n":
+                return None
         data = self.chain_path.read_bytes()
         if not data or data.endswith(b"\n"):
             return None
@@ -259,6 +421,8 @@ class Recorder:
         saved.write_bytes(data[cut:])
         with self.chain_path.open("r+b") as f:
             f.truncate(cut)
+        self._vol_line_count = None
+        self._vol_size = None
         return {"torn_tail_bytes": len(data) - cut, "saved_as": saved.name}
 
     def _append(self, etype: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -270,11 +434,87 @@ class Recorder:
             # 第一次簽：本機的簽章者要在收件端清單上，`vacant trace verify` 才驗得過（recorder#3）
             _keys.ensure_local()
         ident = _keys.load_or_create("verifier")
+        if book.entries:
+            # 鏈已存在：簽章者若是另一把金，寫進去＝混簽章鏈、整條不可驗（2026-11-01 第 826 輪發現）⇒ 拒寫，
+            # 鏈保持 intact。genesis 沒有 signer 欄（舊版病歷）⇒ 判定不出來＝UNKNOWN，不擋寫入（fail-open）。
+            gen_signer = (book.entries[0].payload or {}).get("signer")
+            if gen_signer and str(gen_signer) != _keys.pub_hex(ident):
+                raise MixedSignerRefused(
+                    f"trace chain {self.chain_path} was signed by a different key "
+                    f"({str(gen_signer)[:16]}\u2026); refusing to append with this machine's key "
+                    f"({_keys.pub_hex(ident)[:16]}\u2026) \u2014 appending would make the whole chain "
+                    f"unverifiable. The chain is left intact: restore the original key or use a fresh state dir.")
         ts = int(time.time() * 1000)
         new: list[LogEntry] = []
+
+        # ── 封印檢查（DECISION_20261103 §3.1 分卷封印 Phase A）───────────────
+        if self.chain_path.is_file() and book.entries:
+            should_seal = False
+            try:
+                sz = self.chain_path.stat().st_size
+                if sz >= self.volume_max_bytes:
+                    should_seal = True
+                elif self.volume_max_entries is not None:
+                    if self._vol_line_count is not None and self._vol_size == sz:
+                        line_count = self._vol_line_count
+                    else:
+                        with self.chain_path.open("rb") as f:
+                            line_count = sum(1 for ln in f if ln.strip())
+                        self._vol_line_count, self._vol_size = line_count, sz
+                    if line_count >= self.volume_max_entries:
+                        should_seal = True
+            except OSError:
+                should_seal = False
+
+            if should_seal:
+                raw_bytes = self.chain_path.read_bytes()
+                vol_lines = [x for x in raw_bytes.split(b"\n") if x.strip()]
+                if vol_lines:
+                    vols = self._sealed_volume_paths()
+                    # 卷號＝max(既有卷號)+1，絕不用 len(卷數)+1：卷號出現缺口（Phase C 預算回收、
+                    # 整卷遺失後必然發生）時 len+1 會與既有卷號碰撞，os.replace 直接覆蓋已封印卷＝
+                    # 資料毀損（round 891 審查 B1；tests/test_stepchain_sealing.py B1 測試為證）。
+                    _nums = [n for n in (_volume_num(p.name) for p in vols) if n is not None]
+                    next_vol_num = (max(_nums) if _nums else 0) + 1
+                    sealed_name = f"chain-{next_vol_num:06d}.ndjson"
+                    vol_entries = [LogEntry.from_json(json.loads(x)) for x in vol_lines]
+                    first_e, last_e = vol_entries[0], vol_entries[-1]
+                    sha_prefix = hashlib.sha256(raw_bytes).hexdigest()
+                    seal_payload = {
+                        "schema": TRACE_SCHEMA,
+                        "sealed_file": sealed_name,
+                        "sha256_prefix": sha_prefix,
+                        "first_seq": first_e.seq,
+                        "last_seq": last_e.seq,
+                        "entry_count": len(vol_entries) + 1,
+                        "last_entry_hash": last_e.hash(),
+                        "sealed_at_ms": ts,
+                    }
+                    seal_e = book.append("volume_seal", seal_payload, ident, ts_ms=ts)
+                    with self.chain_path.open("ab") as f:
+                        f.write(canonical_bytes(seal_e.to_json()) + b"\n")
+                        f.flush()
+                        os.fsync(f.fileno())
+                    os.replace(self.chain_path, self.dir / sealed_name)
+                    self._vol_line_count = None    # 新卷開始：舊行數／舊大小不再適用
+                    self._vol_size = None
+                    # Phase B（L2 冷壓縮）：對剛封印的卷 best-effort gzip（fail-open：失敗⇒留明文卷、
+                    # 原因記上鏈、不擋寫入）。sha256_prefix 是未壓縮流的哈希⇒gunzip 後照舊驗＝零語義變化。
+                    # 存量不強遷：只壓新封印卷；既有明文卷照讀（C2 向後相容）。
+                    book = Logbook([book.entries[0], seal_e])
+                    if self.compact_on_seal:
+                        compact_ok, compact_detail = compact_sealed_volume(self.dir / sealed_name)
+                        if not compact_ok:
+                            cov_e = book.append("coverage", {"schema": TRACE_SCHEMA, "volume_compress": sealed_name,
+                                                             "ok": False, "reason": compact_detail}, ident, ts_ms=ts)
+                            new.append(cov_e)
+
         if not book.entries:
+            ws_str = str(self.workspace)
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in ws_str):
+                ws_str = os.fsencode(ws_str).decode("utf-8", errors="backslashreplace")
             new.append(book.append("trace_genesis",
-                                   {"schema": TRACE_SCHEMA, "workspace": str(self.workspace),
+                                   {"schema": TRACE_SCHEMA, "workspace": ws_str,
                                     "signer": _keys.pub_hex(ident)}, ident, ts_ms=ts))
         if repaired:
             new.append(book.append("coverage", {"schema": TRACE_SCHEMA, **repaired}, ident,
@@ -283,11 +523,17 @@ class Recorder:
                         ts_ms=ts)
         new.append(e)
         self.dir.mkdir(parents=True, exist_ok=True)
+        written = 0
         with self.chain_path.open("ab") as f:
             for x in new:
-                f.write(canonical_bytes(x.to_json()) + b"\n")
+                b = canonical_bytes(x.to_json()) + b"\n"
+                f.write(b)
+                written += len(b)
             f.flush()
             os.fsync(f.fileno())
+        if self._vol_line_count is not None:
+            self._vol_line_count += len(new)
+            self._vol_size += written  # type: ignore[operator]
         # 鏈頭另外記一份：鏈被從尾巴截短時 verify 看得出來（recorder#4；收件端帳本另有一份）
         atomic_write_text(self.dir / "head.json", json.dumps({"seq": e.seq, "hash": e.hash()}))
         return {"seq": e.seq, "hash": e.hash()}
@@ -345,17 +591,27 @@ class Recorder:
             return None
         deadline = time.monotonic() + self.scan_deadline_s \
             if (self.scan_deadline_s and st is not None) else None
+        # `prev` 是這個紀錄器帶著同一個版本庫掃出來的 ⇒ 它的版本都在庫裡，不逐檔確認；
+        # 若中間跑過 `vacant gc`（`compacted=True`），第一次重掃時確認並補齊。
+        was_compacted = bool(st.pop("compacted", False)) if st is not None else False
         try:
-            # `prev` 是這個紀錄器帶著同一個版本庫掃出來的 ⇒ 它的版本都在庫裡，不逐檔確認
             return W.scan(self.workspace, prev, skip=self.skip, blobs=self.blobs,
-                          deadline=deadline, prev_stored=True)
+                          deadline=deadline, prev_stored=not was_compacted)
         except W.ScanTimeout as e:
             if st is None:
                 raise
             if prev is None:
                 self._defer_baseline(st, str(e))
             else:
-                self._disable_scan(st, f"an incremental scan passed {self.scan_deadline_s:.0f}s")
+                if was_compacted:
+                    # 超時的是 `vacant gc` 之後的第一次重核對（重存大量版本），不是增量 diff 本身慢。
+                    # 原因要寫出真正的起因（`compacted` 只有 gc 會設）：否則使用者會以為自己的
+                    # repo 掃得慢，而真正的出路是 `vacant trace rescan`（無時限的完整重看）。
+                    self._disable_scan(st,
+                                       f"the first scan after `vacant gc` passed {self.scan_deadline_s:.0f}s")
+                else:
+                    self._disable_scan(st, f"an incremental scan passed {self.scan_deadline_s:.0f}s")
+                self._maybe_auto_rescan(st)   # 照樣停用（誠實），但自動在背景試救回
             return None
         except ValueError as e:                      # 檔案數上限
             if st is None:
@@ -391,12 +647,44 @@ class Recorder:
             return prev, None, last
         return prev, idx, self._index_blob(idx, st)
 
+    def _retain_versions(self, changes: list[W.Change]) -> None:
+        """Store-on-change：改動被觀測的那一刻，存下改動檔案的 **after** 版本
+        （從工作區讀回並逐位元組驗 sha 才落盤）——工作區是現況的唯一真相，
+        版本庫是歷史。未改動的檔案從不存（掃描不拷貝）。第一次改動之前的
+        before 版本在改動被觀測時已被覆蓋或刪除，無從補存——讀取端
+        （`file_text`／`materialize`）回退「工作區＋驗 sha」，取不回來就誠實
+        回 None／列進 missing（UNKNOWN），不崩、不假 PASS。這取代 round 72 的
+        「保留 before 版本」——那是一個 repo 重存到 771MB 的根源（2026-10-28
+        Axis 2）。外部（工作區外）內容由掃描展開符號連結時存（有界），不在此。
+        best-effort：存檔失敗不阻擋記下這一步。"""
+        for c in changes:
+            if not c.after or ":" in c.after:
+                continue
+            p = self.workspace / c.path
+            try:
+                if p.is_symlink() or not p.is_file():
+                    continue
+                if W._sha_file(p) != c.after:
+                    continue
+                self.blobs.put_bytes(p.read_bytes(), durable=True)
+            except OSError:
+                continue
+
+    def _gap_retain(self, prev: W.Index | None, idx: W.Index | None) -> list[dict[str, Any]]:
+        """缺口＝上次看到到現在之間的改動；同時把這些改動的 after 版本存入
+        版本庫（store-on-change，見 `_retain_versions`）。"""
+        if prev is None or idx is None:
+            return []
+        changes = W.diff(prev, idx)
+        self._retain_versions(changes)
+        return [c.to_json() for c in changes]
+
     def _gap_since(self, st: dict[str, Any], prev: W.Index | None, idx: W.Index | None,
                    idx_sha: str | None, observed_at: str) -> None:
         """上一次看到之後到現在的改動記成缺口，並把「上一次看到」往前推（同一批改動不再被算一次）。"""
         if prev is None or idx is None:
             return
-        gap = [c.to_json() for c in W.diff(prev, idx)]
+        gap = self._gap_retain(prev, idx)
         if gap:
             self._append("unrecorded_change", {"changes": gap, "n": len(gap),
                                                "before_index": st["last_index"],
@@ -424,8 +712,40 @@ class Recorder:
         except OSError:
             pass
 
-    def baseline(self) -> dict[str, Any]:
-        """把整個工作區看一次（沒有時限、不拿鎖地掃）。已經有人看過了就不動。"""
+    def _maybe_auto_rescan(self, st: dict[str, Any]) -> None:
+        """增量掃描超時、觀察被停用之後：自動在背景試一次救回（`rescan`，無時限的重看）。
+
+        和手動 `vacant trace rescan` 是同一份程式：救回成功 ⇒ 逐步觀察自動恢復；
+        救不回／當機／工作區太大 ⇒ 維持停用——最壞情況就是這個機制存在之前的行為。
+        記次數（每次＝背景完整讀一次工作區）；`AUTO_RESCAN_MAX` 用完就不再自動試，
+        手動 `vacant trace rescan` 照舊可用。"""
+        import subprocess
+        import sys
+        a = st.get("auto_rescan")
+        if not (isinstance(a, dict) and isinstance(a.get("n"), int)):
+            a = {"n": 0}
+        if a["n"] >= AUTO_RESCAN_MAX:
+            return
+        a["n"] += 1
+        a["ts"] = time.time()
+        st["auto_rescan"] = a
+        self._save(st)
+        try:
+            subprocess.Popen([sys.executable, "-m", "vacant_network.trace.recorder", "rescan",
+                              str(self.workspace)], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        except OSError:
+            pass
+
+    def baseline(self, refresh: bool = False) -> dict[str, Any]:
+        """把整個工作區看一次（沒有時限、不拿鎖地掃）。預設：已經有人看過了就不動。
+
+        `refresh=True`（`vacant trace rescan`）：重新完整看一次——刷新
+        `last_index`、清掉「掃描停用」（round 142+ store-on-change：不再重存所有版本，
+        內容落盤改為 copy-on-change，讀端缺版本時回工作區驗 sha）。這是大專案在 `vacant gc` 之後增量掃描超時、被
+        `_disable_scan` 永久關掉之後的救回出口。失敗時不破壞既有狀態：寧可照實說
+        「救不回」，也不清空已觀測到的。"""
         t0 = time.monotonic()
         try:
             idx: W.Index | None = W.scan(self.workspace, None, skip=self.skip, blobs=self.blobs)
@@ -437,22 +757,46 @@ class Recorder:
             st = self._state()
             if too_big is not None or idx is None:
                 st.pop("baseline_pending", None)
+                if refresh:
+                    # 救不回就別破壞既有狀態（last_index 還在、blame 還能追舊版本）
+                    self._save(st)
+                    return {"rescanned": False, "error": too_big or "no index"}
                 if not st.get("last_index") and not st.get("scan_disabled"):
                     self._disable_scan(st, too_big or "no index")
                 self._save(st)
                 return {"disabled": st.get("scan_disabled")}
-            if st.get("last_index") or st.get("scan_disabled"):
+            if (st.get("last_index") or st.get("scan_disabled")) and not refresh:
                 st.pop("baseline_pending", None)
                 self._save(st)
                 return {"skipped": "already observed"}
+            was_disabled = bool(st.get("scan_disabled"))
+            after_unobserved = bool(st.get("unobserved_before_baseline"))
             sha = self._index_blob(idx, st)
             st["last_index"] = sha
             st.pop("baseline_pending", None)
-            info = {"files": len(idx), "seconds": round(secs, 1), "index": sha,
-                    "after_unobserved": bool(st.get("unobserved_before_baseline"))}
-            self._append("coverage", {"baseline": info})
+            st.pop("compacted", None)                 # 這份剛完整重存過：下一步增量走快路徑
+            if refresh:
+                st.pop("scan_disabled", None)
+                st.pop("auto_rescan", None)                  # 救回成功：自動救回的預算重置
+                st.pop("unobserved_before_baseline", None)
+                info = {"rescanned": True, "was_disabled": was_disabled,
+                        "files": len(idx), "seconds": round(secs, 1), "index": sha,
+                        "after_unobserved": after_unobserved}
+                self._append("coverage", {"rescanned": info})
+            else:
+                info = {"files": len(idx), "seconds": round(secs, 1), "index": sha,
+                        "after_unobserved": after_unobserved}
+                self._append("coverage", {"baseline": info})
             self._save(st)
             return info
+
+    def rescan(self) -> dict[str, Any]:
+        """重新完整觀察一次：救回被永久關掉的逐步觀察（`vacant trace rescan`）。
+
+        和背景的第一次觀察（`baseline`）不同：這裡的工作區**已經看過**（或看過之後被關），
+        目的是重存所有版本、刷新索引、把「掃描停用」翻回去。成功回 `{rescanned: True, ...}`；
+        工作區太大救不回時回 `{rescanned: False, error}`，且不破壞既有狀態。"""
+        return self.baseline(refresh=True)
 
     def _ensure_session(self, st: dict[str, Any], actor: Actor) -> None:
         key = f"{actor.platform}:{actor.session}"
@@ -505,7 +849,7 @@ class Recorder:
                 # 已經有界的孤兒步驟（同一個行動者後來又開始了下一步）不算「在進行」——否則它會
                 # 一直擋住缺口，兩步之間的改動就此消失（審查 recorder#1）。平行的平台上這會把
                 # 還在跑的那一步的寫入記成缺口：寧可「沒人解釋」，不可錯怪。
-                gap = [c.to_json() for c in W.diff(prev, idx)]
+                gap = self._gap_retain(prev, idx)
             if gap:
                 self._append("unrecorded_change", {"changes": gap, "n": len(gap),
                                                    "before_index": st["last_index"],
@@ -552,6 +896,8 @@ class Recorder:
             # 不可以把整個既有工作區算成這一步寫的。這一次沒看 ⇒ 也是不知道
             changes = W.diff(self.load_index(base_sha), idx) \
                 if base_sha and idx is not None else []
+            if changes:
+                self._retain_versions(changes)
             delegated: list[str] = []
             if pend and tool_kind(tool) == "agent":
                 # 子 agent 自己的步驟已經記下它們的寫入；父呼叫只留沒有任何子步驟解釋的那些
@@ -577,6 +923,7 @@ class Recorder:
                 "reads": [r.to_json() for r in (reads or [])],
                 "writes": [c.to_json() for c in changes],
                 "output_blob": out_blob, "error": (error or "")[:500] or None,
+                "error_preview": (error_preview(output) if error else None),
                 "pre_index": base_sha, "post_index": idx_sha if idx is not None else None,
                 "concurrent_with": (pend or {}).get("concurrent_with") or [],
                 "pre_missing": pend is None, "baseline_missing": base_sha is None,
@@ -639,12 +986,17 @@ class Recorder:
             end_sha = pend.get("bound_index") or (idx_sha if idx is not None else None)
             changes = W.diff(self.load_index(pend["pre_index"]), self.load_index(end_sha)) \
                 if pend.get("pre_index") and end_sha else []
+            if changes:
+                self._retain_versions(changes)
             payload = {"step": step, "n": st["n_steps"], "actor": pend["actor"],
                        "tool": pend["tool"], "input_blob": pend["input_blob"],
                        "writes": [c.to_json() for c in changes], "output_blob": None,
                        "error": None, "pre_index": pend["pre_index"], "post_index": end_sha,
-                       "concurrent_with": sorted(set(pend.get("concurrent_with") or [])
-                                                 | (set(done) - {step})),
+                       "concurrent_with": sorted(
+                           set(int(x) if str(x).isdigit() else x for x in (pend.get("concurrent_with") or []))
+                           | {int(s) if str(s).isdigit() else s for s in done if s != step},
+                           key=lambda x: (0, int(x)) if isinstance(x, int) else (1, str(x))
+                       ),
                        "pre_missing": False, "post_missing": why,
                        "observed_by": "vacant_scan"}
             if not (pend.get("pre_index") and end_sha):
@@ -665,7 +1017,7 @@ class Recorder:
             prev, idx, idx_sha = self._observe(st)
             if prev is not None and idx is not None and \
                     not any(v.get("pre_index") for v in st["pending"].values()):
-                gap = [c.to_json() for c in W.diff(prev, idx)]
+                gap = self._gap_retain(prev, idx)
                 if gap:
                     self._append("unrecorded_change", {"changes": gap, "n": len(gap),
                                                        "before_index": st["last_index"],
@@ -806,7 +1158,7 @@ class Recorder:
                     st["subagents"][k]["running"] = False
             (st.get("deferrals") or {}).pop(key, None)
             prev, idx, idx_sha = self._observe(st)
-            gap = [c.to_json() for c in W.diff(prev, idx)] \
+            gap = self._gap_retain(prev, idx) \
                 if prev is not None and idx is not None and \
                 not any(v.get("pre_index") for v in st["pending"].values()) else []
             if gap:
@@ -824,32 +1176,130 @@ class Recorder:
 
     # ── reading back ─────────────────────────────────────────────────
     def _book(self) -> tuple[Logbook, int]:
-        """整條鏈；尾巴那半行（寫到一半被砍）不算，回傳它的位元組數。"""
-        data = self.chain_path.read_bytes() if self.chain_path.is_file() else b""
-        torn = 0
-        if data and not data.endswith(b"\n"):
-            cut = data.rfind(b"\n") + 1
-            torn, data = len(data) - cut, data[:cut]
-        entries = [LogEntry.from_json(json.loads(x)) for x in data.split(b"\n") if x.strip()]
-        return Logbook(entries), torn
+        """整條鏈（跨所有已封印卷與活動卷）；尾巴那半行（寫到一半被砍）不算，回傳它的位元組數。"""
+        vols = self._sealed_volume_paths()
+        all_files = list(vols)
+        if self.chain_path.is_file():
+            all_files.append(self.chain_path)
+        if not all_files:
+            return Logbook(), 0
+
+        entries: list[LogEntry] = []
+        last_torn = 0
+        for idx, p in enumerate(all_files):
+            try:
+                data = _volume_bytes(p) if p.is_file() else b""
+            except (OSError, EOFError, zlib.error):
+                # 讀不出的卷（損壞 .gz 等）在此跳過——權威裁定是 verify() 的逐卷封印檢查
+                # （會報 BROKEN 族）；讀路徑（events 等）不因它崩潰。
+                data = b""
+            torn = 0
+            if data and not data.endswith(b"\n"):
+                cut = data.rfind(b"\n") + 1
+                torn, data = len(data) - cut, data[:cut]
+                if idx == len(all_files) - 1:
+                    last_torn = torn
+            for x in data.split(b"\n"):
+                if x.strip():
+                    try:
+                        entries.append(LogEntry.from_json(json.loads(x)))
+                    except Exception:
+                        pass
+        return Logbook(entries), last_torn
+
+    def _read_head(self) -> dict[str, Any] | None:
+        try:
+            h = json.loads((self.dir / "head.json").read_text(encoding="utf-8"))
+            return h if isinstance(h, dict) else None
+        except (OSError, ValueError):
+            return None
+
+    @staticmethod
+    def _head_ahead(head: dict[str, Any] | None, last: LogEntry) -> bool:
+        """head「對不上尾巴」：seq 較新、或同 seq 不同 hash；`seq` 畸形也算對不上
+        （fail-closed：head.json 是完整性檢查的一部分，不能因讀不懂而跳過）。"""
+        if not head:
+            return False
+        seq = head.get("seq")
+        if not isinstance(seq, int) or isinstance(seq, bool) or seq < 1:
+            return True
+        return seq > last.seq or (seq == last.seq and head.get("hash") != last.hash())
+
+    def _consistent_snapshot(self) -> tuple[Logbook, int, dict[str, Any] | None]:
+        """鏈＋`head.json` 一次讀齊。寫入端整段持鎖「鏈→head」（`_append`），但這條讀路徑不持鎖：
+        若「讀鏈」與「讀 head」之間剛好插進一筆，head 會「領先尾巴」——不是截短。重讀最多兩次
+        確認：在寫的追加會在重讀後對上（2026-10-24 dogfood 在實專案抓到 `trace verify` 先 BROKEN
+        再 OK）；真截短／換尾每次重讀都對不上 ⇒ 交給呼叫端報 BROKEN。"""
+        book, torn = self._book()
+        head = self._read_head()
+        for _ in range(2):
+            if not book.entries or not self._head_ahead(head, book.entries[-1]):
+                break
+            book, torn = self._book()
+            head = self._read_head()
+        return book, torn, head
 
     def events(self) -> list[dict[str, Any]]:
-        if not self.chain_path.is_file():
+        vols = self._sealed_volume_paths()
+        if not vols and not self.chain_path.is_file():
             return []
         return [{"seq": e.seq, "type": e.type, "ts_ms": e.ts_ms, "hash": e.hash(),
                  **(e.payload or {})} for e in self._book()[0].entries]
 
     def verify(self, trust: _keys.Trust | None = None,
                anchor: dict[str, Any] | None = None) -> tuple[bool, str]:
-        """簽章鏈＋未簽章的 `head.json`＋（有給的話）**收件端簽過的帳本**裡的鏈頭錨點
-        （`{"seq", "hash"}`，由 `stopcheck.ledger_anchor` 讀出）。`head.json` 和鏈在同一個目錄、
-        沒有簽章，連它一起截掉就對不出來；錨點在另一條簽章鏈上，截短或換掉病歷都對得出來（K3）。"""
+        """簽章鏈＋未簽章的 `head.json`＋（有給的話）**收件端簽過的帳本**裡的鏈頭錨點。
+        支援多卷封印鏈（DECISION_20261103 Phase A）：驗每卷 seal 行、長度與前綴雜湊；
+        缺失卷裁定 UNKNOWN（非 True、非崩潰）。"""
         from ..identity import PublicIdentity
-        if not self.chain_path.is_file():
+        vols = self._sealed_volume_paths()
+        if not vols and not self.chain_path.is_file():
             return False, "no trace"
-        book, torn = self._book()
+
+        # 1) 分卷連續性與封印驗證
+        for idx, vp in enumerate(vols, start=1):
+            expected_name = f"chain-{idx:06d}.ndjson"
+            if vp.name not in (expected_name, expected_name + ".gz"):
+                return False, f"UNKNOWN: volume sequence broken (expected {expected_name}[.gz], got {vp.name}; missing volume)"
+            try:
+                raw = _volume_bytes(vp)
+            except (OSError, EOFError, zlib.error) as e:
+                # 損壞的 .gz 是**内容**失敗（BROKEN 族），不是缺卷（UNKNOWN）（C3／B-T2）
+                # 注意：zlib.error 不是 OSError 的子類（round 893 實測：翻位元組觸發
+                # “invalid distance”時它單獨上拋），必須顯式捕獲。
+                return False, f"sealed volume {vp.name} is corrupted (unreadable: {type(e).__name__})"
+            lines = [x for x in raw.split(b"\n") if x.strip()]
+            if not lines:
+                return False, f"sealed volume {vp.name} is empty"
+            try:
+                seal_obj = json.loads(lines[-1])
+                seal_e = LogEntry.from_json(seal_obj)
+            except Exception:
+                return False, f"sealed volume {vp.name} tail is malformed"
+            if seal_e.type != "volume_seal":
+                return False, f"sealed volume {vp.name} does not end with volume_seal"
+            pl = seal_e.payload or {}
+            cut = raw.rfind(b"\n", 0, len(raw) - 1)
+            prefix_bytes = raw[:cut + 1] if cut >= 0 else b""
+            if hashlib.sha256(prefix_bytes).hexdigest() != pl.get("sha256_prefix"):
+                return False, f"sealed volume {vp.name} sha256_prefix mismatch (tampered or truncated)"
+            if pl.get("entry_count") != len(lines):
+                return False, f"sealed volume {vp.name} entry_count mismatch"
+            if len(lines) >= 2:
+                try:
+                    prev_obj = json.loads(lines[-2])
+                    prev_e = LogEntry.from_json(prev_obj)
+                    if pl.get("last_entry_hash") != prev_e.hash():
+                        return False, f"sealed volume {vp.name} last_entry_hash mismatch"
+                except Exception:
+                    return False, f"sealed volume {vp.name} prior entry malformed"
+
+        book, torn, head = self._consistent_snapshot()
         if not book.entries:
             return False, "trace chain is empty"
+        if book.entries[0].type != "trace_genesis":
+            return False, "UNKNOWN: initial volume missing (trace_genesis not found)"
+
         signer = (book.entries[0].payload or {}).get("signer")
         t = trust or _keys.Trust.load()
         name = t.name_of("verifier", str(signer))
@@ -857,15 +1307,11 @@ class Recorder:
             return False, "trace signer is not on the accepted-signer list"
         if not book.verify_chain(PublicIdentity.from_hex(name, str(signer))):
             return False, "trace chain does not verify"
-        try:
-            head = json.loads((self.dir / "head.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            head = None
         last = book.entries[-1]
-        if head and (int(head.get("seq", 0)) > last.seq or
-                     (int(head.get("seq", 0)) == last.seq and head.get("hash") != last.hash())):
+        if self._head_ahead(head, last):
             return False, (f"trace chain ends at entry {last.seq} but its recorded head is entry "
-                           f"{head.get('seq')} (truncated or replaced)")
+                           f"{head.get('seq')} (truncated or replaced — or a live session was still "  # type: ignore[union-attr]
+                           f"writing during the check; re-run `vacant trace verify`)")
         if anchor is not None:
             try:
                 aseq = int(anchor.get("seq") or -1)
@@ -892,9 +1338,10 @@ class Recorder:
         ⚠ 記號存在病歷旁邊、沒有簽章：它只省時間，不是證據——能改病歷的也能改記號，
         這一層防的是壞掉（寫到一半、磁碟、手動編輯），不是有心人（那一層是收件端的帳本錨點）。"""
         from ..identity import PublicIdentity
-        if not self.chain_path.is_file():
+        vols = self._sealed_volume_paths()
+        if not vols and not self.chain_path.is_file():
             return False, "no trace", None
-        book, torn = self._book()
+        book, torn, head = self._consistent_snapshot()
         es = book.entries
         if not es:
             return False, "trace chain is empty", None
@@ -925,43 +1372,64 @@ class Recorder:
                                             e.type, e.payload), bytes.fromhex(e.sig)):
                 return False, f"trace entry {k} does not verify", None
             prev = e.hash()
-        try:
-            head = json.loads((self.dir / "head.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            head = None
-        if head and (int(head.get("seq", 0)) > last.seq or
-                     (int(head.get("seq", 0)) == last.seq and head.get("hash") != last.hash())):
+        if self._head_ahead(head, last):
             return False, (f"trace chain ends at entry {last.seq} but its recorded head is entry "
-                           f"{head.get('seq')} (truncated or replaced)"), None
+                           f"{head.get('seq')} (truncated or replaced — or a live session was still "  # type: ignore[union-attr]
+                           f"writing during the check; re-run to confirm)"), None
         return True, f"{len(es) - i - 1} new entries since entry {i + 1}" + (
             f" (+{torn} bytes of a torn last line, not counted)" if torn else ""), new_mark
 
     def set_aside(self, why: str) -> str:
         """病歷驗不過：把舊的鏈與鏈頭**改名留著**（不刪、不改內容），下一筆從新的創世開始。
         回舊鏈的新檔名。零設定的回合結束用——沒有收件端帳本可記 `trace_broken`，
-        不能讓一條壞掉的鏈讓這個專案從此每一次都查不了。"""
+        不能讓一條壞掉的鏈讓這個專案從此每一次都查不了。
+        支援多卷封印鏈（DECISION_20261103 Phase A/B）：包含所有封印卷一併改名留存。
+        注意：不用 `_sealed_volume_paths`（它同號明文＋.gz 去重取明文）——`compact_sealed_volume`
+        的半殘態（os.replace 後、刪原檔前失敗/中斷）會留下同號明文＋`.gz` 共存；set_aside 必須
+        **全數**搬走（不刪、不改內容），否則殘留 `.gz` 會讓新創世鏈永久 BROKEN。"""
         with self._lock():
-            if not self.chain_path.is_file():
+            if not self.dir.is_dir():
+                vols: list[pathlib.Path] = []
+            else:
+                vols = sorted(
+                    p for p in self.dir.iterdir()
+                    if p.is_file() and _volume_num(p.name) is not None
+                )
+            if not self.chain_path.is_file() and not vols:
                 return ""
             stamp = int(time.time() * 1000)
-            name = f"chain.set-aside.{stamp}.ndjson"
-            os.replace(self.chain_path, self.dir / name)
+            names: list[str] = []
+            for vp in vols:
+                target_name = f"chain.set-aside.{stamp}.{vp.name}"
+                os.replace(vp, self.dir / target_name)
+                names.append(target_name)
+            name = ""
+            if self.chain_path.is_file():
+                name = f"chain.set-aside.{stamp}.ndjson"
+                os.replace(self.chain_path, self.dir / name)
+                names.append(name)
             head = self.dir / "head.json"
             if head.is_file():
                 os.replace(head, self.dir / f"head.set-aside.{stamp}.json")
+            self._vol_line_count = None
+            self._vol_size = None
             atomic_write_text(self.dir / f"chain.set-aside.{stamp}.why.txt", str(why)[:2000] + "\n")
-        return name
+        return name or (names[0] if names else "")
 
 
 def main(argv: list[str] | None = None) -> int:
-    """`python -m vacant_network.trace.recorder baseline <工作區>`：背景的第一次完整觀察。"""
+    """`python -m vacant_network.trace.recorder {baseline|rescan} <工作區>`：背景的重看。
+
+    `baseline`＝第一次完整觀察（看過了就不動）；`rescan`＝重新完整觀察——救回被超時
+    停用的專案，與手動 `vacant trace rescan` 同一份程式。"""
     import sys
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 2 or args[0] != "baseline":
-        print("usage: python -m vacant_network.trace.recorder baseline <workspace>",
+    if len(args) != 2 or args[0] not in ("baseline", "rescan"):
+        print("usage: python -m vacant_network.trace.recorder {baseline|rescan} <workspace>",
               file=sys.stderr)
         return 2
-    print(json.dumps(Recorder(args[1]).baseline()))
+    rec = Recorder(args[1])
+    print(json.dumps(rec.baseline() if args[0] == "baseline" else rec.rescan()))
     return 0
 
 

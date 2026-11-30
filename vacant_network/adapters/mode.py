@@ -14,6 +14,11 @@
 
 `observe`＝照樣記錄、照樣寫交件說明，但不把任何文字送回 agent。
 
+`block`（2026-11-02，`decisions/DECISION_20260925_ZERO_CONFIG_DESIGN.md` 的 blocking level；
+`ops/packets/e014_dabstep_block.md` §3）＝ evidence 加上：「要求的檔不存在」在檔案寫出來之前
+持續退回（不受 `ZERO_MAX_ROUNDS` 上限）；其他發現的退回仍維持 evidence 的兩回合預算。
+安裝：`vacant install --mode block`（預設仍是 `evidence`）。
+
 誠實邊界：讀不到 `install.json`（權限、壞掉的 JSON）⇒ 當成 `evidence`，因為檔案存在代表人裝過；
 這一次的檢查若因此出錯，由掛鉤的「失敗一律放行」接住。
 
@@ -27,7 +32,7 @@ from __future__ import annotations
 import json
 import os
 
-MODES = ("off", "observe", "evidence")
+MODES = ("off", "observe", "evidence", "block")
 
 
 def current_mode() -> str:
@@ -48,10 +53,18 @@ def current_mode() -> str:
 
 
 def budget_reminder_on() -> bool:
-    """回合預算提醒開了沒（預設關；只有 `install.json` 的 `budget_reminder` 是 `true` 才開）。"""
+    """回合預算提醒開了沒（通用增強：預設開；只有 install.json 明確為 False 或環境變數 VACANT_BUDGET_REMINDER=0 才關）。"""
+    env = os.environ.get("VACANT_BUDGET_REMINDER", "").strip().lower()
+    if env in ("0", "false", "off", "no"):
+        return False
+    if env in ("1", "true", "on", "yes"):
+        return True
     from .install import state_root
     p = state_root() / "install.json"
     try:
-        return json.loads(p.read_text(encoding="utf-8")).get("budget_reminder") is True
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if data.get("budget_reminder") is False:
+            return False
+        return True
     except (OSError, ValueError, AttributeError):
-        return False
+        return True

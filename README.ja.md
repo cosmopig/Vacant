@@ -8,24 +8,69 @@
 
 # Vacant
 
-**Vacant はエージェントの外側に被せる強制層ではなく、もう一つの agent framework でもない。
-受付窓口である——検証可能な領収書を伴わない納品は、受理されない。
-成果物だけを見てエージェントの走り方を問わないので、どの framework の出力でも載せられる。**
+**coding agent をプロジェクトのコピーの中で動かし、プロジェクト自身のテストで受入判定する。通らなければコピーを捨ててやり直す（最大 3 回）。通ればその回を納品し、すべて通らなければ最も多くテストを通した回を返しつつ、全テストは通っていないと明示する。**
 
-顧客自身の実行可能な受入テストを走らせ、その結果で納品するか拒否するかを決め、失敗した
-試行も含めて一回ごとにオフラインで再検証できるハッシュチェーンへ署名する。**マシン全体で
-唯一の出口**にするにはコンテナ／ACL／egress policy が要る——それは配備層の仕事であって
-Vacant の仕事ではない（`vacant_network/controller.py:7-8` には以前から逐語でそう書いてあったが、
-対外的な文章に出たことが一度も無かった）。
+> ⚠ **0.9.2 は GitHub の `main` ブランチにあります（2026-11-30 にマージ）。PyPI にはまだ出していません。** PyPI の `vacant-network` は 0.9.1 のままで、このページの動作（ゼロ設定の `vacant do` 再試行モードなど）は入っていません。使うには GitHub からインストールしてください（1 行目）。
 
-我々の発明ではなく既存のパターンである：サプライチェーン・セキュリティの
-**in-toto／SLSA／Sigstore** も同じ——正当な attestation を伴わない artifact は受入時に拒否される。
+```bash
+pipx install "git+https://github.com/cosmopig/Vacant.git"
+cd your-project && vacant do pi --prompt "calc.add を直す"     # claude／codex／opencode にも対応。任意の CLI は --cmd '任意の CLI {prompt}'
+vacant do claude --prompt "calc.add を直す"                  # Claude Code ならこの行
+```
+
+- 受入はプロジェクト自身のもの：unittest／pytest（プロジェクトのインタプリタと `.venv` を使用）、`npm test`、cargo と go（実験的、下記参照）、または `--check "<コマンド>"`。
+- テストファイル、テスト設定（`conftest.py`、`pytest.ini`、`package.json`、`.npmrc` など）と、受入コマンドが実行するスクリプトは、毎回の受入前に開始時の状態へ戻す（メッセージでは kept fixed）。agent が書き換えても書き戻さず、一覧で示す。受入が実行するプロジェクト内のファイルをすべて追えなかったときは「inputs not fully traced」と表示する。
+- 失敗した回も含め、すべての試行をオフラインで再検証可能な記録へ署名する：`vacant audit list`。⚠ この記録が防ぐのは事後の改ざんであり、同じマシン上であなたの身分で動くプログラム（agent を含む）による偽造は防げない：署名鍵はあなたが読めるファイルなので、それらも読める。
+- テストのないプロジェクト：一度だけ実行し、「何も検査していない」と明示する。
+
+## 測定されたこと（条件は必ず一緒に述べる）
+
+**リリース予定の rc6-final そのものには実モデルのバッチがありません。** 下の各行には測定したバージョンを記しています。rc6-final と rc5-final の違いはメッセージ・出力・中断処理・gc の保持だけで、どの試行を選ぶか、何を納品するか、試行回数と時間制限、受入の実行方法は同じです（両方を wheel から入れたポリシー差分：13/13 同一、[`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md) 参照）。
+
+**効く範囲（平たく言うと）**：向上が測定されたのは表で「差あり」のバッチです。同じ polyglot Python 34 問の confirm1／1c／2／3（素で 47–61%）、hardjs34（素で 73%）、E4B（素で 47%）、unused40（素で 92%、差は小さい）。素の通過率が近いのに測定されなかったものもあります：W3-5 Python（素で 60%、9 問のみ）と confirm2c（素で 56%）。素で 88% の hardpy26 も測定されませんでした。confirm2c は遅いバックエンド（Colab L4、1 ターン平均 46.7 秒）で、内部試行の 75% が 600 秒上限に達しました。このバッチはバックエンドも変えており上限は操作していないので、上限が原因かどうかはまだ分かりません。実行中の atimeout（同じマシンで上限だけを変える：600 対 900 秒）などのバッチで答えます。
+
+すべて事前登録した対応のある比較実験です（素の pi を一回通し vs `vacant do pi`、総時間は同じ 1800 秒、正確な両側 McNemar 検定）。バッチごとに個別に判定し、p 値は統合せず、一つのバッチだけを選んで語らないこと。モデルはすべて gemma-4 QAT。1003・1004 は RTX 3090 を 1 枚ずつ載せ、LM Studio（llama.cpp）でローカルモデルを動かす 2 台のマシンです。
+
+| バッチ | 測定したバージョン | タスク | モデル／バックエンド | 素の pi | `vacant do pi` | 素のみ通過／Vacant のみ通過 | p | 判定 |
+|---|---|---|---|---|---|---|---|---|
+| confirm1 | 0.9.2 以前のコード＋Vacant の pi 拡張 | polyglot Python 34 問 × 5 | 12B／1003 | 89/170 | 105/170 | 13／29 | 0.0195 | 差あり |
+| confirm1c | 同上 | 同上 | 12B／1004 | 80/170 | 103/170 | 6／29 | 0.000117 | 差あり |
+| confirm2 | rc4 のコード（wheel `37005ec2`）、拡張なし | 同上 | 12B／1004 | 86/170 | 109/170 | 11／34 | 0.000824 | 差あり（P の 2 セルがローカルの OOM に遭ったが集計に含めた。この 2 対を除いた感度分析 p=0.000388） |
+| confirm2c | 同上 | 同上 | 12B／Colab L4（遅いバックエンド） | 96/170 | 98/170 | 18／20 | 0.87 | 差は測定されず |
+| confirm3 | rc5-final、拡張なし | 同上 | 12B／Colab A100 | 104/170 | 120/170 | 7／23 | 0.0052 | 差あり |
+| unused40 | rc1、拡張なし | 未使用の exercism Python 40 問 × 5（易しめ） | 12B／1004 | 184/200 | 192/200 | 1／9 | 0.0215 | 差あり |
+| hardpy26 | rc3.1、拡張なし | 未使用・難易度 ≥4 の Python 26 問 × 5 | 12B／Colab L4 | 114/130 | 116/130 | 3／5 | 0.73 | 差は測定されず（素で 88%、天井に近い） |
+| E4B | rc5-final、拡張なし | 同じ 26 問 | **4B 級（E4B）**／Colab L4 | 61/130 | 84/130 | 8／31 | 0.000294 | 差あり |
+| W3-5 Python | rc4、拡張なし | 106 問を事前に選別し、素で不安定な 9 問 × 5（素の成績で選んだ問題） | 12B／Colab L4 | 27/45 | 25/45 | 6／4 | 0.75 | 差は測定されず（9 問のみ、検出力不足） |
+| hardjs34 | rc4、拡張なし | exercism JavaScript 難易度 ≥4 の 34 問 × 5 | 12B／1003 | 124/170 | 140/170 | 1／17 | 0.000145 | 差あり |
+
+表と必ず一緒に述べること：
+- **同じ 34 問を何度も使っています**（confirm1／1c／2／2c／3）。これらの行は同じ問題集合での再現であり、汎化の証拠ではありません。
+- **バックエンドの速さは結果と並べて読むこと**（並列であり因果ではない）：confirm2c（Colab L4）は 1 ターン平均 46.7 秒、内部試行の 75% が 600 秒上限に達し、差は測定されませんでした。ローカルの 1004・jobs 1 の confirm1c、confirm2（1 ターン平均約 11 秒、上限到達はそれぞれ 36%、35%）、1003 の hardjs34（30%）、同じ Colab L4 の E4B（約 10 秒、2%）では差が出ました。1003・jobs 2 の confirm1 は上限到達 67% でも差が出ました。confirm3（A100）はその中間で、中央値はローカルの範囲内ですが、平均と裾はローカルより遅く、上限到達は 43% です。
+- **E4B と hardpy26 は同じ問題で**、どちらも Colab L4 です：hardpy26（12B、jobs 6、rc3.1）は素で 88%、差は測定されず。E4B（4B 級、jobs 2、rc5-final）は素で 47%、差あり。モデル・並列数・バージョンが異なるため、並べて示すだけで統合せず、「小さいモデルにすると向上が現れる」とは読めません。
+- **JavaScript（npm）は rc4 の数字だけです**（hardjs34）。rc5 以降は試行ごとに agent が自分の `node_modules` のコピーを持ち、rc4 は共有の読み取り専用キャッシュでした。rc5-final で JS を測った唯一のバッチ（Colab）は無効になったため、rc5／rc6 の JS 経路には実モデルの数字がありません。
+- **pytest と `--check` の経路には実モデルの数字がまったくありません。** 製品コマンドの実モデルの数字は pi だけです（`vacant do opencode` のバッチは実行中で、結果が出るまで書きません。claude と codex はありません）。
+- コスト：再試行モードは素より多くモデルを呼びます（例：confirm2 平均 64.1 回対 40.7 回、confirm3 26.4 対 17.8、E4B 21.5 対 9.7）。得られるのは納品率で、計算量の節約ではありません。
+- 素の通過率が高いタスク（unused40 92%、hardpy26 88%）では差は小さいか測定されません。無効になったバッチ（confirm1b、W3-5 JS 二回）は表に入れていません。理由は `ops/redo/results/void/` を参照。
+- 結論ファイル（各行の逐語で言える文、既知の制限、バックエンド速度）：[`CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md)、[`CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md)、[`CONFIRM2`](decisions/conclusions/CONCLUSION_20261124_CONFIRM2.md)、[`CONFIRM2C`](decisions/conclusions/CONCLUSION_20261122_CONFIRM2C.md)、[`CONFIRM3`](decisions/conclusions/CONCLUSION_20261124_CONFIRM3.md)、[`UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md)、[`HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md)、[`E4B_HARDPY26`](decisions/conclusions/CONCLUSION_20261122_E4B_HARDPY26.md)、[`W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md)、[`HARDJS34`](decisions/conclusions/CONCLUSION_20261124_HARDJS34.md)。
+
+## やらないこと
+
+- 答えが正しいかどうかは判断しない：テストが覆っていない誤りは見えない。テストが読むデータファイルやテストから import される補助モジュールは agent が書き換えられる。
+- サンドボックスではない：agent はあなたの権限で実行される。コピー隔離が防ぐのは誤った書き戻しであり、悪意ある agent ではない。agent には専用の `node_modules` のコピーを渡し、プロジェクト側は毎回の受入前に照合して、改変されていれば停止して書き戻さない。agent がコピーの外でプロジェクトを変えたことを検出した場合は一覧で示すが、元には戻さない。
+- 受領記録は同一マシン上の偽造を防がない：上の注記を参照。既知の制限の全リストと再現スクリプト：[`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md)。
+- 費用を節約しない・速くしない：通らなければやり直すため、モデル呼び出しは増える。
+- 受入のプロセス内での受験コードの細工は防げない：受入と受験コードは同じプロセスで動くため、受験コードは import されたときにテストフレームワークを書き換えられる（例：`assertEqual` の差し替え）。これは検出されず、通知も出ない。
+- 単発の実行時間は延ばさない：各試行は既定で最大 600 秒（合計 1800 秒）。終わらせるのに単発でそれより長くかかるタスクは打ち切られ、やり直しても同じ上限に当たる（難しい Python 9 題では、内側の試行の 63% がここに当たった）。推論の遅いマシンほど当たりやすい。こうした仕事では `--attempt-timeout`（単発）と `--timeout`（合計）で引き上げる。
 
 
-## 入れたらそのまま使う：ゼロ設定（0.9.0、v3.7）
+## もう一つの使い方：フックを入れて普段どおり agent を使う（ゼロ設定、0.9.0、v3.7）
+
+この節は**フックモード**である：やり直しもテスト実行も行わず、記録だけして agent が終わったと言った時点で一度確認する。上の `vacant do` は**やり直しモード**であり、両方は同時に入れられ、測定数値は別々に扱う（下の表はフックモードのもの）。
 
 ```bash
 pipx install vacant-network   # 0.9.0 からゼロ設定版。pipx がなければ Ubuntu／Debian は `sudo apt install pipx`、macOS は `brew install pipx`
+vacant do claude --prompt "失敗しているテストを直してください。テストファイルは変更しないこと"   # 隔離コピーで 1 回実行し、受入後に書き戻して領収書に署名（任意の CLI は --cmd）
 vacant install                # この機械の pi／Claude Code／OpenCode／Codex を見つけ、それぞれにフックを一つ追加（元に戻す：`vacant uninstall`）
 vacant dashboard --open       # 任意：この機械で Vacant の状態をすべて見る（フック、記録したプロジェクト、差し戻しと納品メモ；読み取り専用）
 ```
@@ -48,7 +93,7 @@ vacant dashboard --open       # 任意：この機械で Vacant の状態をす�
 それ以外は人向けの納品メモ（`~/.vacant/trace/projects/<プロジェクト>/delivery.md`）にだけ書き、モデルにもプロジェクトにも送りません。
 **答えが正しいかどうかは判断しません。** ターン予算リマインダー（v3）は v3.6 から**既定でオフ**です（`vacant install --budget-reminder` で有効化）。
 
-### 測定結果（実モデル、上の二つのコマンドで導入。条件と必ずセットで）
+### フックモードの測定結果（実モデル、上の二つのコマンドで導入。条件と必ずセットで）
 
 | バッチ | 条件 | 未導入 → 導入 | 読み方 |
 |---|---|---|---|
@@ -61,11 +106,56 @@ vacant dashboard --open       # 任意：この機械で Vacant の状態をす�
 それが多い条件（ターン上限、一部の推論エンジン）では差が出て、少なければ出ません。各ステップに根拠のある判断ミスや、時間切れで打ち切られた回は見えません。
 既知の制限：用意されたテストが赤のまま「終わった」と言っても差し戻されない。実モデルで測ったのは pi のみで、すべて `pi --print`（対話 TUI はスクリプト化したモデルでのみ検証）。
 
+## `vacant do` で一度のタスクを包む（隔離作業領域・テスト固定・領収書）
+
+常駐フックを入れたくない場合は、`vacant do` でその 1 回だけを包めます（契約なしの再試行モード）。実行前にベースライン受入を走らせ、プロジェクトを隔離コピーして agent に作業させ、毎回の受入前にテストや設定ファイルを初期状態へ復元し、最後にプロジェクトへ書き戻して領収書へ署名します。
+
+```bash
+vacant do claude --prompt "tests/test_cart.py の失敗を直してください。テストファイルは編集しないこと"
+vacant do claude --prompt-file task.md
+vacant do --cmd 'devin -p -- {prompt}' --prompt "失敗しているテストを直してください"   # 任意の CLI agent（{prompt} を安全に展開）
+vacant do claude --prompt "API を修正" --check "npm run test:ci" --protect "fixtures/**"
+vacant do claude --prompt "API を修正" --attempt-timeout 600 --timeout 1800 --stream
+```
+
+### 主なオプション
+
+| オプション | 用途 |
+|---|---|
+| `--cmd '<コマンド>'` | 任意の外部 CLI（Devin や自作スクリプトなど）を接続；`{prompt}` に依頼文、`{workspace}` に隔離作業領域パスが入る |
+| `--prompt-file <ファイル>` | `--prompt` の代わりにファイルから依頼文を読む |
+| `--check '<コマンド>'` | 独自の受入コマンドを指定（終了コード `0`＝通過）；省略時は pytest／unittest／npm 等を自動検出 |
+| `--protect <パスまたは glob>` | 追加で固定するファイル・ディレクトリ・glob（複数指定可）：毎回の受入前に復元し、書き戻さない |
+| `--attempt-timeout <秒>` | 1 回の試行の上限時間（既定 `600` 秒）；超過したらその試行を打ち切る |
+| `--timeout <秒>` | 全体の予算時間（既定 `1800` 秒、最大 3 回試行；各試行は残り時間内に収まる） |
+| `--stream` | 実行中の agent の stdout／stderr を端末へ直接流す（既定はオフ） |
+
+> **cargo と go：実験的サポート。** 基本的なケースは実測で動作確認済み（正しい修正は通過、誤った修正は不通過、ベースライン判定、テストファイルや manifest の改ざんは検出）。次の場合は判定を誤る：`Cargo.lock`／`go.sum` は固定されない（変更は書き戻され、壊れると正しい修正でも不通過になる）；cargo の自動検出はルートの `Cargo.toml` しか固定しない；agent が追加した `go.work` は受入に入り、正しい修正でも不通過になりうる；意図的に追加された `build.rs`（cargo）や `TestMain` を持つ新しいテストファイル（go）で誤った実装が通過しうる。詳細と再現：[`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md) 第 15–19 項；修正は 0.9.3 の予定。
+
+### 終了コード
+
+| 終了コード | 意味 |
+|---|---|
+| `0` | 受入テストに通過して書き戻した（または実行可能な受入テストがなく 1 回実行した） |
+| `40` | 全試行で全テスト通過に至らなかった；通過数が最も多い（または最後の）試行をプロジェクトへ書き戻し、最初の失敗テストと原因を表示する |
+| `43` | 環境エラーまたは競合による無効終了（書込不可・読取不可ファイル・受入実行不能・`node_modules` 変更・実行中の同時編集との競合など）；**何も書き戻さない** |
+| `130` | 中断（Ctrl-C／`SIGINT`／`SIGTERM`）：agent のプロセスグループと切り離された子孫プロセスを終了し、**プロジェクトは無変更**のまま `interrupted` と記録した署名付き領収書を残す |
+
+### 実行中の出力確認・保存先・記号の意味
+
+- **実行中の agent 出力**：各試行の開始時に `attempt_N/logs/agent_stdout.log` のパスを表示するので、`tail -f <パス>` で追えます。端末へ直接流したいときは `--stream` を付けます。
+- **作業領域と結果**：各試行の作業領域・ログ・`result.json` は `$VACANT_WORK/restart-*/`（既定 `~/.vacant-work/`）に保存されます。中断時に残る作業ディレクトリは確認後に削除して構いません。
+- **署名付き領収書と監査**：Ed25519 署名チェーンは `$VACANT_HOME/trace/projects/<プロジェクト鍵>/chain.ndjson`（既定 `~/.vacant/`）に記録されます。`vacant audit list` で一覧、`vacant audit show <record_id>` で各試行の結果と最初の失敗テストを確認できます。
+- **`N/M` と `+`／`~`／`-` の意味**：`N/M` は「通過数／総テスト数」（例：`8/9`＝9 件中 8 件通過；`npm` や `--check` など終了コードのみを見る受入は件数が出ないため通過／不通過のみと明記されます）。変更ファイル一覧の `+`＝追加、`~`＝変更、`-`＝削除です。
+
+> **誠実な境界（強いクラウド agent に同じ再試行効果があると誤読しないこと）**：強いクラウド agent は通常 1 回目で通過します（Claude Code と Devin の計 8 回の実走：テストのある 6 回はすべて 1 回目で通過、残り 2 回はテストのないプロジェクトで検証対象なし）。その場合の Vacant の価値は**ベースライン確認・テスト固定・署名付き領収書**にあり、再試行による通過率の伸びは主に**弱いローカルモデル**で現れます。
+
 ## エージェントへの接続：pi／Claude Code／OpenCode／Codex（2026-09-24〜）
 
 判定は阻止ではない——2026-09-24 の外部レビューの指摘を受け、受領口（`vacant_network/intake/`）を実装し、
 4 つのエージェントに接続した（`vacant_network/adapters/`）。モデル通信は一切見ない。
 `vacant contract quick --deliverable report.md --input data/sales.csv --must "Recommendation" --total amount --lock`（一行で、気にすることだけを必須の検査にする。「成果物がある・認証情報ファイルがない」の二つの安全条件を除き、書いたものだけが必須。--total はレポートの 'Total' の後の数字を読む——別の表記なら --total amount=合計。列名の誤り・読めない列・合計行はその場で報告）または `vacant contract init` → `vacant contract lock`（入力を sha256 で固定し、owner 鍵で契約に署名）→ `vacant install` → エージェントを普段どおり使う → `vacant release`。
+フックを一切入れずに使うこともできる：契約のあるプロジェクトでは、`vacant do <agent> --prompt "…"` が隔離ワークスペースで agent の headless モードを実行し、終了後に受領口へ提出する（契約がない場合、0.9.2 からは最上部の節にあるゼロ設定やり直しモードで動き、「タスク契約が見つからない」とは返さない）。任意の CLI は `vacant do --cmd '… {prompt} …'`、クローズドなサービスや人手での提出は `vacant intake serve`（HTTP、提出者は裁定を出せない）を使う。
 4 エージェント × 非コードタスクの実測（L-fake：本物のエージェント＋台本どおりの偽モデル）は
 [`ops/intake/evidence_20260924/SUMMARY.md`](ops/intake/evidence_20260924/SUMMARY.md)、
 裁定は [`decisions/DECISION_20260924_UNIVERSAL_INTAKE.md`](decisions/DECISION_20260924_UNIVERSAL_INTAKE.md)。
@@ -168,16 +258,16 @@ vacant selftest          # まずこのインストールが生きているか�
 vacant demo gate         # 次にゲートが納品を一度止めるところを見る
 ```
 
-`vacant selftest` の逐語出力（vacant-dev、Ubuntu 24.04／Python 3.12.3、**0.3 秒**）：
+`vacant selftest` の逐語出力（Ubuntu 24.04／Python 3.12.3、**0.2 秒**）：
 
 ```
-端到端迴圈    : ✓（6 次呼叫無例外，4/6 答對）
+端到端迴圈    : ✓（6 次呼叫無例外，1/6 答對）
 expert 鏈驗   : ✓
 requester 鏈驗: ✓
-暫存目錄      : /tmp/vacant-selftest-_bqraq82
+暫存目錄      : /tmp/vacant-selftest-gbx7ueav
 ```
 
-⚠ **`4/6` は判定基準でも性能値でもない**（同じ版が macOS では `3/6` と出る）。
+⚠ **`1/6` は判定基準でも性能値でもない**（実行や環境によって数字は変わる）。
 `selftest` が見るのは「端から端のループが例外を投げないこと」と
 「二本の署名チェーンが検証を通ること」であり、何問正解したかは数に入らない。
 
@@ -533,7 +623,7 @@ vacant --help                     # インストール後に使える CLI
 | `--suite 不可以在工作區底下（… ⊂ …）：agent 改得到的驗收不是驗收。… 停。` | **fail-closed の門**であって、パスの打ち間違いではない | 正本の受入ディレクトリは作業区の**外**に置く。agent に見せたいなら別途コピーを中へ置く |
 | `vacant run` が `22`（`infra_void`）で終わる | 基盤が壊れた場合で、**納品とも拒否とも判定しない**。最多の原因は `--` の後に相対パスを渡したこと——launcher は `cwd=<workspace>` で起動するため作業区の下に解決される | `--` の後は絶対パスにする |
 | 自分の agent をつないだのに `requests_seen` が `0` | そのモデル経路は**仲介されていない**（framework が base url を設定ファイルに持っている）か、その実行がモデルを呼んでいない。**エラーメッセージは一切出ない**——しかもその実行の他の欄は正当な拒否枠と寸分違わない（誠実な境界 23 の生体標本） | 〈五つの agent のつなぎ方〉を参照。環境変数一覧の単一の真実は `vacant_network/vrun/envmap.py` |
-| `vacant selftest` の「正解数」が毎回変わる | それは判定基準ではない（Linux は `4/6`、macOS は `3/6`） | `✓` の三行が全部通っているかだけを見る |
+| `vacant selftest` の「正解数」が毎回変わる | それは判定基準ではない（環境により `1/6`、`3/6` 等） | `✓` の三行が全部通っているかだけを見る |
 | `run_RUN-ON.json` に `upstreams_defaulted` が無い | **PyPI の `vacant-network` 0.7.0 にはまだその二つの欄が無い**。repo HEAD にはある——バージョン番号が上がっていない | その欄が要るならソースから入れる（`pip install -e .`） |
 | Windows | **全く計測していない**。しかも `vacant_network/checks.py` に使える Windows サンドボックス分岐は無い | Linux／macOS を使うか、コンテナに入れる |
 
@@ -867,7 +957,7 @@ flowchart LR
   `ops/gain/gain_run.py:957` のコメント逐語：*"the candidate worker cannot see this test code"*。
   候補コードは**構造的にテストコードを見られない**——ブロックリストではない。
 - **「計測できていないことは通過ではない」がコードになっている**：
-  `"all_pass": bool(total > 0 and passed == total and complete)`（`vacant_network/vrun/acceptance.py:481`）。
+  `"all_pass": bool(total > 0 and passed == total and complete)`（`vacant_network/vrun/acceptance.py:1110`）。
   ゲージも同様に `n_broken >= 1` を要求し、空のスタブ集合では空虚に成立しない。
 - **拒否は実際に起きる**：R532 の 836 問でゲート腕は 25 件、ループ腕は 68 件を拒否し、
   拒否はすべての比率の分母に入っている。
@@ -1004,7 +1094,7 @@ open examples/receipt_viewer_multiparty.html                       # Linux: xdg-
   literal-only RPC（`vacant_network/checks.py:577-600`、`444-457`）。
 - **I-3** 自己申告は採用されない（`ecosystem.py:531`、さらに `controller.py:299-300` で独立に再実行）。
 - **I-4** 「計測できていない＝不通過」がコードになっている：
-  `bool(total > 0 and passed == total and complete)`（`vacant_network/vrun/acceptance.py:481`）。ゲージは `n_broken >= 1` を要求。
+  `bool(total > 0 and passed == total and complete)`（`vacant_network/vrun/acceptance.py:1110`）。ゲージは `n_broken >= 1` を要求。
 - **I-5** ゲージは両側：参照解が通ること**かつ**既知の壊れたスタブがすべて弾かれること。
 - **I-6** `suitespec.render(spec)` は決定的なので `render_sha256` はマシン横断で比較できる。
 - **I-7** 拒否は実際に起き、分母に数えられる：R532 836 問でゲート腕 25 件、ループ腕 68 件。

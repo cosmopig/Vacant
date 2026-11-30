@@ -238,6 +238,16 @@ class Trace:
                     {str(c["path"]) for c in changes},
                     gap={"seq": e["seq"], "observed_at": e.get("observed_at"),
                          "paths": sorted({str(c["path"]) for c in changes})[:20]}))
+            elif t == "checkpoint_restore":
+                if self.initial is None and e.get("before_index"):
+                    self.initial = e["before_index"]
+                rpaths = {str(p) for p in (e.get("restored_files") or [])}
+                for ch in e.get("changes") or []:
+                    if isinstance(ch, dict) and ch.get("path"):
+                        rpaths.add(str(ch["path"]))
+                self.transitions.append(Transition(
+                    int(e["seq"]), "checkpoint_restore", None,
+                    e.get("before_index"), e.get("target_index"), rpaths))
             elif t == "prompt":
                 self.prompts.append(e)
             elif t == "session_seen" and e.get("do_run"):
@@ -255,8 +265,32 @@ class Trace:
                     self.unobserved_start = True
                 if self.initial is None and bl.get("index"):
                     self.initial = bl["index"]
+            elif t == "coverage" and isinstance(e.get("rescanned"), dict):
+                # 成功的 rescan（自動／手動）把觀察重新開起來：之前的停用不再成立，
+                # 否則 `blame_location` 會對一個已經健康的專案照樣回 UNOBSERVED
+                # 「not observed step by step — revive it with vacant trace rescan」（round 49）
+                self.scan_disabled = None
+                self.first_look_pending = False
+                bl = e["rescanned"]
+                if bl.get("after_unobserved"):
+                    self.unobserved_start = True
+                if self.initial is None and bl.get("index"):
+                    self.initial = bl["index"]
             elif t == "session_closed" and self.initial is None and e.get("final_index"):
                 self.initial = e["final_index"]
+        if self.initial is None and not self.scan_disabled and not self.first_look_pending:
+            st = rec._state() if hasattr(rec, "_state") else None
+            last_idx = st.get("last_index") if isinstance(st, dict) else None
+            if last_idx:
+                self.initial = last_idx
+            elif rec.workspace and rec.workspace.is_dir():
+                try:
+                    idx = W.scan(rec.workspace, None, skip=rec.skip, blobs=rec.blobs)
+                    if idx is not None:
+                        self._idx["__live__"] = idx
+                        self.initial = "__live__"
+                except Exception:
+                    pass
         #: Vacant 自己的回饋原文（`vacant do` 接在重試提示後面的、以使用者訊息送回的）：從任何提示裡拿掉之後
         #: 才當來源（第二道防線：掛鉤沒認出 `vacant do` 的重試提示時，回饋引的錯值照樣不是「任務說的」）
         self.feedback_texts: list[str] = self._texts_of("vacant_feedback")
@@ -350,7 +384,33 @@ class Trace:
         e = self.index(index_sha).get(path)
         if e is None or ":" in e.sha256:
             return None
-        return self.blob_text(e.sha256)
+        txt = self.blob_text(e.sha256)
+        if txt is not None:
+            return txt
+        try:
+            p = self.rec.workspace / path
+            if p.is_file() and not p.is_symlink() and W._sha_file(p) == e.sha256:
+                return p.read_bytes().decode("utf-8", "replace")
+        except OSError:
+            pass
+        return None
+
+    def file_missing_blob(self, index_sha: str | None, path: str) -> bool:
+        if not index_sha:
+            return False
+        idx = self.index(index_sha)
+        if index_sha in self.unreadable:
+            return True
+        e = idx.get(path)
+        if e is None or ":" in e.sha256:
+            return False
+        return self.file_text(index_sha, path) is None
+
+    def step_missing_blob(self, s: Step) -> bool:
+        for b in (s.input_blob, s.output_blob):
+            if b and self.blob_text(b) is None:
+                return True
+        return False
 
     def blob_text(self, sha: str | None) -> str | None:
         if not sha:
@@ -396,7 +456,7 @@ class Trace:
                    if not e.sha256.startswith("link:")
                    and not ALWAYS_SKIP_DIRS.intersection(r.split("/")[:-1])
                    and any(x.match(r) for x in inc) and not any(x.match(r) for x in exc)}
-        return W.materialize(idx, self.rec.blobs, dest)
+        return W.materialize(idx, self.rec.blobs, dest, workspace=self.rec.workspace)
 
 
 # ── lineage ──────────────────────────────────────────────────────────
@@ -447,10 +507,13 @@ class Blamer:
         給 `line`（1 起算，最後一個版本裡的行號）⇒ 追**那一行**（逐行對齊往回）。"""
         vers = self._versions(path, before_seq)
         if line is not None:
-            got = self._line_introducer(vers, value, line - 1)
+            got = self._line_introducer(vers, value, line - 1, path=path)
             if got is not None:
                 return got
         # 沒有行號（或行號對不上）：最後一次讓出現次數增加的轉變
+        for tr, txt in vers[1:]:
+            if txt is None and isinstance(tr, Transition) and self.t.file_missing_blob(tr.after, path):
+                return "missing_blob"
         prev = len(L.occurrences(vers[0][1], value)) if vers[0][1] is not None else 0
         intro: Transition | str | None = "initial" if prev else None
         for tr, txt in vers[1:]:
@@ -460,10 +523,20 @@ class Blamer:
             elif now == 0:
                 intro = None
             prev = now
+        if (
+            isinstance(intro, Transition)
+            and intro is vers[1][0]
+            and vers[0][1] is None
+            and self.t.file_missing_blob(self.t.initial, path)
+            and intro.step is not None
+            and tool_kind(intro.step.tool) != "shell"
+            and not L.contains(self.t.input_text(intro.step), value)
+        ):
+            return "missing_blob"
         return intro
 
     def _line_introducer(self, vers: list[tuple[Transition | str, str | None]], value: str,
-                         idx: int) -> Transition | str | None:
+                         idx: int, *, path: str = "") -> Transition | str | None:
         last_txt = vers[-1][1]
         if last_txt is None:
             return None
@@ -471,11 +544,23 @@ class Blamer:
         if not (0 <= idx < len(cur)) or not L.contains(cur[idx], value):
             return None
         for k in range(len(vers) - 1, 0, -1):
-            prev_txt = vers[k - 1][1]
+            prev_tag, prev_txt = vers[k - 1]
             tag = vers[k][0]
             key = tag.seq if isinstance(tag, Transition) else -1
             self.intro_line[f"{key}"] = idx + 1
             if prev_txt is None:
+                if path:
+                    if isinstance(prev_tag, Transition) and self.t.file_missing_blob(prev_tag.after, path):
+                        return "missing_blob"
+                    if (
+                        prev_tag == "initial"
+                        and self.t.file_missing_blob(self.t.initial, path)
+                        and isinstance(tag, Transition)
+                        and tag.step is not None
+                        and tool_kind(tag.step.tool) != "shell"
+                        and not L.contains(self.t.input_text(tag.step), value)
+                    ):
+                        return "missing_blob"
                 return tag
             prev = prev_txt.splitlines()
             mapped = None
@@ -536,32 +621,10 @@ class Blamer:
                         break
                     if tool_kind(j.tool) == "agent" and j.ctx[:2] == s.ctx[:2] and not j.ctx[2]:
                         out.append(("spawn_input", j, self.t.input_text(j), None))
-        me = f"{s.actor.get('platform')}:{s.actor.get('session')}"
         for p in self.t.prompts:
-            if int(p.get("seq", 0)) >= s.seq:
+            if int(p.get("seq", 0)) >= s.seq or not self._prompt_for_step(p, s):
                 continue
             src = str(p.get("source") or "user")
-            if src not in _TASK_SOURCES:
-                # Vacant 自己的回饋（引了錯值與應有的值）、agent 自己排的提示（它自己的話）、平台自己說不是人的
-                # 訊息：都不是「任務說的」——當成來源就等於替 agent 洗掉錯（2026-09-25）
-                continue
-            psess = str(p.get("session"))
-            if psess == "*":
-                # 「任何工作階段」只有舊病歷裡 `vacant do` 自己記的任務訊息用過；掛鉤記的提示不可以是它
-                # （2026-09-25 審查 C1：偽造一則 `session_id="*"` 的「人打的」曾經成了每個工作階段的任務訊息）
-                if src != "vacant do":
-                    continue
-            elif psess.startswith("do:"):
-                # `vacant do` 那一跑的任務訊息：只對那一跑開出來的工作階段算數（審查 C4：`--in-place` 的任務
-                # 訊息曾經對專案裡之後每一個無關的工作階段都算數）
-                if me not in self.t.do_sessions.get(psess[3:], set()):
-                    continue
-            elif psess != str(s.actor.get("session")):
-                continue
-            if src == "parent_agent" and not s.actor.get("agent"):
-                continue
-            if src == "parent_agent" and p.get("agent") and p.get("agent") != s.actor.get("agent"):
-                continue                       # 另一個子 agent 收到的任務說明
             kind = {"subagent_result": "subagent_result", "parent_agent": "spawn_prompt",
                     "other_actor": "other_actor"}.get(src, "prompt")
             fake_seq = int(p.get("seq", 0))
@@ -570,6 +633,32 @@ class Blamer:
         out.sort(key=lambda x: -(x[1].seq if x[1] is not None else
                                  (x[3] or {}).get("seq", 0) if isinstance(x[3], dict) else 0))
         return out
+
+    def _prompt_for_step(self, p: dict[str, Any], s: Step) -> bool:
+        src = str(p.get("source") or "user")
+        if src not in _TASK_SOURCES:
+            # Vacant 自己的回饋（引了錯值與應有的值）、agent 自己排的提示（它自己的話）、平台自己說不是人的
+            # 訊息：都不是「任務說的」——當成來源就等於替 agent 洗掉錯（2026-09-25）
+            return False
+        psess = str(p.get("session"))
+        if psess == "*":
+            # 「任何工作階段」只有舊病歷裡 `vacant do` 自己記的任務訊息用過；掛鉤記的提示不可以是它
+            # （2026-09-25 審查 C1：偽造一則 `session_id="*"` 的「人打的」曾經成了每個工作階段的任務訊息）
+            if src != "vacant do":
+                return False
+        elif psess.startswith("do:"):
+            # `vacant do` 那一跑的任務訊息：只對那一跑開出來的工作階段算數（審查 C4：`--in-place` 的任務
+            # 訊息曾經對專案裡之後每一個無關的工作階段都算數）
+            me = f"{s.actor.get('platform')}:{s.actor.get('session')}"
+            if me not in self.t.do_sessions.get(psess[3:], set()):
+                return False
+        elif psess != str(s.actor.get("session")):
+            return False
+        if src == "parent_agent" and not s.actor.get("agent"):
+            return False
+        if src == "parent_agent" and p.get("agent") and p.get("agent") != s.actor.get("agent"):
+            return False                       # 另一個子 agent 收到的任務說明
+        return True
 
     def _rel(self, ref: Any, cwd: str | None = None) -> str | None:
         if not ref or not isinstance(ref, str):
@@ -763,6 +852,8 @@ class Blamer:
         intro = self.introducer(path, value, before_seq, line=line)
         if intro is None:
             return Origin("unknown", note=f"{value!r} is not in {path} at that point")
+        if intro == "missing_blob":
+            return Origin("unknown", note=f"a recorded version of {path} was not stored or was reclaimed by gc")
         if intro == "initial" and self.t.unobserved_start:
             chain.append({"via": f"{path} already had it when Vacant first managed to look"})
             return Origin("gap", source={"observed_at": "baseline"},
@@ -888,6 +979,16 @@ class Blamer:
                                                        "path": rel, "observed": False},
                               note="a pinned input has this value, but no recorded read "
                                    "shows it being read")
+        if self.t.step_missing_blob(s) or any(
+            j.seq < s.seq and j.ctx[:2] == s.ctx[:2] and self.t.step_missing_blob(j)
+            for j in self.t.steps
+        ) or any(
+            int(p.get("seq", 0)) < s.seq and p.get("text_blob")
+            and self._prompt_for_step(p, s)
+            and self.t.blob_text(p.get("text_blob")) is None
+            for p in self.t.prompts
+        ):
+            return Origin("unknown", note="recorded step data was reclaimed by gc")
         return Origin("agent", step=s, note="no recorded read contains this value")
 
     def _from_read(self, j: Step, ref: Any, value: str, chain: list[dict[str, Any]],
@@ -1239,7 +1340,8 @@ def _blame_location(trace: Trace, loc: L.Location, *, contract: Any = None,
         # 工作區太大、不再逐步掃描：寫入都是「不知道」，不可以歸給任何人（recorder#9）
         res.update(state="UNOBSERVED", fault_class="unattributable", confidence="gap",
                    layer="inference", step=None, chain=[], value=value,
-                   note=f"the workspace was not observed step by step ({trace.scan_disabled})")
+                   note=f"the workspace was not observed step by step ({trace.scan_disabled}) "
+                        f"— revive it with `vacant trace rescan`")
         return res
     if trace.first_look_pending:
         # 第一次看還在背景：什麼都還沒看到，不可以說「那時候那裡沒有這個值」（大專案審查 #3）
@@ -1247,6 +1349,11 @@ def _blame_location(trace: Trace, loc: L.Location, *, contract: Any = None,
                    layer="inference", step=None, chain=[], value=value,
                    note="the workspace has not been observed yet (the first full look is still "
                         "running in the background)")
+        return res
+    if value is None and loc.line is not None and trace.file_missing_blob(trace.latest_index(), loc.path):
+        res.update(state="UNKNOWN", fault_class="unattributable", confidence="heuristic",
+                   layer="inference", step=None, chain=[], value=None,
+                   note=f"the content of {loc.path} was reclaimed by gc")
         return res
     if not value or loc.kind == "missing":
         # 缺的東西沒有值可追：最後寫這個檔的是誰（推論層）。**不該存在的檔**（契約禁止的）問題是它在：

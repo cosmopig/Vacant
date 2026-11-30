@@ -275,20 +275,70 @@ def _actor(a: dict[str, Any] | None) -> str:
     return who
 
 
+def last_scan_disabled(evs: list[dict[str, Any]]) -> str | None:
+    """**現在**「觀察被停用」的原因（`recorder._disable_scan` 記的 coverage 事件）。
+    觀察活著 ⇒ None。
+
+    成功的 `rescanned`（自動／手動 rescan，round 47 起）把觀察重新開起來：它**之後**的
+    狀態不再是「停用」，之前的停用事件不代表現況。只看最後一個改變狀態的 coverage 事件
+    ——round 49 現場案例：gc 後增量掃描超時被停用、自動 rescan 救回（state 已無
+    `scan_disabled`），但 `trace show`／`trace blame`／回合結束回饋照樣印
+    「disabled — revive it with `vacant trace rescan`」，指著一個已經健康的狀態。"""
+    for e in reversed(evs):
+        if e["type"] != "coverage":
+            continue
+        if e.get("rescanned"):
+            return None
+        if e.get("scan_disabled"):
+            return str(e["scan_disabled"])
+    return None
+
+
+def coverage_summary(rec: Any) -> dict[str, Any]:
+    """報告的覆蓋率行：真實的步數／缺口數，加上目前的觀察狀態。
+
+    round 27 dogfood 摩擦 3：`trace blame`／`trace flag` 的呼叫方傳空 dict 進來，報告永遠寫
+    `recorded steps: 0`，和 `trace show`（1787 步）字面矛盾。覆蓋率行必須照實際病歷算；
+    觀察被停用時要寫得出路（`vacant trace rescan`），不是只留一個 0 讓人猜。"""
+    evs = list(rec.events())
+    out: dict[str, Any] = {"steps": 0, "gaps": 0, "post_missing": 0}
+    for e in evs:
+        if e["type"] == "step":
+            out["steps"] += 1
+            out["post_missing"] += 1 if e.get("post_missing") else 0
+        elif e["type"] == "unrecorded_change":
+            out["gaps"] += 1
+    disabled = last_scan_disabled(evs)
+    if disabled is not None:
+        out["scan_disabled"] = disabled
+    return out
+
+
 def render_report(blames: list[dict[str, Any]], results: list[dict[str, Any]], *,
                   outcome: str | None, coverage: dict[str, Any], why_open: str | None = None,
-                  contract_task: str | None = None) -> str:
+                  contract_task: str | None = None, workspace: str | None = None) -> str:
     """給人的未解問題清單（Markdown）。有問題就一條一條列，**不省略**。"""
     lines = [f"# Vacant — open issues{f' for {contract_task}' if contract_task else ''}", ""]
+    if workspace:
+        # round 107 dogfood：報告不說自己屬於哪個專案——站在別目錄跑 blame／flag 會靜默
+        # 看到該專案的結論。舊呼叫方不傳 workspace：輸出與以前完全一致。
+        lines.append(f"- workspace: {workspace}")
     open_required = [r for r in results if r.get("status") != "PASS" and r.get("required", True)]
     open_advisory = [r for r in results if r.get("status") != "PASS" and not r.get("required", True)]
     lines.append(f"- outcome of the last check: **{outcome or '?'}**"
                  + (f" — {why_open}" if why_open else ""))
     lines.append(f"- required checks not passing: {len(open_required)}; "
                  f"advisory: {len(open_advisory)}")
-    lines.append(f"- recorded steps: {coverage.get('steps', 0)}; unrecorded changes (gaps): "
-                 f"{coverage.get('gaps', 0)}; steps without a post-tool event: "
-                 f"{coverage.get('post_missing', 0)}")
+    cov = coverage or {}
+    cov_line = (f"- recorded steps: {cov.get('steps', 0)}; unrecorded changes (gaps): "
+                f"{cov.get('gaps', 0)}; steps without a post-tool event: "
+                f"{cov.get('post_missing', 0)}")
+    if cov.get("scan_disabled"):
+        # 步數是真的（step 事件照樣記）；「0」的讀法是錯的——照實寫觀察狀態和出路
+        cov_line += (f" — file-change observation is disabled ({cov['scan_disabled']}): "
+                     "steps are recorded, but file changes are not attributed step by step; "
+                     "revive it with `vacant trace rescan`")
+    lines.append(cov_line)
     lines.append("- signing: the trace is signed with a key on this machine, same account as "
                  "the agent ⇒ tampering is detectable, not impossible")
     lines.append("")
@@ -303,7 +353,10 @@ def render_report(blames: list[dict[str, Any]], results: list[dict[str, Any]], *
             lines.append(f"- value: `{_clip(shown, 200)}`")
         for e in b.get("expected") or []:
             lines.append(f"- expected: `{e.get('value')}` ({e.get('note') or e.get('path')})")
-        lines.append(f"- check: {_clip(b.get('detail') or '', 300)}")
+        if (b.get('detail') or '').strip():
+            # detail 缺席時不印這行（round 42 dogfood：無契約 `trace blame` 會渲染出一條
+            # 空的 `- check: `；同函式的 value／step／source 行都是「有內容才列」）
+            lines.append(f"- check: {_clip(b.get('detail') or '', 300)}")
         lines.append(f"- where it came from: **{b.get('fault_class')}**, "
                      f"{_GRADE_WORDS.get(str(b.get('confidence')), b.get('confidence'))}")
         if b.get("step"):

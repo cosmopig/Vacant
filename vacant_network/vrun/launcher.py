@@ -385,18 +385,25 @@ def run(argv: list[str], *, workspace: pathlib.Path, run_dir: pathlib.Path,
     #: 例外把 `run()` 打穿時，外面仍然要看得到「這一跑結束了」——
     #: 不然等 `run_ended` 的畫面會永遠等下去（電視的佇列只看最前面那一格）。
     ended = False
+    #: P0-2：走 `acceptance.test_files`（`_is_test_name` 單一來源）——
+    #: `test_*.py` 與 `*_test.py` 都算有套件；兩處字串不再漂移。
     has_suite = (suite_dir is not None
-                 and any(pathlib.Path(suite_dir).glob("test_*.py")))
+                 and bool(acceptance.test_files(suite_dir)))
     sandbox = None
     origin_dir = None
     #: V2：下一次 spawn 要接到 prompt 尾端的回饋。**第 1 次一定是空字串**
     #: ⇒ placeholder 換成 `""` ⇒ 那一次的 argv 與「沒有 Vacant」時逐位元相同。
     pending_feedback = ""
+    #: fresh_hint 的檔案管道：最近一次失敗的提示文字。`fresh_hint` 的
+    #: 下一次嘗試會**先**把工作區還原成起點，回饋檔會連帶被清掉，
+    #: 所以重置**之後**要再放回去（見步驟 2' 的 `hint_redelivered`）。
+    #: 其它臂保持空字串。
+    last_hint_text = ""
     #: agent 要不要自成一個 session（＝孫行程收得掉）。互動式那一格不行，
     #: 理由與代價見 spawn 處與 `_kill_group` 的 docstring。
     new_session = not inherit_stdin
     try:
-        if retry_arm == "resample" and n_max > 1:
+        if retry_arm in ("resample", "fresh_hint") and n_max > 1:
             # 起點的**完整**副本（含 `.git`）。理由見 `retry.py`：
             # 排除清單是樹雜湊的清單，不是重置的清單。
             origin_dir = run_dir / "_origin"
@@ -410,19 +417,19 @@ def run(argv: list[str], *, workspace: pathlib.Path, run_dir: pathlib.Path,
             cur_attempt[0] = attempt
             seen_before = proxy.stats["requests_seen"]
 
-            # ── 2') 這一次嘗試之前：重置（resample）或留著（revise）───
-            if attempt > 1 and retry_arm == "resample":
+            # ── 2') 這一次嘗試之前：重置（resample/fresh_hint）或留著（revise）───
+            if attempt > 1 and retry_arm in ("resample", "fresh_hint"):
                 # `type: ignore[arg-type]`：`origin_dir` 在
-                # `retry_arm == "resample" and n_max > 1` 時才被建起來，而
+                # `retry_arm in ("resample", "fresh_hint") and n_max > 1` 時才被建起來，而
                 # `attempt` 只跑 `range(1, n_max + 1)` ⇒ **`attempt > 1` 蘊含
-                # `n_max > 1`**，加上這裡的 `retry_arm == "resample"`，兩個
+                # `n_max > 1`**，加上這裡的 `retry_arm in ("resample", "fresh_hint")`，兩個
                 # 前提就是上面那個 if 的條件，所以到得了這一行時 `origin_dir`
                 # 必為 Path。型別系統不追蹤「迴圈變數的值域 ⇒ 另一個變數已被
                 # 指派」這種蘊含。**不加 assert**：`python -O` 會把它拿掉，
                 # 而且那會把一個不可能發生的狀況變成一個新的失敗模式。
                 retrypolicy.restore_origin(origin_dir, workspace)  # type: ignore[arg-type]
                 back = wshash.tree_hash(workspace)
-                rec["reset"] = {"kind": "resample", "ws_sha256": back,
+                rec["reset"] = {"kind": retry_arm, "ws_sha256": back,
                                 "back_to_start": back == ws_start}
                 if back != ws_start:
                     rec["stop_reason"] = "ws_reset_failed"
@@ -431,6 +438,15 @@ def run(argv: list[str], *, workspace: pathlib.Path, run_dir: pathlib.Path,
                         "stop_reason": "ws_reset_failed",
                         "infra_void": f"reset={back} start={ws_start}"})
                     break
+                if (retry_arm == "fresh_hint"
+                        and retrypolicy.delivers_to_file(feedback_into)
+                        and last_hint_text):
+                    # 重置剛把回饋檔清掉（起點快照裡沒有它），在這裡放回去。
+                    # 否則 `fresh_hint` 的提示到不了 agent 手上，那一臂就
+                    # 靜默退化成光板的 `resample`——「我以為在 prompt 模式」
+                    # 的錯不准在資料裡活著（`test_vacant_run_retry.py` 有可執行證明）。
+                    rec["hint_redelivered"] = retrypolicy.write_feedback(
+                        workspace, last_hint_text)
             rec["ws_start_sha256"] = wshash.tree_hash(workspace)
 
             # ── 2'') V2：把回饋接到這一次的 argv 上（第 1 次接的是空字串）──
@@ -619,12 +635,16 @@ def run(argv: list[str], *, workspace: pathlib.Path, run_dir: pathlib.Path,
                 break
 
             # ── 6) 沒過而且還有額度：照臂的政策準備下一次 ─────────────
-            if retry_arm == "revise":
+            if retry_arm in ("revise", "fresh_hint"):
                 # **只餵可見驗收的失敗原文**（`result` 來自
                 # `run_suite(suite="visible")`）。隱藏測資一律不進這個檔。
                 try:
-                    text = retrypolicy.render_feedback(
-                        failures, attempt=attempt, max_attempts=n_max)
+                    if retry_arm == "fresh_hint":
+                        text = retrypolicy.render_fresh_hint(
+                            failures, attempt=attempt, max_attempts=n_max)
+                    else:
+                        text = retrypolicy.render_feedback(
+                            failures, attempt=attempt, max_attempts=n_max)
                 except KS1Violation as exc:
                     # 鐵律 1：**違反＝run 作廢**。責任修辭有可能不是從模板來，
                     # 而是從客戶測試的訊息裡帶進來的——那一樣不准送出去。
@@ -632,6 +652,10 @@ def run(argv: list[str], *, workspace: pathlib.Path, run_dir: pathlib.Path,
                     summary.update({"stop_reason": "ks1_violation",
                                     "infra_void": repr(exc)})
                     break
+                if retry_arm == "fresh_hint":
+                    # 檔案管道的那份會在下一次嘗試的重置裡被清掉；留一份
+                    # 供重置之後補放（步驟 2' 的 `hint_redelivered`）。
+                    last_hint_text = text
                 # ── V2：同一份文字，兩條管道各自獨立開關 ─────────────
                 #  `file`／`both` ⇒ 寫進工作區（V1 逐字不變）。
                 #  `prompt`／`both` ⇒ 交給下一輪的 `render_argv`。
@@ -931,7 +955,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--run-dir", default=None,
                     help="收據與 wire log 的落點（預設 ~/.vacant-run/<task_id>；放在工作區裡會被拒絕）")
     ap.add_argument("--suite", default=None,
-                    help="可見驗收目錄（內含 test_*.py）。沒給且沒 --allow-no-suite ⇒ 拒交")
+                    help="可見驗收目錄（內含 test_*.py 或 *_test.py）。沒給且沒 --allow-no-suite ⇒ 拒交")
     ap.add_argument("--allow-no-suite", action="store_true",
                     help="明講「這一次不量」：accepted 落成 null，不是 true")
     ap.add_argument("--task-id", default=None, help="收據裡的 task_id（預設自動產生）")
@@ -951,7 +975,11 @@ def build_parser() -> argparse.ArgumentParser:
                     help="沒過之後做什麼：none＝不重試（預設，＝V0 的行為）／"
                          "resample＝重置工作區再跑一次（不給失敗原文）／"
                          "revise＝保留工作區、把失敗原文寫進 "
-                         f"{retrypolicy.FEEDBACK_FILENAME} 再跑一次")
+                         f"{retrypolicy.FEEDBACK_FILENAME} 再跑一次／"
+                         "fresh_hint＝重置工作區、只留一條 ≤400 bytes 的關鍵"
+                         f"失敗提示到 {retrypolicy.FEEDBACK_FILENAME} 再跑一次"
+                         "（不給完整失敗原文；`--feedback-into prompt`／`both` "
+                         "時提示也接在 prompt 尾端）")
     ap.add_argument("--max-attempts", type=int, default=None,
                     help="嘗試上限（`--retry none` 恆為 1，其餘預設 "
                          f"{retrypolicy.DEFAULT_MAX_ATTEMPTS}）。"

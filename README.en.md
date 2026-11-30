@@ -8,25 +8,69 @@
 
 # Vacant
 
-**Vacant is not a mandatory layer wrapped around an agent, and it is not another agent
-framework. It is a receiving desk: a delivery without a verifiable receipt is not
-accepted. Because it looks only at the deliverable and does not care how the agent ran,
-output from any framework can be fed into it.**
+**Run a coding agent inside a copy of your project and accept the result with your project's own tests; if it fails, throw away the copy and start over (up to 3 times). If an attempt passes, ship that one; if none pass, return the one that passed the most tests and state plainly that not all tests passed.**
 
-It runs the customer's own executable acceptance tests, decides ship-or-refuse on the
-result, and signs every attempt — failures included — into a hash chain anyone can
-re-verify offline. Making it the **single exit on a machine** takes containers, ACLs or
-egress policy — that is the deployment layer's job, not Vacant's
-(`vacant_network/controller.py:7-8` has said so verbatim all along; it had simply never appeared
-in anything outward-facing).
+> ⚠ **0.9.2 is on the GitHub `main` branch (merged 2026-11-30) and is not on PyPI yet.** `vacant-network` on PyPI is still 0.9.1, which does not have the behaviour on this page (zero-config `vacant do` restart mode and so on). To use it, install from GitHub (first line).
 
-An existing pattern, not one we invented: supply-chain security does the same thing with
-**in-toto / SLSA / Sigstore** — an artifact without a valid attestation is rejected at intake.
+```bash
+pipx install "git+https://github.com/cosmopig/Vacant.git"
+cd your-project && vacant do pi --prompt "fix calc.add"     # also supports claude / codex / opencode, or --cmd 'any CLI {prompt}'
+vacant do claude --prompt "fix calc.add"                   # if what you have is Claude Code
+```
 
-## Install it and keep working: zero-config (0.9.0, v3.7)
+- Acceptance is your project's own: unittest / pytest (using the project's interpreter and `.venv`), `npm test`, cargo and go (experimental, see below), or `--check "<command>"`.
+- Test files, test config (`conftest.py`, `pytest.ini`, `package.json`, `.npmrc`, etc.) and the scripts the check command runs are restored to their starting state before each check ("kept fixed" in the message); if the agent edited them, those edits are not written back and are listed. When not every project file the check runs could be traced, the message says "inputs not fully traced".
+- Every attempt (failures included) is signed into an offline-verifiable record: `vacant audit list`. ⚠ The record protects against tampering after the fact, not against forgery by a program running as you on the same machine (including the agent): the signing key is a file you can read, so it can too.
+- Projects with no tests: runs once and states plainly that "nothing was checked".
+
+## What was measured (state the conditions together)
+
+**The rc6-final to be released has no real-model batch of its own.** Every row below names the version it measured. rc6-final differs from rc5-final only in messages, output, interrupt handling and gc retention; which attempt is chosen, what is delivered, attempts and time limits, and how acceptance runs are the same (policy differential with both versions installed from their wheels: 13/13 identical, see [`docs/RC5_CHANGES_VS_RC4.md`](docs/RC5_CHANGES_VS_RC4.md)).
+
+**Where it helps (plain words):** a gain was measured in the batches marked "difference": confirm1 / 1c / 2 / 3 on the same 34 polyglot Python tasks (native 47–61%), hardjs34 (native 73%), E4B (native 47%) and unused40 (native 92%, small gap). Some batches with a similar native pass rate measured none: W3-5 Python (native 60%, only 9 tasks) and confirm2c (native 56%); hardpy26 at native 88% measured none either. confirm2c ran on a slow backend (Colab L4, 46.7 s per turn on average) and 75% of its inner attempts hit the 600 s cap; that batch also changed the backend and did not manipulate the cap, so whether the cap is the cause is not known yet. The running atimeout batch (same machine, only the cap changed: 600 vs 900 s) and later batches are meant to answer it.
+
+All are pre-registered paired experiments (native pi in one run vs `vacant do pi`, same 1800 s total; exact two-sided McNemar), each judged on its own: p-values are not pooled, and no single batch may be quoted alone. The models are gemma-4 QAT; 1003 and 1004 are two machines with one RTX 3090 each running local models in LM Studio (llama.cpp).
+
+| Batch | Version measured | Tasks | Model / backend | Native pi | `vacant do pi` | Native only / Vacant only | p | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| confirm1 | pre-0.9.2 code + Vacant's pi extension | polyglot Python, 34 tasks × 5 | 12B / 1003 | 89/170 | 105/170 | 13 / 29 | 0.0195 | difference |
+| confirm1c | same | same | 12B / 1004 | 80/170 | 103/170 | 6 / 29 | 0.000117 | difference |
+| confirm2 | rc4 code (wheel `37005ec2`), no extension | same | 12B / 1004 | 86/170 | 109/170 | 11 / 34 | 0.000824 | difference (two P cells hit a local OOM and were counted; sensitivity analysis without those two pairs p=0.000388) |
+| confirm2c | same | same | 12B / Colab L4 (slow backend) | 96/170 | 98/170 | 18 / 20 | 0.87 | no difference measured |
+| confirm3 | rc5-final, no extension | same | 12B / Colab A100 | 104/170 | 120/170 | 7 / 23 | 0.0052 | difference |
+| unused40 | rc1, no extension | unused exercism Python, 40 tasks × 5 (on the easy side) | 12B / 1004 | 184/200 | 192/200 | 1 / 9 | 0.0215 | difference |
+| hardpy26 | rc3.1, no extension | unused Python, difficulty ≥4, 26 tasks × 5 | 12B / Colab L4 | 114/130 | 116/130 | 3 / 5 | 0.73 | no difference measured (native 88%, near ceiling) |
+| E4B | rc5-final, no extension | same 26 tasks | **4B-class (E4B)** / Colab L4 | 61/130 | 84/130 | 8 / 31 | 0.000294 | difference |
+| W3-5 Python | rc4, no extension | 106 tasks screened, 9 where native was unstable × 5 (tasks were picked by native performance) | 12B / Colab L4 | 27/45 | 25/45 | 6 / 4 | 0.75 | no difference measured (9 tasks only, underpowered) |
+| hardjs34 | rc4, no extension | exercism JavaScript, difficulty ≥4, 34 tasks × 5 | 12B / 1003 | 124/170 | 140/170 | 1 / 17 | 0.000145 | difference |
+
+Always say these together with the table:
+- **The same 34 tasks were used many times** (confirm1 / 1c / 2 / 2c / 3): those rows are replications on one task set, not evidence of generalisation.
+- **Read backend speed next to the outcome** (side by side, not cause and effect): confirm2c (Colab L4) averaged 46.7 s per turn and 75% of inner attempts hit the 600 s cap; no difference was measured. Local 1004 at jobs 1 (confirm1c, confirm2: about 11 s per turn on average, 36% and 35% capped), hardjs34 on 1003 (30%) and E4B, also on Colab L4 (about 10 s, 2%), did show one; confirm1 on 1003 at jobs 2 showed one with 67% capped. confirm3 (A100) sits in between: its median is in the local range, but its mean and tail are slower than local, with 43% capped.
+- **E4B and hardpy26 use the same tasks**, both on Colab L4: hardpy26 (12B, jobs 6, rc3.1) native 88%, no difference measured; E4B (4B-class, jobs 2, rc5-final) native 47%, difference measured. Model, concurrency and version all differ between the two, so they are shown side by side, not pooled, and must not be read as "a smaller model makes the gain appear".
+- **JavaScript (npm) has rc4 numbers only** (hardjs34). From rc5 on, the agent gets its own `node_modules` copy per attempt, whereas rc4 used a shared read-only cache; the only rc5-final JS batch (on Colab) was voided, so the rc5/rc6 JS path has no real-model numbers.
+- **The pytest and `--check` paths have no real-model numbers at all.** The product command has real-model numbers for pi only (the `vacant do opencode` batch is still running and nothing is written until it is in; claude and codex have none).
+- Cost: restart mode makes more model calls than native (e.g. confirm2 64.1 vs 40.7 on average, confirm3 26.4 vs 17.8, E4B 21.5 vs 9.7): what it buys is delivery rate, not saved compute.
+- Where native already passes most tasks (unused40 92%, hardpy26 88%) the difference is small or not measured. Voided batches (confirm1b, W3-5 JS twice) are not in the table; see `ops/redo/results/void/`.
+- Conclusion files (each row's verbatim quotable sentence, known limits and backend speed): [`CONFIRM1`](decisions/conclusions/CONCLUSION_20261120_CONFIRM1.md), [`CONFIRM1C`](decisions/conclusions/CONCLUSION_20261121_CONFIRM1C.md), [`CONFIRM2`](decisions/conclusions/CONCLUSION_20261124_CONFIRM2.md), [`CONFIRM2C`](decisions/conclusions/CONCLUSION_20261122_CONFIRM2C.md), [`CONFIRM3`](decisions/conclusions/CONCLUSION_20261124_CONFIRM3.md), [`UNUSED40`](decisions/conclusions/CONCLUSION_20261121_UNUSED40.md), [`HARDPY26_COLAB`](decisions/conclusions/CONCLUSION_20261121_HARDPY26_COLAB.md), [`E4B_HARDPY26`](decisions/conclusions/CONCLUSION_20261122_E4B_HARDPY26.md), [`W35_PY`](decisions/conclusions/CONCLUSION_20261121_W35_PY.md), [`HARDJS34`](decisions/conclusions/CONCLUSION_20261124_HARDJS34.md).
+
+## What it does not do
+
+- Does not judge whether an answer is right: bugs not covered by the tests are invisible to it. Data files read by tests and helper modules imported by tests can still be modified by the agent.
+- Not a sandbox: the agent runs with your permissions. Copy isolation guards against accidental write-back, not a malicious agent. The agent gets its own copy of `node_modules`; the project's copy is checked before every check, and if it was modified the run stops and nothing is written back. Changes the agent makes to your project outside the copy are listed when detected, not reverted.
+- Receipts do not protect against same-machine forgery: see the note above. Full list of known limits with repro scripts: [`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md).
+- Does not save money or speed things up: failed attempts restart, so model calls go up.
+- Cannot stop the code under test from tampering inside the check's process: the check and the code under test run in the same process, so the code under test can patch the test framework when it is imported (e.g. replace `assertEqual`). This is not detected and produces no notice.
+- Does not extend a single run: each attempt defaults to at most 600 s (1800 s total). Tasks that need longer in a single run to finish will be cut off, and restarting hits the same limit (on the 9 hard Python tasks, 63% of inner attempts hit it); machines with slow inference hit it more often. For such work, raise `--attempt-timeout` (per attempt) and `--timeout` (total).
+
+
+## Another way to use it: install hooks and keep using your agent as usual (zero-config, 0.9.0, v3.7)
+
+This section is **hook mode**: it does not restart and does not run your tests; it only records, and checks once when the agent says it is done. `vacant do` above is **restart mode**; both can be installed together, and their measured numbers are kept separate (the table below is for hook mode).
 
 ```bash
 pipx install vacant-network   # 0.9.0 is the zero-config release. No pipx? `sudo apt install pipx` (Ubuntu/Debian) or `brew install pipx` (macOS)
+vacant do claude --prompt "Fix the failing tests without editing test files"   # run one task in an isolated copy, verify, write back, and sign a receipt (or `--cmd` for any CLI)
 vacant install                # finds pi / Claude Code / OpenCode / Codex on this machine and adds one hook to each (undo: `vacant uninstall`)
 vacant dashboard --open       # optional: see every Vacant status on this machine (hooks, recorded projects, each send-back and delivery note; read-only)
 ```
@@ -51,7 +95,7 @@ Everything else goes into a delivery note for you (`~/.vacant/trace/projects/<pr
 project. **It does not judge whether an answer is right.** The turn-budget reminder (v3) is **off by default** since v3.6;
 `vacant install --budget-reminder` turns it on.
 
-### What was measured (real models, installed with the two commands above — always quote the conditions)
+### What hook mode measured (real models, installed with the two commands above — always quote the conditions)
 
 | Batch | Setup | not installed → installed | How to read it |
 |---|---|---|---|
@@ -67,6 +111,50 @@ test script that stays red until the agent says done is not sent back; only pi w
 (the interactive TUI was verified with scripted models).
 Conclusions: `decisions/conclusions/CONCLUSION_20261002_COLAB_DABSTEP_V37.md`, `CONCLUSION_20261002_COLAB_TASK3_V37.md`,
 `CONCLUSION_20261003_VACANTDEV_TASK3_INTERIM.md`, `CONCLUSION_20260925_ZERO_CONFIG_DABSTEP.md`, `CONCLUSION_20260926_ZERO_CONFIG_V3_LOCAL.md`.
+
+## Wrapping a task with `vacant do` (isolated workspace, fixed tests, receipts)
+
+If you do not want to install persistent hooks, wrap a single run with `vacant do` (zero-contract restart mode). It runs a baseline check before the agent starts, copies the project into an isolated workspace for the agent to edit, restores kept-fixed test and config files before every check, writes the delivered attempt back to your project, and signs a receipt.
+
+```bash
+vacant do claude --prompt "Fix the failing tests in tests/test_cart.py without editing test files"
+vacant do claude --prompt-file task.md
+vacant do --cmd 'devin -p -- {prompt}' --prompt "Fix the failing tests"   # any CLI agent ({prompt} is safely substituted)
+vacant do claude --prompt "Fix the API" --check "npm run test:ci" --protect "fixtures/**"
+vacant do claude --prompt "Fix the API" --attempt-timeout 600 --timeout 1800 --stream
+```
+
+### Common flags
+
+| Flag | Purpose |
+|---|---|
+| `--cmd '<command>'` | Run any external CLI (e.g. Devin or a custom script); `{prompt}` receives the task prompt and `{workspace}` receives the isolated copy path |
+| `--prompt-file <file>` | Read the task prompt from a file instead of `--prompt` |
+| `--check '<command>'` | Custom shell command used as acceptance (exit `0` = pass); when omitted, Vacant auto-detects pytest / unittest / npm / etc. |
+| `--protect <path_or_glob>` | Extra file, directory, or glob to keep fixed (repeatable): restored before every check and never written back |
+| `--attempt-timeout <sec>` | Per-attempt time limit (default `600` s); cuts off a single attempt when reached |
+| `--timeout <sec>` | Total run budget across all attempts (default `1800` s, up to 3 attempts; each attempt stays within the remaining budget) |
+| `--stream` | Stream agent stdout/stderr directly to the terminal while running (off by default) |
+
+> **cargo and go: experimental support.** The basic cases were tested live and work (a correct fix is accepted, a wrong one rejected, the baseline is judged, tampering with a test file or the manifest is caught). It gets these wrong: `Cargo.lock` / `go.sum` are not kept fixed (changes are written back; a broken one makes even a correct fix fail); cargo auto-detection keeps only the root `Cargo.toml` fixed; a `go.work` added by the agent enters the check and can make a correct fix fail; a deliberately added `build.rs` (cargo) or a new test file with a `TestMain` (go) can make a wrong implementation pass. Details and repros: [`docs/KNOWN_LIMITS_0.9.2.md`](docs/KNOWN_LIMITS_0.9.2.md) items 15–19; fixes are planned for 0.9.3.
+
+### Exit codes
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Acceptance passed and was written back (or the project had no executable acceptance and ran once) |
+| `40` | Not all acceptance checks passed after all attempts; the best (or latest) attempt was written to your project, with the first failing test and reason printed |
+| `43` | Environment or conflict void (project not writable, unreadable files, acceptance runner cannot start, `node_modules` modified, or write-back overlapped concurrent project edits); **nothing was written back** |
+| `130` | Interrupted (Ctrl-C / `SIGINT` / `SIGTERM`): agent process group and detached descendants killed, **project unchanged**, signed receipt recorded as `interrupted` |
+
+### Watching output, where files & receipts live, and summary markers
+
+- **Watching live agent output**: Each attempt prints the path to `attempt_N/logs/agent_stdout.log` so you can follow it with `tail -f <path>`, or pass `--stream` to stream stdout/stderr directly to the terminal.
+- **Workspaces and results**: Per-attempt workspaces, logs, and `result.json` are stored under `$VACANT_WORK/restart-*/` (default `~/.vacant-work/`). After an interrupt, that directory is kept for inspection and is safe to delete.
+- **Signed receipts and audit**: Ed25519 signature chains live in `$VACANT_HOME/trace/projects/<project_key>/chain.ndjson` (default `~/.vacant/`). Inspect them with `vacant audit list` and `vacant audit show <record_id>` (which displays per-attempt results and the first failing test when recorded).
+- **Meaning of `N/M` and `+` / `~` / `-`**: `N/M` means `passed/total` tests (e.g. `8/9` = 8 of 9 passed; exit-code-only checks such as `npm` or `--check` report pass/fail only with no per-test count). In the changed-files list, `+` = added, `~` = modified, `-` = deleted.
+
+> **Honest boundary (do not assume restart boosts strong cloud models the same way)**: Strong cloud agents usually pass on the first attempt (in 8 real-agent runs across Claude Code and Devin: the 6 on projects with tests all passed on attempt 1; the other 2 were projects with no tests, so nothing was checked). For them, Vacant's value is the **baseline check, kept-fixed tests, and signed receipts**; the restart pass-rate gain is mainly on **weaker local models**.
 
 ## Plugging into your agent: pi / Claude Code / OpenCode / Codex (from 2026-09-24)
 
@@ -95,8 +183,10 @@ vacant release                # the recipient re-checks everything, publishes, r
 vacant task report            # terminal state of every task ever opened (void and held included)
 ```
 
-No hooks needed at all: `vacant do <agent> --prompt "..."` runs the agent's headless mode in an
-isolated workspace and submits the result; any CLI works with `vacant do --cmd '... {prompt} ...'`;
+No hooks needed at all: in a project with a contract, `vacant do <agent> --prompt "..."` runs the
+agent's headless mode in an isolated workspace and submits the result to the intake (without a
+contract, from 0.9.2 on it runs the zero-config restart mode from the top section instead of
+reporting "no task contract found"); any CLI works with `vacant do --cmd '... {prompt} ...'`;
 closed-source services and human uploads go through `vacant intake serve` (HTTP; a submitter
 cannot supply the verdict).
 
@@ -240,17 +330,17 @@ vacant selftest          # first, confirm this install is alive (end-to-end loop
 vacant demo gate         # then watch the gate refuse one delivery
 ```
 
-Verbatim output of `vacant selftest` (vacant-dev, Ubuntu 24.04 / Python 3.12.3, **0.3 s**):
+Verbatim output of `vacant selftest` (Ubuntu 24.04 / Python 3.12.3, **0.2 s**):
 
 ```
-端到端迴圈    : ✓（6 次呼叫無例外，4/6 答對）
+端到端迴圈    : ✓（6 次呼叫無例外，1/6 答對）
 expert 鏈驗   : ✓
 requester 鏈驗: ✓
-暫存目錄      : /tmp/vacant-selftest-_bqraq82
+暫存目錄      : /tmp/vacant-selftest-gbx7ueav
 ```
 
-⚠ **`4/6` is neither a criterion nor a performance number** (the same version prints
-`3/6` on macOS). `selftest` checks that the end-to-end loop throws nothing and that both
+⚠ **`1/6` is neither a criterion nor a performance number** (it varies across runs and
+platforms). `selftest` checks that the end-to-end loop throws nothing and that both
 signature chains verify; how many answers were right does not count.
 
 **No clone needed.** (Since 2026-09-18 the gate's judgement layer lives inside the package —
@@ -612,7 +702,7 @@ with per-step timings, is
 | `--suite 不可以在工作區底下（… ⊂ …）：agent 改得到的驗收不是驗收。… 停。` | a **fail-closed** guard, not a typo in your path | keep the authoritative suite **outside** the workspace; copy a version in if the agent should see one |
 | `vacant run` exits `22` (`infra_void`) | infrastructure broke, and **neither delivery nor refusal is recorded**. The most common cause is a relative path after `--`: the launcher spawns with `cwd=<workspace>`, so it resolves under the workspace | use an absolute path after `--` |
 | your agent is wired up but `requests_seen` is `0` | that model channel **was not mediated** (the framework keeps its base url in a config file), or that run made no model call at all. **There is no error message** — and every other field of that run will look exactly like a legitimate refuse cell (the live specimen in honest boundary 23) | see "Wiring the five agents"; the single source of truth for the variable list is `vacant_network/vrun/envmap.py` |
-| the "correct answers" count printed by `vacant selftest` changes between runs | it is not a criterion (Linux prints `4/6`, macOS `3/6`) | only look at whether the three `✓` lines all passed |
+| the "correct answers" count printed by `vacant selftest` changes between runs | it is not a criterion (varies by environment, e.g. `1/6`, `3/6`) | only look at whether the three `✓` lines all passed |
 | `upstreams_defaulted` is missing from `run_RUN-ON.json` | **`vacant-network` 0.7.0 on PyPI does not have those two fields yet**; repo HEAD does — the version was not bumped | install from source (`pip install -e .`) if you need that field |
 | Windows | **not measured at all**, and `vacant_network/checks.py` has no usable Windows sandbox branch | use Linux / macOS, or a container |
 
@@ -976,7 +1066,7 @@ These are true and have code behind them:
   see this test code"*. The candidate **structurally cannot read the tests** — it is not a
   blocklist.
 - **"Not measured is not passed" is written as code**:
-  `"all_pass": bool(total > 0 and passed == total and complete)` (`vacant_network/vrun/acceptance.py:481`);
+  `"all_pass": bool(total > 0 and passed == total and complete)` (`vacant_network/vrun/acceptance.py:1110`);
   likewise the gauge requires `n_broken >= 1`, so an empty stub set cannot succeed vacuously.
 - **Refusal really happens**: in R532's 836 tasks the gated arm refused 25 deliveries and
   the loop arm 68 — and refusals are in the denominator of every rate.
@@ -1124,7 +1214,7 @@ red line A4).
 - **I-3** Self-reported success is never taken on faith (`ecosystem.py:531`, then
   `controller.py:299-300` independently).
 - **I-4** "Not measured" is failure, in code:
-  `bool(total > 0 and passed == total and complete)` (`vacant_network/vrun/acceptance.py:481`); the gauge
+  `bool(total > 0 and passed == total and complete)` (`vacant_network/vrun/acceptance.py:1110`); the gauge
   requires `n_broken >= 1`.
 - **I-5** The gauge is two-sided: the reference must pass **and** every known-bad stub must
   be rejected.

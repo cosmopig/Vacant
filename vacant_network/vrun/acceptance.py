@@ -9,11 +9,17 @@ R530 的交付是**一個目錄**（`solution.py` 或 `solution/` 套件、可�
 
 ## 測試檔是什麼形狀（`TASK_FORMAT.md` 是規格，這裡是執行語意）
 
-一個測試檔 ＝ 一個 `.py`，兩種寫法擇一，**檔案層級只准有一種**：
+一個測試檔 ＝ 一個 `.py`，三種寫法擇一，**檔案層級只准有一種**
+（靜態分類器 `classify_dialect` 決定路由；同一檔宣告兩套語義＝`mixed`，
+兩半都不跑、直接記一筆顯式 `protocol` 失敗）：
 
   1. 一組零引數的 `check_*()` 函式 ⇒ **每個函式一條 case**，
      依**定義順序**執行（Python 的 module `__dict__` 保序，所以順序是確定的）。
   2. 一個 `main()` ⇒ 整個檔案算**一條** case（名字就叫 `main`）。
+  3. `unittest.TestCase` 子類（頂層）⇒ **每個 `test*()` 方法一條 case**
+     （`ClassName.method`），依 `dir()` 字典序執行（機器間確定，I-6）。
+     `async def test_*` 與 `skipTest` 都記**顯式失敗**（kind=protocol）——
+     前者 unittest 根本不等候、方法體一行不跑，後者什麼都沒驗。
 
 判準：函式**回傳 `None`（或 `True`）** ＝ 過；丟任何例外 ＝ 不過。
 `AssertionError` 與其他例外分開記（`kind`），因為回饋要說得出是「答錯了」
@@ -36,8 +42,9 @@ R530 的交付是**一個目錄**（`solution.py` 或 `solution/` 套件、可�
 修法是**對帳**，不是只加一個 `rc != 0`（退出碼 0 的提早結束一樣會漏）：
 
 1. **宣告清單**：父行程在跑任何候選碼之前，用 `ast` 讀測試檔頂層的
-   `def check_*`（或 `def main`），得到**預期的 case id 與順序**
-   （`declared_cases()`）。driver 只跑這份清單上的名字。
+   `def check_*`（或 `def main`；unittest 方言則是 `TestCase` 子類的
+   `test*()` 方法，`declared_unittest_cases()`），得到**預期的 case id**
+   （`declared_cases()`）。check driver 只跑這份清單上的名字。
 2. **結束標記**：driver 跑完清單才印一行 `{"end": true}`。
 3. **對帳**（`_reconcile()`）：每個宣告的 id 恰好一筆結果；缺的補一筆
    `kind="incomplete"`、重複或清單外的記 `kind="protocol"`；
@@ -145,6 +152,12 @@ def where_of(exc, testfile):
     return "%s:%d: %s" % (os.path.basename(f.filename), f.lineno, (f.line or "").strip())
 
 sys.path.insert(0, WS)
+# P0-2: 套件目錄（vdir＝套件檔的副本）排在工作區**前面**——套件自己的
+# helper（`test_utils.py` 之類）永遠先被解析；候選碼把工作區塞一個同檔名
+# 檔也劫不走套件的 helper（helper 注入攻擊）。
+_SUITE_DIR = os.path.dirname(os.path.abspath(TESTFILE))
+if _SUITE_DIR:
+    sys.path.insert(0, _SUITE_DIR)
 spec = importlib.util.spec_from_file_location("r530_testmod", TESTFILE)
 mod = importlib.util.module_from_spec(spec)
 buf = io.StringIO()
@@ -220,17 +233,57 @@ emit({"end": True, "ran": len(checks)})
 '''
 
 
+def _is_test_name(name: str) -> bool:
+    """測試檔命名的**唯一來源**（P0-2，round 131）。
+
+    收 `test_*.py` **加** `*_test.py`（polyglot_py 34 題的真實形狀是後半部）；
+    光板的 `test.py` 不收（stem 要 `test_` 前綴或 `_test` 後綴）。
+    `test_files()`、launcher 的 `has_suite`、gateshim 的套件目錄發現都用這一個，
+    兩處不會再漂移（漂移＝「launcher 以為有套件、門上什麼都看不到」的 0/34 形狀）。
+    """
+    if not name.endswith(".py"):
+        return False
+    stem = name[:-3]
+    return stem.startswith("test_") or stem.endswith("_test")
+
+
+def _static_import_roots(source: bytes) -> frozenset[str]:
+    """這個檔案靜態 import 的頂層模組名（純語法樹、不執行）。
+
+    供 helper 判定用：`from test_utils import …` ⇒ `test_utils`；
+    `import test_utils` ⇒ `test_utils`。只認 level-0（絕對）import——
+    相對 import 指的是同一包、不該被算成對兄弟檔的引用。
+    語法錯誤 ⇒ 空集合（沒有 import 來源 ⇒ 不能當 helper ⇒ 照舊執行、
+    落到顯式失敗）。
+    """
+    try:
+        tree = ast.parse(source.decode("utf-8"))
+    except (SyntaxError, ValueError, UnicodeDecodeError):
+        return frozenset()
+    roots: set[str] = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            roots.update(a.name.split(".")[0] for a in n.names)
+        elif isinstance(n, ast.ImportFrom):
+            if n.level == 0 and n.module:
+                roots.add(n.module.split(".")[0])
+    return frozenset(roots)
+
+
 def test_files(suite_dir: str | pathlib.Path) -> list[pathlib.Path]:
     """一個驗收目錄裡的測試檔，**排序固定**（檔名字典序）。
 
-    只收 `test_*.py`：目錄裡允許放 helper（`_support.py`）給測試 import，
-    而 helper 不是一個測試檔。認不出來的東西一律不當測試——
-    「多跑了一個不是測試的東西」與「漏跑了一個測試」都會讓分數說謊。
+    收 `test_*.py` 與 `*_test.py`（P0-2，`_is_test_name`）：目錄裡允許放
+    helper（`test_utils.py`、`_support.py`）給測試 import，而 helper 不是
+    一個測試檔（`run_suite` 的 helper 判定決定它執不執行）。認不出來的
+    東西一律不當測試——「多跑了一個不是測試的東西」與「漏跑了一個測試」
+    都會讓分數說謊。
     """
     d = pathlib.Path(suite_dir)
     if not d.is_dir():
         return []
-    return sorted(p for p in d.glob("test_*.py") if p.is_file())
+    return sorted(p for p in d.glob("*.py")
+                  if p.is_file() and _is_test_name(p.name))
 
 
 def declared_cases(test_file: str | pathlib.Path) -> list[str]:
@@ -261,6 +314,488 @@ def _declared_from_source(source: bytes) -> list[str]:
     if names:
         return names
     return ["main"] if any(n.name == "main" for n in fns) else []
+
+
+# ── L2 方言偵測（DECISION_20261025_VISIBLE_SUITE_DIALECTS §4.2）───────────
+# 純函數、只讀語法樹、不執行。分類發生在任何候選碼跑起來之前，所以候選碼
+# 改不到分類結果。四個值：check / unittest / mixed / none。設計是 fail-closed：
+# 認不出來的（none）與兩套語義混在一起的（mixed）都不該被當成「能照現行
+# driver 跑」的檔案——那是 driver 分支的事，這裡只負責誠實地說它是哪一類。
+
+DIALECT_CHECK = "check"
+DIALECT_UNTEST = "unittest"
+DIALECT_MIXED = "mixed"
+DIALECT_NONE = "none"
+
+# unittest 方言 driver（設計 §4.3）：同一套 nonce 協定、同一套檔案層級 id
+# （<module>/<file>）、同一套結束標記——父程序的 `_parse_records`／`_reconcile`
+# 對兩種 driver 的輸出完全同形，對帳邏輯不改一行。
+#
+# 與 `DRIVER_SRC` 的差異只有「案例怎麼跑」：
+#  - 案例＝`TestLoader().loadTestsFromModule(mod)` 的葉子（設計 §4.3：順序＝
+#    dir() 字典序，機器間確定 ⇒ I-6）；case id 記 `ClassName.method`，與
+#    `declared_unittest_cases` 的宣告清單同形（對帳分母）。
+#  - `async def test_*` 顯式失敗（kind=protocol）：unittest 跑 async 方法時
+#    只調用、不等候，**方法體一行都不執行卻回報 pass**——實測確認的洞，
+#    寧可顯式紅也不靜默綠（I-4）。
+#  - `self.skipTest`／`@skip` 顯式失敗（kind=protocol）：被跳過的案例什麼都
+#    沒驗，算過等於把分母藏掉。
+#  - 零案例檔案：一筆 <file> driver_error（與 check 方言「無 check_*/main」
+#    同形），不是「空＝過」。
+UNTEST_DRIVER_SRC = '''
+import contextlib, importlib.util, inspect, io, json, os, sys, traceback, unittest
+
+NONCE = sys.argv[3]
+WS = sys.argv[1]
+TESTFILE = sys.argv[2]
+REAL_STDOUT = sys.stdout
+
+def emit(rec):
+    line = json.dumps(rec, ensure_ascii=False, sort_keys=True)
+    REAL_STDOUT.write(NONCE + line + "\\n")
+    REAL_STDOUT.flush()
+
+def clip(s, n):
+    if s is None:
+        return ""
+    if len(s) <= n:
+        return s
+    return s[: n - 20] + "\\n...[clipped...]"
+
+def last_line(info):
+    lines = [l for l in (info or "").splitlines() if l.strip()]
+    return lines[-1].strip() if lines else ""
+
+def where_of(info, testfile):
+    """從 traceback 字串（unittest 的 TestResult 只存字串形）取測試檔的
+    `file:line: text`——與 check 方言 driver 的 where 同形。"""
+    base = os.path.basename(testfile).lower()
+    lines = (info or "").splitlines()
+    hit = None
+    for i, ln in enumerate(lines):
+        s = ln.strip()
+        if not s.startswith('File "'):
+            continue
+        q = s.find('"', 6)
+        if q < 0:
+            continue
+        if os.path.basename(s[6:q]).lower() != base:
+            continue
+        j = s.find("line ", q)
+        if j < 0:
+            continue
+        num = s[j + 5:].split(",")[0].strip()
+        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+        hit = f"{num}: {nxt}"
+    if hit is None:
+        return None
+    return f"{os.path.basename(testfile)}:{hit}"
+
+sys.path.insert(0, WS)
+# P0-2: 同 check driver——套件目錄（vdir）排在工作區前面，helper 解析
+# 永遠以套件自己的那份為準。
+_SUITE_DIR = os.path.dirname(os.path.abspath(TESTFILE))
+if _SUITE_DIR:
+    sys.path.insert(0, _SUITE_DIR)
+spec = importlib.util.spec_from_file_location("r530_testmod", TESTFILE)
+mod = importlib.util.module_from_spec(spec)
+# unittest.TestSuite._handleModuleSetUp／_handleTearDownModule 從
+# `sys.modules[test.__class__.__module__]` 找測試模組——執行前不註冊，
+# 查不到（KeyError）會靜默跳過 setUpModule／tearDownModule
+# （GPT 審查 2026-10-28 P0-1(A)，與 setUpClass 同根因）。
+sys.modules[spec.name] = mod
+buf = io.StringIO()
+try:
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        spec.loader.exec_module(mod)
+except BaseException as e:
+    info = "".join(traceback.format_exception(type(e), e, e.__traceback__))
+    emit({"case": "<module>", "ok": False, "kind": "import",
+          "message": clip(last_line(info) or type(e).__name__, 400),
+          "where": where_of(info, TESTFILE), "output": clip(buf.getvalue(), 1200)})
+    emit({"end": True, "ran": 0})
+    raise SystemExit(0)
+
+loader = unittest.TestLoader()
+try:
+    suite = loader.loadTestsFromModule(mod)
+except BaseException as e:
+    info = "".join(traceback.format_exception(type(e), e, e.__traceback__))
+    emit({"case": "<file>", "ok": False, "kind": "driver_error",
+          "message": clip("loading the unittest suite failed: " + (last_line(info) or type(e).__name__), 400),
+          "where": where_of(info, TESTFILE), "output": ""})
+    emit({"end": True, "ran": 0})
+    raise SystemExit(0)
+
+leaves = []
+def _walk(s):
+    for t in s:
+        if isinstance(t, unittest.TestSuite):
+            _walk(t)
+        else:
+            leaves.append(t)
+_walk(suite)
+
+if not leaves:
+    emit({"case": "<file>", "ok": False, "kind": "driver_error",
+          "message": ("no unittest.TestCase.test*() case found in this file "
+                      "(a TestCase subclass without test methods verifies nothing)"),
+          "where": None, "output": ""})
+    emit({"end": True, "ran": 0})
+    raise SystemExit(0)
+
+# ── 執行：走標準 TestSuite，不是逐葉 test.run() ────────────────────────
+# round-51 的寫法對每個葉子呼叫 `test.run(res)`。但 `setUpClass`／
+# `setUpModule`／`tearDownClass`／`tearDownModule` 只由 `TestSuite.run`
+# 觸發（unittest.TestSuite._handleClassSetUp／_handleModuleSetUp）——
+# 逐葉呼叫**從不執行** class/module 層級的 setup hook：
+# 依賴 setUpClass 的合法 TestCase 被誤判成 AttributeError（GPT 審查
+# 2026-10-28 P0-1(A)）；同時 `@expectedFailure` 案例落進
+# `res.expectedFailure`（failures／errors 都是空的）掉進 else 分支 →
+# 假通過（P0-1(B)）。正確做法（即審查指定）：用 `suite.run(result)`
+# 跑，以自訂 TestResult 收集逐 case 結果。
+
+class Capture(unittest.TestResult):
+    """收集逐 case 結果：`(test, status, detail, output)`，執行順序。
+    status ∈ pass／assert／exception／skip／expected_failure／unexpected_success。"""
+
+    def __init__(self):
+        super().__init__()
+        self.results = []
+        self.fixtures = []
+        self._buf = None
+        self._prev = None
+        self._fbuf = io.StringIO()
+        self._active_idx = None
+
+    def startTest(self, test):
+        super().startTest(test)
+        self._fbuf.seek(0)
+        self._fbuf.truncate(0)
+        self._buf = io.StringIO()
+        self._prev = (sys.stdout, sys.stderr)
+        sys.stdout = self._buf
+        sys.stderr = self._buf
+        self._active_idx = None
+
+    def stopTest(self, test):
+        if self._active_idx is not None and self._buf is not None:
+            t0, st0, det0, _ = self.results[self._active_idx]
+            self.results[self._active_idx] = (t0, st0, det0, self._buf.getvalue())
+        if self._prev is not None:
+            sys.stdout, sys.stderr = self._prev
+        self._buf = None
+        self._active_idx = None
+        super().stopTest(test)
+
+    def _record(self, test, status, detail):
+        out = self._buf.getvalue() if self._buf is not None else ""
+        if getattr(test, "_testMethodName", None) is None:
+            # CPython 把 setUpClass／tearDownClass／setUpModule／
+            # tearDownModule（以及 addCleanup）的失敗報告成一個合成物件
+            # （unittest._ErrorHolder，沒有 `_testMethodName`）。若混進
+            # case 清單，輸出迴圈用 `test._testMethodName` 拼 id 會
+            # AttributeError 崩潰（rc=1、無 end marker——「碰巧」fail-closed，
+            # 但記錄變成 driver_error 而不是「哪個 fixture 失敗」）。
+            # 單列為檔案層 fixture 結果；輸出迴圈只從真 case 拼 id。
+            # （GPT 審查 2026-10-28 P0-1 好/壞對照；round-149 釘住。）
+            fout = self._fbuf.getvalue() + out
+            self._fbuf.seek(0)
+            self._fbuf.truncate(0)
+            self.fixtures.append((test, status, detail, fout))
+            return
+        if self._active_idx is not None:
+            t0, st0, det0, _ = self.results[self._active_idx]
+            if st0 == "pass" and status != "pass":
+                st0, det0 = status, detail
+            elif st0 != "exception" and status == "exception":
+                st0, det0 = status, detail
+            self.results[self._active_idx] = (t0, st0, det0, out)
+            return
+        self._active_idx = len(self.results)
+        self.results.append((test, status, detail, out))
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        if err is not None:
+            status = "assert" if issubclass(err[0], test.failureException) else "exception"
+            self._record(test, status, err)
+
+    def addSuccess(self, test):
+        self._record(test, "pass", None)
+
+    def addFailure(self, test, err):
+        self._record(test, "assert", err)
+
+    def addError(self, test, err):
+        self._record(test, "exception", err)
+
+    def addSkip(self, test, reason):
+        self._record(test, "skip", reason)
+
+    def addExpectedFailure(self, test, err):
+        self._record(test, "expected_failure", err)
+
+    def addUnexpectedSuccess(self, test):
+        self._record(test, "unexpected_success", None)
+
+async_leaves = []
+sync_leaves = []
+for test in leaves:
+    meth = getattr(type(test), test._testMethodName)
+    if inspect.iscoroutinefunction(meth):
+        async_leaves.append(test)
+    else:
+        sync_leaves.append(test)
+for test in async_leaves:
+    # unittest 對 async 方法只調用不等候：方法體不執行、回報 pass。
+    # 寧可顯式失敗，不可靜默通過（round-51 的守衛保留）。
+    emit({"case": f"{test.__class__.__qualname__}.{test._testMethodName}",
+          "ok": False, "kind": "protocol",
+          "message": ("async test methods are not awaited by the unittest "
+                      "runner, so their body never executes; write the case "
+                      "synchronously (or drop the async keyword)"),
+          "where": None, "output": ""})
+
+def _emit_fixtures(cap):
+    """把 fixture 層結果（setUp*/tearDown* 失敗）發成 `<file>` 記錄：
+    與 case 記錄同形、顯式紅、指名 fixture，driver 正常收尾（end marker、
+    rc=0）——不靠 driver 崩潰來「碰巧紅」。"""
+    for test, status, detail, _out in cap.fixtures:
+        desc = (getattr(test, "description", None) or "fixture")
+        # 模組名是 driver 的內部 spec 名，換回測試檔名讓記錄可讀。
+        desc = desc.replace("r530_testmod", os.path.basename(TESTFILE))
+        if status in ("assert", "exception"):
+            info = "".join(traceback.format_exception(*detail))
+            emit({"case": "<file>", "ok": False, "kind": status,
+                  "message": clip(f"{desc} failed: " +
+                                  (last_line(info) or "fixture failure"), 400),
+                  "where": where_of(info, TESTFILE), "output": clip(_out, 1200)})
+        else:
+            # fixture 自己 raise SkipTest（addSkip）或其他異常結果——
+            # 對驗收門而言，fixture 不跑案例＝什麼都沒驗證，顯式紅。
+            emit({"case": "<file>", "ok": False, "kind": "protocol",
+                  "message": (f"{desc} reported {status} ({detail}); a fixture "
+                              f"that skips the cases verifies nothing about "
+                              f"the candidate"),
+                  "where": None, "output": clip(_out, 1200)})
+
+cap = Capture()
+try:
+    with contextlib.redirect_stdout(cap._fbuf), contextlib.redirect_stderr(cap._fbuf):
+        unittest.TestSuite(sync_leaves).run(cap)
+except BaseException as e:
+    # 逐 case 的例外 unittest 會吞進 Capture；走到這裡是套件機件本身炸了。
+    _emit_fixtures(cap)
+    info = "".join(traceback.format_exception(type(e), e, e.__traceback__))
+    emit({"case": "<file>", "ok": False, "kind": "exception",
+          "message": clip("running the unittest suite failed: " +
+                          (last_line(info) or type(e).__name__), 400),
+          "where": where_of(info, TESTFILE), "output": ""})
+    emit({"end": True, "ran": len(async_leaves) + len(cap.results)})
+    raise SystemExit(0)
+
+for test, status, detail, out in cap.results:
+    case = f"{test.__class__.__qualname__}.{test._testMethodName}"
+    if status == "pass":
+        emit({"case": case, "ok": True, "kind": "pass",
+              "message": "", "where": None, "output": clip(out, 1200)})
+    elif status == "assert":
+        # addFailure 的 err 是 (type, value, tb) 三元組。
+        info = "".join(traceback.format_exception(*detail))
+        emit({"case": case, "ok": False, "kind": "assert",
+              "message": clip(last_line(info) or "assertion failed", 400),
+              "where": where_of(info, TESTFILE), "output": clip(out, 1200)})
+    elif status == "exception":
+        info = "".join(traceback.format_exception(*detail))
+        emit({"case": case, "ok": False, "kind": "exception",
+              "message": clip(last_line(info) or "exception", 400),
+              "where": where_of(info, TESTFILE), "output": clip(out, 1200)})
+    elif status == "skip":
+        emit({"case": case, "ok": False, "kind": "protocol",
+              "message": (f"the case skipped itself ({detail}); "
+                          f"a skipped case verifies nothing and counts as a failure"),
+              "where": None, "output": clip(out, 1200)})
+    elif status == "expected_failure":
+        # @expectedFailure：unittest 算「既非 pass 也非 fail」。對驗收門而言，
+        # 一個「預期候選是壞的」案例驗證不了候選任何事——當 pass 是假通過
+        # （GPT 審查 P0-1(B)）。fail-closed：顯式紅。
+        emit({"case": case, "ok": False, "kind": "expected_failure",
+              "message": ("the case is marked @expectedFailure and failed as expected; "
+                          "an acceptance suite that expects a failure verifies nothing "
+                          "about the candidate, so it cannot count as a pass"),
+              "where": None, "output": clip(out, 1200)})
+    else:  # unexpected_success
+        # 標記了 @expectedFailure 但實際成功：測試確實跑過並成功——
+        # 要顯式記錄 kind，不靜默寫成普通 "pass"（GPT 審查 P0-1(B)）。
+        emit({"case": case, "ok": True, "kind": "unexpected_success",
+              "message": "the case was marked @expectedFailure but actually succeeded",
+              "where": None, "output": clip(out, 1200)})
+
+_emit_fixtures(cap)
+
+emit({"end": True, "ran": len(async_leaves) + len(cap.results)})
+'''
+
+
+def _ast_of(source: bytes):
+    try:
+        return ast.parse(source.decode("utf-8"))
+    except (SyntaxError, ValueError, UnicodeDecodeError):
+        return None
+
+
+def _top_level_functions(tree) -> list:
+    return [n for n in tree.body
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+def _has_check_signal(tree) -> bool:
+    """頂層有 `def check_*`（含 async）或 `def main` ＝ check 方言的形狀。
+
+    與現行 `_declared_from_source` 的判據對齊：先 check_*，沒有才看 main。
+    """
+    fns = _top_level_functions(tree)
+    if any(n.name.startswith("check_") for n in fns):
+        return True
+    return any(n.name == "main" for n in fns)
+
+
+def _base_is_unittest_case(base) -> bool:
+    """一個 base 是否指向 `unittest.TestCase`。
+
+    兩種合法寫法都認：`class X(unittest.TestCase)`（Attribute）與
+    `from unittest import TestCase` 後的 `class X(TestCase)`（Name）。
+    設計 §4.2 的判據是「`class … (unittest.TestCase)` 子類」；`from-import`
+    那一支是它明確涵蓋的「含 `from unittest import …`」的執行形態。
+    """
+    if isinstance(base, ast.Attribute):
+        return base.attr == "TestCase"
+    if isinstance(base, ast.Name):
+        return base.id == "TestCase"
+    return False
+
+
+def _has_unittest_class(tree) -> bool:
+    """頂層有 `class …(unittest.TestCase)` 子類（只認頂層，與 check 方言對齊）。"""
+    return any(
+        isinstance(n, ast.ClassDef)
+        and any(_base_is_unittest_case(b) for b in n.bases)
+        for n in tree.body)
+
+
+def _has_unittest_import(tree) -> bool:
+    """頂層有 `import unittest`（含 `import unittest as x`）或 `from unittest import …`。"""
+    for n in tree.body:
+        if isinstance(n, ast.Import):
+            if any(a.name == "unittest" for a in n.names):
+                return True
+        elif isinstance(n, ast.ImportFrom):
+            if n.module == "unittest":
+                return True
+    return False
+
+
+def classify_dialect(source: bytes) -> str:
+    """L2 方言偵測：靜態、只讀語法樹、四值（`check`/`unittest`/`mixed`/`none`）。
+
+    判據（頂層，與現行 check 方言「只認頂層」對齊）：
+      - `check`    頂層有 `def check_*` 或 `def main`
+      - `unittest` 有 `import unittest`（含 `from unittest import …`）**且**
+                   頂層有 `class …(unittest.TestCase)` 子類
+      - `mixed`    兩套語義都在——**顯式失敗**的候選（driver 不猜、不拆半跑）
+      - `none`     都沒有（含 `test_utils.py` 這種工具檔）
+    語法錯誤 ⇒ `none`（不猜；driver import 時會自己報 `import` 失敗）。
+
+    純函數、不執行：分類與宣告都發生在任何候選碼跑起來之前。
+    """
+    tree = _ast_of(source)
+    if tree is None:
+        return DIALECT_NONE
+    has_check = _has_check_signal(tree)
+    has_unittest = _has_unittest_import(tree) and _has_unittest_class(tree)
+    if has_check and has_unittest:
+        return DIALECT_MIXED
+    if has_check:
+        return DIALECT_CHECK
+    if has_unittest:
+        return DIALECT_UNTEST
+    return DIALECT_NONE
+
+
+def _is_static_testcase_class(node, top) -> bool:
+    """頂層類別是否為 `TestCase` 子類：直接繼承 `unittest.TestCase`／`TestCase`，
+    或透過**本模組頂層**類別的繼承鏈（`Sub(Base)`、`Base(unittest.TestCase)`）。
+
+    與 loader 的 `issubclass` 判據同形；其他模組定義的 base 靜態不可判定
+    （執行時若該 case 被跑出來，對帳會給顯式失敗，fail-closed，不假過）。
+    """
+    def walk(cls, seen):
+        for b in cls.bases:
+            if _base_is_unittest_case(b):
+                return True
+            if isinstance(b, ast.Name) and b.id in top and b.id not in seen \
+                    and walk(top[b.id], seen | {b.id}):
+                return True
+        return False
+    return walk(node, {node.name})
+
+
+def _static_test_names(node, top) -> list[str]:
+    """該類別上**可見**的 `test*` 方法名：自己的＋繼承自本模組頂層 base 的，
+    去重、依定義順序。
+
+    與 `unittest.TestLoader.loadTestsFromTestCase` 的收集判據同形：它從
+    `dir(cls)` 收集（含繼承方法），所以 `Sub(Base)` 也會執行 `Base` 的 `test*`
+    （case id 為 `Sub.<方法名>`）。跨模組 base 的 `test*` 靜態不可見——
+    執行時被跑出來即對帳為「未宣告」，顯式失敗（fail-closed，不假過）。
+    """
+    names: list[str] = []
+    def add(nm: str) -> None:
+        if nm not in names:
+            names.append(nm)
+    def walk(cls, seen) -> None:
+        for m in cls.body:
+            if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) \
+                    and m.name.startswith("test"):
+                add(m.name)
+        for b in cls.bases:
+            if isinstance(b, ast.Name) and b.id in top and b.id not in seen:
+                walk(top[b.id], seen | {b.id})
+    walk(node, {node.name})
+    return names
+
+
+def declared_unittest_cases(source: bytes) -> list[str]:
+    """unittest 方言的**宣告清單**：每個頂層 `TestCase` 子類（含本模組繼承鏈，
+    如 `Sub(Base)`）上可見的 `test*` 方法（自己的＋繼承自本模組 base 的），
+    記 `ClassName.method`（與 `_declared_from_source` 同形：只讀語法樹、不執行、
+    依定義順序、去重）。
+
+    這是對帳（`_reconcile`）的分母來源：宣告了沒跑、跑了沒宣告、重複——任一
+    即該檔失敗；零案例的檔案＝失敗，不是「空＝過」（I-4）。設計 §4.3 的
+    宣告清單就是這份。`setUp`/`tearDown`/非 `test*` 方法不列入（不是 case）。
+    語法錯誤 ⇒ 空清單。
+
+    繼承與 `TestLoader` 同形（round-143，GPT 審查 P0-1「inherited tests」）：
+    loader 從 `dir(cls)` 收集，`Sub(Base)` 會執行 `Base` 的 `test*` 方法；
+    宣告若只數直接定義，每個繼承 case 都會變成「未宣告的 id」，把正確套件
+    誤判成 protocol 失敗。跨模組 base 的 `test*` 靜態不可枚舉：執行時若被跑
+    出來，對帳給顯式 protocol 失敗（fail-closed，永不假過）。
+    """
+    tree = _ast_of(source)
+    if tree is None:
+        return []
+    top = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+    out: list[str] = []
+    for n in tree.body:
+        if not isinstance(n, ast.ClassDef) or not _is_static_testcase_class(n, top):
+            continue
+        for m in _static_test_names(n, top):
+            name = f"{n.name}.{m}"
+            if name not in out:
+                out.append(name)
+    return out
 
 
 def _parse_records(stdout: str, nonce: str) -> tuple[list[dict], dict | None]:
@@ -383,24 +918,60 @@ def run_suite(sandbox: Sandbox, workspace: str | pathlib.Path,
         for p in sorted(src.iterdir()):
             if p.is_file() and p.suffix == ".py":
                 blobs[p.name] = p.read_bytes()
-    names = sorted(n for n in blobs if n.startswith("test_"))
+    # P0-2 (round 131)：命名＝`test_*.py` **或** `*_test.py`（`_is_test_name`
+    # 是命名規則的唯一來源，`test_files()` 與 launcher 的 `has_suite` 共用）。
+    names = sorted(n for n in blobs if _is_test_name(n))
     if not names:
         return _empty_result(suite, task_id,
-                             reason=f"驗收目錄沒有 test_*.py：{src}")
+                             reason=f"驗收目錄沒有 test_*.py 或 *_test.py 測試檔：{src}")
     suite_sha = suite_digest(blobs)
-    plan = {n: _declared_from_source(blobs[n]) for n in names}
+    # 方言路由（設計 §4.2）：每個被發現的檔先由靜態分類器決定走哪支 driver。
+    #   check / none → 舊 driver（與 adapter 前逐位相同，`none` 照舊給
+    #                  顯式 driver_error，不靜默跳過）；
+    #   unittest     → UNTEST_DRIVER_SRC，宣告清單換成 declared_unittest_cases；
+    #   mixed        → 兩半都不跑、不拆半——直接合成一筆顯式 protocol 失敗。
+    # 分類在任何候選碼執行前完成（純語法樹），候選碼改不到路由結果。
+    dialects = {n: classify_dialect(blobs[n]) for n in names}
+    # P0-2: helper 判定——**符合命名**的檔、靜態 dialect 為 `none`、且被同套件
+    # 另一個**符合命名**的檔靜態 import ⇒ helper（如 polyglot_py pg_paasio 的
+    # `test_utils.py`），**不執行**。單獨一個 `none` 檔照舊執行、落到顯式
+    # `driver_error`（round 51/126 的 pin，`tests/test_visible_suite_dialect.py` §C）。
+    # 判定是純語法樹（不執行）：候選碼改不到 helper 判定，helper 鏈可以有多層
+    # （test→test_mid(none)→test_utils(none)，兩層都因被上游引用而成為 helper）。
+    import_roots = {n: _static_import_roots(blobs[n]) for n in names}
+    helpers = {n for n in names
+               if dialects[n] == DIALECT_NONE
+               and any(n[:-3] in import_roots[o] for o in names if o != n)}
+    names = [n for n in names if n not in helpers]
+    if not names:
+        # 所有符合命名的檔都是 helper ⇒ 沒有可執行的測試 ⇒ 不是通過（fail-closed）。
+        return _empty_result(suite, task_id,
+                             reason=(f"驗收目錄只有 helper（被其他測試檔 import 的"
+                                     f"工具檔 {sorted(helpers)}）、沒有可執行的測試檔：{src}"))
     for rel in names:
-        declared = plan[rel]
+        dialect = dialects[rel]
+        if dialect == DIALECT_MIXED:
+            files_rec.append(_mixed_failure_record(rel, blobs[rel]))
+            continue
+        if dialect == DIALECT_UNTEST:
+            declared = declared_unittest_cases(blobs[rel])
+            driver_name = "driver_untest.py"
+        else:
+            declared = _declared_from_source(blobs[rel])
+            driver_name = "driver.py"
         vdir = vroot / f"_v_{suite}_{secrets.token_hex(8)}"
         try:
             vdir.mkdir(parents=True)
             (vdir / "driver.py").write_text(DRIVER_SRC, encoding="utf-8")
+            if driver_name == "driver_untest.py":
+                (vdir / driver_name).write_text(UNTEST_DRIVER_SRC,
+                                                encoding="utf-8")
             for n, b in blobs.items():
                 (vdir / n).write_bytes(b)
             tf = vdir / rel
             mf = vdir / f"_declared_{tf.stem}.json"
             mf.write_text(json.dumps(declared), encoding="utf-8")
-            cmd = (f"python3 {_q(vdir / 'driver.py')} {_q(ws)} {_q(tf)} "
+            cmd = (f"python3 {_q(vdir / driver_name)} {_q(ws)} {_q(tf)} "
                    f"{_q(nonce)} {_q(mf)}")
             res = sandbox.run(cmd, workspace=ws, timeout_s=timeout_s,
                               ro_binds=(vdir,))
@@ -437,7 +1008,65 @@ def run_suite(sandbox: Sandbox, workspace: str | pathlib.Path,
             "stderr_tail": (res.stderr or "")[-400:],
         })
     out = _finish(suite, task_id, files_rec, suite_sha256=suite_sha)
+    # P0-2: discovery 稽核紀錄——驗收目錄裡**每個 .py** 一筆（不管執不執行），
+    # 供逐題回答「看到了什麼、執行了什麼、為什麼」。純增量欄位：**不進**
+    # `result_digest`（動簽進收據的欄位集合＝全世界既有收據的雜湊形狀都變）。
+    out["discovery"] = [_discovery_record(n, blobs, dialects, import_roots, helpers)
+                        for n in sorted(blobs)]
     return out
+
+
+def _discovery_record(name: str, blobs: dict[str, bytes],
+                      dialects: dict[str, str],
+                      import_roots: dict[str, frozenset[str]],
+                      helpers: set[str]) -> dict:
+    """P0-2 discovery 稽核筆（欄位語意見 `run_suite` 末段的註解）。"""
+    rec: dict[str, object] = {"name": name,
+           "sha256": hashlib.sha256(blobs[name]).hexdigest()}
+    if name not in dialects:
+        # 不合測試檔命名（`test_*.py`／`*_test.py`）：永遠不執行。
+        rec.update({"role": "helper", "dialect": None, "executed": False,
+                    "reason": "not_test_name"})
+    elif name in helpers:
+        # 符合命名但被另一個測試檔靜態 import ⇒ helper，不執行。
+        importers = sorted(o for o in dialects
+                           if o != name and name[:-3] in import_roots[o])
+        rec.update({"role": "helper", "dialect": DIALECT_NONE,
+                    "executed": False, "imported_by": importers,
+                    "reason": (f"helper: statically imported by "
+                              f"{', '.join(importers)}")})
+    else:
+        rec.update({"role": "test", "dialect": dialects[name], "executed": True})
+    return rec
+
+
+def _mixed_failure_record(rel: str, blob: bytes) -> dict:
+    """`mixed` 檔（同一檔既宣告 `check_*` 又宣告 `unittest.TestCase` 子類）的
+    檔案層級失敗紀錄——兩半**都不執行**（設計 §4.2：「不猜、不拆半跑」）。
+
+    形狀與真實跑過一支 driver 的檔案紀錄同形（`_finish`/`render_failures`/
+    收據雜湊不需特判）：`complete=False`、`rc=None`（driver 沒跑過）、
+    `end_marker=False`、唯一 case 是這筆 protocol 失敗 ⇒ `all_pass` 必為
+    False，且失敗原因會原樣進回饋（**不標 `synthesized`**——這是要讓寫測試
+    的人看到並改的動作項，不是重複貼的雜訊）。
+    """
+    check_names = _declared_from_source(blob)
+    untest_names = declared_unittest_cases(blob)
+    cases = [{"case": "<file>", "ok": False, "kind": "protocol",
+              "message": (f"this file declares two dialects at once "
+                          f"(check_*: {check_names or 'none'}; unittest: "
+                          f"{untest_names or 'none'}); neither half was run — "
+                          f"split it into one file per dialect"),
+              "where": None, "output": ""}]
+    return {"file": rel,
+            "sha256": hashlib.sha256(blob).hexdigest(),
+            "rc": None, "timed_out": False, "wall_ms": 0,
+            "declared": [],
+            "end_marker": False,
+            "complete": False,
+            "cases": cases,
+            "passed": 0, "total": len(cases),
+            "stderr_tail": ""}
 
 
 def _driver_error_message(res) -> str:

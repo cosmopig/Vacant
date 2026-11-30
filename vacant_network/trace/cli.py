@@ -2,7 +2,11 @@
 
 這支在架構裡承重什麼（`decisions/DECISION_20260924_ACCOUNTABLE_TRACE.md` §4.1-2、§4.5「撤銷」）：
 
-    vacant trace show [--json]              每一步：行動者、工具、寫了什麼；缺口
+    vacant trace show [--json] [--tail N] [--session PREFIX] [--errors]
+                                            每一步：行動者、工具、寫了什麼（沒有歸屬寫入時：
+                                            工具輸入的一行預覽，blob 被 gc 就空白）；缺口；觀察停用狀態
+                                            （round 127 dogfood：`--session` 只看一個工作階段、`--errors`
+                                            只看失敗步；`--json` 仍是全量記錄）
     vacant trace verify                     病歷的簽章鏈驗不驗得過（有任務帳本就對它簽過的鏈頭）
     vacant trace report [--check]           未解問題清單（`--check` 先重驗一次契約再追緝）
     vacant trace blame <檔>[:<行>] [--value V]   這個位置的值是哪一步、從哪裡來的
@@ -20,6 +24,9 @@
    報告照實寫出簽章者，不宣稱那一定是人按的。
 3. `vacant trace verify` 對任務帳本的錨點只看到最後一次錨點（回合邊界寫的）；在那之後的尾巴只有
    沒簽章的 `head.json` 在看。沒有契約或帳本時輸出寫「not checked」，退出碼仍是 0。
+4. 病歷不存在不是 BROKEN（BROKEN＝鏈在、但驗不過）：沒有病歷時 `verify` 照實說「沒有東西可驗」、
+   退出碼 0（與 `show`／`report` 一致）；唯一例外是任務帳本已簽過這個專案的鏈頭——那代表病歷
+   被整條刪掉，照舊 BROKEN、退出碼 1。
 """
 from __future__ import annotations
 
@@ -37,7 +44,7 @@ from ..intake import keys as _keys
 from . import blame as B
 from . import feedback as F
 from .locate import Location
-from .recorder import Recorder
+from .recorder import MixedSignerRefused, Recorder
 
 
 def _workspace(args: argparse.Namespace) -> tuple[pathlib.Path, Any]:
@@ -67,6 +74,119 @@ def _rel(ws: pathlib.Path, path: str) -> str:
         raise SystemExit(f"vacant: {path} is not inside the project {ws}") from None
 
 
+def _fmt_clock(ts_ms: Any) -> str:
+    """`ts_ms`（epoch ms）→ 本地 `HH:MM:SS`；缺或壞 → 空字串（舊條目照樣印，round 122）。"""
+    try:
+        return time.strftime("%H:%M:%S", time.localtime(ts_ms / 1000))
+    except (TypeError, ValueError, OverflowError, OSError):
+        return ""
+
+
+def _fmt_dur(ms: Any) -> str:
+    """步的耗時 ms → `737ms`／`12s`／`12.4s`／`2m03s`；缺或壞 → 空字串（舊條目沒有
+    `wall_ms`，本專案 41/6816 步）。"""
+    try:
+        ms = int(ms)
+    except (TypeError, ValueError):
+        return ""
+    if ms < 0:
+        return ""
+    if ms < 1000:
+        return f"{ms}ms"
+    if ms < 60_000:
+        return f"{ms / 1000:.1f}s".replace(".0s", "s")
+    return f"{ms // 60_000}m{ms % 60_000 // 1000:02d}s"
+
+
+def _event_session(e: dict) -> str | None:
+    """一個事件屬於哪個工作階段（若有）：step／session_seen／session_closed 在
+    `actor.session`，prompt／review 在頂層 `session`；專案層事件（coverage／
+    unrecorded_change／trace_genesis）沒有工作階段，回 None。"""
+    t = e.get("type")
+    if t in ("step", "session_seen", "session_closed"):
+        s = (e.get("actor") or {}).get("session")
+    elif t in ("prompt", "review"):
+        s = e.get("session")
+    else:
+        s = None
+    return s if isinstance(s, str) and s else None
+
+
+def _session_plain(s: str) -> str:
+    """同一個工作階段在鏈裡有兩種歷史寫法：`pi:<uuid>`（review 事件帶 platform
+    前綴）與裸 `<uuid>`（step／prompt／session 事件）——本專案實際數據如此。
+    比較與列舉都用裸形式，兩種寫法才算同一個階段。"""
+    return s.partition(":")[2] if ":" in s else s
+
+
+def _session_matches(e: dict, prefix: str) -> bool:
+    s = _event_session(e)
+    if not s:
+        return False
+    a, b = _session_plain(s), _session_plain(prefix)
+    if not b:                      # `--session pi:` 這種退化前綴：不算匹配
+        return False
+    return a.startswith(b) or b.startswith(a)
+
+
+def _recent_sessions(evs: list[dict], limit: int = 5) -> list[str]:
+    """最近出現過的工作階段（新→舊，裸形式去重），供 `--session` 前綴打錯時指路。"""
+    out: list[str] = []
+    seen: set[str] = set()
+    for e in reversed(evs):
+        s = _event_session(e)
+        if not s:
+            continue
+        ps = _session_plain(s)
+        if ps not in seen:
+            seen.add(ps)
+            out.append(ps)
+            if len(out) >= limit:
+                break
+    return out
+
+
+def _input_preview(rec: Recorder, e: dict, limit: int = 64) -> str:
+    """一步的工具輸入，取一行預覽（從物件庫）。沒有就回空字串。
+
+    病歷 4062 個 bash 步、4055 個沒有歸屬寫入，read 也一樣——`show` 以前對這些步
+    印出的是空行，看不出那步做了什麼。輸入（實際做了什麼）存在物件庫，預覽它就是
+    這行誠實的內容。fail-open：blob 被 gc 掉或損壞就回空、`show` 退回舊的空行——
+    本專案 5094 個輸入 blob 已有 4930 個被 gc，這是常態而不是例外，`show` 不能
+    因為它失敗。"""
+    sha = e.get("input_blob")
+    if not sha:
+        return ""
+    try:
+        if not rec.blobs.has(sha):
+            return ""
+        data = rec.blobs.get(sha)
+    except Exception:
+        return ""
+    text = data.decode("utf-8", "replace").strip()
+    try:
+        obj: Any = json.loads(text)
+    except (ValueError, TypeError):
+        obj = None
+    if isinstance(obj, dict):
+        for key in ("command", "path"):            # 最常用的兩個工具輸入
+            v = obj.get(key)
+            if isinstance(v, str) and v.strip():
+                text = v.strip()
+                break
+        else:
+            for v in obj.values():
+                if isinstance(v, str) and v.strip():
+                    text = v.strip()
+                    break
+    elif isinstance(obj, str):
+        text = obj.strip()
+    first = text.splitlines()[0].strip() if text else ""
+    if len(first) > limit:
+        first = first[:limit] + "…"
+    return first
+
+
 def cmd_show(args: argparse.Namespace) -> int:
     ws, _c = _workspace(args)
     rec = Recorder(ws)
@@ -78,6 +198,55 @@ def cmd_show(args: argparse.Namespace) -> int:
         print(f"no trace for {ws} (tracing starts when the project has a contract, or "
               f"with VACANT_TRACE=1)")
         return 0
+    # round 107 dogfood：步驟視圖不說自己是哪個專案的病歷——在錯的 cwd 跑會靜默看到別專案
+    # 的步（no-trace 訊息、verify、dashboard 都帶專案名，show 主視圖沒有）：首行帶專案路徑。
+    # 只加在人的視圖；--json 的結構不變（機器消費方不該被格式變化打破）。
+    print(f"workspace: {ws}")
+    # 觀察狀態是**現在時**的事實，不是流水裡的一行（round 27 dogfood：病歷主視圖看不出來
+    # 就等于沒有——blame 頁的小字不能替 show 背書）。`last_scan_disabled` 只看最後一個
+    # 改變狀態的 coverage 事件：成功的 rescan（自動／手動，round 47 起）之後，之前的停用
+    # 事件不代表現況——round 49 現場案例：gc 後增量掃描超時被停用、自動 rescan 救回
+    # （state 已無 scan_disabled），banner 卻還印「revive it with `vacant trace rescan`」，
+    # 指著一個已經健康的狀態。
+    disabled = F.last_scan_disabled(evs)
+    if disabled is not None:
+        print(f"   ·  coverage: file-change observation is disabled — {disabled} "
+              f"(steps are still recorded, but file changes are no longer attributed "
+              f"step by step; `trace blame` will show unattributable — revive it with "
+              f"`vacant trace rescan`)")
+    # round 127 dogfood：本專案病歷 7000+ 步，看某一個工作階段／只看失敗步只能
+    # `trace show | grep`——grep 得到的是步的行，看不出「這一步做了什麼」（預覽在
+    # 同一行，但 grep 的上下行沒有）。視圖直接給過濾；`--json` 不受影響（機器
+    # 消费方要的是全量記錄）。
+    session = (getattr(args, "session", None) or "").strip() or None
+    if session:
+        full = evs
+        evs = [e for e in evs if _session_matches(e, session)]
+        if not evs:
+            raise SystemExit(
+                f"vacant trace show: no session in this project starts with {session!r}. "
+                f"Recent sessions: {', '.join(_recent_sessions(full)) or '(none)'}")
+        skipped = len(full) - len(evs)
+    if getattr(args, "errors", False):
+        evs = [e for e in evs if e.get("type") == "step" and e.get("error")]
+        if not evs:
+            print("no failed steps in this view")
+            return 0
+    tail = getattr(args, "tail", None)
+    if tail is not None:
+        if tail < 1:
+            raise SystemExit("vacant: --tail must be >= 1")
+        step_pos = [i for i, e in enumerate(evs) if e["type"] == "step"]
+        if step_pos:                             # 最近 N 步，連同它們之間的缺口/標記一起看
+            start = step_pos[-tail] if len(step_pos) > tail else step_pos[0]
+            # 窗口前一筆若是缺口/標記：它是「這裡有沒記錄到的改動」的證據，留給看的人
+            while start > 0 and evs[start - 1]["type"] in ("unrecorded_change", "finding", "flag"):
+                start -= 1
+            evs = evs[start:]
+    if session and skipped:
+        # 被濾掉的是專案層事件（沒有工作階段可歸），照實報告而不是靜默丟掉
+        print(f"   ·  {skipped} project-level entries not shown (no session: "
+              f"coverage / unrecorded_change)")
     for e in evs:
         t = e["type"]
         if t == "step":
@@ -85,12 +254,26 @@ def cmd_show(args: argparse.Namespace) -> int:
             who = f"{a.get('platform')}:{a.get('agent_type') or 'main'}" + \
                 (f"#{str(a['agent'])[:8]}" if a.get("agent") else "")
             w = ", ".join(f"{x['kind'][0]}:{x['path']}" for x in (e.get("writes") or [])[:6])
+            if not w:
+                # 沒有歸屬寫入的步（bash 99.8%）：行印工具輸入的一行預覽，blob 被 gc 就空白
+                w = _input_preview(rec, e)
             flags = [k for k in ("denied", "post_missing", "pre_missing") if e.get(k)]
             if e.get("concurrent_with"):
                 flags.append("concurrent")
-            print(f"{e.get('n', '?'):>4}  {who:<28} {e.get('tool', '?'):<14} {w}"
+            # round 122 dogfood：行以前只有「誰、用什麼工具、對哪個檔」——沒有「什麼時候」
+            # 也沒有「花了多久」，兩者在記錄裡都有（ts_ms/wall_ms），要看只能轉 --json 自己換算。
+            # 舊條目缺欄位就省掉該段（_fmt_* 回空），不崩潰、不印 None。
+            clock = _fmt_clock(e.get("ts_ms"))
+            dur = _fmt_dur(e.get("wall_ms"))
+            print(f"{e.get('n', '?'):>4}  " + (f"{clock}  " if clock else "")
+                  + f"{who:<28} {e.get('tool', '?'):<14} {w}"
+                  + (f"  ({dur})" if dur else "")
                   + (f"  [{', '.join(flags)}]" if flags else "")
-                  + (f"  error: {str(e['error'])[:60]}" if e.get("error") else ""))
+                  + (f"  error: {str(e['error'])[:60]}" if e.get("error") else "")
+                  # round 117 dogfood：`error` 常只有一句 `tool reported an error`，真正的文字
+                  # 在 blob（會 gc）；入口留了短預覽（`error_preview`），印出來才看得懂為什麼。
+                  # 舊條目沒有這個欄位：不印，不報錯。
+                  + (f"  [out: {str(e['error_preview'])[:80]}]" if e.get("error_preview") else ""))
         elif t == "unrecorded_change":
             print(f"   ·  GAP ({e.get('observed_at')}): "
                   + ", ".join(c["path"] for c in (e.get("changes") or [])[:6]))
@@ -101,15 +284,40 @@ def cmd_show(args: argparse.Namespace) -> int:
                   f"{e.get('confidence', '')}")
         elif t in ("session_closed", "transcript"):
             print(f"   ·  {t} {(e.get('actor') or {}).get('session', '')}")
+        elif t == "restart_receipt":
+            acc = e.get("acceptance") or {}
+            status_str = ("PASS" if e.get("accepted") is True
+                          else "FAIL" if e.get("accepted") is False else "UNCHECKED")
+            n_att = len(e.get("attempts") or [])
+            clock = _fmt_clock(e.get("ts_ms"))
+            print("   ·  " + (f"{clock}  " if clock else "")
+                  + f"restart {e.get('agent', '?')} {status_str} "
+                  + f"({acc.get('kind', '?')}, delivered={e.get('delivered_attempt')}/{n_att})")
     return 0
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
     """簽章鏈＋`head.json`＋任務帳本裡簽過的鏈頭錨點（`stopcheck.verify_anchored`）。
-    沒有契約或帳本 ⇒ 照樣驗前兩項，輸出寫明「沒有對帳本」；退出碼只有 0／1。"""
+    沒有契約或帳本 ⇒ 照樣驗前兩項，輸出寫明「沒有對帳本」；退出碼只有 0／1。
+    沒有病歷 ⇒ 沒有東西可驗，退出碼 0（與 `show`／`report` 一致；不說「OK」，因為沒有鏈被驗過）——
+    除非任務帳本已簽過這個專案的鏈頭，那代表病歷被整條刪掉，照舊 BROKEN。"""
     ws, c = _workspace(args)
+    rec = Recorder(ws)
+    if not rec.chain_path.is_file():
+        from .stopcheck import ledger_anchor
+        anchor, broken, _note = ledger_anchor(rec, c)
+        if broken:
+            print("BROKEN " + broken)
+            return 1
+        if anchor is not None:
+            print(f"BROKEN no trace for {ws}, but the task ledger anchored entry "
+                  f"{anchor.get('seq')} for this project (the record was deleted or moved)")
+            return 1
+        print(f"no trace for {ws} (nothing to verify; tracing starts when the project has a "
+              f"contract, or with VACANT_TRACE=1)")
+        return 0
     from .stopcheck import verify_anchored
-    ok, why = verify_anchored(Recorder(ws), c)
+    ok, why = verify_anchored(rec, c)
     print(("OK " if ok else "BROKEN ") + why)
     return 0 if ok else 1
 
@@ -119,14 +327,26 @@ def cmd_report(args: argparse.Namespace) -> int:
     rec = Recorder(ws)
     if args.check:
         if c is None:
-            raise SystemExit("vacant trace report --check needs a task contract")
+            # 跟 `vacant check` 同因同語（intake/cli.py 的 no-contract 訊息）：說清找過哪、
+            # 怎麼建——否則照著 `vacant trace report` 的「or run with --check」提示跑會撞這句
+            # 卻不知下一步（round 17 dogfood 的同一類摩擦）。
+            raise SystemExit("vacant trace report --check needs a task contract "
+                             "(looked for .vacant/contract.json up to the git root). "
+                             "Create one with `vacant contract init --task <id>`.")
         from ..intake import flow
         from .stopcheck import localize
         res = flow.check(c, c.base_dir)
-        localize(c, res, cwd=str(ws), why_open="on request")
+        _mutate(localize, c, res, cwd=str(ws), why_open="on request")
     rp = rec.dir / "report.md"
     if not rp.is_file():
-        print("no report yet (it is written at the end of each turn; or run with --check)")
+        if c is None:
+            # round 17 dogfood：無契約的工作區照原提示跑 --check 會撞 rc=1；
+            # 提示要帶得起來的前提，不帶不成立的前提。
+            print("no report yet (it is written at the end of each turn; "
+                  "or run with --check — it re-verifies the task contract first, "
+                  "which this workspace does not have yet)")
+        else:
+            print("no report yet (it is written at the end of each turn; or run with --check)")
         return 0
     print(rp.read_text(encoding="utf-8"), end="")
     return 0
@@ -138,14 +358,28 @@ def _blame_where(ws: pathlib.Path, c: Any, where: str, value: str | None) -> dic
     return B.blame_location(B.Trace(Recorder(ws)), Location(rel, line, value=value), contract=c)
 
 
+def _mutate(fn: Any, *args: Any, **kw: Any) -> Any:
+    """會被拒的寫入（混簽章鏈）給清楚錯誤＋rc 2，不是 traceback（2026-11-01 第 826 輪）。"""
+    try:
+        return fn(*args, **kw)
+    except MixedSignerRefused as e:
+        print(f"vacant trace: {e}", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def cmd_blame(args: argparse.Namespace) -> int:
     ws, c = _workspace(args)
-    Recorder(ws).checkpoint("blame")          # 行號要對得上現在的檔
+    rec = Recorder(ws)
+    _mutate(rec.checkpoint, "blame")          # 行號要對得上現在的檔
     b = _blame_where(ws, c, args.where, args.value)
     if args.json:
         print(json.dumps(b, ensure_ascii=False, indent=1, default=str))
     else:
-        print(F.render_report([b], [], outcome=None, coverage={}), end="")
+        # 覆蓋率行照實際病歷算（round 27 摩擦 3）：這裡傳空 dict 會永遠寫
+        # `recorded steps: 0`，和 `trace show` 的步數字面矛盾
+        # workspace 行：人的視圖要帶專案名（round 107）；JSON 結構不變
+        print(F.render_report([b], [], outcome=None, coverage=F.coverage_summary(rec),
+                              workspace=str(ws)), end="")
     return 0
 
 
@@ -163,11 +397,11 @@ def cmd_flag(args: argparse.Namespace) -> int:
             return 2
         doc = _keys.sign_doc(owner, {"kind": "dismiss", "finding_id": args.dismiss,
                                      "reason": args.note or "", "ts": time.time()})
-        ref = rec.append("flag", {"flag_id": "d_" + args.dismiss, "dismisses": args.dismiss,
-                                  "signed": doc})
+        ref = _mutate(rec.append, "flag", {"flag_id": "d_" + args.dismiss, "dismisses": args.dismiss,
+                                           "signed": doc})
         from . import actors as A
         if A.dismiss(A.ActorBook(), args.dismiss, args.note or ""):
-            rec.append("consequence", {"kind": "dismiss", "finding_id": args.dismiss})
+            _mutate(rec.append, "consequence", {"kind": "dismiss", "finding_id": args.dismiss})
         print(f"dismissed {args.dismiss} (trace entry {ref['seq']})")
         return 0
     if not args.where:
@@ -185,19 +419,20 @@ def cmd_flag(args: argparse.Namespace) -> int:
     doc = _keys.sign_doc(owner, {"kind": "flag", "flag_id": fid, "location": loc.to_json(),
                                  "note": args.note or "", "file_sha256": content_sha,
                                  "ts": time.time()})
-    rec.append("flag", {"flag_id": fid, "location": loc.to_json(), "note": args.note or "",
-                        "file_sha256": content_sha, "signed": doc, "status": "open"})
-    rec.checkpoint("flag")
+    _mutate(rec.append, "flag", {"flag_id": fid, "location": loc.to_json(), "note": args.note or "",
+                                 "file_sha256": content_sha, "signed": doc, "status": "open"})
+    _mutate(rec.checkpoint, "flag")
     b = B.blame_location(B.Trace(rec), loc, contract=c)
     b["claim"] = f"flag:{fid}"
-    rec.append("finding", {"finding_id": fid, "status": "open", "from_flag": True, **{
+    _mutate(rec.append, "finding", {"finding_id": fid, "status": "open", "from_flag": True, **{
         k: b.get(k) for k in ("claim", "location", "value", "state", "fault_class",
                               "confidence", "layer", "step", "source", "candidates", "note")}})
     if args.json:
         print(json.dumps({"flag_id": fid, "blame": b}, ensure_ascii=False, indent=1, default=str))
     else:
         print(f"flag {fid} recorded (signed with the owner key {_keys.pub_hex(owner)[:12]}…)")
-        print(F.render_report([b], [], outcome=None, coverage={}), end="")
+        print(F.render_report([b], [], outcome=None, coverage=F.coverage_summary(rec),
+                              workspace=str(ws)), end="")
     return 0
 
 
@@ -233,14 +468,23 @@ def open_flags(rec: Recorder) -> list[dict[str, Any]]:
 
 def cmd_actors(args: argparse.Namespace) -> int:
     from . import actors as A
-    st = A.ActorBook().state()
+    ab = A.ActorBook()
+    st = ab.state()
     st.pop("reputation", None)
     if args.json:
         print(json.dumps(st, ensure_ascii=False, indent=1))
         return 0
+    # round 122 dogfood：這表是全機的（`ActorBook` 一句「全機一本」），卻是各視圖中唯一
+    # 不說自己範圍的——`show`/`blame`/`verify` 都說哪一個 workspace。在單一專案裡讀它，
+    # 容易當成該專案的統計（本專案 100% `pi:main`，表裡卻只有其他專案的 `opencode`）。
+    # 第一行說清範圍；空表也說。
+    scope = (f"scope: this machine — {ab.path} "
+             f"(consequences from all projects on this machine, not just one)")
     if not st["cells"] and not st["sources"]:
+        print(scope)
         print("no consequences recorded yet")
         return 0
+    print(scope)
     print(f"{'actor':<60} {'runs':>5} {'accepted':>8} {'undecided':>9} {'provable':>8}  family")
     for c in st["cells"]:
         print(f"{c['label'][:60]:<60} {c['runs']:>5} {c['accepted']:>8} "
@@ -254,12 +498,36 @@ def cmd_actors(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_rescan(args: argparse.Namespace) -> int:
+    ws, _c = _workspace(args)
+    out = _mutate(Recorder(ws).rescan)
+    if getattr(args, "json", False):
+        print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
+    if out.get("rescanned"):
+        if not getattr(args, "json", False):
+            revived = " (this revives step-by-step observation)" if out.get("was_disabled") else ""
+            print(f"re-observed {out.get('files', '?')} files in {out.get('seconds', '?')}s{revived}")
+            print("file-change observation is on again: subsequent steps are attributed step by step")
+        return 0
+    if not getattr(args, "json", False):
+        print(f"rescan failed: {out.get('error', out)}", file=sys.stderr)
+    return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="vacant trace")
     ap.add_argument("--contract")
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("show")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--tail", type=int, metavar="N",
+                   help="show only the last N steps (with the surrounding gaps/flags); "
+                        "--json is always the full record")
+    p.add_argument("--session", metavar="PREFIX",
+                   help="show only that session's steps (prefix match; project-level "
+                        "entries without a session are not shown)")
+    p.add_argument("--errors", action="store_true",
+                   help="show only steps that failed")
     p.set_defaults(func=cmd_show)
     p = sp.add_parser("verify")
     p.set_defaults(func=cmd_verify)
@@ -274,6 +542,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--value")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_blame)
+    p = sp.add_parser("rescan",
+                      help="re-observe the workspace: revive step-by-step observation that was "
+                           "turned off (e.g. after `vacant gc`) — long-running, user-invoked")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_rescan)
     return ap
 
 

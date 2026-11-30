@@ -46,6 +46,7 @@ TAIL_BYTES = 256 * 1024          # 掛鉤紀錄只讀尾巴：長期安裝下它
 HOOK_TAIL = 40
 STEP_TAIL = 60
 REVIEW_TAIL = 30
+STALE_SESSION_MS = 24 * 3600 * 1000   # state 說 open、鏈上超過這個時長沒有活動 → 標「沉默」（可能是中斷，不是結束）
 _KEY_RE = re.compile(r"^[0-9a-f]{16}$")
 
 
@@ -233,12 +234,16 @@ def project_summary(key: str) -> dict[str, Any] | None:
     open_flags = [e for e in flags if e.get("flag_id") and not e.get("dismisses")
                   and str(e["flag_id"]) not in dismissed]
     last_ms = max((e.get("ts_ms") or 0 for e in evs), default=0) or _mtime_ms(rec.state_path)
+    stale = _stale_open_sessions(sessions, evs)
     return {
         "key": key,
         "workspace": str(rec.workspace),
         "workspace_exists": rec.workspace.is_dir(),
         "n_sessions": len(sessions),
         "n_open_sessions": sum(1 for s in sessions.values() if isinstance(s, dict) and not s.get("closed")),
+        "n_open_stale": len(stale),
+        "stale_sessions": stale,
+        "stale_after_hours": round(STALE_SESSION_MS / 3600000, 1),
         "n_steps": int(st.get("n_steps") or sum(1 for e in evs if e.get("type") == "step")),
         "n_gaps": sum(1 for e in evs if e.get("type") == "unrecorded_change"),
         "n_checks": len(reviews),
@@ -246,6 +251,7 @@ def project_summary(key: str) -> dict[str, Any] | None:
         "n_ended_early": sum(1 for e in evs if e.get("type") == "ended"),
         "n_open_flags": len(open_flags),  # 簽章是否來自 owner 在明細頁用 open_flags() 判
         "scan_disabled": bool(st.get("scan_disabled")),
+        "scan_disabled_reason": st.get("scan_disabled"),   # 為什麼被關（救回：`vacant trace rescan`）
         "last_activity_ms": last_ms,
         "delivery": _delivery_summary(_read_json(rec.dir / "delivery.json")),
     }
@@ -281,6 +287,45 @@ def _step_row(e: dict[str, Any]) -> dict[str, Any]:
             "writes": writes[:8], "n_writes": len(writes),
             "error": bool(e.get("error")), "denied": bool(e.get("denied")),
             "writes_unknown": bool(e.get("writes_unknown"))}
+
+
+def _session_last_ms_by(evs: list[dict[str, Any]]) -> dict[str, int]:
+    """每個 session 在鏈上最後一次活動的 ts_ms（沒有就是沒有——UNKNOWN，不猜）。"""
+    m: dict[str, int] = {}
+    for e in evs:
+        k = _session_of(e)
+        if k:
+            m[k] = max(m.get(k, 0), int(e.get("ts_ms") or 0))
+    return m
+
+
+def _stale_open_sessions(sessions: dict[str, Any], evs: list[dict[str, Any]],
+                         threshold_ms: int | None = None, now_ms: int | None = None) -> list[dict[str, Any]]:
+    """state 裡 `closed: false`、但鏈上超過 threshold 沒有活動的 session。
+
+    這是讀端判定：不改 state.json、不改鏈。誠實口徑——「看不到結束、也看不到
+    最近活動」是 UNKNOWN（可能中斷），不宣稱「已結束」。fail-open：任何異常
+    都回空列表，不讓整頁消失。"""
+    threshold = STALE_SESSION_MS if threshold_ms is None else threshold_ms
+    now = now_ms if now_ms is not None else int(time.time() * 1000)
+    out: list[dict[str, Any]] = []
+    try:
+        last = _session_last_ms_by(evs)
+        for k, s in sessions.items():
+            if not isinstance(s, dict) or s.get("closed"):
+                continue
+            lm = last.get(k)
+            if lm is None:                       # 鏈上看不到它：退回 state 的 first_seen
+                fs = s.get("first_seen")
+                lm = int(fs * 1000) if isinstance(fs, (int, float)) else None
+            if lm is None:                       # 還是看不到 → 判斷不了，不標（UNKNOWN）
+                continue
+            if now - lm > threshold:
+                out.append({"session": k, "last_ms": lm,
+                            "age_hours": round((now - lm) / 3600000, 1)})
+    except Exception:  # noqa: BLE001
+        return []
+    return out
 
 
 def project_detail(key: str) -> dict[str, Any] | None:
@@ -319,11 +364,15 @@ def project_detail(key: str) -> dict[str, Any] | None:
                            "findings": [_say(f) for f in (e.get("findings") or [])][:12]})
     st = _read_json(rec.state_path) or {}
     sessions = []
+    last_by = _session_last_ms_by(evs)
+    stale_set = {r["session"] for r in (summary.get("stale_sessions") or [])}
     for sk, s in (st.get("sessions") or {}).items():
         if not isinstance(s, dict):
             continue
         sessions.append({"session": sk, "first_seen": s.get("first_seen"),
                          "closed": bool(s.get("closed")), "model": s.get("model"),
+                         "last_ms": last_by.get(sk),
+                         "stale": sk in stale_set,
                          "n_steps": sum(1 for e in evs if e.get("type") == "step"
                                         and _session_of(e) == sk)})
     sessions.sort(key=lambda s: s.get("first_seen") or 0, reverse=True)
@@ -346,17 +395,28 @@ def project_detail(key: str) -> dict[str, Any] | None:
 
 # ── 4. 任務帳本 ──────────────────────────────────────────────────────────
 def tasks() -> dict[str, Any]:
+    # round 112 dogfood：CLI `vacant task report` 驗每條帳本鏈（ledger=ok/BROKEN），
+    # 儀表板以前不驗——被動過的帳本在面板上還是「open、一切正常」。這裡跟 CLI 同標：
+    # report(trust=…) 驗過，把結果帶進 JSON。簽章者清單讀不到時退回不驗（fail-open，
+    # 欄位留空、chain_verified=false，頁面照實說「未驗」——未驗不是 ok）。
     from .intake.ledger import ledger_dir, report
     if not ledger_dir().is_dir():
         return {"n_tasks": 0, "tasks": [], "by_state": {}}
+    trust = None
     try:
-        r = report()
+        from .intake import keys
+        trust = keys.Trust.load()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        r = report(trust=trust)
     except Exception as e:  # noqa: BLE001
         return {"n_tasks": 0, "tasks": [], "by_state": {}, "error": f"{type(e).__name__}: {e}"[:300]}
-    keep = ("task_id", "state", "attempts", "decisions", "void", "latest_outcome", "destination_live")
+    keep = ("task_id", "state", "attempts", "decisions", "void", "latest_outcome",
+            "destination_live", "ledger_ok", "ledger_note")
     return {"n_tasks": r.get("n_tasks", 0), "by_state": {k: v for k, v in (r.get("by_state") or {}).items() if v},
             "tasks": [{k: t.get(k) for k in keep} for t in r.get("tasks", [])][-50:],
-            "note": r.get("note")}
+            "note": r.get("note"), "chain_verified": trust is not None}
 
 
 def overview() -> dict[str, Any]:
@@ -365,6 +425,19 @@ def overview() -> dict[str, Any]:
 
 
 # ── HTTP ────────────────────────────────────────────────────────────────
+#: `GET /api` 的索引：只列**真的存在**的端點。
+#: （2026-10-24 dogfood：裸 404 沒法看；舊 backlog 指過的 `/api/snapshot` 是舊
+#: dashboard.py 的端點、本面板沒有——不指向不存在的端點。）
+_API_INDEX = {
+    "endpoints": {
+        "/": "HTML 儀表板（總覽＋專案詳情）",
+        "/api/overview": "總覽 JSON（projects[].key 供 /api/project/<key> 用）",
+        "/api/project/<key>": "單個專案詳情 JSON（chain/flags/帳本…）",
+    },
+    "note": "read-only；數字是讀取時刻的快照——live session 持續寫鏈，前後讀取不同是正常的",
+}
+
+
 class _Handler(BaseHTTPRequestHandler):
     server_version = "vacant-dashboard"
 
@@ -404,12 +477,16 @@ class _Handler(BaseHTTPRequestHandler):
                 self._send(200, _PAGE.encode("utf-8"), "text/html; charset=utf-8")
             elif path == "/api/overview":
                 self._json(overview())
+            elif path in ("/api", "/api/"):
+                self._json(_API_INDEX)
             elif path.startswith("/api/project/"):
                 d = project_detail(path[len("/api/project/"):])
                 if d is None:
                     self._json({"error": "no such project"}, 404)
                 else:
                     self._json(d)
+            elif path.startswith("/api/"):
+                self._json({"error": "not found", "endpoints": _API_INDEX["endpoints"]}, 404)
             else:
                 self._json({"error": "not found"}, 404)
         except Exception as e:  # noqa: BLE001 — 面板不該因為一個壞檔掛掉
@@ -502,7 +579,7 @@ button{font:inherit;background:var(--chip);color:var(--ink);border:1px solid var
 ul.f{margin:4px 0 0 18px;padding:0}
 </style></head><body>
 <header><h1>Vacant 儀表板</h1><span id="hdr" class="muted small"></span>
-<span class="muted small" style="margin-left:auto">只讀 · 只在本機 · 每 3 秒更新</span></header>
+<span class="muted small" style="margin-left:auto">只讀 · 只在本機 · 每 3 秒更新 · 數字是讀取時刻的快照</span></header>
 <main>
 <section id="sec-install"><h2>安裝</h2><div id="install" class="empty">讀取中…</div></section>
 <section id="sec-projects"><h2>專案（agent 在這些資料夾裡做事時，Vacant 有記錄）</h2><div id="projects" class="empty">讀取中…</div></section>
@@ -554,8 +631,8 @@ function deliv(d){
 function renderProjects(ps){
   if(!ps.length){$('projects').className='empty';$('projects').innerHTML='還沒有紀錄。裝好之後在一個專案資料夾（git repo）裡照常用 agent，這裡就會出現。';return}
   let h=`<div class="scroll"><table><tr><th>專案</th><th>工作階段</th><th>步驟</th><th>檢查／退回</th><th>最後一次交件前檢查</th><th>最後活動</th></tr>`;
-  for(const p of ps){h+=`<tr class="click" data-k="${esc(p.key)}"><td><b>${esc(p.workspace.split(/[\\/]/).filter(Boolean).pop()||p.workspace)}</b><div class="mono small muted">${esc(p.workspace)}</div>${p.workspace_exists?'':'<span class="chip muted">資料夾已不在</span>'}${p.n_open_flags?` <span class="chip bad">人的標記 ${p.n_open_flags}</span>`:''}${p.n_gaps?` <span class="chip warn">沒記到的改動 ${p.n_gaps}</span>`:''}</td>
-   <td>${p.n_sessions}${p.n_open_sessions?` <span class="muted small">（進行中 ${p.n_open_sessions}）</span>`:''}</td>
+  for(const p of ps){h+=`<tr class="click" data-k="${esc(p.key)}"><td><b>${esc(p.workspace.split(/[\\/]/).filter(Boolean).pop()||p.workspace)}</b><div class="mono small muted">${esc(p.workspace)}</div>${p.workspace_exists?'':'<span class="chip muted">資料夾已不在</span>'}${p.n_open_flags?` <span class="chip bad">人的標記 ${p.n_open_flags}</span>`:''}${p.n_gaps?` <span class="chip warn">沒記到的改動 ${p.n_gaps}</span>`:''}${p.scan_disabled?` <span class="chip warn" title="步驟仍會記錄，但檔案改動不再逐步歸因（trace blame 會顯示未歸因）；救回：vacant trace rescan">檔案改動觀察已停用${p.scan_disabled_reason?`（${esc(p.scan_disabled_reason)}）`:''}</span>`:''}</td>
+   <td>${p.n_sessions}${p.n_open_sessions?` <span class="muted small">（進行中 ${p.n_open_sessions}${p.n_open_stale?` · 超過 ${p.stale_after_hours??24}h 無活動 ${p.n_open_stale}（可能是中斷，不是結束）`:''}）</span>`:''}</td>
    <td>${p.n_steps}</td><td>${p.n_checks} / <span class="${p.n_sent_back?'warn':''}">${p.n_sent_back}</span></td>
    <td>${deliv(p.delivery)}</td><td class="small muted">${ago(p.last_activity_ms)}</td></tr>`}
   h+='</table></div><p class="muted small">點一列看明細。</p>';
@@ -576,13 +653,21 @@ function renderHooks(hk){
   h+='</table></div>';
   $('hooks').className='';$('hooks').innerHTML=h;
 }
+function chainCell(r){
+  if(r.ledger_ok==null)return'<span class="muted">未驗</span>';
+  if(r.ledger_ok)return'<span class="chip ok">ok</span>';
+  return`<span class="bad" title="${esc(r.ledger_note||'')}">BROKEN</span>`;
+}
 function renderTasks(t){
   if(t.error){$('tasks').innerHTML=`<p class="bad">${esc(t.error)}</p>`;return}
   if(!t.n_tasks){$('tasks').className='empty';$('tasks').innerHTML='沒有任務（零設定的日常使用不會產生任務）。';return}
   let h=`<p>${Object.entries(t.by_state).map(([k,v])=>`<span class="chip">${esc(k)} ${v}</span>`).join(' ')} <span class="muted small">共 ${t.n_tasks}</span></p>
-  <div class="scroll"><table><tr><th>任務</th><th>狀態</th><th>嘗試</th><th>作廢</th><th>最後結果</th></tr>`;
-  for(const r of t.tasks.slice().reverse())h+=`<tr><td class="mono">${esc(r.task_id)}</td><td>${esc(r.state)}</td><td>${esc(r.attempts)}</td><td>${esc(r.void)}</td><td>${esc(r.latest_outcome??'')}</td></tr>`;
-  $('tasks').className='';$('tasks').innerHTML=h+'</table></div>';
+  <div class="scroll"><table><tr><th>任務</th><th>狀態</th><th>嘗試</th><th>決策</th><th>作廢</th><th>鏈</th><th>最後結果</th></tr>`;
+  for(const r of t.tasks.slice().reverse())h+=`<tr><td class="mono">${esc(r.task_id)}</td><td>${esc(r.state)}</td><td>${esc(r.attempts)}</td><td>${esc(r.decisions)}</td><td>${esc(r.void)}</td><td>${chainCell(r)}</td><td>${esc(r.latest_outcome??'')}</td></tr>`;
+  h+='</table></div>';
+  if(t.chain_verified===false)h+=`<p class="warn small">鏈狀態未驗（簽章者清單讀不到）——未驗不是 ok。</p>`;
+  if(t.note)h+=`<p class="muted small">${esc(t.note)}——分母含作廢與未決（拒絕算失敗）。</p>`;
+  $('tasks').className='';$('tasks').innerHTML=h;
 }
 async function openProject(k){SEL=k;$('sec-detail').hidden=false;await refreshDetail();$('sec-detail').scrollIntoView({behavior:'smooth'})}
 async function refreshDetail(){
@@ -591,6 +676,7 @@ async function refreshDetail(){
   $('dtitle').textContent='專案明細';
   let h=`<p class="mono">${esc(d.workspace)}</p><p>簽章鏈：${d.chain_ok?'<span class="ok">驗證通過</span>':`<span class="bad">沒通過</span> <span class="small muted">${esc(d.chain_note)}</span>`}
    <button style="float:right" onclick="SEL=null;document.getElementById('sec-detail').hidden=true">關閉</button></p>`;
+  if(d.scan_disabled){h+=`<p class="warn">檔案改動觀察已停用：${esc(d.scan_disabled_reason||'（無原因記錄）')}——步驟仍會記錄，但檔案改動不再逐步歸因（trace blame 會顯示未歸因）。救回：<code>vacant trace rescan</code></p>`}
   if(d.flags.length){h+='<h2>人的標記（還沒撤銷）</h2><ul class="f">'+d.flags.map(f=>`<li>${esc((f.location||{}).path||'')} ${esc(f.note||'')}</li>`).join('')+'</ul>'}
   h+='<h2>交件前檢查（歷次）</h2>';
   if(!d.checks.length)h+='<div class="empty">還沒有檢查。agent 說做完的時候才會檢查。</div>';
@@ -603,7 +689,7 @@ async function refreshDetail(){
      <td>${c.findings&&c.findings.length?'<ul class="f">'+c.findings.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<span class="muted">—</span>'}${c.missing&&c.missing.length?'<div class="small">缺：'+c.missing.map(esc).join(', ')+'</div>':''}</td></tr>`}
    h+='</table></div>'}
   if(d.delivery_md)h+=`<h2>最後一次的交件說明</h2><pre>${esc(d.delivery_md)}</pre>`;
-  h+=`<h2>工作階段</h2>`+(d.sessions.length?'<div class="scroll"><table><tr><th>工作階段</th><th>步驟</th><th>狀態</th><th>開始</th></tr>'+d.sessions.map(s=>`<tr><td class="mono">${esc(s.session)}</td><td>${s.n_steps}</td><td>${s.closed?'結束':'<span class="ok">進行中</span>'}</td><td class="small muted">${tsS(s.first_seen)}</td></tr>`).join('')+'</table></div>':'<div class="empty">—</div>');
+  h+=`<h2>工作階段</h2>`+(d.sessions.length?'<div class="scroll"><table><tr><th>工作階段</th><th>步驟</th><th>狀態</th><th>開始</th></tr>'+d.sessions.map(s=>`<tr><td class="mono">${esc(s.session)}</td><td>${s.n_steps}</td><td>${s.closed?'結束':s.stale?`<span class="warn">超過 ${d.stale_after_hours??24}h 無活動（可能是中斷，不是結束）</span>`:'<span class="ok">進行中</span>'}</td><td class="small muted">${tsS(s.first_seen)}</td></tr>`).join('')+'</table></div>':'<div class="empty">—</div>');
   h+=`<h2>最近的步驟 <span class="muted small">（最後 ${d.n_steps_shown} 步，共 ${d.n_steps}）</span></h2>`;
   if(!d.steps.length)h+='<div class="empty">—</div>';
   else{h+='<div class="scroll"><table><tr><th>#</th><th>時間</th><th>誰</th><th>工具</th><th>寫了</th></tr>';

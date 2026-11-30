@@ -156,18 +156,34 @@ class Blobs:
 def scan(root: str | os.PathLike, prev: Index | None = None, *,
          skip: set[pathlib.Path] | frozenset[pathlib.Path] = frozenset(),
          blobs: Blobs | None = None, full: bool = False,
-         deadline: float | None = None, prev_stored: bool = False) -> Index:
+         deadline: float | None = None, prev_stored: bool = False,
+         store: bool = False) -> Index:
     """掃一次工作區。`prev` 的項目若大小與 mtime 都相同就沿用雜湊（見誠實邊界 1）。
-    給 `blobs` ⇒ 每個**新看到的版本**都存進版本庫；沿用的版本也確認在庫裡——除非
-    `prev_stored`（`prev` 是帶著同一個版本庫掃出來的：它的每個版本在那時都已經存了；
-    逐檔確認曾經佔掉大專案每次掛鉤的三分之一）。`deadline`（`time.monotonic()` 的時刻）
-    過了 ⇒ `ScanTimeout`。"""
+    `deadline`（`time.monotonic()` 的時刻）過了 ⇒ `ScanTimeout`。
+
+    內容存檔（`store`，預設 **False**）：2026-10-28 Axis 2 決定——掃描**不**再把
+    工作區檔案的位元組拷進版本庫；工作區本身就是現況的唯一真相，索引只記
+    sha/size/mtime，讀取端（blame/file_text/materialize）需要時回工作區驗 sha 取回，
+    取不回就誠實回 None／列進 missing（UNKNOWN），不崩、不假 PASS。改動在觀測的
+    那一刻由 Recorder 存下 **after** 版本（copy-on-change，見 `recorder._retain_versions`）；
+    第一次改動之前的 before 版本不追溯存（已被覆蓋或刪除），這是被明確定義的 UNKNOWN。
+    `store=True` 是舊的「掃描即全存」行為，僅為相容與測試保留。
+    外部展開（工作區外、cell 清理後可能消失的位元組）不受 `store` 影響，照樣存。
+    `prev_stored` 只在 `store=True` 時有意義（沿用版本是否已在庫裡）。
+    """
     import time
     base = pathlib.Path(root).resolve()
     base_s = str(base)
     prev = prev or {}
     out: Index = {}
     skip_r = {os.path.realpath(s) for s in skip}
+    _store_on = store and blobs is not None
+
+    def _put(data: bytes) -> str:
+        """工作區檔案內容：預設只算 sha 不落盤（store-on-change，見 docstring）。"""
+        if _store_on:
+            return blobs.put_bytes(data)  # type: ignore[union-attr]
+        return hashlib.sha256(data).hexdigest()
     # 熱迴圈只用字串路徑（pathlib 的物件開銷曾經佔掉大專案每次掃描的四成）
     for dirpath, dirs, files in os.walk(base_s, followlinks=False):
         if deadline is not None and time.monotonic() > deadline:
@@ -186,6 +202,37 @@ def scan(root: str | os.PathLike, prev: Index | None = None, *,
                                             os.lstat(full_x).st_mtime_ns)
                 except OSError:
                     pass
+                # 特殊例外：工作區根目錄第一層的子目錄（如 data -> /tmp/bm_... 或 /srv/...）
+                # 指向外部唯讀資料集，允許有限展開其檔案索引（最多 500 個檔案）
+                if rel_dir == ".":
+                    try:
+                        target = os.path.realpath(full_x)
+                        if os.path.isdir(target) and (target.startswith("/tmp") or target.startswith("/srv")):
+                            count = 0
+                            for s_root, _, s_files in os.walk(target):
+                                s_rel_sub = os.path.relpath(s_root, target)
+                                s_pfx = f"{x}/" if s_rel_sub == "." else f"{x}/{s_rel_sub.replace(os.sep, '/')}/"
+                                for sf in sorted(s_files):
+                                    sfp = os.path.join(s_root, sf)
+                                    if os.path.isfile(sfp) and not os.path.islink(sfp):
+                                        st_sf = os.lstat(sfp)
+                                        s_rel = s_pfx + sf
+                                        if is_secret(s_rel):
+                                            s_sha = "secret:" + _sha_file(pathlib.Path(sfp), deadline)
+                                        elif st_sf.st_size > MAX_BLOB:
+                                            s_sha = "big:" + _sha_file(pathlib.Path(sfp), deadline)
+                                        else:
+                                            with open(sfp, "rb") as sf_f:
+                                                sf_data = sf_f.read()
+                                            s_sha = blobs.put_bytes(sf_data) if blobs is not None else hashlib.sha256(sf_data).hexdigest()
+                                        out[s_rel] = Entry(s_sha, st_sf.st_size, st_sf.st_mtime_ns, bool(st_sf.st_mode & 0o100))
+                                        count += 1
+                                        if count >= 500:
+                                            break
+                                if count >= 500:
+                                    break
+                    except OSError:
+                        pass
                 continue
             keep.append(x)
         dirs[:] = keep
@@ -207,9 +254,9 @@ def scan(root: str | os.PathLike, prev: Index | None = None, *,
                 if not full and old is not None and old.size == st.st_size \
                         and old.mtime_ns == st.st_mtime_ns and old.exec == x_bit:
                     out[rel] = old
-                    if blobs is not None and not prev_stored and st.st_size <= MAX_BLOB \
-                            and ":" not in old.sha256 and not blobs.has(old.sha256):
-                        blobs.put_file(pathlib.Path(full_p), old.sha256)
+                    if _store_on and not prev_stored and st.st_size <= MAX_BLOB \
+                            and ":" not in old.sha256 and not blobs.has(old.sha256):  # type: ignore[union-attr]
+                        blobs.put_file(pathlib.Path(full_p), old.sha256)  # type: ignore[union-attr]
                     continue
                 if is_secret(rel):
                     out[rel] = Entry("secret:" + _sha_file(pathlib.Path(full_p), deadline),
@@ -221,8 +268,7 @@ def scan(root: str | os.PathLike, prev: Index | None = None, *,
                     continue
                 with open(full_p, "rb") as f:
                     data = f.read()
-                sha = blobs.put_bytes(data) if blobs is not None \
-                    else hashlib.sha256(data).hexdigest()
+                sha = _put(data)
                 out[rel] = Entry(sha, st.st_size, st.st_mtime_ns, x_bit)
             except OSError:
                 continue            # 掃描中途被刪掉的檔：這一次就是不在
@@ -274,9 +320,12 @@ def load(data: bytes | str) -> Index:
     return {str(p): Entry.from_json(v) for p, v in raw.items()}
 
 
-def materialize(idx: Index, blobs: Blobs, dest: str | os.PathLike) -> list[str]:
-    """把一個索引重建成目錄（追緝重跑檢查用）。回傳重建不了的路徑（太大沒存、版本庫缺）。"""
+def materialize(idx: Index, blobs: Blobs, dest: str | os.PathLike, *,
+                workspace: str | os.PathLike | None = None) -> list[str]:
+    """把一個索引重建成目錄（追緝重跑檢查用）。回傳重建不了的路徑（太大沒存、版本庫缺）。
+    若版本庫已清理未改動過的工作區副本，只要工作區原檔仍在且 sha256 吻合，可由工作區還原。"""
     d = pathlib.Path(dest)
+    ws = pathlib.Path(workspace) if workspace is not None else None
     d.mkdir(parents=True, exist_ok=True)
     missing = []
     for rel, e in sorted(idx.items()):
@@ -291,9 +340,21 @@ def materialize(idx: Index, blobs: Blobs, dest: str | os.PathLike) -> list[str]:
             except OSError:
                 missing.append(rel)
             continue
-        if e.sha256.startswith(("big:", "secret:")) or not blobs.has(e.sha256):
+        if e.sha256.startswith(("big:", "secret:")):
             missing.append(rel)
             continue
-        out.write_bytes(blobs.get(e.sha256))
-        os.chmod(out, 0o755 if e.exec else 0o644)
+        if blobs.has(e.sha256):
+            out.write_bytes(blobs.get(e.sha256))
+            os.chmod(out, 0o755 if e.exec else 0o644)
+            continue
+        if ws is not None:
+            src = ws / rel
+            try:
+                if src.is_file() and not src.is_symlink() and _sha_file(src) == e.sha256:
+                    out.write_bytes(src.read_bytes())
+                    os.chmod(out, 0o755 if e.exec else 0o644)
+                    continue
+            except OSError:
+                pass
+        missing.append(rel)
     return missing
