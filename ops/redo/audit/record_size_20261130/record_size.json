@@ -14,7 +14,7 @@
     }
   },
   "descriptive_only": true,
-  "generated_at": "2026-11-30T04:21:44Z",
+  "generated_at": "2026-11-30T04:39:23Z",
   "inventory": {
     "candidate_attempts_seen": 2087,
     "eligible_attempts": 636,
@@ -30124,10 +30124,900 @@
   "sampling_rule": {
     "forbidden": "paths whose components start with repairrepl or realrev_repl are not touched",
     "primary_cohort": "chain_step_events >= 1 and session_id_match",
+    "source_groups": "rfh4_H includes rfh4_smoke_H; private_web_batches merges every other measured source label",
     "type": "fixed_census_of_specified_archives",
     "zero_step_chains": "reported separately; not mixed into per-step or primary growth summaries"
   },
   "schema": "vacant.record-size/1",
+  "source_groups": [
+    {
+      "all_chain_ratio_summaries": {
+        "chain_logical_to_transcript": {
+          "max": 0.5505965924492408,
+          "mean": 0.21607363620801487,
+          "median": 0.1802146482640678,
+          "min": 0.07229394399747943,
+          "n": 29,
+          "q1": 0.13426197137406884,
+          "q3": 0.26256493287458676
+        },
+        "chain_plus_objects_logical_to_transcript": {
+          "max": 1.4485720420871806,
+          "mean": 0.5785713762689046,
+          "median": 0.4456022969733688,
+          "min": 0.1884372901214129,
+          "n": 29,
+          "q1": 0.33086151953933024,
+          "q3": 0.8122799675028928
+        },
+        "chain_plus_objects_to_transcript": {
+          "max": 1.4485720420871806,
+          "mean": 0.5785713762689046,
+          "median": 0.4456022969733688,
+          "min": 0.1884372901214129,
+          "n": 29,
+          "q1": 0.33086151953933024,
+          "q3": 0.8122799675028928
+        },
+        "chain_to_transcript": {
+          "max": 0.5505965924492408,
+          "mean": 0.21607363620801487,
+          "median": 0.1802146482640678,
+          "min": 0.07229394399747943,
+          "n": 29,
+          "q1": 0.13426197137406884,
+          "q3": 0.26256493287458676
+        }
+      },
+      "display": "rfh4_H（含 rfh4_smoke_H）",
+      "group": "rfh4_H",
+      "groups_by_transcript_tool_calls": [
+        {
+          "chain_bytes_per_step": {
+            "max": 1509.0,
+            "mean": 1473.8809523809523,
+            "median": 1475.2857142857142,
+            "min": 1436.5,
+            "n": 6,
+            "q1": 1460.5892857142858,
+            "q3": 1487.4642857142858
+          },
+          "chain_disk_bytes": {
+            "max": 11676.0,
+            "mean": 10799.833333333334,
+            "median": 10488.5,
+            "min": 10247.0,
+            "n": 6,
+            "q1": 10408.75,
+            "q3": 11259.75
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 60714.0,
+            "mean": 33664.0,
+            "median": 32469.0,
+            "min": 18397.0,
+            "n": 6,
+            "q1": 23749.5,
+            "q3": 35936.25
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 1.4485720420871806,
+            "mean": 0.8307088432366766,
+            "median": 0.8511289786469493,
+            "min": 0.27518796992481204,
+            "n": 6,
+            "q1": 0.711340421903718,
+            "q3": 0.8829003850053827
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.5013730307847954,
+            "mean": 0.27760798819950017,
+            "median": 0.253523775816245,
+            "min": 0.1361752206603465,
+            "n": 6,
+            "q1": 0.24287940627108695,
+            "q3": 0.27467157622656224
+          },
+          "n": 6,
+          "step_bin": "1-10",
+          "transcript_bytes": {
+            "max": 76475.0,
+            "mean": 44822.333333333336,
+            "median": 43191.0,
+            "min": 20757.0,
+            "n": 6,
+            "q1": 38903.25,
+            "q3": 46682.25
+          },
+          "transcript_tool_calls": {
+            "max": 10.0,
+            "mean": 8.166666666666666,
+            "median": 8.0,
+            "min": 7.0,
+            "n": 6,
+            "q1": 7.25,
+            "q3": 8.75
+          }
+        },
+        {
+          "chain_bytes_per_step": {
+            "max": 1413.7777777777778,
+            "mean": 1303.1544927294929,
+            "median": 1294.4071428571428,
+            "min": 1206.909090909091,
+            "n": 10,
+            "q1": 1258.3988095238096,
+            "q3": 1359.7410714285716
+          },
+          "chain_disk_bytes": {
+            "max": 31612.0,
+            "mean": 20153.0,
+            "median": 18448.0,
+            "min": 12724.0,
+            "n": 10,
+            "q1": 16719.0,
+            "q3": 24723.75
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 240831.0,
+            "mean": 74136.3,
+            "median": 54948.5,
+            "min": 32413.0,
+            "n": 10,
+            "q1": 46769.0,
+            "q3": 75592.5
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 1.1791453276015706,
+            "mean": 0.6874773687514877,
+            "median": 0.6760044683616112,
+            "min": 0.4205622995376804,
+            "n": 10,
+            "q1": 0.44369547922389607,
+            "q3": 0.8450579549097402
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.4502080307245378,
+            "mean": 0.2203453859018425,
+            "median": 0.19749941912884766,
+            "min": 0.12512519673773073,
+            "n": 10,
+            "q1": 0.14327690560572212,
+            "q3": 0.2625231708434854
+          },
+          "n": 10,
+          "step_bin": "11-30",
+          "transcript_bytes": {
+            "max": 204242.0,
+            "mean": 109132.1,
+            "median": 102821.0,
+            "min": 40619.0,
+            "n": 10,
+            "q1": 63613.75,
+            "q3": 144882.5
+          },
+          "transcript_tool_calls": {
+            "max": 29.0,
+            "mean": 18.7,
+            "median": 16.5,
+            "min": 11.0,
+            "n": 10,
+            "q1": 13.25,
+            "q3": 25.25
+          }
+        },
+        {
+          "chain_bytes_per_step": {
+            "max": 1282.2272727272727,
+            "mean": 1229.2151028681462,
+            "median": 1218.9130434782608,
+            "min": 1182.923076923077,
+            "n": 5,
+            "q1": 1200.8,
+            "q3": 1261.2121212121212
+          },
+          "chain_disk_bytes": {
+            "max": 76890.0,
+            "mean": 42155.6,
+            "median": 36024.0,
+            "min": 28035.0,
+            "n": 5,
+            "q1": 28209.0,
+            "q3": 41620.0
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 182637.0,
+            "mean": 144537.6,
+            "median": 147953.0,
+            "min": 96781.0,
+            "n": 5,
+            "q1": 141260.0,
+            "q3": 154057.0
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 0.5963666065359274,
+            "mean": 0.38923194617303963,
+            "median": 0.33086151953933024,
+            "min": 0.27279158915384183,
+            "n": 5,
+            "q1": 0.28348441397634755,
+            "q3": 0.46265560165975106
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.1719461061105831,
+            "mean": 0.1075417280166134,
+            "median": 0.10543168219516767,
+            "min": 0.07229394399747943,
+            "n": 5,
+            "q1": 0.07951124640622358,
+            "q3": 0.10852566137361319
+          },
+          "n": 5,
+          "step_bin": "31-100",
+          "transcript_bytes": {
+            "max": 498299.0,
+            "mean": 390667.6,
+            "median": 394758.0,
+            "min": 258326.0,
+            "n": 5,
+            "q1": 354780.0,
+            "q3": 447175.0
+          },
+          "transcript_tool_calls": {
+            "max": 69.0,
+            "mean": 46.6,
+            "median": 41.0,
+            "min": 32.0,
+            "n": 5,
+            "q1": 37.0,
+            "q3": 54.0
+          }
+        },
+        {
+          "chain_bytes_per_step": {
+            "max": 1156.6301369863013,
+            "mean": 1121.4139408850174,
+            "median": 1127.7576681770652,
+            "min": 1074.2051282051282,
+            "n": 8,
+            "q1": 1109.5607476635514,
+            "q3": 1135.733405288721
+          },
+          "chain_disk_bytes": {
+            "max": 335152.0,
+            "mean": 156340.375,
+            "median": 119871.5,
+            "min": 84434.0,
+            "n": 8,
+            "q1": 96570.75,
+            "q3": 186393.25
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 419575.0,
+            "mean": 253572.875,
+            "median": 271601.5,
+            "min": 140568.0,
+            "n": 8,
+            "q1": 150623.75,
+            "q3": 313358.5
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 0.6892889353991329,
+            "mean": 0.37167292924976253,
+            "median": 0.3320339597604095,
+            "min": 0.1884372901214129,
+            "n": 8,
+            "q1": 0.29969706608074836,
+            "q3": 0.4139436422913204
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.5505965924492408,
+            "mean": 0.23241562771674232,
+            "median": 0.17939123796123344,
+            "min": 0.13110607661120036,
+            "n": 8,
+            "q1": 0.1578747881932111,
+            "q3": 0.22704615829929345
+          },
+          "n": 8,
+          "step_bin": ">100",
+          "transcript_bytes": {
+            "max": 1026126.0,
+            "mean": 700254.875,
+            "median": 721095.0,
+            "min": 433715.0,
+            "n": 8,
+            "q1": 572054.0,
+            "q3": 780285.0
+          },
+          "transcript_tool_calls": {
+            "max": 313.0,
+            "mean": 156.625,
+            "median": 124.0,
+            "min": 104.0,
+            "n": 8,
+            "q1": 109.25,
+            "q3": 169.25
+          }
+        }
+      ],
+      "linear_fits_descriptive": {
+        "chain_disk_bytes": {
+          "intercept": -1813.821629062295,
+          "n": 29,
+          "r2": 0.9729234988965297,
+          "slope": 1033.9319554255555
+        },
+        "chain_plus_objects_disk_bytes": {
+          "intercept": 51180.755334035726,
+          "n": 29,
+          "r2": 0.7625733336351603,
+          "slope": 1283.6098114477143
+        },
+        "transcript_bytes": {
+          "intercept": 120536.10280882937,
+          "n": 29,
+          "r2": 0.6058031875838995,
+          "slope": 3147.5522755772063
+        },
+        "x": "transcript_tool_calls"
+      },
+      "n": 29,
+      "n_chain": 29,
+      "n_step_chain": 29,
+      "n_zero_step_chain": 0,
+      "per_step_summaries": {
+        "chain_bytes_per_step": {
+          "max": 1509.0,
+          "mean": 1275.593713206949,
+          "median": 1261.2121212121212,
+          "min": 1074.2051282051282,
+          "n": 29,
+          "q1": 1156.6301369863013,
+          "q3": 1381.9
+        },
+        "chain_plus_objects_bytes_per_step": {
+          "max": 11468.142857142857,
+          "mean": 3910.6331554760927,
+          "median": 3601.4444444444443,
+          "min": 1344.7916666666667,
+          "n": 29,
+          "q1": 2276.2,
+          "q3": 4631.8
+        },
+        "transcript_bytes_per_tool_call": {
+          "max": 11086.875,
+          "mean": 5986.858752165172,
+          "median": 5987.571428571428,
+          "min": 1944.7507987220447,
+          "n": 29,
+          "q1": 4526.571428571428,
+          "q3": 7016.846153846154
+        }
+      },
+      "ratio_summaries": {
+        "chain_logical_to_transcript": {
+          "max": 0.5505965924492408,
+          "mean": 0.21607363620801487,
+          "median": 0.1802146482640678,
+          "min": 0.07229394399747943,
+          "n": 29,
+          "q1": 0.13426197137406884,
+          "q3": 0.26256493287458676
+        },
+        "chain_plus_objects_logical_to_transcript": {
+          "max": 1.4485720420871806,
+          "mean": 0.5785713762689046,
+          "median": 0.4456022969733688,
+          "min": 0.1884372901214129,
+          "n": 29,
+          "q1": 0.33086151953933024,
+          "q3": 0.8122799675028928
+        },
+        "chain_plus_objects_to_transcript": {
+          "max": 1.4485720420871806,
+          "mean": 0.5785713762689046,
+          "median": 0.4456022969733688,
+          "min": 0.1884372901214129,
+          "n": 29,
+          "q1": 0.33086151953933024,
+          "q3": 0.8122799675028928
+        },
+        "chain_to_transcript": {
+          "max": 0.5505965924492408,
+          "mean": 0.21607363620801487,
+          "median": 0.1802146482640678,
+          "min": 0.07229394399747943,
+          "n": 29,
+          "q1": 0.13426197137406884,
+          "q3": 0.26256493287458676
+        }
+      },
+      "sources_all": {
+        "rfh4_H": 27,
+        "rfh4_smoke_H": 2
+      },
+      "sources_step_chain": {
+        "rfh4_H": 27,
+        "rfh4_smoke_H": 2
+      },
+      "sources_zero_step_chain": {},
+      "step_count_agreement": {
+        "chain_minus_transcript_histogram": {
+          "-1": 7,
+          "-10": 1,
+          "-18": 1,
+          "-2": 4,
+          "-24": 1,
+          "-3": 1,
+          "-34": 1,
+          "-39": 1,
+          "-4": 3,
+          "-43": 1,
+          "-5": 2,
+          "-6": 1,
+          "-7": 1,
+          "0": 4
+        },
+        "exact_n": 4
+      },
+      "totals": {
+        "chain_disk_bytes": 1727830,
+        "chain_events": 1654,
+        "chain_logical_bytes": 1727830,
+        "chain_plus_objects_disk_bytes": 3694618,
+        "chain_step_events": 1501,
+        "objects_bytes": 1966788,
+        "objects_count": 1482,
+        "transcript_bytes": 8915632,
+        "transcript_tool_calls": 1722
+      }
+    },
+    {
+      "all_chain_ratio_summaries": {
+        "chain_logical_to_transcript": {
+          "max": 1.6435658562447928,
+          "mean": 0.16868888492982173,
+          "median": 0.09028916090118858,
+          "min": 0.005246688078367682,
+          "n": 607,
+          "q1": 0.043656162739944944,
+          "q3": 0.16232064158195314
+        },
+        "chain_plus_objects_logical_to_transcript": {
+          "max": 14.737182116488926,
+          "mean": 1.5241576324539545,
+          "median": 1.153086433553926,
+          "min": 0.040684186835635884,
+          "n": 607,
+          "q1": 0.7462438288608733,
+          "q3": 1.6932164469740014
+        },
+        "chain_plus_objects_to_transcript": {
+          "max": 14.737182116488926,
+          "mean": 1.5241576324539545,
+          "median": 1.153086433553926,
+          "min": 0.040684186835635884,
+          "n": 607,
+          "q1": 0.7462438288608733,
+          "q3": 1.6932164469740014
+        },
+        "chain_to_transcript": {
+          "max": 1.6435658562447928,
+          "mean": 0.16868888492982173,
+          "median": 0.09028916090118858,
+          "min": 0.005246688078367682,
+          "n": 607,
+          "q1": 0.043656162739944944,
+          "q3": 0.16232064158195314
+        }
+      },
+      "display": "私有區網頁類批次（非 rfh4 各類別合併）",
+      "group": "private_web_batches",
+      "groups_by_transcript_tool_calls": [
+        {
+          "chain_bytes_per_step": {
+            "max": 5072.0,
+            "mean": 2224.88495497558,
+            "median": 2009.7222222222222,
+            "min": 1482.7,
+            "n": 104,
+            "q1": 1948.59375,
+            "q3": 2172.7708333333335
+          },
+          "chain_disk_bytes": {
+            "max": 20492.0,
+            "mean": 14570.538461538461,
+            "median": 15017.5,
+            "min": 4313.0,
+            "n": 104,
+            "q1": 12833.5,
+            "q3": 17506.5
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 1941688.0,
+            "mean": 394547.16346153844,
+            "median": 236367.0,
+            "min": 5445.0,
+            "n": 104,
+            "q1": 131896.0,
+            "q3": 449429.5
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 14.737182116488926,
+            "mean": 1.7106852849898013,
+            "median": 1.2873790676596495,
+            "min": 0.48076822832503124,
+            "n": 104,
+            "q1": 0.9750256147723821,
+            "q3": 1.8355031933744874
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.5351174345076785,
+            "mean": 0.15236614931446857,
+            "median": 0.08800927383836252,
+            "min": 0.027140427617119097,
+            "n": 104,
+            "q1": 0.04748207774827426,
+            "q3": 0.1236437382410828
+          },
+          "n": 104,
+          "step_bin": "1-10",
+          "transcript_bytes": {
+            "max": 564317.0,
+            "mean": 215276.58653846153,
+            "median": 193239.0,
+            "min": 8725.0,
+            "n": 104,
+            "q1": 109414.0,
+            "q3": 273466.0
+          },
+          "transcript_tool_calls": {
+            "max": 10.0,
+            "mean": 7.394230769230769,
+            "median": 8.0,
+            "min": 1.0,
+            "n": 104,
+            "q1": 6.0,
+            "q3": 9.0
+          }
+        },
+        {
+          "chain_bytes_per_step": {
+            "max": 2123.0,
+            "mean": 1802.8891584537425,
+            "median": 1828.4736842105262,
+            "min": 1248.5,
+            "n": 166,
+            "q1": 1742.6,
+            "q3": 1907.5
+          },
+          "chain_disk_bytes": {
+            "max": 54031.0,
+            "mean": 29007.536144578313,
+            "median": 27958.5,
+            "min": 15841.0,
+            "n": 166,
+            "q1": 22992.5,
+            "q3": 33630.0
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 1827473.0,
+            "mean": 371912.9096385542,
+            "median": 245888.0,
+            "min": 40033.0,
+            "n": 166,
+            "q1": 74457.5,
+            "q3": 463814.25
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 11.43142031661367,
+            "mean": 1.831087500597841,
+            "median": 1.4073497475169046,
+            "min": 0.48267731349920956,
+            "n": 166,
+            "q1": 0.7982160105894559,
+            "q3": 1.896903250295686
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.8940053278620712,
+            "mean": 0.2564698757393674,
+            "median": 0.12903561190793283,
+            "min": 0.0430761934871957,
+            "n": 166,
+            "q1": 0.09538661866710488,
+            "q3": 0.4356226335896525
+          },
+          "n": 166,
+          "step_bin": "11-30",
+          "transcript_bytes": {
+            "max": 728574.0,
+            "mean": 230973.1626506024,
+            "median": 209117.5,
+            "min": 35382.0,
+            "n": 166,
+            "q1": 51128.75,
+            "q3": 337311.0
+          },
+          "transcript_tool_calls": {
+            "max": 30.0,
+            "mean": 16.27710843373494,
+            "median": 15.0,
+            "min": 11.0,
+            "n": 166,
+            "q1": 13.0,
+            "q3": 19.0
+          }
+        },
+        {
+          "chain_bytes_per_step": {
+            "max": 1753.1136363636363,
+            "mean": 1513.3172569305207,
+            "median": 1493.1940524193549,
+            "min": 1157.9302325581396,
+            "n": 20,
+            "q1": 1387.7917568542568,
+            "q3": 1717.4
+          },
+          "chain_disk_bytes": {
+            "max": 96165.0,
+            "mean": 68349.1,
+            "median": 65595.0,
+            "min": 46265.0,
+            "n": 20,
+            "q1": 51833.0,
+            "q3": 85381.0
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 927812.0,
+            "mean": 387722.4,
+            "median": 329247.0,
+            "min": 95098.0,
+            "n": 20,
+            "q1": 272718.75,
+            "q3": 463417.25
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 4.421331528861229,
+            "mean": 0.9990824502095906,
+            "median": 0.7641615618717668,
+            "min": 0.5973328625660084,
+            "n": 20,
+            "q1": 0.645060871003518,
+            "q3": 0.9559864695220406
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.47782693396543285,
+            "mean": 0.18919953069490963,
+            "median": 0.17346042711330273,
+            "min": 0.0667918323587247,
+            "n": 20,
+            "q1": 0.10815772068843608,
+            "q3": 0.2307583175429245
+          },
+          "n": 20,
+          "step_bin": "31-100",
+          "transcript_bytes": {
+            "max": 871462.0,
+            "mean": 445928.7,
+            "median": 373918.0,
+            "min": 104203.0,
+            "n": 20,
+            "q1": 298935.75,
+            "q3": 584991.0
+          },
+          "transcript_tool_calls": {
+            "max": 78.0,
+            "mean": 46.05,
+            "median": 44.0,
+            "min": 31.0,
+            "n": 20,
+            "q1": 38.75,
+            "q3": 49.25
+          }
+        },
+        {
+          "chain_bytes_per_step": {
+            "max": 1717.340425531915,
+            "mean": 1330.4558713154302,
+            "median": 1136.110465116279,
+            "min": 1133.5217391304348,
+            "n": 5,
+            "q1": 1136.110465116279,
+            "q3": 1529.196261682243
+          },
+          "chain_disk_bytes": {
+            "max": 322860.0,
+            "mean": 201532.2,
+            "median": 195411.0,
+            "min": 130355.0,
+            "n": 5,
+            "q1": 163624.0,
+            "q3": 195411.0
+          },
+          "chain_plus_objects_disk_bytes": {
+            "max": 845921.0,
+            "mean": 587077.4,
+            "median": 482366.0,
+            "min": 481338.0,
+            "n": 5,
+            "q1": 481338.0,
+            "q3": 644424.0
+          },
+          "chain_plus_objects_to_transcript_ratio": {
+            "max": 1.8999256579050803,
+            "mean": 1.059729372520205,
+            "median": 0.7766100138468602,
+            "min": 0.7478268435125356,
+            "n": 5,
+            "q1": 0.7478268435125356,
+            "q3": 1.1264575038240137
+          },
+          "chain_to_transcript_ratio": {
+            "max": 0.7251386334081247,
+            "mean": 0.3667875750653844,
+            "median": 0.3035987005339867,
+            "min": 0.19718700251027066,
+            "n": 5,
+            "q1": 0.3035987005339867,
+            "q3": 0.3044148383405532
+          },
+          "n": 5,
+          "step_bin": ">100",
+          "transcript_bytes": {
+            "max": 829791.0,
+            "mean": 598108.6,
+            "median": 643649.0,
+            "min": 428215.0,
+            "n": 5,
+            "q1": 445239.0,
+            "q3": 643649.0
+          },
+          "transcript_tool_calls": {
+            "max": 188.0,
+            "mean": 150.8,
+            "median": 172.0,
+            "min": 107.0,
+            "n": 5,
+            "q1": 115.0,
+            "q3": 172.0
+          }
+        }
+      ],
+      "linear_fits_descriptive": {
+        "chain_disk_bytes": {
+          "intercept": 6386.928541720692,
+          "n": 295,
+          "r2": 0.9485744094035768,
+          "slope": 1325.5122581019036
+        },
+        "chain_plus_objects_disk_bytes": {
+          "intercept": 368397.160691586,
+          "n": 295,
+          "r2": 0.0024886231713878715,
+          "slope": 929.4832094796219
+        },
+        "transcript_bytes": {
+          "intercept": 189466.31729868933,
+          "n": 295,
+          "r2": 0.13931996112981793,
+          "slope": 3254.3457825275264
+        },
+        "x": "transcript_tool_calls"
+      },
+      "n": 295,
+      "n_chain": 607,
+      "n_step_chain": 295,
+      "n_zero_step_chain": 312,
+      "per_step_summaries": {
+        "chain_bytes_per_step": {
+          "max": 5072.0,
+          "mean": 1924.0212207320988,
+          "median": 1864.2,
+          "min": 1133.5217391304348,
+          "n": 295,
+          "q1": 1737.1277777777777,
+          "q3": 1993.7152777777778
+        },
+        "chain_plus_objects_bytes_per_step": {
+          "max": 242711.0,
+          "mean": 33637.98616713822,
+          "median": 18104.1875,
+          "min": 2211.5813953488373,
+          "n": 295,
+          "q1": 5774.5,
+          "q3": 35901.183333333334
+        },
+        "transcript_bytes_per_tool_call": {
+          "max": 80120.14285714286,
+          "mean": 19467.137608747315,
+          "median": 15746.416666666666,
+          "min": 2014.5666666666666,
+          "n": 295,
+          "q1": 7205.583333333333,
+          "q3": 26071.555555555555
+        }
+      },
+      "ratio_summaries": {
+        "chain_logical_to_transcript": {
+          "max": 0.8940053278620712,
+          "mean": 0.21707799115479604,
+          "median": 0.11599035973638122,
+          "min": 0.027140427617119097,
+          "n": 295,
+          "q1": 0.07483417920993181,
+          "q3": 0.30707490096083534
+        },
+        "chain_plus_objects_logical_to_transcript": {
+          "max": 14.737182116488926,
+          "mean": 1.7191596291694027,
+          "median": 1.292267915821108,
+          "min": 0.48076822832503124,
+          "n": 295,
+          "q1": 0.7931261092054714,
+          "q3": 1.8302420496839957
+        },
+        "chain_plus_objects_to_transcript": {
+          "max": 14.737182116488926,
+          "mean": 1.7191596291694027,
+          "median": 1.292267915821108,
+          "min": 0.48076822832503124,
+          "n": 295,
+          "q1": 0.7931261092054714,
+          "q3": 1.8302420496839957
+        },
+        "chain_to_transcript": {
+          "max": 0.8940053278620712,
+          "mean": 0.21707799115479604,
+          "median": 0.11599035973638122,
+          "min": 0.027140427617119097,
+          "n": 295,
+          "q1": 0.07483417920993181,
+          "q3": 0.30707490096083534
+        }
+      },
+      "sources_all": {
+        "exam_draft_c0": 150,
+        "exam_feedback_c0": 60,
+        "rounds_main_c0": 36,
+        "rounds_small_c0": 25,
+        "web_formal_repair_c0": 156,
+        "web_multi_c0": 156,
+        "web_repair_pilot_c0": 24
+      },
+      "sources_step_chain": {
+        "exam_draft_c0": 150,
+        "exam_feedback_c0": 60,
+        "rounds_main_c0": 36,
+        "rounds_small_c0": 25,
+        "web_repair_pilot_c0": 24
+      },
+      "sources_zero_step_chain": {
+        "web_formal_repair_c0": 156,
+        "web_multi_c0": 156
+      },
+      "step_count_agreement": {
+        "chain_minus_transcript_histogram": {
+          "-1": 8,
+          "-2": 4,
+          "-3": 1,
+          "0": 282
+        },
+        "exact_n": 282
+      },
+      "totals": {
+        "chain_disk_bytes": 8705230,
+        "chain_events": 10526,
+        "chain_logical_bytes": 8705230,
+        "chain_plus_objects_disk_bytes": 113460283,
+        "chain_step_events": 5127,
+        "objects_bytes": 104755053,
+        "objects_count": 10948,
+        "transcript_bytes": 72639427,
+        "transcript_tool_calls": 5146
+      }
+    }
+  ],
   "step_chain": {
     "event_types_total": {
       "checkpoint_restore": 2,
@@ -30538,6 +31428,40 @@
       "transcript_bytes": 81555059,
       "transcript_tool_calls": 6868
     }
+  },
+  "vacant_do_restart_archive_fact": {
+    "archive_observation": {
+      "confirm3": {
+        "p_result_json_n": 170,
+        "receipt_recorded_true": 170
+      },
+      "e4b_hardpy26": {
+        "p_result_json_n": 130,
+        "receipt_recorded_true": 130
+      },
+      "receipt_seq_observed": 2,
+      "recorded_chain_path_shape": "$HOME/.vacant/trace/projects/<project_key>/chain.ndjson",
+      "smoke_confirm3": {
+        "p_result_json_n": 2,
+        "receipt_recorded_true": 2
+      }
+    },
+    "classification_for_missing_chain_file_in_archive": "c",
+    "classification_for_missing_per_step_history": "a",
+    "code_locations": [
+      "1d764cc69:vacant_network/adapters/cli.py:47-50 (no contract -> _do_restart; adapters/run.py is the contract path)",
+      "1d764cc69:vacant_network/adapters/cli.py:119-164 and 357-358 (restart mode; --hooks off by default; hooks=bool(args.hooks))",
+      "1d764cc69:vacant_network/adapters/agents.py:447-464 (pi per-step extension is only added when hooks is true)",
+      "1d764cc69:vacant_network/adapters/restart.py:7311-7322 (run_dir under work_root())",
+      "1d764cc69:vacant_network/adapters/restart.py:6721-6820 (_record_receipt appends restart_receipt through Recorder)",
+      "1d764cc69:vacant_network/trace/recorder.py:116-117 and 288-293 (trace home is state_dir()/trace; chain path under projects/<key>)",
+      "1d764cc69:vacant_network/intake/statepaths.py:12-22 (VACANT_HOME default is $HOME/.vacant; VACANT_WORK only changes work_dir)",
+      "e1bffb91cee3:ops/redo/redo.py:616-686 (harness expands agent env into logs/workspace and archives only the cell workspace plus logs already under the cell)",
+      "e1bffb91cee3:ops/redo/colab/vm_run_batch.sh:187-193 (results tarball is tar -C $RUN_ROOT only)"
+    ],
+    "evidence_kind": "mixed: archived result metadata directly records successful receipt append and chain_path shape; the reason the file is absent from the tarball is read-code plus archive-metadata inference",
+    "question": "why archived vacant do restart-mode batches have no trace/projects/*/chain.ndjson",
+    "summary_zh": "重開模式不是不寫鏈：它把 restart_receipt 寫進 $VACANT_HOME/trace/projects/<project_key>/chain.ndjson。批次只把 VACANT_WORK 指進已歸檔的 logs/vacant-work，沒有設 VACANT_HOME，也沒有把 $VACANT_HOME 收進 run root；tar 只包 run root，所以鏈留在 VM 的預設 $HOME/.vacant 下而未歸檔。另一方面，重開模式的每步掛鉤預設關閉、計畫也沒有 --hooks；即使收回該鏈，通常也只有 restart_receipt，不含逐步 step 病歷。"
   },
   "zero_step_chain": {
     "event_types_total": {

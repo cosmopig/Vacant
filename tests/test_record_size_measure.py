@@ -148,3 +148,63 @@ def test_percentile_and_linear_fit():
     assert fit["slope"] == pytest.approx(2.0)
     assert fit["intercept"] == pytest.approx(0.0)
     assert fit["r2"] == pytest.approx(1.0)
+
+
+def _agg_row(source: str, cohort: str, *, chain: int, objects: int, transcript: int,
+             steps: int, calls: int) -> dict:
+    plus = chain + objects
+    return {
+        "source_label": source,
+        "cohort": cohort,
+        "chain_event_types": {"step": steps} if steps else {"trace_genesis": 1},
+        "step_count_delta_chain_minus_transcript": steps - calls,
+        "chain_disk_bytes": chain,
+        "chain_logical_bytes": chain,
+        "objects_bytes": objects,
+        "chain_plus_objects_disk_bytes": plus,
+        "transcript_bytes": transcript,
+        "chain_events": steps + 1,
+        "chain_step_events": steps,
+        "transcript_tool_calls": calls,
+        "objects_count": 1 if objects else 0,
+        "chain_to_transcript_ratio": chain / transcript,
+        "chain_plus_objects_to_transcript_ratio": plus / transcript,
+        "chain_logical_to_transcript_ratio": chain / transcript,
+        "chain_plus_objects_logical_to_transcript_ratio": plus / transcript,
+        "chain_bytes_per_step": chain / steps if steps else None,
+        "chain_plus_objects_bytes_per_step": plus / steps if steps else None,
+        "transcript_bytes_per_tool_call": transcript / calls if calls else None,
+    }
+
+
+def test_source_group_aggregates_split_and_keep_zero_step_out_of_per_step():
+    rows = [
+        _agg_row("rfh4_smoke_H", "step_chain", chain=100, objects=50, transcript=1000, steps=2, calls=2),
+        _agg_row("exam_draft_c0", "step_chain", chain=200, objects=100, transcript=1000, steps=2, calls=2),
+        _agg_row("web_multi_c0", "zero_step_chain", chain=50, objects=0, transcript=500, steps=0, calls=1),
+    ]
+    groups = {g["group"]: g for g in M.source_group_aggregates(rows)}
+    assert groups["rfh4_H"]["n_step_chain"] == 1
+    assert groups["rfh4_H"]["n_zero_step_chain"] == 0
+    assert groups["private_web_batches"]["n_step_chain"] == 1
+    assert groups["private_web_batches"]["n_zero_step_chain"] == 1
+    assert groups["private_web_batches"]["sources_step_chain"] == {"exam_draft_c0": 1}
+    assert groups["private_web_batches"]["sources_zero_step_chain"] == {"web_multi_c0": 1}
+    assert groups["private_web_batches"]["ratio_summaries"]["chain_to_transcript"]["n"] == 1
+    assert groups["private_web_batches"]["all_chain_ratio_summaries"]["chain_to_transcript"]["n"] == 2
+
+
+def test_render_markdown_includes_source_groups_and_vacant_do_fact():
+    row = _agg_row("rfh4_H", "step_chain", chain=100, objects=50, transcript=1000, steps=2, calls=2)
+    row.update({"sealed_volume_count": 0, "sealed_volume_files": 0, "sealed_volume_disk_bytes": 0,
+                "sealed_volume_uncompressed_bytes": 0, "chain_active_bytes": 100, "chain_lines": 3,
+                "chain_malformed_lines": 0, "chain_plus_objects_logical_bytes": 150,
+                "transcript_kind": "session_jsonl", "transcript_files": 1, "transcript_lines": 2,
+                "transcript_malformed_lines": 0, "sample_id": "t0001"})
+    result = M.aggregate_rows([row], {"candidate_attempts_seen": 1, "eligible_attempts": 1, "excluded": {}})
+    md = M.render_markdown(result)
+    assert "## 依來源分開" in md
+    assert "rfh4_H（含 rfh4_smoke_H）" in md
+    assert "答案是 (c)" in md
+    assert "逐步 `step` 病歷" in md
+    assert "--hooks" in md

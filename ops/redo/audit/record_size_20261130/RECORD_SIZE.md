@@ -8,7 +8,7 @@
 
 候選 2087 個；納入 636 個。排除計數：`{"missing_trace_projects": 1451}`。
 
-Colab 的 `vacant do` 批次依交辦方抽查：`vacant-work/` 沒有保存病歷鏈，只有轉錄與 result.json；本次不拿那些批次硬湊鏈／轉錄對。
+Colab 的 `vacant do` 批次依交辦方抽查：歸檔的 `vacant-work/` 沒有 `trace/projects/*/chain.ndjson`，只有轉錄與 result.json；本次不拿那些批次硬湊鏈／轉錄對。原因見文末專節。
 
 ## 定義
 
@@ -31,6 +31,49 @@ Colab 的 `vacant do` 批次依交辦方抽查：`vacant-work/` 沒有保存病�
 | web_formal_repair_c0 | 0 | 156 |
 | web_multi_c0 | 0 | 156 |
 | web_repair_pilot_c0 | 24 | 0 |
+
+## 依來源分開（主分析組＝有 step 的鏈）
+
+`rfh4_H` 這組含 `rfh4_smoke_H`；另一組把其餘已量到的私有歸檔類別合併。每步、步數分組與線性擬合仍只用 session id 對得上且有 `step` 的鏈；零 `step` 鏈不混入那些分母，只另列「全部有鏈」比例作對照。各組筆數照實列，不拿沒有鏈的批次湊數。
+
+| 組 | step-chain n | zero-step n | step 鏈/轉錄 | step 鏈+blob/轉錄 | 全部有鏈 鏈/轉錄 | 全部有鏈 鏈+blob/轉錄 | chain bytes/step | chain+blob bytes/step |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| rfh4_H（含 rfh4_smoke_H） | 29 | 0 | 0.1802 [0.1343, 0.2626] | 0.4456 [0.3309, 0.8123] | 0.1802 [0.1343, 0.2626] | 0.4456 [0.3309, 0.8123] | 1261.2 [1156.6, 1381.9] | 3601.4 [2276.2, 4631.8] |
+| 私有區網頁類批次（非 rfh4 各類別合併） | 295 | 312 | 0.1160 [0.0748, 0.3071] | 1.2923 [0.7931, 1.8302] | 0.0903 [0.0437, 0.1623] | 1.1531 [0.7462, 1.6932] | 1864.2 [1737.1, 1993.7] | 18104.2 [5774.5, 35901.2] |
+
+### rfh4_H（含 rfh4_smoke_H）
+
+類別 n：step-chain＝rfh4_H 27、rfh4_smoke_H 2；zero-step-chain＝無。
+
+| 步數 | n | 鏈 bytes median [q1,q3] | 鏈+blob bytes median [q1,q3] | 轉錄 bytes median [q1,q3] | 鏈/轉錄 median [q1,q3] |
+|---|---:|---:|---:|---:|---:|
+| 1-10 | 6 | 10488 [10409, 11260] | 32469 [23750, 35936] | 43191 [38903, 46682] | 0.2535 [0.2429, 0.2747] |
+| 11-30 | 10 | 18448 [16719, 24724] | 54948 [46769, 75592] | 102821 [63614, 144882] | 0.1975 [0.1433, 0.2625] |
+| 31-100 | 5 | 36024 [28209, 41620] | 147953 [141260, 154057] | 394758 [354780, 447175] | 0.1054 [0.0795, 0.1085] |
+| >100 | 8 | 119872 [96571, 186393] | 271602 [150624, 313358] | 721095 [572054, 780285] | 0.1794 [0.1579, 0.2270] |
+
+| y | slope bytes/call | intercept bytes | R² | n |
+|---|---:|---:|---:|---:|
+| chain | 1033.9 | -1813.8 | 0.9729 | 29 |
+| chain+blob | 1283.6 | 51180.8 | 0.7626 | 29 |
+| transcript | 3147.6 | 120536.1 | 0.6058 | 29 |
+
+### 私有區網頁類批次（非 rfh4 各類別合併）
+
+類別 n：step-chain＝exam_draft_c0 150、exam_feedback_c0 60、rounds_main_c0 36、rounds_small_c0 25、web_repair_pilot_c0 24；zero-step-chain＝web_formal_repair_c0 156、web_multi_c0 156。
+
+| 步數 | n | 鏈 bytes median [q1,q3] | 鏈+blob bytes median [q1,q3] | 轉錄 bytes median [q1,q3] | 鏈/轉錄 median [q1,q3] |
+|---|---:|---:|---:|---:|---:|
+| 1-10 | 104 | 15018 [12834, 17506] | 236367 [131896, 449430] | 193239 [109414, 273466] | 0.0880 [0.0475, 0.1236] |
+| 11-30 | 166 | 27958 [22992, 33630] | 245888 [74458, 463814] | 209118 [51129, 337311] | 0.1290 [0.0954, 0.4356] |
+| 31-100 | 20 | 65595 [51833, 85381] | 329247 [272719, 463417] | 373918 [298936, 584991] | 0.1735 [0.1082, 0.2308] |
+| >100 | 5 | 195411 [163624, 195411] | 482366 [481338, 644424] | 643649 [445239, 643649] | 0.3036 [0.3036, 0.3044] |
+
+| y | slope bytes/call | intercept bytes | R² | n |
+|---|---:|---:|---:|---:|
+| chain | 1325.5 | 6386.9 | 0.9486 | 295 |
+| chain+blob | 929.5 | 368397.2 | 0.0025 | 295 |
+| transcript | 3254.3 | 189466.3 | 0.1393 | 295 |
 
 ## 主分析組（有 step 的鏈）整體
 
@@ -123,6 +166,22 @@ Colab 的 `vacant do` 批次依交辦方抽查：`vacant-work/` 沒有保存病�
 - transcript：session_jsonl，1 檔、445239 bytes、383 行、malformed 0 行、tool calls 188。
 - 步數與每步：chain steps 188；chain/step 1717.34 bytes；chain+blob/step 4499.58 bytes；transcript/tool-call 2368.29 bytes。
 - 比：chain/transcript 0.725139；chain+blob/transcript 1.899926；logical 版分別為 0.725139、1.899926。
+
+## `vacant do`（重開模式）歸檔批次沒有病歷鏈的原因
+
+**結論：若問題是『為什麼歸檔裡完全看不到 `trace/projects/*/chain.ndjson`』，答案是 (c)：有寫鏈，但寫在沒被歸檔的 `$VACANT_HOME`。不是 (b)。** 重開模式會把本次執行的 `restart_receipt` append 到專案鏈；歸檔 metadata 裡 e4b_hardpy26 的 P 臂 130/130、confirm3 的 P 臂 170/170、smoke_confirm3 的 P 臂 2/2 都是 `receipt.recorded=true`，且記下的 chain path 形狀是 `$HOME/.vacant/trace/projects/<project_key>/chain.ndjson`（receipt seq 皆為 2）。這是歸檔內 `result.json` 欄位的直接證據；chain 檔本體沒有被帶回，所以無法再直接讀它。
+
+**但若問題是『為什麼沒有逐步 `step` 病歷』，答案是 (a)：每步掛鉤沒有開。** 無契約的 `vacant do` 走重開模式，`--hooks` 預設關；兩份計畫的 P 臂 argv 都沒有 `--hooks`，config 也只複製 models.json、不載入 Vacant 的 pi 擴充。即使當時把 `$VACANT_HOME` 收進來，能期待的通常也只是 genesis＋`restart_receipt`，不是逐步病歷。
+
+程式與歸檔對照（批次用的是 rc5-final＝`1d764cc69` 的 0.9.2 wheel）：
+
+- `vacant_network/adapters/cli.py:47-50`：找不到契約就走 `_do_restart`；所以 `vacant_network/adapters/run.py` 那條有契約路徑（同版本 `:470-489` 的 `_trace_start`）不是這批執行的路徑。
+- `vacant_network/adapters/cli.py:119-164、357-358`：重開模式說明每步掛鉤預設不掛，`hooks=bool(args.hooks)`；`vacant_network/adapters/agents.py:447-464` 顯示 pi 的 Vacant extension 只在 hooks 為真時加進 argv。
+- `vacant_network/adapters/restart.py:7311-7322`：重開模式的工作目錄放在 `work_root()`；`:6721-6820` 的 `_record_receipt` 用 `Recorder` append `restart_receipt`。
+- `vacant_network/trace/recorder.py:116-117、288-293`：trace home 是 `state_dir()/trace`，chain 在 `projects/<project_key>/chain.ndjson`；`vacant_network/intake/statepaths.py:12-22`：`VACANT_HOME` 未設時是 `$HOME/.vacant`，而 `VACANT_WORK` 只改工作目錄，不改 trace home。
+- 計畫的 P 臂只設 `VACANT_WORK={logs}/vacant-work`，沒有設 `VACANT_HOME`。harness（`e1bffb91cee3:ops/redo/redo.py:616-686`）把 `{logs}` 指到 cell 內、只歸檔 cell workspace 與本來就在 cell 內的 logs；Colab 收尾（`e1bffb91cee3:ops/redo/colab/vm_run_batch.sh:187-193`）只 `tar -C $RUN_ROOT`。因此漏掉的是 VM 上 run root 外的 `$HOME/.vacant/trace/`。
+
+證據性質：**混合**。『receipt 曾成功 append、chain path 的形狀』有歸檔 metadata 的直接欄位證據；『實體鏈檔為何不在 tarball』是讀程式＋讀歸檔 metadata 的推定（tar 範圍與環境變數都可直接對照，但 VM 上的鏈檔本體已不可讀）。
 
 ## 誠實邊界
 
