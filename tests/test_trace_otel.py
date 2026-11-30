@@ -94,7 +94,7 @@ def _assert_otlp(doc, d):
     exported = sorted([_attr(s, "vacant.src.sha256") for s in row_spans]
                       + [_attr(e, "vacant.src.sha256") for s in spans for e in s.get("events", [])])
     assert exported == sorted(r["src"]["sha256"] for r in d["events"] if not r.get("collapsed"))
-    assert c["structural_spans"]["turn"] == len(d["turns"])
+    assert c["structural_spans"]["turn"] + c["turns_only_collapsed_not_exported"] == len(d["turns"])
     return spans
 
 
@@ -209,3 +209,43 @@ def test_export_needs_a_target(env, monkeypatch):
     monkeypatch.chdir(env)
     with pytest.raises(SystemExit):
         top_cli.main(["trace", "export"])
+
+
+def test_usage_only_turn_after_delivery_is_not_an_invocation(env, monkeypatch):
+    from vacant_network.trace import capture
+    proj = _sent_back_then_fixed(env)
+    rec = Recorder(proj)
+    sess = D.decode_project(rec.dir, objects_root=rec.blobs.root)["turns"][0]["who"]["session"]
+    capture.record_model_usage(rec, Actor("claude", sess), "claude", {}, scope="session",
+                               transcript_truncated=True)
+    d = D.decode_project(rec.dir, objects_root=rec.blobs.root)
+    assert len(d["turns"]) == 2                              # 解碼器為收尾的 model_usage 開了一個回合
+    doc = OT.build_otlp(d, blobs=D.Blobs(rec.blobs.root), project_dir=rec.dir)
+    spans = _assert_otlp(doc, d)
+    assert len([s for s in spans if _attr(s, "vacant.span.kind") == "turn"]) == 1
+    assert doc["vacant"]["counts"]["turns_only_collapsed_not_exported"] == 1
+
+
+def test_project_dir_alone_uses_the_default_object_store(tmp_path, capsys):
+    import shutil
+    proj = tmp_path / "vh" / "projects" / "p1"
+    shutil.copytree(PI_FIX, proj, ignore=shutil.ignore_patterns("objects"))
+    shutil.copytree(PI_FIX / "objects", tmp_path / "vh" / "objects")
+    out = tmp_path / "o.json"
+    assert top_cli.main(["trace", "export", "--project-dir", str(proj), "--otel", str(out)]) == 0
+    tools = [s for s in _spans(json.loads(out.read_text()))
+             if _attr(s, "gen_ai.operation.name") == "execute_tool"]
+    assert tools and all(_attr(s, "vacant.input.bytes") > 0 for s in tools)
+
+
+def test_export_refuses_to_overwrite_the_trace(tmp_path):
+    import shutil
+    proj = tmp_path / "proj"
+    shutil.copytree(PI_FIX, proj)
+    before = _tree(proj)
+    for argv in (["--otel", str(proj / "chain.ndjson")], ["--html", str(proj / "objects" / "x")],
+                 ["--html", str(tmp_path / "same"), "--otel", str(tmp_path / "same")]):
+        with pytest.raises(SystemExit):
+            top_cli.main(["trace", "export", "--project-dir", str(proj), *argv])
+    assert _tree(proj) == before
+    assert not (tmp_path / "same").exists()

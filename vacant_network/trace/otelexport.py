@@ -162,6 +162,7 @@ class _Builder:
         self.n_row_spans = 0
         self.n_row_events = 0
         self.unresolved_parents = 0
+        self.turns_not_exported = 0
 
     # ---- 共用屬性
     def src(self, row: dict[str, Any] | None) -> dict[str, Any]:
@@ -293,6 +294,9 @@ class _Builder:
     # ---- 回合與子 agent
     def turn(self, t: dict[str, Any], by_idx: dict[int, dict[str, Any]]) -> None:
         rows = [by_idx[i] for i in t.get("rows") or [] if i in by_idx and not by_idx[i].get("collapsed")]
+        if not rows:                          # 只有被收起的列（例如收尾時的 model_usage）：不是一次 agent 呼叫
+            self.turns_not_exported += 1
+            return
         req = next((r for r in rows if r.get("seq") == t.get("request_seq")), None)
         first = req or (rows[0] if rows else None)
         root = self.root(t.get("session"), first)
@@ -447,7 +451,8 @@ def build_otlp(d: dict[str, Any], *, blobs: DEC.Blobs | None = None, include_con
                        "collapsed_not_exported": counts.get("collapsed"),
                        "rows_as_spans": b.n_row_spans, "rows_as_span_events": b.n_row_events,
                        "structural_spans": structural, "spans": len(spans),
-                       "traces": len(roots), "subagent_parent_unresolved": b.unresolved_parents},
+                       "traces": len(roots), "subagent_parent_unresolved": b.unresolved_parents,
+                       "turns_only_collapsed_not_exported": b.turns_not_exported},
         },
     }
 

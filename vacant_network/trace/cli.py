@@ -203,6 +203,8 @@ def _decoded_with_source(args: argparse.Namespace
         project = pathlib.Path(pdir)
         objects = getattr(args, "objects_dir", None)
         objects_root = pathlib.Path(objects) if objects else None
+        if objects_root is None and (project.parent.parent / "objects").is_dir():
+            objects_root = project.parent.parent / "objects"     # 與 decode_project 的預設一致
     else:
         ws, c = _workspace(args)
         rec = Recorder(ws)
@@ -744,14 +746,22 @@ def cmd_export(args: argparse.Namespace) -> int:
         raise SystemExit("vacant trace export: give --html FILE and/or --otel FILE")
     if args.include_content and not args.otel:
         raise SystemExit("vacant trace export: --include-content only applies to --otel")
+    from . import decode as DEC
     d, project, objects_root = _decoded_with_source(args)
+    outs = [pathlib.Path(x).resolve() for x in (args.html, args.otel) if x]
+    if len(set(outs)) < len(outs):
+        raise SystemExit("vacant trace export: --html and --otel must be different files")
+    guarded = [project.resolve()] + ([objects_root.resolve()] if objects_root else [])
+    for o in outs:
+        if any(o == g or g in o.parents for g in guarded):
+            raise SystemExit(f"vacant trace export: refusing to write {DEC.mask(str(o))} inside the "
+                             f"trace or its object store (export is read-only)")
     if args.html:
         from .htmlexport import render_html
         out = pathlib.Path(args.html)
         out.write_text(render_html(d), encoding="utf-8")
         print(f"wrote {args.html} ({out.stat().st_size} bytes) — {d['verify']['summary']}")
     if args.otel:
-        from . import decode as DEC
         from . import otelexport as OT
         doc = OT.build_otlp(d, blobs=DEC.Blobs(objects_root), include_content=args.include_content,
                             project_dir=project)
