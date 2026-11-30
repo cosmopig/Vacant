@@ -387,3 +387,23 @@ def test_unverified_ledger_anchor_is_not_used(tmp_path):
     d = D.decode_project(proj, objects_root=proj / "objects", ledger_paths=[fake])
     assert "ledger_anchor" not in d["verify"] and d["ledger_anchors"][0]["ledger_verified"] is False
     assert any("its trace anchor is not used" in n for n in d["verify"]["notes"])
+
+
+def test_bad_ledger_signature_and_do_retry_mapping(tmp_path):
+    assert D._ledger_verified(json.dumps({"stream_id": "0" * 64, "branch_id": "main", "seq": 1,
+                                          "prev_hash": "0" * 64, "ts_ms": 1, "type": "ledger_genesis",
+                                          "sig": "zz", "payload": {"signer": "00" * 32}}).encode() + b"\n",
+                              None)[0] is False
+
+    class L:
+        def __init__(self, seq, typ, payload):
+            self.entry = type("E", (), {"seq": seq, "type": typ, "payload": payload, "ts_ms": seq,
+                                        "hash": lambda self: "h"})()
+            self.file, self.line, self.sha256, self.error = "chain.ndjson", seq, "s", None
+
+    lines = [L(1, "prompt", {"session": "do:r1", "source": "user"}),
+             L(2, "session_seen", {"actor": {"platform": "claude", "session": "A"}, "do_run": "r1"}),
+             L(3, "prompt", {"session": "do:r1", "source": "user"}),
+             L(4, "session_seen", {"actor": {"platform": "claude", "session": "B"}, "do_run": "r1"})]
+    rows = D.decode_lines(lines, D.Blobs(None))
+    assert rows[0]["who"]["session"] == "A" and rows[2]["who"]["session"] == "B"
