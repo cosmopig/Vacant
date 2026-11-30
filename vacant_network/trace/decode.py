@@ -47,7 +47,7 @@ ACTIONS = {
     "ask_user": "問使用者", "subagent": "子 agent 派工或回報", "check": "驗收",
     "deliver": "交件", "gap": "缺口", "other": "其他",
 }
-RESULTS = {"ok": "成功", "fail": "失敗", "blocked": "被擋", "none": "—"}
+RESULTS = {"ok": "成功", "fail": "失敗", "blocked": "被擋", "unknown": "結果不明", "none": "—"}
 #: 預設收起的維護事件（仍有一列、仍查得回原行，只是 `collapsed=True` 並計數）
 COLLAPSED_TYPES = frozenset({
     "trace_genesis", "session_seen", "volume_seal", "volume_reclaimed", "objects_evicted",
@@ -471,6 +471,8 @@ def _step_row(pl: dict[str, Any], blobs: Blobs, ws: str | None = None) -> dict[s
         result = "blocked"
     elif pl.get("error"):
         result = "fail"
+    elif pl.get("post_missing"):
+        result = "unknown"                   # 沒看到工具結束：結果不知道，不寫成功
     else:
         result = "ok"
     flags = [f for f in ("pre_missing", "post_missing", "baseline_missing", "writes_unknown")
