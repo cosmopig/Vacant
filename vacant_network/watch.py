@@ -67,6 +67,8 @@ class ProjectTail:
         self.counts: dict[str, Any] = {}
         self.agents: list[dict[str, Any]] = []
         self.load_s: float | None = None
+        self.reset_version = 0
+        self._objects_root = objects_root
 
     # ------------------------------------------------------------------ 讀
     def _open_active(self) -> bool:
@@ -247,7 +249,18 @@ class ProjectTail:
             if self._torn:
                 self.info.setdefault("notes", []).append("rotated volume ended with a partial line")
             if ino is not None and self._open_active():
-                new += self._drain()
+                fresh = self._drain()
+                last = self.lines[-1].entry.seq if self.lines and self.lines[-1].entry else 0
+                first = fresh[0].entry if fresh else None
+                if first is not None and first.type == "trace_genesis" and self.lines:
+                    # 舊鏈被 `Recorder.set_aside` 改名留存、新鏈從創世開始：整個重載（不拿新鏈去接舊鏈）
+                    self._reload()
+                    return True
+                if first is not None and isinstance(first.seq, int) and first.seq <= last \
+                        and not new:
+                    self._reload()
+                    return True
+                new += fresh
         live_changed = False
         try:
             m: int | None = os.stat(self.dir / "state.json").st_mtime_ns
@@ -266,6 +279,22 @@ class ProjectTail:
             self.lock.notify_all()
         return True
 
+    def _reload(self) -> None:
+        """鏈換掉了（set aside 後重新開始）：狀態全部重建，版本號繼續往上，前端看到 `reset_version` 就重抓全量。"""
+        v = self.version
+        if self._fd is not None:
+            self._fd.close()
+        keep = (self.dir, self._objects_root, self.trust, self.lock)
+        self.__init__(keep[0], keep[1], keep[2])  # type: ignore[misc]
+        self.lock = keep[3]
+        self.version = v
+        self.load()
+        with self.lock:
+            self.reset_version = self.version
+            self.info.setdefault("notes", []).append("the trace was set aside and restarted from a new genesis")
+            self.verify.setdefault("notes", []).append("the trace was set aside and restarted from a new genesis")
+            self.lock.notify_all()
+
     # ------------------------------------------------------------------ 給前端
     def _head(self) -> dict[str, Any]:
         ws = None
@@ -276,7 +305,7 @@ class ProjectTail:
                 "counts": self.counts, "agents": self.agents, "live": self.live,
                 "labels": {"unsigned": D.UNSIGNED, "self_reported": D.SELF_REPORTED,
                            "unknown": D.UNKNOWN, "actions": D.ACTIONS, "results": D.RESULTS},
-                "version": self.version, "live_mode": True}
+                "version": self.version, "reset_version": self.reset_version, "live_mode": True}
 
     def snapshot(self) -> dict[str, Any]:
         with self.lock:
@@ -327,7 +356,7 @@ function remember(){document.querySelectorAll('details.card').forEach(function(d
 function draw(){remember();VacantRender.render(root,D);document.querySelectorAll('details.card').forEach(function(d){var id=d.getAttribute('data-turn');if(openCards[id]){d.open=true}});
  var s=document.getElementById('live-status');if(!s){s=document.createElement('div');s.id='live-status';s.className='small muted';root.firstChild.appendChild(s)}
  s.textContent='即時 · 版本 '+D.version+' · '+new Date().toLocaleTimeString()}
-function apply(u){if(!D)return;
+function apply(u){if(!D)return;if(u.reset_version&&u.reset_version>since&&u.reset_version!==D.reset_version){location.reload();return}
  (u.rows||[]).forEach(function(r){D.events[r.idx]=r});
  if(u.turns){var tb={};D.turns.forEach(function(t,i){tb[t.id]=i});u.turns.forEach(function(t){var i=tb[t.id];if(i===undefined)D.turns.push(t);else D.turns[i]=t})}
  ['verify','counts','agents','live','version','workspace'].forEach(function(k){D[k]=u[k]});since=u.version;draw()}
