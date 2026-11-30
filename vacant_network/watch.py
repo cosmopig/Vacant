@@ -167,6 +167,7 @@ class ProjectTail:
             self.decoder.learn(ln)
             row = self.decoder.row(ln, "ok" if ok else ("bad" if here else "after_break"))
             row["raw_id"] = str(len(self.lines))
+            row["idx"] = len(self.rows)
             self.lines.append(ln)
             self.rows.append(row)
             self._link_check(row)
@@ -193,7 +194,9 @@ class ProjectTail:
 
     def _link_check(self, r: dict[str, Any]) -> None:
         key = D._session_key(r.get("who"))
-        if r["type"] == "step" and key:
+        if r["type"] == "prompt" and r.get("action") == "request" and key:
+            self._pending_checks.pop(key, None)     # 同 `decode.link_checks`：驗收只看當前要求
+        elif r["type"] == "step" and key:
             r["check_seq"] = None
             self._pending_checks.setdefault(key, []).append(r)
         elif r["type"] == "review" and key:
@@ -322,8 +325,8 @@ function remember(){document.querySelectorAll('details.card').forEach(function(d
 function draw(){remember();VacantRender.render(root,D);document.querySelectorAll('details.card').forEach(function(d){var id=d.getAttribute('data-turn');if(openCards[id]){d.open=true}});
  var s=document.getElementById('live-status');if(!s){s=document.createElement('div');s.id='live-status';s.className='small muted';root.firstChild.appendChild(s)}
  s.textContent='即時 · 版本 '+D.version+' · '+new Date().toLocaleTimeString()}
-function apply(u){if(!D)return;var by={};D.events.forEach(function(r,i){if(r.raw_id!==undefined)by[r.raw_id]=i});
- (u.rows||[]).forEach(function(r){var i=by[r.raw_id];if(i===undefined)D.events.push(r);else D.events[i]=r});
+function apply(u){if(!D)return;
+ (u.rows||[]).forEach(function(r){D.events[r.idx]=r});
  if(u.turns){var tb={};D.turns.forEach(function(t,i){tb[t.id]=i});u.turns.forEach(function(t){var i=tb[t.id];if(i===undefined)D.turns.push(t);else D.turns[i]=t})}
  ['verify','counts','agents','live','version','workspace'].forEach(function(k){D[k]=u[k]});since=u.version;draw()}
 fetch('/api/snapshot').then(function(r){return r.json()}).then(function(s){D=s;since=s.version;draw();

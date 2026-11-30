@@ -117,16 +117,16 @@ function card(t,D,bySeq){
  var g=Object.keys(t.gaps||{});kv(dl,'缺口',g.length?g.map(function(k){return k+' ×'+t.gaps[k]}).join('、'):'沒有');
  if(t.failures||t.blocked)kv(dl,'失敗／被擋',t.failures+'／'+t.blocked);
  s.appendChild(dl);d.appendChild(s);var body=el('div','body');d.appendChild(body);var done=false;
- d.addEventListener('toggle',function(){if(!d.open||done)return;done=true;body.appendChild(evTable(t.rows.map(function(q){return bySeq[q]}).filter(Boolean),D,bySeq))});
+ d.addEventListener('toggle',function(){if(!d.open||done)return;done=true;body.appendChild(evTable(t.rows.map(function(q){return D.events[q]}).filter(Boolean),D,bySeq))});
  return d}
 function render(root,D){
  root.textContent='';var bySeq={};var inTurn={};(D.events||[]).forEach(function(r){if(r.seq!==null&&r.seq!==undefined)bySeq[r.seq]=r});
- (D.turns||[]).forEach(function(t){t.rows.forEach(function(q){inTurn[q]=1})});
+ (D.turns||[]).forEach(function(t){t.rows.forEach(function(q){inTurn[q]=1})});(D.events||[]).forEach(function(r,i){if(r.idx===undefined)r.idx=i});
  header(root,D);var cols=el('div','cols');var left=el('div');var mid=el('div');cols.appendChild(left);cols.appendChild(mid);root.appendChild(cols);
  side(left,D);mid.appendChild(el('h2',null,'回合（'+(D.turns||[]).length+'）'));
  if(!(D.turns||[]).length)mid.appendChild(el('div','muted','還沒有回合'));
  (D.turns||[]).slice().reverse().forEach(function(t){mid.appendChild(card(t,D,bySeq))});
- var rest=(D.events||[]).filter(function(r){return !r.collapsed&&!inTurn[r.seq]});
+ var rest=(D.events||[]).filter(function(r){return !r.collapsed&&!inTurn[r.idx]});
  if(rest.length){var d=el('details','panel');d.appendChild(el('summary',null,'不屬於任何回合的事件（'+rest.length+'）'));d.appendChild(evTable(rest,D,bySeq));mid.appendChild(d)}
  var col=(D.events||[]).filter(function(r){return r.collapsed});
  var dc=el('details','panel');dc.appendChild(el('summary',null,'收起的維護事件（'+col.length+' 筆）'));dc.addEventListener('toggle',function(){if(dc.open&&dc.childNodes.length===1)dc.appendChild(evTable(col,D,bySeq))});mid.appendChild(dc)}
