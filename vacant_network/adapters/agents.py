@@ -752,7 +752,7 @@ async function reopenChildIfStopped(id, directory, task) {
   if (!id || !g.__vacantChildSessions.has(id)) return;
   if (g.__vacantStoppedChildren && g.__vacantStoppedChildren.has(id)) {
     g.__vacantStoppedChildren.delete(id);
-    await ask("subagent_start", { cwd: directory, ...who(id), ...(task ? { task } : {}) });
+    await ask("subagent_start", { cwd: directory, ...who(id), reason: "resumed", ...(task ? { task } : {}) });
   }
 }
 

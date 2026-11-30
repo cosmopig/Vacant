@@ -643,6 +643,7 @@ def observe(agent: str, event: str, payload: dict[str, Any], *, cwd: str | None,
         out = rec.subagent(
             actor,
             phase="start",
+            reason=_s(payload.get("reason")),
             task=task_txt,
             spawned_by=sb,
             parent_session_id=_s(payload.get("parent_session_id")),
