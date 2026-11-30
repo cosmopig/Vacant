@@ -228,7 +228,9 @@ def summarize(files: list[dict[str, Any]]) -> dict[str, Any]:
         if kind == "trace":
             with_obj = [f for f in fs if f.get("objects")]
             k["chains_with_objects_dir"] = {"num": len(with_obj), "den": len(fs)}
-            k["objects_bytes"] = sum(f["objects"]["bytes"] for f in with_obj) if with_obj else None
+            # 同一專案的多個卷共用一個 objects/：依路徑只算一次
+            stores = {f["objects"]["path"]: f["objects"]["bytes"] for f in with_obj}
+            k["objects_bytes"] = sum(stores.values()) if with_obj else None
             k["referenced_objects_present"] = (
                 {"num": sum(f["objects"]["referenced_present"] for f in with_obj),
                  "den": sum(f["objects"]["referenced_total"] for f in with_obj)}
