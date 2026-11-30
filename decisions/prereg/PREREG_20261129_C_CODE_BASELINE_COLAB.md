@@ -292,7 +292,7 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 
 **(d) 4 倍慢的原因調查（只查設定與時間，不看結果）**。設定與凍結值相符：E4B 正式啟動讀回 `max_model_len 131072`、`max_num_seqs 16`、parser `gemma4`、vLLM 0.30.0、`GPU KV cache size: 554,847 tokens`（≥ jobs 1 × 131072），log sha256 `c713c899a4d660b175ec4bcae98423bb84dedaafafcb837c9bb5b68566822e3a`。本次以程式逐欄比對 `ops/redo/plans/c_baseline_smoke_e4b_colab.json` 與 `ops/redo/plans/c_baseline_e4b_colab.json`：除 id、題目、重複次數與發射／填值 metadata 外，`arms`、`pair`、`attempt_timeout_s`、`agent`、`acceptance`、`grader`、`providers` 都相同。冒煙 vLLM 用的是 65536 的私有設定（§9.5 已記），正式是 131072。
 
-每格模型呼叫數、每秒 token、逾時格數**無法取得**：預算看門停機快照打包的是 `/srv/redo/run`，但重用 session 的批次寫在 `/srv/redo/runs/<batch>`，快照是空的（tar 只有一個空的 `run/` 目錄）；session 已被停掉，vLLM 日誌也沒取回。可說的只有：冒煙只有 2 題，樣本小，不代表 hard26 題庫；較大的上下文（131072 對 65536）允許更長的對話，可能是原因之一（**未驗證**）。結論：沒發現設定與凍結值不符，視為真的慢，照 (b)、(c) 走。
+每格模型呼叫數、每秒 token、逾時格數**無法取得**：預算看門停機快照打包的是 `/srv/redo/run`，但重用 session 的批次寫在 `/srv/redo/runs/<batch>`，快照是空的（tar 只有一個空的 `run/` 目錄）；session 已被停掉，vLLM 日誌也沒取回。可說的只有：冒煙只有 2 題，樣本小，不代表 hard26 題庫；較大的上下文（131072 對 65536）允許更長的對話，可能是原因之一（**未驗證**）。結論（決策方 2026-11-30 定稿措辭）：**設定與凍結值相符、原因未明（快照遺失）**；照 (b)、(c) 走。
 
 ### 9.5 冒煙結果（2026-11-29 決策方提供；數字照抄）
 
@@ -408,7 +408,7 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 
 1. `c_baseline_e4b_colab_20261130T001430Z`：2026-11-30 01:37:20Z 被預算看門停（need 246 > balance 173.19 − margin 10）；完成約 12 格但沒取回，標 **VOID、不進分析**。本地 state 已補 `stopped_utc`／`stop_note`；原檔另存 `state.pre_stopmark.json`。
 2. `c_baseline_g12b_shard2of1_colab_20261130T014202Z`：看門停掉 E4B 後，名額守候腳本自動發射 12B 2of1，01:4xZ 配到 L4；交辦方在批次開始前停掉 session（沒有 `state.json`），目錄寫 `VOID_NOTICE`，決策方認可。12B 之後依 §9.4.1 停跑，不補發。
-3. 27B A-only 重配 A100：00:19Z 起每 10 分鐘試，t1–t8 都是 A100 `Service Unavailable`，**t9 在 2026-11-30 01:41:09Z 配到**；這是新 VM，不是重用 session。執行目錄 `/srv/redo/run`；本地目錄 `c_baseline_q27b_aonly_colab_20261130T014109Z`。另一個本地目錄 `c_baseline_q27b_aonly_colab_20261130T013118Z` 只有 staging（t8 配機失敗），照實列出。這次啟動的 vLLM 讀回由交辦方另補：`TODO_FILL_AFTER_LAUNCH_READBACK`。
+3. 27B A-only 重配 A100：00:19Z 起每 10 分鐘試，t1–t8 都是 A100 `Service Unavailable`，**t9 在 2026-11-30 01:41:09Z 配到**；這是新 VM，不是重用 session。執行目錄 `/srv/redo/run`；本地目錄 `c_baseline_q27b_aonly_colab_20261130T014109Z`。另一個本地目錄 `c_baseline_q27b_aonly_colab_20261130T013118Z` 只有 staging（t8 配機失敗），照實列出。這次啟動的 vLLM 讀回（交辦方 2026-11-30 01:5xZ）：模型檔 `RedHatAI_Qwen3.8-27B-INT4`、`--max-model-len 131072`、`--max-num-seqs 3`、`--tool-call-parser qwen3_coder`、vLLM 0.30.0；`GPU KV cache size: 486,422 tokens, Maximum concurrency for 131,072 tokens per request: 3.71x`（≥ 3×131072＝393,216）、`Available KV cache memory: 15.99 GiB`、模型載入 16.84 GiB；讀回時 GPU 用 35392/40960 MiB，計算行程只有一個 `VLLM::EngineCore`；log sha256 `951a287474773009600641482133ad40dfd7f66275cf67657b31d15cb36ca0d7`。KV 與 §3.1 探測值相同（486,422），與先前兩次正式啟動（551,958）不同，屬量具備註所述的不穩，不改凍結值。
 
 ### 預算看門修正紀錄（2026-11-30；非實驗工具）
 
