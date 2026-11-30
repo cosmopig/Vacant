@@ -1,0 +1,621 @@
+{
+ "analysis_status": "post-hoc descriptive analysis only; not a preregistered comparison; no statistical test; no claim that recorded signals can replace human review",
+ "batch_count": {
+  "excluded": 2,
+  "included": 7,
+  "matched": 9
+ },
+ "batches": {
+  "confirm1c": {
+   "deliveries": 170,
+   "excluded_p_dirs": {},
+   "markers": {
+    "batch_done_present": false,
+    "report_present": true,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 170,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 67,
+     "review_ratio": 0.3941176470588235
+    },
+    "R2_plus_redone": {
+     "review_count": 88,
+     "review_ratio": 0.5176470588235295
+    },
+    "R3_plus_gaps": {
+     "review_count": 88,
+     "review_ratio": 0.5176470588235295
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 88,
+     "review_ratio": 0.5176470588235295
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 6,
+     "review_ratio": 0.03529411764705882
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 67,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 66,
+    "any_attempt_timed_out": 69,
+    "assistant_message_missing": 0,
+    "claims_done": 62,
+    "delivered_attempt_timed_out": 38,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 0,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 87,
+    "result_missing": 1,
+    "tests_tampered_any": 0,
+    "write_back_conflicts_any": 0
+   }
+  },
+  "confirm2_1004": {
+   "deliveries": 170,
+   "excluded_p_dirs": {},
+   "markers": {
+    "batch_done_present": false,
+    "report_present": true,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 170,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 61,
+     "review_ratio": 0.3588235294117647
+    },
+    "R2_plus_redone": {
+     "review_count": 94,
+     "review_ratio": 0.5529411764705883
+    },
+    "R3_plus_gaps": {
+     "review_count": 94,
+     "review_ratio": 0.5529411764705883
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 94,
+     "review_ratio": 0.5529411764705883
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 6,
+     "review_ratio": 0.03529411764705882
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 61,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 61,
+    "any_attempt_timed_out": 67,
+    "assistant_message_missing": 0,
+    "claims_done": 61,
+    "delivered_attempt_timed_out": 34,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 0,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 94,
+    "result_missing": 0,
+    "tests_tampered_any": 0,
+    "write_back_conflicts_any": 0
+   }
+  },
+  "confirm2c_vacantdo_rel092_pi_gem_20261121T124447Z": {
+   "deliveries": 170,
+   "excluded_p_dirs": {},
+   "markers": {
+    "batch_done_present": true,
+    "report_present": true,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 170,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 73,
+     "review_ratio": 0.4294117647058823
+    },
+    "R2_plus_redone": {
+     "review_count": 104,
+     "review_ratio": 0.611764705882353
+    },
+    "R3_plus_gaps": {
+     "review_count": 104,
+     "review_ratio": 0.611764705882353
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 104,
+     "review_ratio": 0.611764705882353
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 73,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 73,
+    "any_attempt_timed_out": 111,
+    "assistant_message_missing": 0,
+    "claims_done": 44,
+    "delivered_attempt_timed_out": 85,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 0,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 104,
+    "result_missing": 0,
+    "tests_tampered_any": 0,
+    "write_back_conflicts_any": 0
+   }
+  },
+  "confirm2oc_rc5_1004": {
+   "deliveries": 33,
+   "excluded_p_dirs": {
+    "no_terminal_attempt_json": 1
+   },
+   "markers": {
+    "batch_done_present": false,
+    "report_present": false,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 33,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 21,
+     "review_ratio": 0.6363636363636364
+    },
+    "R2_plus_redone": {
+     "review_count": 26,
+     "review_ratio": 0.7878787878787878
+    },
+    "R3_plus_gaps": {
+     "review_count": 26,
+     "review_ratio": 0.7878787878787878
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 26,
+     "review_ratio": 0.7878787878787878
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 3,
+     "review_ratio": 0.09090909090909091
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 21,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 21,
+    "any_attempt_timed_out": 6,
+    "assistant_message_missing": 0,
+    "claims_done": 12,
+    "delivered_attempt_timed_out": 3,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 26,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 26,
+    "result_missing": 0,
+    "tests_tampered_any": 0,
+    "write_back_conflicts_any": 0
+   }
+  },
+  "confirm3_vacantdo_rc5_pi_gemma12_20261122T091912Z": {
+   "deliveries": 170,
+   "excluded_p_dirs": {},
+   "markers": {
+    "batch_done_present": true,
+    "report_present": true,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 170,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 50,
+     "review_ratio": 0.29411764705882354
+    },
+    "R2_plus_redone": {
+     "review_count": 84,
+     "review_ratio": 0.49411764705882355
+    },
+    "R3_plus_gaps": {
+     "review_count": 84,
+     "review_ratio": 0.49411764705882355
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 84,
+     "review_ratio": 0.49411764705882355
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 2,
+     "review_ratio": 0.011764705882352941
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 50,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 50,
+    "any_attempt_timed_out": 65,
+    "assistant_message_missing": 0,
+    "claims_done": 63,
+    "delivered_attempt_timed_out": 41,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 167,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 84,
+    "result_missing": 0,
+    "tests_tampered_any": 1,
+    "write_back_conflicts_any": 0
+   }
+  },
+  "e4b_hardpy26_vacantdo_rc5_colab_20261122T081842Z": {
+   "deliveries": 130,
+   "excluded_p_dirs": {},
+   "markers": {
+    "batch_done_present": true,
+    "report_present": true,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 130,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 46,
+     "review_ratio": 0.35384615384615387
+    },
+    "R2_plus_redone": {
+     "review_count": 67,
+     "review_ratio": 0.5153846153846153
+    },
+    "R3_plus_gaps": {
+     "review_count": 67,
+     "review_ratio": 0.5153846153846153
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 67,
+     "review_ratio": 0.5153846153846153
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 33,
+     "review_ratio": 0.25384615384615383
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 46,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 46,
+    "any_attempt_timed_out": 4,
+    "assistant_message_missing": 0,
+    "claims_done": 103,
+    "delivered_attempt_timed_out": 2,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 102,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 67,
+    "result_missing": 0,
+    "tests_tampered_any": 1,
+    "write_back_conflicts_any": 0
+   }
+  },
+  "w35_vacantdo_rc4_pypool_colab_20261121T062339Z": {
+   "deliveries": 45,
+   "excluded_p_dirs": {},
+   "markers": {
+    "batch_done_present": true,
+    "report_present": true,
+    "run_present": true,
+    "withdrawn_or_invalid_marker": false
+   },
+   "rules": {
+    "R0_all": {
+     "review_count": 45,
+     "review_ratio": 1.0
+    },
+    "R1_accept_failed": {
+     "review_count": 20,
+     "review_ratio": 0.4444444444444444
+    },
+    "R2_plus_redone": {
+     "review_count": 32,
+     "review_ratio": 0.7111111111111111
+    },
+    "R3_plus_gaps": {
+     "review_count": 32,
+     "review_ratio": 0.7111111111111111
+    },
+    "R4_plus_tests_tampered": {
+     "review_count": 32,
+     "review_ratio": 0.7111111111111111
+    },
+    "R5_claimed_done_but_failed": {
+     "review_count": 1,
+     "review_ratio": 0.022222222222222223
+    },
+    "R_none": {
+     "review_count": 0,
+     "review_ratio": 0.0
+    }
+   },
+   "signal_counts": {
+    "accept_failed": 20,
+    "acceptance_dependencies_changed": 0,
+    "acceptance_evidence_missing": 0,
+    "all_attempts_failed": 20,
+    "any_attempt_timed_out": 30,
+    "assistant_message_missing": 0,
+    "claims_done": 10,
+    "delivered_attempt_timed_out": 16,
+    "gap_inputs_not_traced": 0,
+    "gap_post_missing": 0,
+    "not_delivered_any": 0,
+    "outside_changes_any": 0,
+    "receipt_not_recorded": 0,
+    "redone": 32,
+    "result_missing": 0,
+    "tests_tampered_any": 0,
+    "write_back_conflicts_any": 0
+   }
+  }
+ },
+ "delivery_count": 888,
+ "excluded_batches": [
+  {
+   "batch": "w35confirm_js_vacantdo_rc5_a100_20261122T135219Z",
+   "markers": {
+    "batch_done_present": true,
+    "report_present": false,
+    "run_present": false,
+    "withdrawn_or_invalid_marker": false
+   },
+   "pattern": "w35confirm_js_vacantdo_rc5_a100_*",
+   "reason": "no_extracted_cells",
+   "source_root": "redo_runs_colab"
+  },
+  {
+   "batch": "w35_vacantdo_rc4_jspool_colab_20261121T125817Z",
+   "markers": {
+    "batch_done_present": false,
+    "report_present": false,
+    "run_present": false,
+    "withdrawn_or_invalid_marker": false
+   },
+   "pattern": "w35_vacantdo_rc4_*",
+   "reason": "no_extracted_cells",
+   "source_root": "redo_runs_colab"
+  }
+ ],
+ "field_whitelist": {
+  "attempt_json": {
+   "acc": [
+    "accept",
+    "kind",
+    "passed",
+    "run",
+    "status",
+    "tests",
+    "tests_tampered"
+   ],
+   "top_level": [
+    "acc",
+    "argv0",
+    "provider",
+    "rc",
+    "started",
+    "timed_out",
+    "timeout_s",
+    "void",
+    "wall_s",
+    "workspace_changed"
+   ]
+  },
+  "hidden_grading_fields_read": [],
+  "result_json": {
+   "acceptance": [
+    "integrity",
+    "integrity_reasons",
+    "kind"
+   ],
+   "attempts": [
+    "accept",
+    "acceptance_kind",
+    "attempt",
+    "config_ignored",
+    "passed",
+    "rc",
+    "run",
+    "spawn_error",
+    "status",
+    "tests_tampered",
+    "time_limit_s",
+    "timed_out",
+    "wall_s"
+   ],
+   "changed": [
+    "conflict"
+   ],
+   "coverage": [
+    "gaps",
+    "post_missing",
+    "scan_disabled",
+    "steps"
+   ],
+   "receipt": [
+    "recorded",
+    "schema",
+    "seq"
+   ],
+   "top_level": [
+    "acceptance",
+    "acceptance_dependencies_changed",
+    "acceptance_integrity",
+    "acceptance_integrity_reasons",
+    "accepted",
+    "attempts",
+    "changed",
+    "conflicts",
+    "coverage",
+    "delivered_attempt",
+    "max_attempts",
+    "mode",
+    "non_utf8_paths",
+    "not_delivered",
+    "outside_changes",
+    "post_missing",
+    "protected_outside_changes",
+    "receipt",
+    "trace_coverage",
+    "trace_post_missing",
+    "write_back_conflicts"
+   ]
+  }
+ },
+ "overall": {
+  "deliveries": 888,
+  "rules": {
+   "R0_all": {
+    "review_count": 888,
+    "review_ratio": 1.0
+   },
+   "R1_accept_failed": {
+    "review_count": 338,
+    "review_ratio": 0.38063063063063063
+   },
+   "R2_plus_redone": {
+    "review_count": 495,
+    "review_ratio": 0.5574324324324325
+   },
+   "R3_plus_gaps": {
+    "review_count": 495,
+    "review_ratio": 0.5574324324324325
+   },
+   "R4_plus_tests_tampered": {
+    "review_count": 495,
+    "review_ratio": 0.5574324324324325
+   },
+   "R5_claimed_done_but_failed": {
+    "review_count": 51,
+    "review_ratio": 0.057432432432432436
+   },
+   "R_none": {
+    "review_count": 0,
+    "review_ratio": 0.0
+   }
+  },
+  "signal_counts": {
+   "accept_failed": 338,
+   "acceptance_dependencies_changed": 0,
+   "acceptance_evidence_missing": 0,
+   "all_attempts_failed": 337,
+   "any_attempt_timed_out": 352,
+   "assistant_message_missing": 0,
+   "claims_done": 355,
+   "delivered_attempt_timed_out": 219,
+   "gap_inputs_not_traced": 0,
+   "gap_post_missing": 0,
+   "not_delivered_any": 295,
+   "outside_changes_any": 0,
+   "receipt_not_recorded": 0,
+   "redone": 494,
+   "result_missing": 1,
+   "tests_tampered_any": 2,
+   "write_back_conflicts_any": 0
+  }
+ },
+ "private_output_bytes": 1139067,
+ "private_output_sha256": "152590fbf76cd3b5b163787748524782999a00abb78035f156a16a3e0ba8310f",
+ "rule_order": [
+  "R0_all",
+  "R_none",
+  "R1_accept_failed",
+  "R2_plus_redone",
+  "R3_plus_gaps",
+  "R4_plus_tests_tampered",
+  "R5_claimed_done_but_failed"
+ ],
+ "rules_version": "v1",
+ "schema": "vacant.redo.review_load.signals_summary/1",
+ "signal_order": [
+  "accept_failed",
+  "redone",
+  "all_attempts_failed",
+  "gap_inputs_not_traced",
+  "gap_post_missing",
+  "claims_done",
+  "result_missing",
+  "acceptance_evidence_missing",
+  "assistant_message_missing",
+  "tests_tampered_any",
+  "delivered_attempt_timed_out",
+  "any_attempt_timed_out",
+  "acceptance_dependencies_changed",
+  "outside_changes_any",
+  "write_back_conflicts_any",
+  "not_delivered_any",
+  "receipt_not_recorded"
+ ]
+}
