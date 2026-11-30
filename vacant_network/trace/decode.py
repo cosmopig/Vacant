@@ -577,10 +577,16 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
     if lines and lines[0].entry is not None and lines[0].entry.type == "trace_genesis":
         w = (lines[0].entry.payload or {}).get("workspace")
         ws = str(w) if w else None
+    do_runs: dict[str, dict[str, Any]] = {}
     for ln in lines:
-        a = (ln.entry.payload or {}).get("actor") if ln.entry and isinstance(ln.entry.payload, dict) else None
+        pl0 = ln.entry.payload if ln.entry and isinstance(ln.entry.payload, dict) else {}
+        a = pl0.get("actor")
         if isinstance(a, dict) and a.get("session") and a.get("platform"):
             plat.setdefault(str(a["session"]), str(a["platform"]))
+            # `vacant do` 的任務訊息記在 session="do:<run>"；那一跑開出的工作階段在 session_seen 帶 do_run
+            if ln.entry is not None and ln.entry.type == "session_seen" and pl0.get("do_run"):
+                do_runs.setdefault(f"do:{pl0['do_run']}", {"platform": str(a["platform"]),
+                                                          "session": str(a["session"])})
     for ln in lines:
         e = ln.entry
         if verifier_break and not broken and ln.file == verifier_break.get("file") \
@@ -606,7 +612,9 @@ def decode_lines(lines: list[RawLine], blobs: Blobs, verifier_break: dict[str, A
         actor = pl.get("actor")
         if not actor and e.type in ("prompt", "review"):
             sess = str(pl.get("session") or "")
-            if ":" in sess and sess.split(":", 1)[1] in plat:
+            if sess in do_runs:
+                actor = dict(do_runs[sess])
+            elif ":" in sess and sess.split(":", 1)[1] in plat:
                 actor = {"platform": sess.split(":", 1)[0], "session": sess.split(":", 1)[1]}
             else:
                 # prompt 的 session 是裸 id：平台從同一 session 的其他事件拿；拿不到就留空（不猜）
