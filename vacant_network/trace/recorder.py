@@ -1049,9 +1049,15 @@ class Recorder:
                 for ag in (pend or {}).get("spawned_agents") or []:
                     if isinstance(ag, str) and ag and ag not in spawned_agents:
                         spawned_agents.append(ag)
-                if isinstance(output, dict):
+                out_obj: Any = output
+                if isinstance(out_obj, str) and out_obj.lstrip().startswith("{"):
+                    try:
+                        out_obj = json.loads(out_obj)
+                    except ValueError:
+                        out_obj = None
+                if isinstance(out_obj, dict):
                     for ak in ("agentId", "agent_id"):
-                        av = output.get(ak)
+                        av = out_obj.get(ak)
                         if isinstance(av, str) and av and av not in spawned_agents:
                             spawned_agents.append(av)
                 if len(spawned_agents) == 1:
