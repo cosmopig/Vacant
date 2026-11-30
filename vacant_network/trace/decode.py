@@ -505,16 +505,20 @@ def _review_row(pl: dict[str, Any]) -> dict[str, Any]:
         res, act = "fail", "check"
         summary = f"退回第 {pl.get('round')} 次：{len(pl.get('sent') or [])} 項沒過"
     elif action == "allow":
-        left = pl.get("left_open") or []
+        # 觀察模式／檢查出錯時是 fail-open 的放行：`left_open` 是空的，但查出的項目還在（`findings`）
+        left = list(pl.get("left_open") or []) or [f.get("finding_id") or _finding_label(f) for f in findings]
         res, act = ("fail" if left else "ok"), "deliver"
         summary = f"放行交件（仍有 {len(left)} 項沒過）" if left else "放行交件：沒有沒過的項目"
+        if left and not pl.get("left_open"):
+            summary += f"（{pl.get('mode') or UNKNOWN} 模式沒有退回）"
     else:
         res, act = "none", "check"
         summary = f"驗收：{action or UNKNOWN}"
     return {"action": act, "object": [summary], "result": res, "dur_ms": None,
             "check": {"review_action": action, "round": pl.get("round"), "findings": failed,
                       "finding_ids": [f.get("finding_id") for f in findings],
-                      "resolved": resolved, "left_open": list(pl.get("left_open") or []),
+                      "resolved": resolved,
+                      "left_open": (left if action == "allow" else list(pl.get("left_open") or [])),
                       "mode": pl.get("mode")}}
 
 
