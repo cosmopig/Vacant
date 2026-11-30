@@ -3297,6 +3297,11 @@ def _fmt_first_problem_brief(fp: str) -> str:
                     break
                 reason.append(ln)
         return f"{name} — {' '.join(reason[:2])[:200]}" if reason else name
+    if first.startswith("\u2716 "):
+        # node --test 的 spec reporter（Node 23 起非 TTY 的預設）：`✖ 名稱 (時間)`＋錯誤訊息＋`at …` 堆疊
+        name = re.sub(r"\s+\([\d.]+m?s\)$", "", first[2:]).strip()
+        reason = [ln for ln in rest if not ln.startswith("at ")]
+        return f"{name} — {' '.join(reason[:2])[:200]}" if reason else name
     # Prefer pytest E-line or final Python Error/AssertionError line
     e_line = next((ln[4:].strip() for ln in rest if ln.startswith("E   ") and ln[4:].strip()), None)
     if e_line:

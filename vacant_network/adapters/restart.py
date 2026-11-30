@@ -6055,6 +6055,17 @@ def _tail_logs(out_log: pathlib.Path, err_log: pathlib.Path) -> str | None:
             if nxt:
                 block = block[:m.end() - m.start() + nxt.start()]
             return block.strip()[:800]
+        # Node 23 起非 TTY 的預設 reporter 是 spec：沒有 `not ok`，失敗的測試列在尾端的 `✖ failing tests:` 底下
+        # （`test at 檔:行:欄` 一行、`✖ 名稱 (時間)` 一行、縮排的錯誤區塊）。npm 會在最前面加 `> 套件@版本 test`。
+        m = re.search(r"^\u2716 failing tests:[ \t]*$", text, re.M)
+        if m:
+            ent = re.search(r"^\u2716 .*$", text[m.end():], re.M)
+            if ent:
+                block = text[m.end() + ent.start():]
+                nxt = re.search(r"^(?:\u2716 |test at )", block[ent.end() - ent.start():], re.M)
+                if nxt:
+                    block = block[:ent.end() - ent.start() + nxt.start()]
+                return block.strip()[:800]
         return text[-800:]
     except OSError:
         return None
@@ -8423,6 +8434,11 @@ def _format_first_problem_lines(fp: str) -> tuple[str | None, list[str]]:
                 if re.match(r"^[A-Za-z_]+:( |$)", ln) or ln == "...":
                     break
                 reason.append(ln)
+        return name[:200], [r[:240] for r in reason[:2]]
+    if first.startswith("\u2716 "):
+        # node --test 的 spec reporter：`✖ 名稱 (1.03ms)`，下面是錯誤訊息，再下面是 `at …` 堆疊
+        name = re.sub(r"\s+\([\d.]+m?s\)$", "", first[2:]).strip()
+        reason = [ln for ln in rest if not ln.startswith("at ")]
         return name[:200], [r[:240] for r in reason[:2]]
     if not rest:
         return None, [first[:240]]

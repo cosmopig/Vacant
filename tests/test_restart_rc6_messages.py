@@ -300,3 +300,65 @@ def test_load_error_syntax_error_names_file_and_line(tmp_path):
     res = _R.run(proj, lambda p, ws: _R.Launch(argv=[_sys.executable, str(agent)], env={}), "x",
                  max_attempts=1, attempt_timeout_s=30, budget_s=60)
     assert "SyntaxError: expected ':' (calc.py, line 1)" in _R.summary(res)
+
+
+# `npm test`（scripts.test＝`node --test`）在 Node 24／26 的實錄輸出（非 TTY ⇒ spec reporter；Node 23 起的預設）。
+# 不依賴本機 Node 版本：直接餵給解析器。
+_NODE_SPEC_NPM_OUT = (
+    "\n> t@1.0.0 test\n> node --test\n\n"
+    "\u2716 adds numbers (1.034869ms)\n\u2714 ok (0.144538ms)\n"
+    "\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 1\n\u2139 cancelled 0\n"
+    "\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 55.443338\n\n"
+    "\u2716 failing tests:\n\ntest at calc.test.js:2:1\n\u2716 adds numbers (1.034869ms)\n"
+    "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  -1 !== 3\n  \n"
+    "      at TestContext.<anonymous> (/tmp/nodeproj/calc.test.js:2:33)\n"
+    "      at Test.runInAsyncScope (node:async_hooks:226:14)\n"
+    "      at Test.run (node:internal/test_runner/test:1402:25)\n"
+    "      at Test.start (node:internal/test_runner/test:1262:17)\n"
+    "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n"
+    "    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: -1,\n    expected: 3,\n"
+    "    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+)
+
+# 同一個專案用 `node --test --test-reporter=tap`（Node 22 以前非 TTY 的預設格式）的實錄輸出（節錄）。
+_NODE_TAP_OUT = (
+    "TAP version 13\n# Subtest: adds numbers\nnot ok 1 - adds numbers\n  ---\n  duration_ms: 1.036462\n"
+    "  type: 'test'\n  location: '/tmp/nodeproj/calc.test.js:2:1'\n  failureType: 'testCodeFailure'\n"
+    "  error: |-\n    Expected values to be strictly equal:\n    \n    -1 !== 3\n    \n"
+    "  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  ...\n# Subtest: ok\nok 2 - ok\n  ---\n"
+    "  duration_ms: 0.137436\n  ...\n1..2\n# tests 2\n# pass 1\n# fail 1\n# todo 0\n# duration_ms 52.1\n"
+)
+
+
+def _first_problem_from(tmp_path, stdout: str):
+    from vacant_network.adapters import restart as _R
+    out, err = tmp_path / "out.log", tmp_path / "err.log"
+    out.write_text(stdout, encoding="utf-8")
+    err.write_text("", encoding="utf-8")
+    return _R._tail_logs(out, err)
+
+
+def test_node_spec_reporter_output_names_failing_test(tmp_path):
+    """Node 23+ 的 spec 輸出（經過 npm）：取到失敗的測試名稱與斷言訊息，不是 `> t@1.0.0 test`。"""
+    from vacant_network.adapters import restart as _R
+    from vacant_network import audit_export as _AE
+    fp = _first_problem_from(tmp_path, _NODE_SPEC_NPM_OUT)
+    assert fp is not None and fp.startswith("\u2716 adds numbers"), fp
+    assert "test at" not in fp and "duration_ms" not in fp, fp
+    name, reason = _R._format_first_problem_lines(fp)
+    assert name == "adds numbers", (name, reason)
+    assert any("-1 !== 3" in r for r in reason), reason
+    assert not any(r.startswith("at ") for r in reason), reason
+    brief = _AE._fmt_first_problem_brief(fp)
+    assert brief.startswith("adds numbers \u2014 "), brief
+    assert "-1 !== 3" in brief, brief
+
+
+def test_node_tap_output_names_failing_test(tmp_path):
+    """舊格式（TAP）照舊：`not ok 1 - 名稱` ＋ `error:` 區塊。"""
+    from vacant_network.adapters import restart as _R
+    fp = _first_problem_from(tmp_path, _NODE_TAP_OUT)
+    assert fp is not None and fp.startswith("not ok 1 - adds numbers"), fp
+    name, reason = _R._format_first_problem_lines(fp)
+    assert name == "adds numbers", (name, reason)
+    assert any("-1 !== 3" in r for r in reason), reason
