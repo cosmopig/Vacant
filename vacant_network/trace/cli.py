@@ -189,7 +189,12 @@ def _input_preview(rec: Recorder, e: dict, limit: int = 64) -> str:
 
 
 def _decoded(args: argparse.Namespace) -> dict[str, Any]:
-    """`show --decoded`／`export --html` 共用：只讀解碼（`trace/decode.py`）。"""
+    """`show --decoded`／`export --html`／`export --otel` 共用：只讀解碼（`trace/decode.py`）。"""
+    return _decoded_with_source(args)[0]
+
+
+def _decoded_with_source(args: argparse.Namespace
+                         ) -> tuple[dict[str, Any], pathlib.Path, pathlib.Path | None]:
     from . import decode as DEC
     from ..intake.ledger import ledger_dir
     pdir = getattr(args, "project_dir", None)
@@ -211,7 +216,7 @@ def _decoded(args: argparse.Namespace) -> dict[str, Any]:
                          f"when the project has a contract, or with VACANT_TRACE=1)")
     return DEC.decode_project(project, objects_root=objects_root, ledger_paths=ledgers,
                               trust=_keys.Trust.load(),
-                              include_raw=not getattr(args, "no_raw", False))
+                              include_raw=not getattr(args, "no_raw", False)), project, objects_root
 
 
 def _print_decoded(d: dict[str, Any]) -> None:
@@ -735,11 +740,27 @@ def cmd_anchor(args: argparse.Namespace) -> int:
 
 
 def cmd_export(args: argparse.Namespace) -> int:
-    from .htmlexport import render_html
-    d = _decoded(args)
-    out = pathlib.Path(args.html)
-    out.write_text(render_html(d), encoding="utf-8")
-    print(f"wrote {args.html} ({out.stat().st_size} bytes) — {d['verify']['summary']}")
+    if not (args.html or args.otel):
+        raise SystemExit("vacant trace export: give --html FILE and/or --otel FILE")
+    if args.include_content and not args.otel:
+        raise SystemExit("vacant trace export: --include-content only applies to --otel")
+    d, project, objects_root = _decoded_with_source(args)
+    if args.html:
+        from .htmlexport import render_html
+        out = pathlib.Path(args.html)
+        out.write_text(render_html(d), encoding="utf-8")
+        print(f"wrote {args.html} ({out.stat().st_size} bytes) — {d['verify']['summary']}")
+    if args.otel:
+        from . import decode as DEC
+        from . import otelexport as OT
+        doc = OT.build_otlp(d, blobs=DEC.Blobs(objects_root), include_content=args.include_content,
+                            project_dir=project)
+        out = pathlib.Path(args.otel)
+        out.write_text(OT.dumps(doc), encoding="utf-8")
+        c = doc["vacant"]["counts"]
+        print(f"wrote {args.otel} ({out.stat().st_size} bytes; OTLP/JSON, {c['traces']} traces, "
+              f"{c['spans']} spans; content {'masked' if args.include_content else 'not included'}) "
+              f"— {d['verify']['summary']}")
     return 0 if d["verify"]["ok"] else 1
 
 
@@ -766,8 +787,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--objects-dir", metavar="DIR", help="with --project-dir: blob store to read")
     p.set_defaults(func=cmd_show)
     p = sp.add_parser("export", help="write the decoded trace as one self-contained HTML file "
-                                     "(no server, no external resources); read-only")
-    p.add_argument("--html", required=True, metavar="FILE")
+                                     "(--html) and/or an OTLP/JSON file of OpenTelemetry GenAI "
+                                     "spans (--otel); offline, read-only")
+    p.add_argument("--html", metavar="FILE")
+    p.add_argument("--otel", metavar="FILE",
+                   help="OTLP/JSON (ExportTraceServiceRequest, one line); written locally, nothing "
+                        "is sent anywhere. Signatures do not travel with it: check the chain itself")
+    p.add_argument("--include-content", action="store_true",
+                   help="with --otel: add masked prompt text / tool input and output; by default "
+                        "only object-store sha256 and byte lengths are exported")
     p.add_argument("--no-raw", action="store_true",
                    help="leave out the masked source lines (src file/line/sha256 stay); smaller file")
     p.add_argument("--project-dir", metavar="DIR")
