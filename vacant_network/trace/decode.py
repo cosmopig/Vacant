@@ -72,6 +72,7 @@ _MASKS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}"), "AIza[已遮罩]"),
     (re.compile(r"(?i)\b([A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PASSWORD))\s*=\s*[^\s\"']{4,}"), r"\1=[已遮罩]"),
 ]
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _HOME_RE = re.compile(r"(?<![\w.-])(?:/home|/Users)/[^/\s\"']+|[A-Za-z]:\\\\?Users\\\\?[^\\\s\"']+")
 
 
@@ -351,8 +352,8 @@ class Blobs:
         self._cache: dict[str, bytes | None] = {}
 
     def get(self, sha: Any) -> bytes | None:
-        if not self.root or not isinstance(sha, str) or len(sha) < 3:
-            return None
+        if not self.root or not isinstance(sha, str) or not _SHA256_RE.fullmatch(sha):
+            return None                      # 只收 64 位小寫 hex：鏈上的參照不能變成任意路徑
         if sha not in self._cache:
             try:
                 self._cache[sha] = (self.root / sha[:2] / sha).read_bytes()
