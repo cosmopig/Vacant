@@ -190,7 +190,8 @@ def test_the_doc_line_numbers_still_point_at_the_all_pass_line():
         encoding="utf-8").splitlines()
     pat = re.compile(r"vacant_network/vrun/acceptance\.py:(\d+)")
     seen = 0
-    for doc in ("README.md", "README.en.md", "README.ja.md", "AGENTS.md"):
+    # 2026-11-30：README 改成精簡版，行號引用所在的長版改名為 REFERENCE.*
+    for doc in ("REFERENCE.zh-TW.md", "REFERENCE.md", "REFERENCE.ja.md", "AGENTS.md"):
         txt = (ROOT / doc).read_text(encoding="utf-8")
         for m in pat.finditer(txt):
             n = int(m.group(1))

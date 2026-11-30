@@ -4,6 +4,8 @@
 
 > **2026-11-30 更新：使用者改為把 0.9.2（本分支，產品碼＝rc6-final `b1ca9b1ff`）合併進 `main`；不建 GitHub Release、不上 PyPI（PyPI 仍是 0.9.1）。上面 11/25 的那一行保留作為紀錄。** (Update 2026-11-30: the owner decided to merge 0.9.2 into `main`; no GitHub Release and no PyPI upload.)
 
+> **2026-11-30 再更新：使用者指示 0.9.2 上 PyPI。** 以 GitHub Release `v0.9.2`（tag 在 `main`）觸發 `publish.yml`（Trusted Publishing）。發出去的是 `main` 當時的內容，比 rc6-final 多了 PR #119 為 CI 通過所做的修改（README 首屏、型別註記、node --test spec 輸出的失敗名稱、安全掃描具名例外、recorder 追加時只讀最後一個位元組）。 (Update: the owner asked to publish 0.9.2 to PyPI via GitHub Release v0.9.2.)
+
 Prepared from `origin/main` (`c097899e7`, 0.9.1) by cherry-picking product code, tests, and user docs from `redo/rc2` (`a92adc2a8`, 0.9.2), then rc3.1 (`5d8892020`: the agent's copy reaches the project's `node_modules` via a symlink so it can run `npm test`) and rc4 (`652c50d36`: that `node_modules` is read-only during attempts and checks, and any change stops the run), and finally **rc5**. rc5 came out of five rounds of adversarial review by Devin, with fixes by agy and review by Claude. It was first frozen at `redo/rc5` `83e84da29`, then reopened twice for the independent verification's P1/P5 and N1/N2. **Final: `redo/rc5` tag `rc5-final` = `1d764cc69`, which contains the last product change: the closing fix after the third verification. In this branch, rc5 is merged at `757ade62f`. Then rc6 (messages, output, interrupt handling and README only; the delivery policy is unchanged) was ported from `redo/rc6` and finalised after two more independent verifications: the artifact under review is built at `b1ca9b1ff`.** See `docs/RC5_CHANGES_VS_RC4.md` (rc6 sections) and `docs/KNOWN_LIMITS_0.9.2.md`. Not pushed, not published.
 
 ## 0. Read first: what the human is asked to approve
