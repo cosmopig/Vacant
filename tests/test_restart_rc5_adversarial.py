@@ -430,6 +430,11 @@ def test_c1_nonutf8_filename_writes_signed_receipt_and_audit_strict_verifies(tmp
         encoding="utf-8",
     )
 
+    try:  # APFS（macOS）拒絕非 UTF-8 檔名（EILSEQ）：agent 根本建不出這個檔，情境不存在
+        with open(os.path.join(os.fsencode(tmp_path), b"probe-\xff.txt"), "wb"):
+            pass
+    except OSError:
+        pytest.skip("filesystem rejects non-UTF-8 filenames (APFS)")
     agent = _write_agent(tmp_path, 'open(b"bad-\\xff-name.txt", "wb").write(b"x")\n')
     rc = _run_cli_do(monkeypatch, proj, agent, prompt="add non-utf8 file", attempts=1)
     out = capsys.readouterr()

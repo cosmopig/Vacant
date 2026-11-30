@@ -129,9 +129,11 @@ def test_tampered_tests_are_restored_for_acceptance_and_never_written_back(proj,
 
 
 def test_budget_caps_total_wall_clock(proj, tmp_path):
-    res = R.run(proj, _build(tmp_path, "sleep"), "fix it", attempt_timeout_s=2, budget_s=3,
+    # 預算 4 秒：第一次用滿 2 秒；第二次拿剩下的（≤2 秒，扣掉快照／驗收的開銷）；第三次沒有預算。
+    # 原本預算 3 秒只留 1 秒給第二次，macOS runner 上第一次的開銷就吃掉超過 0.5 秒（min_attempt_s），只跑一次。
+    res = R.run(proj, _build(tmp_path, "sleep"), "fix it", attempt_timeout_s=2, budget_s=4,
                 min_attempt_s=0.5)
-    assert len(res["attempts"]) == 2                 # 2 秒＋剩下的 1 秒；第三次沒有預算
+    assert len(res["attempts"]) == 2
     assert all(a["timed_out"] for a in res["attempts"])
     assert res["accepted"] is False
 

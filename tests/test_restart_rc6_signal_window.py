@@ -131,16 +131,18 @@ def test_sigint_bursts_at_many_offsets_never_misreport(tmp_path):
 
 def test_signal_before_handlers_installed_is_a_clean_early_interrupt(tmp_path, monkeypatch):
     """第三次查證 2：run() 裝上處理器之前（`vacant do` 的「只記下」處理器接到）收到的訊號，run() 一開始就當成中斷：
-    結束碼 130、沒有 traceback、專案不動、有 interrupted 收據。這裡在 run() 前段的 _direct_children_pids() 裡送訊號。"""
+    結束碼 130、沒有 traceback、專案不動、有 interrupted 收據。這裡在 run() 前段的 _vacant_skip_dirs() 裡送訊號。"""
     proj = _project(tmp_path)
     agent = _agent(tmp_path)
-    real = R._direct_children_pids
+    # 原本掛在 _direct_children_pids()，但那支只在 Linux 有 /proc 時才被呼叫——macOS 上訊號根本沒送出。
+    # _vacant_skip_dirs() 是 run() 的第一個呼叫、各平台都會走到，同樣在 run() 裝處理器之前。
+    real = R._vacant_skip_dirs
 
-    def children_with_signal():
+    def skip_dirs_with_signal():
         os.kill(os.getpid(), signal.SIGINT)
         return real()
 
-    monkeypatch.setattr(R, "_direct_children_pids", children_with_signal)
+    monkeypatch.setattr(R, "_vacant_skip_dirs", skip_dirs_with_signal)
     monkeypatch.chdir(proj)
     rc = CLI.main(["do", "--cmd", f"{sys.executable} {agent}", "--prompt", "fix"])
     assert rc == 130

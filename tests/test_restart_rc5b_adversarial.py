@@ -484,7 +484,9 @@ def test_r4_b1_listing_covers_git_refs_head_new_nm_nested_nm_venv_and_warns(tmp_
 @pytest.mark.parametrize("check_cmd,target_pkg", [
     ("sh -c 'npm test'", "package.json"),
     ("env sh -c 'npm test'", "package.json"),
-    ("timeout 30 npm test", "package.json"),
+    # macOS 沒有 GNU coreutils 的 `timeout`（指令本身不存在＝環境沒有這個包裝器，不是 Vacant 的行為）
+    pytest.param("timeout 30 npm test", "package.json",
+                 marks=pytest.mark.skipif(shutil.which("timeout") is None, reason="`timeout` not installed (macOS)")),
     ("nice -n 5 bash -c 'npm test'", "package.json"),
     ("npm --prefix sub test", "sub/package.json"),
     ("cd sub && npm test", "sub/package.json"),
