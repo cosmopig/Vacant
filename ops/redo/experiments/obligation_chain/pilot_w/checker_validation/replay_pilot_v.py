@@ -17,7 +17,8 @@ Reasons (first that applies):
                                       position / unfetched listed communique (detail recorded)
 
 Outputs (default pilot_w/checker_validation/replay/): replay_counts.json, replay_counts.md and
-replay_sample.jsonl (60 items, seeded, full context, for later human labelling).
+replay_sample.jsonl (60 items, seeded, full context, for later human labelling; labels already
+filled in are kept on a rerun, and the run stops rather than drop one).
 Usage: python pilot_w/checker_validation/replay_pilot_v.py [--runs DIR] [--out DIR] [--seed N]
 """
 from __future__ import annotations
@@ -184,6 +185,23 @@ def sample(hits: list[dict], n: int = SAMPLE_N, seed: int = SEED) -> list[dict]:
     return [{"sample_id": f"RP-{i + 1:02d}", "human_label": None, **hits[j]} for i, j in enumerate(idx)]
 
 
+def keep_labels(rows: list[dict], path: str) -> list[dict]:
+    """Carry human labels over from an existing sample file; refuse to drop one."""
+    if not os.path.exists(path):
+        return rows
+    with open(path, encoding="utf-8") as fh:
+        old = [json.loads(ln) for ln in fh if ln.strip()]
+    labelled = {o["sample_id"]: o for o in old if o.get("human_label") is not None}
+    new = {r["sample_id"]: r for r in rows}
+    for sid, o in labelled.items():
+        r = new.get(sid)
+        if r is None or {k: v for k, v in o.items() if k != "human_label"} != {k: v for k, v in r.items()
+                                                                               if k != "human_label"}:
+            raise SystemExit(f"{path}: labelled item {sid} would change; move the file away first")
+        r["human_label"] = o["human_label"]
+    return rows
+
+
 def markdown(out: dict) -> str:
     lines = ["# Replay of pilot-V pointers: lenient accepted, strict rejected", "",
              "| batch | " + " | ".join(REASONS) + " | total | replay mismatches |",
@@ -207,8 +225,10 @@ def main(argv=None) -> None:
         fh.write("\n")
     with open(os.path.join(a.out, "replay_counts.md"), "w", encoding="utf-8") as fh:
         fh.write(markdown(out))
-    with open(os.path.join(a.out, "replay_sample.jsonl"), "w", encoding="utf-8") as fh:
-        for s in sample(out["hits"], seed=a.seed):
+    path = os.path.join(a.out, "replay_sample.jsonl")
+    rows = keep_labels(sample(out["hits"], seed=a.seed), path)
+    with open(path, "w", encoding="utf-8") as fh:
+        for s in rows:
             fh.write(json.dumps(s, sort_keys=True, ensure_ascii=True) + "\n")
     print(markdown(out))
 
