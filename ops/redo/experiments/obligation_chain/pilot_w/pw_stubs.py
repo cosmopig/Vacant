@@ -81,8 +81,6 @@ def clerk_pointer(pp: dict, item: str) -> dict | None:
     kind = lambda k: [d for d in docs.values() if d["kind"] == k]  # noqa: E731
     if item == "P-IDENTITY-BIB":
         return _find(next(iter(kind("start_list")), None), lambda t: t.startswith(f"bib {pp['bib']} | "))
-    if item == "P-UNITS-FORMAT":
-        return _find(docs.get(pp["source"]), lambda t: t.startswith(f"{pp['position']}. {pp['name']} ("))
     if item == "P-STATUS-AS-OF-CUTOFF":
         return _find(next(iter(kind("ledger_index")), None), lambda t: t.startswith(f"bib {pp['bib']} | communiques:"))
     if item == "P-AGGREGATE-CLOSED":

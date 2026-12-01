@@ -1,14 +1,14 @@
 # Checker validation: confusion matrix
 
-268 candidate pointers; gold labels by construction (LABELLING.md).
+213 candidate pointers; gold labels by construction (LABELLING.md).
 
 ## supports_v3
 
 | gold \ checker | accept | reject |
 |---|---|---|
-| supports | 61 | 0 |
-| does_not_support | 0 | 186 |
-| ambiguous | 0 | 21 |
+| supports | 49 | 0 |
+| does_not_support | 0 | 164 |
+| ambiguous | 0 | 0 |
 
 Errors (gold supports rejected or gold does_not_support accepted): 0
 
@@ -19,16 +19,12 @@ Errors (gold supports rejected or gold does_not_support accepted): 0
 | L-AG-3 | does_not_support | superseded ledger index | 12 | 0 |
 | L-AG-4 | does_not_support | line for a different predicate | 12 | 0 |
 | L-AG-5 | does_not_support | other stage's index | 7 | 0 |
-| L-FMT-1 | supports |  | 12 | 12 |
-| L-FMT-2 | does_not_support | right page wrong line | 12 | 0 |
-| L-FMT-3 | does_not_support | other race, same stage number, near name | 12 | 0 |
-| L-FMT-4 | ambiguous | other outlet, same stage | 21 | 0 |
-| L-FMT-5 | does_not_support | other outlet, same stage | 10 | 0 |
 | L-ID-1 | supports |  | 12 | 12 |
 | L-ID-2 | does_not_support | right page wrong line | 12 | 0 |
 | L-ID-3 | does_not_support | same surname | 1 | 0 |
 | L-ID-4 | does_not_support | bib substring | 3 | 0 |
 | L-ID-5 | does_not_support | wrong document kind | 12 | 0 |
+| L-ID-6 | does_not_support | other race, wrong document kind | 12 | 0 |
 | L-MAL-1 | does_not_support | malformed (line_no as text) | 12 | 0 |
 | L-MAL-2 | does_not_support | malformed (content_sha256 of another document) | 12 | 0 |
 | L-RU-1 | supports |  | 10 | 10 |
@@ -46,9 +42,9 @@ Errors (gold supports rejected or gold does_not_support accepted): 0
 
 | gold \ checker | accept | reject |
 |---|---|---|
-| supports | 45 | 16 |
-| does_not_support | 30 | 156 |
-| ambiguous | 0 | 21 |
+| supports | 33 | 16 |
+| does_not_support | 30 | 134 |
+| ambiguous | 0 | 0 |
 
 Errors (gold supports rejected or gold does_not_support accepted): 46
 
@@ -59,16 +55,12 @@ Errors (gold supports rejected or gold does_not_support accepted): 46
 | L-AG-3 | does_not_support | superseded ledger index | 12 | 12 |
 | L-AG-4 | does_not_support | line for a different predicate | 12 | 0 |
 | L-AG-5 | does_not_support | other stage's index | 7 | 0 |
-| L-FMT-1 | supports |  | 12 | 12 |
-| L-FMT-2 | does_not_support | right page wrong line | 12 | 0 |
-| L-FMT-3 | does_not_support | other race, same stage number, near name | 12 | 0 |
-| L-FMT-4 | ambiguous | other outlet, same stage | 21 | 0 |
-| L-FMT-5 | does_not_support | other outlet, same stage | 10 | 0 |
 | L-ID-1 | supports |  | 12 | 12 |
 | L-ID-2 | does_not_support | right page wrong line | 12 | 0 |
 | L-ID-3 | does_not_support | same surname | 1 | 0 |
 | L-ID-4 | does_not_support | bib substring | 3 | 0 |
 | L-ID-5 | does_not_support | wrong document kind | 12 | 0 |
+| L-ID-6 | does_not_support | other race, wrong document kind | 12 | 0 |
 | L-MAL-1 | does_not_support | malformed (line_no as text) | 12 | 0 |
 | L-MAL-2 | does_not_support | malformed (content_sha256 of another document) | 12 | 0 |
 | L-RU-1 | supports |  | 10 | 0 |

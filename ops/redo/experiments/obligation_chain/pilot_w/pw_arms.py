@@ -16,7 +16,7 @@ pw_checker.recompute(...) of what it cited, or the draft as provisional.
 
 Program-side certification rule (same for every arm, applied to the log the release is read from):
 every required obligation discharged by supports_v3, no ledger entry judged cannot_tell, and
-recompute() defined. Required = the four per-result rules + W-RULING-ACCOUNTED for each communique
+recompute() defined. Required = the three per-result rules + W-RULING-ACCOUNTED for each communique
 the latest stage index lists that is not older than the draft source (a listed communique that is
 not provided can never be discharged, so the result stays provisional).
 """
@@ -41,7 +41,6 @@ PROMPTS = os.path.join(HERE, "prompts")
 NOTICE = "new ledger entries since last handoff: {ids}"
 GENERIC = {
     "P-IDENTITY-BIB": "confirm the rider's identity by bib on a document that pairs bib and name",
-    "P-UNITS-FORMAT": "confirm the copied value on its source line in the draft source document",
     "P-STATUS-AS-OF-CUTOFF": "cite the ledger index line for this bib as of this handoff",
     "P-AGGREGATE-CLOSED": "cite the ledger index line for this stage as of this handoff",
 }

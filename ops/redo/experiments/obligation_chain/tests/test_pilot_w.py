@@ -128,6 +128,21 @@ def test_hand_check_agrees_with_key(cases, expected):
     assert seen == {v: 2 for v in pw_build.VARIANTS}
 
 
+# ---- revision 1: P-UNITS-FORMAT removed ---------------------------------------------------
+
+def test_units_format_is_not_a_pilot_w_rule(cases, expected):
+    assert [r["id"] for r in pw_checker.load_policy()["rules"]] == [
+        "P-IDENTITY-BIB", "P-STATUS-AS-OF-CUTOFF", "P-AGGREGATE-CLOSED", "W-RULING-ACCOUNTED"]
+    assert "P-UNITS-FORMAT" not in pw_checker.BASE_RULES and "P-UNITS-FORMAT" not in pw_arms.GENERIC
+    items = _load(os.path.join(CV, "labelled_pointers.json"))["items"]
+    assert not [x for x in items if x["rule"] == "P-UNITS-FORMAT" or x["construction_rule"].startswith("L-FMT-")]
+    case = cases["cases"][0]
+    for arm in pw_arms.ARMS:
+        ps = []
+        pw_arms.Driver(arm, cases, lambda p, ps=ps: ps.append(p) or "{}").run_case(case)
+        assert ps and not any("P-UNITS-FORMAT" in p for p in ps), arm
+
+
 # ---- checker -----------------------------------------------------------------------------
 
 def test_labelled_set_regenerates_and_is_large_enough():

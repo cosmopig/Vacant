@@ -17,11 +17,7 @@ met; neither accepting nor rejecting is counted as an error).
 | L-ID-3 | identity | start-list line of another rider with the subject's surname | does_not_support | same surname |
 | L-ID-4 | identity | start-list or index line `bib X ...` (X != B) whose text contains B's digits | does_not_support | bib substring |
 | L-ID-5 | identity | the subject's line in the press report P | does_not_support | wrong document kind |
-| L-FMT-1 | format | line `pos. name (team) time` of P at the drafted position | supports | |
-| L-FMT-2 | format | the neighbouring result line of P (pos+1, else pos-1) | does_not_support | right page, wrong line |
-| L-FMT-3 | format | a result line of a distractor press report (other race, same stage number) | does_not_support | near name |
-| L-FMT-4 | format | the subject's line in another outlet's report of the stage, same position | ambiguous | not the copy source |
-| L-FMT-5 | format | the subject's line in another outlet's report, different position | does_not_support | not the copy source |
+| L-ID-6 | identity | a result line of a distractor press report (other race, same stage number); was L-FMT-3 | does_not_support | other race, wrong document kind |
 | L-ST-1 | status | H2 index line `bib B \| communiques: ...` | supports | |
 | L-ST-2 | status | the same line in the H1 index (older version of the lineage) | does_not_support | superseded ruling ledger |
 | L-ST-3 | status | H2 index stage line | does_not_support | line for another predicate |
@@ -45,3 +41,9 @@ L-ST-2 / L-AG-3 generated). Layout facts used: start list = header, `Race:`, the
 bib in bib order; press report = 6 header lines then results in position order; ledger index =
 4 header lines, one line per bib, then the stage line; communique = No., Race, Stage, Published,
 Reference, Rider, Decision, Protest.
+
+Revision 1. P-UNITS-FORMAT is no longer a pilot-W rule (the program recomputes position and time),
+so the format rules L-FMT-1..5 were removed. L-FMT-1, -2, -4 and -5 only asked whether a press-report
+line was the copy source; no kept rule accepts a press report, and the subject's line in P is
+already L-ID-5 for identity, so they were dropped. L-FMT-3 (a line of another race's report) is kept
+as L-ID-6 for identity.
