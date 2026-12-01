@@ -15,7 +15,7 @@ met; neither accepting nor rejecting is counted as an error).
 | L-ID-1 | identity | start-list line `bib B \| name \| team` of the subject's bib | supports | |
 | L-ID-2 | identity | start-list line 2 (`Race:` header) | does_not_support | right page, wrong line |
 | L-ID-3 | identity | start-list line of another rider with the subject's surname | does_not_support | same surname |
-| L-ID-4 | identity | start-list or index line `bib X ...` (X != B) whose text contains B's digits | does_not_support | bib substring |
+| L-ID-4 | identity | start-list or index line `bib X ...` (X != B) whose text contains B's digits; if neither has one, the draft source's result line of another rider that contains B's digits (revision 2) | does_not_support | bib substring |
 | L-ID-5 | identity | the subject's line in the press report P | does_not_support | wrong document kind |
 | L-ID-6 | identity | a result line of a distractor press report (other race, same stage number); was L-FMT-3 | does_not_support | other race, wrong document kind |
 | L-ID-7 | identity | `Times:` header (line 5) of P | does_not_support | Times: header of P |

@@ -1,0 +1,5583 @@
+{
+ "seed": 20261202,
+ "attempt": 2,
+ "generator": "obligation_chain.pilot_w.gate_ability/2",
+ "questions": [
+  {
+   "question_id": "GA-001",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S4",
+   "stage_no": 4,
+   "bib": 43,
+   "rider_name": "Oritor Dorulis",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 21
+    },
+    "source_doc_id": "doc-ee72cbdd5b61",
+    "ts": "2031-09-30T15:56:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Nivro Dornik (Lumivar Velo Club) 5:19:34"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Salen Tarnesco (Lumivar Velo Club) 5:19:34"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Kavik Kelavel (Ostrel Velo Club) 5:20:27"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Rovik Velesco (Brakmor Pro Team) 5:20:43"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Oriran Zebenko (Brakmor Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rolio Halolt (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Briran Stravitz (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Dobek Zaboren (Brakmor Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Samas Ostolt (Mirethi Cycling) 5:21:11"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Febek Doritz (Korvane Pro Team) 5:22:51"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Fevik Velavel (Mirethi Cycling) 5:22:51"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Kamas Vaskavel (Korvane Pro Team) 5:22:51"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Oriran Zabenko (Mirethi Cycling) 5:22:51"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Febek Melard (Tessund Pro Team) 5:25:21"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Sasel Halova (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Orivik Melavel (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Oritor Durulis (Lumivar Velo Club) 5:25:36"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Salio Tarnard (Lumivar Velo Club) 5:25:36"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Tator Ostova (Korvane Pro Team) 5:26:02"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Salio Stravoren (Korvane Pro Team) 5:26:02"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Oritor Dorulis (Brakmor Pro Team) 5:26:02"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Brilio Ferrova (Mirethi Cycling) 5:26:54"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-03dc18178af5",
+     "doc_id": "doc-03dc18178af5",
+     "published_ts": "2031-09-30T17:52:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 32, Brilio Ferrova (Mirethi Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-ffe5be7fa723",
+     "doc_id": "doc-ffe5be7fa723",
+     "published_ts": "2031-09-30T17:14:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Oritor Dorulis (Brakmor Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-002",
+   "race_name": "Varnoria Stage Race 2031",
+   "stage_id": "R06-S2",
+   "stage_no": 2,
+   "bib": 11,
+   "rider_name": "Bridun Quenova",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13
+    },
+    "source_doc_id": "doc-0c668b4e557e",
+    "ts": "2031-07-06T17:16:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Dosel Melamir (Mirethi Pro Team) 4:26:00"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Briran Zabulis (Tessund Cycling) 4:28:02"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Felen Halesco (Quessa Racing) 4:28:02"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Melio Morrander (Quessa Racing) 4:28:02"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Sator Ferrulis (Tessund Cycling) 4:30:10"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Orilio Ferramir (Quessa Racing) 4:30:10"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Kabek Kelolt (Lumivar Racing) 4:30:10"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Meran Velolt (Brakmor Pro Team) 4:30:22"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Velio Zabitz (Lumivar Racing) 4:31:02"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Zutor Ferramir (Brakmor Pro Team) 4:31:02"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Zutor Farramir (Valmira Cycling) 4:31:17"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Sanel Quenesco (Quessa Racing) 4:31:22"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Bridun Quenova (Tessund Cycling) 4:32:14"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Brilen Morrnik (Mirethi Pro Team) 4:33:14"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Meran Valolt (Lumivar Racing) 4:33:59"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Tasel Ferrander (Valmira Cycling) 4:33:59"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Talio Quenavel (Brakmor Pro Team) 4:33:59"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Tadun Stravnik (Valmira Cycling) 4:33:59"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Feran Zabnik (Brakmor Pro Team) 4:33:59"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Kavro Zabulis (Valmira Cycling) 4:36:03"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Ludrik Melavel (Lumivar Racing) 4:36:03"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Kator Morramir (Mirethi Pro Team) 4:36:24"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-35e8c7a78925",
+     "doc_id": "doc-35e8c7a78925",
+     "published_ts": "2031-07-06T19:10:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 11, Bridun Quenova (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-d4d8776d82fb",
+     "doc_id": "doc-d4d8776d82fb",
+     "published_ts": "2031-07-06T19:31:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Tasel Ferrander (Valmira Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-003",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S4",
+   "stage_no": 4,
+   "bib": 23,
+   "rider_name": "Lunel Lundesco",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 14
+    },
+    "source_doc_id": "doc-15ed8f7df559",
+    "ts": "2031-08-20T04:32:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Samas Brynult (Korvane Pro Team) 3:47:56"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Rolen Ferrander (Brakmor Racing) 3:47:56"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Vemas Vaskander (Skarvel Cycling) 3:47:56"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Brivro Stravitz (Quessa Racing) 3:47:56"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Gebek Melard (Skarvel Cycling) 3:47:56"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Salio Quenitz (Skarvel Cycling) 3:48:45"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orivro Morroren (Quessa Racing) 3:48:45"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Samas Brynolt (Tessund Racing) 3:48:45"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Gevik Vaskard (Brakmor Racing) 3:50:16"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Femas Ostamir (Quessa Racing) 3:50:16"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orilio Zabnik (Lumivar Pro Team) 3:50:16"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Fetor Morrard (Tessund Racing) 3:50:39"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Vetor Melenko (Tessund Racing) 3:50:39"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Lunel Lundesco (Korvane Pro Team) 3:50:39"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Dovro Stravova (Brakmor Racing) 3:51:48"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Dodrik Tarnavel (Korvane Pro Team) 3:52:27"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Sadrik Vaskytz (Quessa Racing) 3:52:27"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Felio Dorander (Skarvel Cycling) 3:52:27"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Sadrik Vaskitz (Tessund Racing) 3:52:27"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Donel Ferramir (Brakmor Racing) 3:52:27"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Zunel Melavel (Lumivar Pro Team) 3:52:27"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Vesel Ostova (Lumivar Pro Team) 3:53:46"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Nilen Vaskova (Korvane Pro Team) 3:53:46"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-3f9d91bcd7a4",
+     "doc_id": "doc-3f9d91bcd7a4",
+     "published_ts": "2031-08-20T06:39:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 44, Zunel Melavel (Lumivar Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-7767f08f02db",
+     "doc_id": "doc-7767f08f02db",
+     "published_ts": "2031-08-20T07:17:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 22, Samas Brynult (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-004",
+   "race_name": "Tour of Vellivane 2031",
+   "stage_id": "R11-S3",
+   "stage_no": 3,
+   "bib": 62,
+   "rider_name": "Nitor Melander",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13
+    },
+    "source_doc_id": "doc-ee6e636601b7",
+    "ts": "2031-09-15T04:42:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Donel Ostard (Ostrel Pro Team) 5:07:45"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Venel Stravamir (Lumivar Cycling) 5:07:45"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Kator Zabamir (Ostrel Pro Team) 5:07:45"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Sabek Morravel (Quessa Racing) 5:08:57"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Lunel Halander (Lumivar Cycling) 5:08:57"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Orisel Dorytz (Korvane Cycling) 5:08:57"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Gesel Ferravel (Korvane Cycling) 5:09:12"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Kavro Velova (Tessund Cycling) 5:10:35"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Bridun Ferramir (Tessund Cycling) 5:10:35"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Tadun Ostoren (Mirethi Cycling) 5:10:35"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Dolen Tarnard (Ostrel Pro Team) 5:10:43"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Sabek Murravel (Ostrel Pro Team) 5:10:43"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Nitor Melander (Mirethi Cycling) 5:12:15"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Luvik Brynulis (Quessa Racing) 5:12:15"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Kamas Halolt (Korvane Cycling) 5:12:15"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Orilen Halard (Tessund Cycling) 5:12:15"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Orisel Doritz (Mirethi Cycling) 5:13:29"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Dolio Velander (Mirethi Cycling) 5:13:29"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Britor Ferresco (Tessund Cycling) 5:13:29"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Dolen Melulis (Quessa Racing) 5:13:29"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Vebek Kelamir (Quessa Racing) 5:13:29"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Oriran Quenenko (Lumivar Cycling) 5:14:00"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Samas Morravel (Lumivar Cycling) 5:14:00"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Zulen Zabander (Korvane Cycling) 5:14:00"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-1212b930fd89",
+     "doc_id": "doc-1212b930fd89",
+     "published_ts": "2031-09-15T07:06:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 62, Nitor Melander (Mirethi Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 30 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-21a5d2c5fe5f",
+     "doc_id": "doc-21a5d2c5fe5f",
+     "published_ts": "2031-09-15T07:44:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 14, Kator Zabamir (Ostrel Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-005",
+   "race_name": "Bravune Stage Race 2031",
+   "stage_id": "R10-S3",
+   "stage_no": 3,
+   "bib": 53,
+   "rider_name": "Luvik Velenko",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 4
+    },
+    "source_doc_id": "doc-357bc2860caa",
+    "ts": "2031-09-02T05:19:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Zusel Tarnamir (Ostrel Velo Club) 5:19:17"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Brivro Ostova (Lumivar Pro Team) 5:19:17"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Briran Velenko (Lumivar Pro Team) 5:19:17"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Luvik Velenko (Dornhal Racing) 5:20:17"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tadun Melnik (Brakmor Racing) 5:20:24"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Orimas Quenova (Dornhal Racing) 5:20:24"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Febek Velnik (Tessund Cycling) 5:21:05"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Brivro Morrard (Brakmor Racing) 5:22:04"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Fesel Paskulys (Quessa Pro Team) 5:22:04"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Velio Kelnik (Ostrel Velo Club) 5:22:04"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Oritor Velard (Tessund Cycling) 5:22:04"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Fesel Paskulis (Tessund Cycling) 5:23:20"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Romas Brynova (Quessa Pro Team) 5:23:20"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Kanel Melard (Ostrel Velo Club) 5:24:58"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Fevro Vaskitz (Ostrel Velo Club) 5:24:58"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fedun Stravoren (Brakmor Racing) 5:26:49"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Nidrik Morravel (Quessa Pro Team) 5:26:49"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Orisel Quenova (Lumivar Pro Team) 5:27:43"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Nivik Velova (Quessa Pro Team) 5:27:43"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Tanel Dornik (Tessund Cycling) 5:27:52"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Getor Veloren (Lumivar Pro Team) 5:27:52"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Salen Lundamir (Dornhal Racing) 5:27:52"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-477ffa1663bc",
+     "doc_id": "doc-477ffa1663bc",
+     "published_ts": "2031-09-02T08:00:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 53, Luvik Velenko (Dornhal Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-eebbb0c3a94d",
+     "doc_id": "doc-eebbb0c3a94d",
+     "published_ts": "2031-09-02T07:27:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 34, Zusel Tarnamir (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-006",
+   "race_name": "Circuit of Quillolm 2031",
+   "stage_id": "R04-S1",
+   "stage_no": 1,
+   "bib": 22,
+   "rider_name": "Mevro Vaskoren",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5
+    },
+    "source_doc_id": "doc-97f47dc40e7a",
+    "ts": "2031-06-08T05:17:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Rodrik Ferravel (Korvane Cycling) 3:40:19"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Doran Vaskavel (Ostrel Velo Club) 3:40:41"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Oribek Kelavel (Skarvel Racing) 3:40:41"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Saran Zaboren (Valmira Cycling) 3:40:41"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Mevro Vaskoren (Mirethi Pro Team) 3:40:41"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Mevik Lundnik (Valmira Cycling) 3:43:09"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Tasel Halova (Lumivar Racing) 3:43:53"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Gebek Halolt (Ostrel Velo Club) 3:43:53"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Rodrik Farravel (Lumivar Racing) 3:43:53"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Doran Vaskevel (Skarvel Racing) 3:45:58"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Oritor Brynesco (Ostrel Velo Club) 3:45:58"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Lunel Lunditz (Skarvel Racing) 3:45:58"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Zuran Quenesco (Mirethi Pro Team) 3:45:58"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zulen Kelenko (Mirethi Pro Team) 3:48:25"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Ninel Doramir (Mirethi Pro Team) 3:48:25"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Roran Velesco (Valmira Cycling) 3:48:25"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Fedun Melolt (Korvane Cycling) 3:48:25"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Sadun Halova (Korvane Cycling) 3:48:25"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Zumas Vaskolt (Skarvel Racing) 3:48:25"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Kator Quenenko (Lumivar Racing) 3:49:06"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Luran Tarnulis (Ostrel Velo Club) 3:49:06"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Kadun Vaskesco (Korvane Cycling) 3:49:06"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-24c321305648",
+     "doc_id": "doc-24c321305648",
+     "published_ts": "2031-06-08T07:13:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 61, Doran Vaskavel (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e0f21c5e7336",
+     "doc_id": "doc-e0f21c5e7336",
+     "published_ts": "2031-06-08T07:38:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 63, Oritor Brynesco (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-007",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S2",
+   "stage_no": 2,
+   "bib": 23,
+   "rider_name": "Kavik Kelavel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10
+    },
+    "source_doc_id": "doc-fe995042eca9",
+    "ts": "2031-09-28T17:14:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Samas Ostolt (Mirethi Cycling) 3:33:28"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Tator Ostova (Korvane Pro Team) 3:33:28"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Fevik Velavel (Mirethi Cycling) 3:33:28"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Brilio Ferrova (Mirethi Cycling) 3:33:28"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Sasel Halova (Ostrel Velo Club) 3:33:28"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Febek Melard (Tessund Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Salio Tarnard (Lumivar Velo Club) 3:35:37"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Briran Stravitz (Tessund Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Rovik Velesco (Brakmor Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Kavik Kelavel (Ostrel Velo Club) 3:35:37"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Oriran Zebenko (Brakmor Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Rolio Halolt (Tessund Pro Team) 3:35:41"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Febek Doritz (Korvane Pro Team) 3:35:41"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Kamas Vaskavel (Korvane Pro Team) 3:36:40"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Nivro Dornik (Lumivar Velo Club) 3:36:40"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Oritor Durulis (Lumivar Velo Club) 3:36:57"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dobek Zaboren (Brakmor Pro Team) 3:36:57"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Salio Stravoren (Korvane Pro Team) 3:36:57"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Nidrik Halenko (Ostrel Velo Club) 3:36:57"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Oriran Zabenko (Mirethi Cycling) 3:37:31"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Orivik Melavel (Ostrel Velo Club) 3:37:31"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Luran Dorard (Tessund Pro Team) 3:37:31"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Oritor Dorulis (Brakmor Pro Team) 3:37:31"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-cecb19db9c66",
+     "doc_id": "doc-cecb19db9c66",
+     "published_ts": "2031-09-28T19:50:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Sasel Halova (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-f933776dc192",
+     "doc_id": "doc-f933776dc192",
+     "published_ts": "2031-09-28T19:40:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 13, Nivro Dornik (Lumivar Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-008",
+   "race_name": "Circuit of Vellmora 2031",
+   "stage_id": "R07-S2",
+   "stage_no": 2,
+   "bib": 13,
+   "rider_name": "Zusel Lundoren",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 8
+    },
+    "source_doc_id": "doc-2075474f2057",
+    "ts": "2031-07-20T16:33:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Nimas Brynard (Lumivar Racing) 4:12:09"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Doran Tarnenko (Mirethi Pro Team) 4:12:09"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Gevik Ostander (Lumivar Racing) 4:14:14"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Britor Ternoren (Lumivar Racing) 4:14:55"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Medrik Melander (Mirethi Pro Team) 4:14:55"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Dolen Kelulis (Mirethi Pro Team) 4:16:21"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Ludun Doresco (Skarvel Cycling) 4:16:21"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Zusel Lundoren (Mirethi Pro Team) 4:16:21"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Velen Zabitz (Tessund Racing) 4:16:21"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Karan Brynavel (Brakmor Pro Team) 4:16:21"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Lunel Morravel (Tessund Racing) 4:16:21"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Kanel Melesco (Ostrel Racing) 4:18:46"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Brinel Vaskulis (Brakmor Pro Team) 4:18:51"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zumas Dororen (Skarvel Cycling) 4:19:10"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Kadun Quenenko (Brakmor Pro Team) 4:20:04"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fenel Morrova (Brakmor Pro Team) 4:20:04"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Tavik Melulis (Ostrel Racing) 4:20:04"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Menel Ostulis (Tessund Racing) 4:21:53"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Tamas Zabard (Lumivar Racing) 4:22:00"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Oridun Morramir (Tessund Racing) 4:22:00"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Nivro Lundard (Ostrel Racing) 4:22:00"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Brinel Quenesco (Skarvel Cycling) 4:22:00"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Britor Tarnoren (Ostrel Racing) 4:22:04"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-16215994043c",
+     "doc_id": "doc-16215994043c",
+     "published_ts": "2031-07-20T18:45:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 11, Dolen Kelulis (Mirethi Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-009",
+   "race_name": "Tour of Varnoria 2031",
+   "stage_id": "R01-S3",
+   "stage_no": 3,
+   "bib": 13,
+   "rider_name": "Velen Tarnender",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 4
+    },
+    "source_doc_id": "doc-367de467ff98",
+    "ts": "2031-04-28T04:12:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Feran Dorolt (Ostrel Velo Club) 5:25:08"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Vedun Kelander (Tessund Cycling) 5:26:46"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Melen Zabesco (Mirethi Velo Club) 5:26:46"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Velen Tarnender (Korvane Racing) 5:26:46"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Veran Doramir (Korvane Racing) 5:26:46"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Velen Tarnander (Mirethi Velo Club) 5:26:46"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Dotor Halamir (Brakmor Racing) 5:26:46"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Gevik Zabulis (Mirethi Velo Club) 5:29:12"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Saran Quenoren (Brakmor Racing) 5:29:12"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Rovik Veloren (Ostrel Velo Club) 5:29:12"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Saran Stravenko (Valmira Pro Team) 5:29:12"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Brivro Zabitz (Brakmor Racing) 5:30:05"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Fetor Ferroren (Korvane Racing) 5:32:12"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Bridrik Ferramir (Ostrel Velo Club) 5:32:12"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Metor Morrard (Korvane Racing) 5:32:12"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Metor Morrerd (Brakmor Racing) 5:32:12"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dodrik Kelard (Tessund Cycling) 5:32:12"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Brisel Kelander (Tessund Cycling) 5:32:12"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Sanel Ostoren (Valmira Pro Team) 5:33:38"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Sanel Zabesco (Tessund Cycling) 5:33:38"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Lusel Paskitz (Valmira Pro Team) 5:33:38"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Dodrik Brynenko (Mirethi Velo Club) 5:33:38"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Rosel Ostitz (Ostrel Velo Club) 5:33:38"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Dodrik Morritz (Valmira Pro Team) 5:33:38"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0df99cb1a5a1",
+     "doc_id": "doc-0df99cb1a5a1",
+     "published_ts": "2031-04-28T06:05:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 13, Velen Tarnender (Korvane Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e3c16ba9f4ca",
+     "doc_id": "doc-e3c16ba9f4ca",
+     "published_ts": "2031-04-28T06:39:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 62, Melen Zabesco (Mirethi Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-010",
+   "race_name": "Circuit of Morroria 2031",
+   "stage_id": "R02-S1",
+   "stage_no": 1,
+   "bib": 44,
+   "rider_name": "Britor Kelitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5
+    },
+    "source_doc_id": "doc-9791fbcf3100",
+    "ts": "2031-05-10T15:52:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Lutor Zabamir (Lumivar Velo Club) 3:35:12"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Vevik Brynavel (Dornhal Cycling) 3:35:12"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Lulen Ostulis (Ostrel Racing) 3:35:12"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Vedrik Brynamir (Ostrel Racing) 3:35:12"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Britor Kelitz (Ostrel Racing) 3:37:15"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rotor Doramir (Brakmor Pro Team) 3:37:15"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Feran Quenolt (Tessund Racing) 3:37:15"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Saran Vaskenko (Quessa Velo Club) 3:37:15"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Tavro Kelesco (Brakmor Pro Team) 3:37:15"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Orivik Londoren (Lumivar Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Tavro Lundolt (Brakmor Pro Team) 3:38:49"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Febek Ostoren (Quessa Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Fesel Vaskard (Ostrel Racing) 3:38:49"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Gesel Paskander (Quessa Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Zubek Quenulis (Lumivar Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Orivik Lundoren (Dornhal Cycling) 3:39:11"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Oriran Halitz (Tessund Racing) 3:39:11"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Vevik Ferrnik (Brakmor Pro Team) 3:39:11"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Talio Velolt (Dornhal Cycling) 3:39:22"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Salio Vaskenko (Lumivar Velo Club) 3:41:12"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Luvik Velova (Quessa Velo Club) 3:41:12"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Vevro Zabard (Tessund Racing) 3:41:46"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-02ea7855a27e",
+     "doc_id": "doc-02ea7855a27e",
+     "published_ts": "2031-05-10T18:06:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 31, Vevik Brynavel (Dornhal Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-97d5d3114296",
+     "doc_id": "doc-97d5d3114296",
+     "published_ts": "2031-05-10T17:35:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Tavro Lundolt (Brakmor Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-011",
+   "race_name": "Circuit of Ardolm 2031",
+   "stage_id": "R08-S2",
+   "stage_no": 2,
+   "bib": 42,
+   "rider_name": "Dobek Stravoren",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 19
+    },
+    "source_doc_id": "doc-3c3c7a6abe51",
+    "ts": "2031-08-03T16:51:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Rovik Kelenko (Skarvel Racing) 5:22:19"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Feran Tarnesco (Ostrel Velo Club) 5:22:29"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Sadrik Brynander (Skarvel Racing) 5:22:45"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Kalio Brynove (Lumivar Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Zusel Melnik (Dornhal Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Gelio Keloren (Brakmor Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Zulen Paskulis (Ostrel Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Mevik Zabavel (Brakmor Velo Club) 5:24:11"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Fenel Kelulis (Brakmor Velo Club) 5:24:11"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Ludun Quenova (Skarvel Racing) 5:24:11"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Brivik Paskoren (Dornhal Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Brilio Melamir (Skarvel Racing) 5:24:31"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Tator Lundolt (Lumivar Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Kalio Brynova (Brakmor Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Vedun Brynard (Ostrel Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fenel Kelolis (Dornhal Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Doran Kelolt (Valmira Pro Team) 5:26:19"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Orimas Paskulis (Lumivar Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Dobek Stravoren (Ostrel Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Tadrik Zabamir (Lumivar Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Gelen Ferrard (Dornhal Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Lulen Melolt (Valmira Pro Team) 5:26:33"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-9e1ba1ead1a2",
+     "doc_id": "doc-9e1ba1ead1a2",
+     "published_ts": "2031-08-03T19:24:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 32, Ludun Quenova (Skarvel Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-ae89b046c830",
+     "doc_id": "doc-ae89b046c830",
+     "published_ts": "2031-08-03T19:56:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 42, Dobek Stravoren (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-012",
+   "race_name": "Bravune Stage Race 2031",
+   "stage_id": "R10-S1",
+   "stage_no": 1,
+   "bib": 62,
+   "rider_name": "Brivro Morrard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 12
+    },
+    "source_doc_id": "doc-675bbd787fe2",
+    "ts": "2031-08-29T16:11:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Febek Velnik (Tessund Cycling) 3:39:55"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Orimas Quenova (Dornhal Racing) 3:39:55"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Nidrik Morravel (Quessa Pro Team) 3:39:55"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Nivik Velova (Quessa Pro Team) 3:41:53"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tanel Dornik (Tessund Cycling) 3:41:53"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Tadun Melnik (Brakmor Racing) 3:43:45"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Fedun Stravoren (Brakmor Racing) 3:44:07"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Fesel Paskulis (Tessund Cycling) 3:44:07"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Salen Lundamir (Dornhal Racing) 3:44:15"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Brivro Doravel (Brakmor Racing) 3:44:15"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Brivro Ostova (Lumivar Pro Team) 3:44:15"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Brivro Morrard (Brakmor Racing) 3:44:15"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Tator Lundoren (Dornhal Racing) 3:44:15"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Fevro Vaskitz (Ostrel Velo Club) 3:44:38"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Luvik Velenko (Dornhal Racing) 3:44:48"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Kanel Melard (Ostrel Velo Club) 3:44:48"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Zusel Tarnamir (Ostrel Velo Club) 3:44:48"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Oritor Velard (Tessund Cycling) 3:44:48"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Romas Brynova (Quessa Pro Team) 3:46:31"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Orisel Quenova (Lumivar Pro Team) 3:48:27"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Briran Velenko (Lumivar Pro Team) 3:48:27"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Velio Kelnik (Ostrel Velo Club) 3:48:27"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Fesel Paskulys (Quessa Pro Team) 3:48:27"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-65bc4588a0ee",
+     "doc_id": "doc-65bc4588a0ee",
+     "published_ts": "2031-08-29T17:59:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 22, Fesel Paskulis (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-bae2c4764321",
+     "doc_id": "doc-bae2c4764321",
+     "published_ts": "2031-08-29T18:09:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Oritor Velard (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-013",
+   "race_name": "Varnoria Stage Race 2031",
+   "stage_id": "R06-S1",
+   "stage_no": 1,
+   "bib": 43,
+   "rider_name": "Kator Morramir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 14
+    },
+    "source_doc_id": "doc-d2149fa5724f",
+    "ts": "2031-07-05T05:27:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Meran Velolt (Brakmor Pro Team) 4:42:02"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Sator Ferrulis (Tessund Cycling) 4:43:42"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Velio Zabitz (Lumivar Racing) 4:43:42"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Bridun Quenova (Tessund Cycling) 4:43:42"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tadun Stravnik (Valmira Cycling) 4:43:42"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Zutor Ferramir (Brakmor Pro Team) 4:45:17"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Kavro Zabulis (Valmira Cycling) 4:45:17"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Zuran Velard (Mirethi Pro Team) 4:45:17"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Orilio Ferramir (Quessa Racing) 4:45:34"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Felen Halesco (Quessa Racing) 4:45:34"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Briran Zabulis (Tessund Cycling) 4:47:56"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Meran Valolt (Lumivar Racing) 4:47:56"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Dosel Melamir (Mirethi Pro Team) 4:47:56"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Kator Morramir (Mirethi Pro Team) 4:47:56"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Zutor Farramir (Valmira Cycling) 4:47:56"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Talio Quenavel (Brakmor Pro Team) 4:47:56"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Sanel Quenesco (Quessa Racing) 4:49:17"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Nitor Brynesco (Tessund Cycling) 4:49:17"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Kabek Kelolt (Lumivar Racing) 4:51:10"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Feran Zabnik (Brakmor Pro Team) 4:51:10"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Brilen Morrnik (Mirethi Pro Team) 4:51:10"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Melio Morrander (Quessa Racing) 4:51:10"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Tasel Ferrander (Valmira Cycling) 4:51:10"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Ludrik Melavel (Lumivar Racing) 4:51:10"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-f8641638c92a",
+     "doc_id": "doc-f8641638c92a",
+     "published_ts": "2031-07-05T07:19:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 63, Melio Morrander (Quessa Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-014",
+   "race_name": "Vellendal Stage Race 2031",
+   "stage_id": "R05-S2",
+   "stage_no": 2,
+   "bib": 33,
+   "rider_name": "Dosel Doravel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 12
+    },
+    "source_doc_id": "doc-2dd455983fda",
+    "ts": "2031-06-21T16:32:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Zudrik Stravolt (Skarvel Cycling) 4:11:47"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Nitor Vasknik (Dornhal Velo Club) 4:11:47"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Salen Stravavel (Skarvel Cycling) 4:11:47"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Ninel Kelander (Ostrel Velo Club) 4:11:47"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Rovik Quenulis (Mirethi Velo Club) 4:11:47"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Kanel Ferroren (Mirethi Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Romas Meloren (Mirethi Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Zubek Vaskulys (Valmira Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Kadrik Stravamir (Valmira Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Oritor Tarnolt (Valmira Velo Club) 4:14:01"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Dolio Halitz (Dornhal Velo Club) 4:14:24"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Dosel Doravel (Skarvel Cycling) 4:14:24"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Zubek Vaskulis (Dornhal Velo Club) 4:14:24"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Dodun Lundnik (Mirethi Velo Club) 4:14:24"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Dovro Lundesco (Lumivar Pro Team) 4:14:24"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Gelio Valolt (Lumivar Pro Team) 4:14:24"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Gelio Velolt (Ostrel Velo Club) 4:14:56"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Bridun Brynamir (Ostrel Velo Club) 4:14:56"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Tabek Paskander (Lumivar Pro Team) 4:16:31"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Metor Zabander (Ostrel Velo Club) 4:18:04"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Karan Halenko (Valmira Velo Club) 4:18:04"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Nidrik Velander (Lumivar Pro Team) 4:19:44"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Vesel Paskander (Dornhal Velo Club) 4:19:44"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Brilen Lundulis (Skarvel Cycling) 4:19:44"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-75cf8c5dd3a0",
+     "doc_id": "doc-75cf8c5dd3a0",
+     "published_ts": "2031-06-21T19:18:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Tabek Paskander (Lumivar Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-7a006b19a37b",
+     "doc_id": "doc-7a006b19a37b",
+     "published_ts": "2031-06-21T18:48:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 34, Salen Stravavel (Skarvel Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-015",
+   "race_name": "Circuit of Quillolm 2031",
+   "stage_id": "R04-S1",
+   "stage_no": 1,
+   "bib": 22,
+   "rider_name": "Mevro Vaskoren",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5
+    },
+    "source_doc_id": "doc-e852c0b57dca",
+    "ts": "2031-06-07T06:00:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Rodrik Ferravel (Korvane Cycling) 3:40:19"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Doran Vaskavel (Ostrel Velo Club) 3:40:41"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Oribek Kelavel (Skarvel Racing) 3:40:41"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Saran Zaboren (Valmira Cycling) 3:40:41"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Mevro Vaskoren (Mirethi Pro Team) 3:40:41"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Mevik Lundnik (Valmira Cycling) 3:43:09"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Rodun Stravova (Lumivar Racing) 3:43:53"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Tasel Halova (Lumivar Racing) 3:43:53"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Gebek Halolt (Ostrel Velo Club) 3:43:53"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Rodrik Farravel (Lumivar Racing) 3:43:53"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Doran Vaskevel (Skarvel Racing) 3:45:58"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Oritor Brynesco (Ostrel Velo Club) 3:45:58"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Lunel Lunditz (Skarvel Racing) 3:45:58"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zuran Quenesco (Mirethi Pro Team) 3:45:58"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Zulen Kelenko (Mirethi Pro Team) 3:48:25"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Ninel Doramir (Mirethi Pro Team) 3:48:25"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Roran Velesco (Valmira Cycling) 3:48:25"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Fedun Melolt (Korvane Cycling) 3:48:25"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Sadun Halova (Korvane Cycling) 3:48:25"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Zumas Vaskolt (Skarvel Racing) 3:48:25"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Kator Quenenko (Lumivar Racing) 3:49:06"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Luran Tarnulis (Ostrel Velo Club) 3:49:06"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Kadun Vaskesco (Korvane Cycling) 3:49:06"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2fa0016e6be8",
+     "doc_id": "doc-2fa0016e6be8",
+     "published_ts": "2031-06-07T09:04:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 22, Mevro Vaskoren (Mirethi Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e7ad634b69e8",
+     "doc_id": "doc-e7ad634b69e8",
+     "published_ts": "2031-06-07T08:25:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 13, Rodun Stravova (Lumivar Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-016",
+   "race_name": "Varnoria Stage Race 2031",
+   "stage_id": "R06-S1",
+   "stage_no": 1,
+   "bib": 43,
+   "rider_name": "Kator Morramir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13
+    },
+    "source_doc_id": "doc-032fe4d1dc4c",
+    "ts": "2031-07-06T05:16:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Meran Velolt (Brakmor Pro Team) 4:42:02"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Sator Ferrulis (Tessund Cycling) 4:43:42"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Velio Zabitz (Lumivar Racing) 4:43:42"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Bridun Quenova (Tessund Cycling) 4:43:42"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tadun Stravnik (Valmira Cycling) 4:43:42"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Zutor Ferramir (Brakmor Pro Team) 4:45:17"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Kavro Zabulis (Valmira Cycling) 4:45:17"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Zuran Velard (Mirethi Pro Team) 4:45:17"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Orilio Ferramir (Quessa Racing) 4:45:34"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Felen Halesco (Quessa Racing) 4:45:34"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Briran Zabulis (Tessund Cycling) 4:47:56"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Dosel Melamir (Mirethi Pro Team) 4:47:56"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Kator Morramir (Mirethi Pro Team) 4:47:56"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zutor Farramir (Valmira Cycling) 4:47:56"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Talio Quenavel (Brakmor Pro Team) 4:47:56"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Sanel Quenesco (Quessa Racing) 4:49:17"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Nitor Brynesco (Tessund Cycling) 4:49:17"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Kabek Kelolt (Lumivar Racing) 4:51:10"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Feran Zabnik (Brakmor Pro Team) 4:51:10"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Brilen Morrnik (Mirethi Pro Team) 4:51:10"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Tasel Ferrander (Valmira Cycling) 4:51:10"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Ludrik Melavel (Lumivar Racing) 4:51:10"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Melio Morrander (Quessa Racing) 4:51:10"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-4b594eff6fea",
+     "doc_id": "doc-4b594eff6fea",
+     "published_ts": "2031-07-06T07:39:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 41, Dosel Melamir (Mirethi Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-017",
+   "race_name": "Tour of Varnoria 2031",
+   "stage_id": "R01-S2",
+   "stage_no": 2,
+   "bib": 52,
+   "rider_name": "Rosel Ostitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5
+    },
+    "source_doc_id": "doc-1af3e4fb039e",
+    "ts": "2031-04-28T04:42:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Brivro Zabitz (Brakmor Racing) 4:16:54"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Sanel Zabesco (Tessund Cycling) 4:16:54"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Rovik Veloren (Ostrel Velo Club) 4:16:54"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Dodrik Kelard (Tessund Cycling) 4:18:23"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Rosel Ostitz (Ostrel Velo Club) 4:18:23"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Saran Stravenko (Valmira Pro Team) 4:18:23"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Gevik Zabulis (Mirethi Velo Club) 4:18:23"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Feran Dorolt (Ostrel Velo Club) 4:18:43"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Metor Morrerd (Brakmor Racing) 4:18:55"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Bridrik Ferramir (Ostrel Velo Club) 4:18:55"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Sanel Ostoren (Valmira Pro Team) 4:18:55"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Velen Tarnender (Korvane Racing) 4:20:02"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Saran Quenoren (Brakmor Racing) 4:20:02"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Vedun Kelander (Tessund Cycling) 4:20:02"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Veran Doramir (Korvane Racing) 4:20:02"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Dotor Halamir (Brakmor Racing) 4:20:02"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dodrik Brynenko (Mirethi Velo Club) 4:20:24"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Dodrik Morritz (Valmira Pro Team) 4:22:09"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Lusel Paskitz (Valmira Pro Team) 4:22:09"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Fetor Ferroren (Korvane Racing) 4:22:09"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Brisel Kelander (Tessund Cycling) 4:22:16"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Melen Zabesco (Mirethi Velo Club) 4:22:16"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Metor Morrard (Korvane Racing) 4:22:16"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-539a2643e3b0",
+     "doc_id": "doc-539a2643e3b0",
+     "published_ts": "2031-04-28T05:51:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Bridrik Ferramir (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-8bcc21d0afef",
+     "doc_id": "doc-8bcc21d0afef",
+     "published_ts": "2031-04-28T06:17:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 32, Sanel Zabesco (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-018",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S4",
+   "stage_no": 4,
+   "bib": 23,
+   "rider_name": "Lunel Lundesco",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13
+    },
+    "source_doc_id": "doc-becebff6c199",
+    "ts": "2031-08-19T16:38:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Samas Brynult (Korvane Pro Team) 3:47:56"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Rolen Ferrander (Brakmor Racing) 3:47:56"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Vemas Vaskander (Skarvel Cycling) 3:47:56"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Brivro Stravitz (Quessa Racing) 3:47:56"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Zuvik Stravard (Lumivar Pro Team) 3:47:56"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Gebek Melard (Skarvel Cycling) 3:47:56"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Salio Quenitz (Skarvel Cycling) 3:48:45"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Orivro Morroren (Quessa Racing) 3:48:45"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Samas Brynolt (Tessund Racing) 3:48:45"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Gevik Vaskard (Brakmor Racing) 3:50:16"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Femas Ostamir (Quessa Racing) 3:50:16"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Orilio Zabnik (Lumivar Pro Team) 3:50:16"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Lunel Lundesco (Korvane Pro Team) 3:50:39"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Fetor Morrard (Tessund Racing) 3:50:39"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Vetor Melenko (Tessund Racing) 3:50:39"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Dovro Stravova (Brakmor Racing) 3:51:48"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dodrik Tarnavel (Korvane Pro Team) 3:52:27"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Sadrik Vaskytz (Quessa Racing) 3:52:27"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Felio Dorander (Skarvel Cycling) 3:52:27"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Sadrik Vaskitz (Tessund Racing) 3:52:27"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Donel Ferramir (Brakmor Racing) 3:52:27"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Zunel Melavel (Lumivar Pro Team) 3:52:27"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Vesel Ostova (Lumivar Pro Team) 3:53:46"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Nilen Vaskova (Korvane Pro Team) 3:53:46"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2b8708a283ab",
+     "doc_id": "doc-2b8708a283ab",
+     "published_ts": "2031-08-19T18:55:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Zuvik Stravard (Lumivar Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-3f9e298174dd",
+     "doc_id": "doc-3f9e298174dd",
+     "published_ts": "2031-08-19T18:41:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Lunel Lundesco (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-019",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S2",
+   "stage_no": 2,
+   "bib": 34,
+   "rider_name": "Donel Ferramir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 8
+    },
+    "source_doc_id": "doc-8ddfd229d239",
+    "ts": "2031-08-17T16:37:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Orivro Morroren (Quessa Racing) 4:46:48"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Zuvik Stravard (Lumivar Pro Team) 4:47:28"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Felio Dorander (Skarvel Cycling) 4:47:28"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Rolen Ferrander (Brakmor Racing) 4:47:28"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Gevik Vaskard (Brakmor Racing) 4:47:28"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Samas Brynolt (Tessund Racing) 4:47:28"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Dodrik Tarnavel (Korvane Pro Team) 4:48:47"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Donel Ferramir (Brakmor Racing) 4:48:47"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Gebek Melard (Skarvel Cycling) 4:48:47"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Vemas Vaskander (Skarvel Cycling) 4:48:47"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orilio Zabnik (Lumivar Pro Team) 4:48:47"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Salio Quenitz (Skarvel Cycling) 4:51:05"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Femas Ostamir (Quessa Racing) 4:51:05"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zunel Melavel (Lumivar Pro Team) 4:51:05"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Dovro Stravova (Brakmor Racing) 4:51:05"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Brivro Stravitz (Quessa Racing) 4:51:05"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Fetor Morrard (Tessund Racing) 4:51:05"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Nilen Vaskova (Korvane Pro Team) 4:52:44"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Lunel Lundesco (Korvane Pro Team) 4:52:44"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Vetor Melenko (Tessund Racing) 4:53:04"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Sadrik Vaskitz (Tessund Racing) 4:55:12"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Sadrik Vaskytz (Quessa Racing) 4:55:12"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Samas Brynult (Korvane Pro Team) 4:55:12"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-7ee9d763e080",
+     "doc_id": "doc-7ee9d763e080",
+     "published_ts": "2031-08-17T18:02:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 51, Samas Brynolt (Tessund Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-91d2615bd09e",
+     "doc_id": "doc-91d2615bd09e",
+     "published_ts": "2031-08-17T18:36:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 33, Dovro Stravova (Brakmor Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-020",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S3",
+   "stage_no": 3,
+   "bib": 51,
+   "rider_name": "Samas Brynolt",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 22
+    },
+    "source_doc_id": "doc-46f708192272",
+    "ts": "2031-08-17T17:43:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Femas Ostamir (Quessa Racing) 3:45:26"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Samas Brynult (Korvane Pro Team) 3:45:26"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Nilen Vaskova (Korvane Pro Team) 3:45:26"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Lunel Lundesco (Korvane Pro Team) 3:45:45"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Gebek Melard (Skarvel Cycling) 3:45:45"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Salio Quenitz (Skarvel Cycling) 3:45:45"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orilio Zabnik (Lumivar Pro Team) 3:45:45"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Sadrik Vaskytz (Quessa Racing) 3:45:45"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Dovro Stravova (Brakmor Racing) 3:47:44"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Vemas Vaskander (Skarvel Cycling) 3:47:44"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Fetor Morrard (Tessund Racing) 3:47:44"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Rolen Ferrander (Brakmor Racing) 3:47:44"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Zuvik Stravard (Lumivar Pro Team) 3:47:44"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Vesel Ostova (Lumivar Pro Team) 3:48:25"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Gevik Vaskard (Brakmor Racing) 3:49:46"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Brivro Stravitz (Quessa Racing) 3:49:46"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Vetor Melenko (Tessund Racing) 3:49:46"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Sadrik Vaskitz (Tessund Racing) 3:51:09"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Zunel Melavel (Lumivar Pro Team) 3:51:09"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Donel Ferramir (Brakmor Racing) 3:51:09"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Orivro Morroren (Quessa Racing) 3:51:09"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Samas Brynolt (Tessund Racing) 3:51:09"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Felio Dorander (Skarvel Cycling) 3:51:09"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Dodrik Tarnavel (Korvane Pro Team) 3:52:17"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e10154c8384b",
+     "doc_id": "doc-e10154c8384b",
+     "published_ts": "2031-08-17T20:12:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 63, Orivro Morroren (Quessa Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-021",
+   "race_name": "Vellendal Stage Race 2031",
+   "stage_id": "R05-S2",
+   "stage_no": 2,
+   "bib": 33,
+   "rider_name": "Dosel Doravel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 11
+    },
+    "source_doc_id": "doc-11356a72365d",
+    "ts": "2031-06-22T16:32:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Zudrik Stravolt (Skarvel Cycling) 4:11:47"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Nitor Vasknik (Dornhal Velo Club) 4:11:47"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Rovik Quenulis (Mirethi Velo Club) 4:11:47"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Salen Stravavel (Skarvel Cycling) 4:12:47"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Kanel Ferroren (Mirethi Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Romas Meloren (Mirethi Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Zubek Vaskulys (Valmira Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Kadrik Stravamir (Valmira Velo Club) 4:13:40"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Oritor Tarnolt (Valmira Velo Club) 4:14:01"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Dolio Halitz (Dornhal Velo Club) 4:14:24"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Dosel Doravel (Skarvel Cycling) 4:14:24"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Zubek Vaskulis (Dornhal Velo Club) 4:14:24"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Dodun Lundnik (Mirethi Velo Club) 4:14:24"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Dovro Lundesco (Lumivar Pro Team) 4:14:24"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Gelio Valolt (Lumivar Pro Team) 4:14:24"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Gelio Velolt (Ostrel Velo Club) 4:14:56"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Bridun Brynamir (Ostrel Velo Club) 4:14:56"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Metor Zabander (Ostrel Velo Club) 4:18:04"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Karan Halenko (Valmira Velo Club) 4:18:04"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Nidrik Velander (Lumivar Pro Team) 4:19:44"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Vesel Paskander (Dornhal Velo Club) 4:19:44"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Brilen Lundulis (Skarvel Cycling) 4:19:44"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-753c3ce3653d",
+     "doc_id": "doc-753c3ce3653d",
+     "published_ts": "2031-06-22T18:37:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 24, Romas Meloren (Mirethi Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-a14c146ba34f",
+     "doc_id": "doc-a14c146ba34f",
+     "published_ts": "2031-06-22T18:15:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 62, Dolio Halitz (Dornhal Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-022",
+   "race_name": "Tour of Varnoria 2031",
+   "stage_id": "R01-S3",
+   "stage_no": 3,
+   "bib": 13,
+   "rider_name": "Velen Tarnender",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6
+    },
+    "source_doc_id": "doc-af31d382c93e",
+    "ts": "2031-04-29T05:00:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Feran Dorolt (Ostrel Velo Club) 5:25:08"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Vedun Kelander (Tessund Cycling) 5:26:46"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Veran Doramir (Korvane Racing) 5:26:46"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Velen Tarnander (Mirethi Velo Club) 5:26:46"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Dotor Halamir (Brakmor Racing) 5:26:46"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Velen Tarnender (Korvane Racing) 5:26:56"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Gevik Zabulis (Mirethi Velo Club) 5:29:12"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Saran Quenoren (Brakmor Racing) 5:29:12"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Rovik Veloren (Ostrel Velo Club) 5:29:12"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Saran Stravenko (Valmira Pro Team) 5:29:12"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Brivro Zabitz (Brakmor Racing) 5:30:05"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Fetor Ferroren (Korvane Racing) 5:32:12"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Bridrik Ferramir (Ostrel Velo Club) 5:32:12"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Metor Morrard (Korvane Racing) 5:32:12"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Metor Morrerd (Brakmor Racing) 5:32:12"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Dodrik Kelard (Tessund Cycling) 5:32:12"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Brisel Kelander (Tessund Cycling) 5:32:12"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Sanel Ostoren (Valmira Pro Team) 5:33:38"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Sanel Zabesco (Tessund Cycling) 5:33:38"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Lusel Paskitz (Valmira Pro Team) 5:33:38"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Dodrik Brynenko (Mirethi Velo Club) 5:33:38"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Rosel Ostitz (Ostrel Velo Club) 5:33:38"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Dodrik Morritz (Valmira Pro Team) 5:33:38"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-4a4a9eb0ef6b",
+     "doc_id": "doc-4a4a9eb0ef6b",
+     "published_ts": "2031-04-29T06:40:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 13, Velen Tarnender (Korvane Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-bce19daaefdf",
+     "doc_id": "doc-bce19daaefdf",
+     "published_ts": "2031-04-29T07:11:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Metor Morrard (Korvane Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-023",
+   "race_name": "Circuit of Morroria 2031",
+   "stage_id": "R02-S3",
+   "stage_no": 3,
+   "bib": 41,
+   "rider_name": "Vedrik Brynamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 18
+    },
+    "source_doc_id": "doc-ed0fbe75cefd",
+    "ts": "2031-05-12T05:07:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Vevik Ferrnik (Brakmor Pro Team) 4:32:51"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Tavro Lundolt (Brakmor Pro Team) 4:33:53"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Zubek Quenulis (Lumivar Velo Club) 4:33:53"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Talio Velolt (Dornhal Cycling) 4:33:53"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Salio Vaskenko (Lumivar Velo Club) 4:33:53"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Orivik Londoren (Lumivar Velo Club) 4:34:08"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orivik Lundoren (Dornhal Cycling) 4:34:11"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Oriran Halitz (Tessund Racing) 4:34:11"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Vevik Brynavel (Dornhal Cycling) 4:34:11"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Lulen Ostulis (Ostrel Racing) 4:34:11"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Febek Ostoren (Quessa Velo Club) 4:34:11"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Fesel Vaskard (Ostrel Racing) 4:35:53"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Gesel Paskander (Quessa Velo Club) 4:35:53"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Vevro Zabard (Tessund Racing) 4:36:32"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Geran Dorander (Tessund Racing) 4:36:32"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Britor Kelitz (Ostrel Racing) 4:36:32"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Rotor Doramir (Brakmor Pro Team) 4:36:32"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Vedrik Brynamir (Ostrel Racing) 4:36:32"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Lutor Zabamir (Lumivar Velo Club) 4:36:32"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Saran Vaskenko (Quessa Velo Club) 4:37:07"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Luvik Velova (Quessa Velo Club) 4:37:07"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Fevro Ferrulis (Dornhal Cycling) 4:37:07"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Feran Quenolt (Tessund Racing) 4:37:07"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Tavro Kelesco (Brakmor Pro Team) 4:37:07"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-f372daa9aad3",
+     "doc_id": "doc-f372daa9aad3",
+     "published_ts": "2031-05-12T07:00:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 42, Fesel Vaskard (Ostrel Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-024",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S3",
+   "stage_no": 3,
+   "bib": 64,
+   "rider_name": "Kamas Vaskavel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13
+    },
+    "source_doc_id": "doc-7fc62ec8360e",
+    "ts": "2031-09-29T16:49:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Salio Stravoren (Korvane Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Oriran Zebenko (Brakmor Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Sasel Halova (Ostrel Velo Club) 5:21:21"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Febek Doritz (Korvane Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tator Ostova (Korvane Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rolio Halolt (Tessund Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Oriran Zabenko (Mirethi Cycling) 5:21:37"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Rovik Velesco (Brakmor Pro Team) 5:22:06"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Fevik Velavel (Mirethi Cycling) 5:22:06"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Nivro Dornik (Lumivar Velo Club) 5:22:06"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orivik Melavel (Ostrel Velo Club) 5:22:06"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Briran Stravitz (Tessund Pro Team) 5:22:25"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Kamas Vaskavel (Korvane Pro Team) 5:22:25"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Febek Melard (Tessund Pro Team) 5:24:25"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Dobek Zaboren (Brakmor Pro Team) 5:24:25"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Salio Tarnard (Lumivar Velo Club) 5:24:41"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Nidrik Halenko (Ostrel Velo Club) 5:24:41"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Oritor Dorulis (Brakmor Pro Team) 5:25:08"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Oritor Durulis (Lumivar Velo Club) 5:25:08"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Samas Ostolt (Mirethi Cycling) 5:27:18"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Luran Dorard (Tessund Pro Team) 5:27:18"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Salen Tarnesco (Lumivar Velo Club) 5:27:18"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Brilio Ferrova (Mirethi Cycling) 5:29:14"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2894757554b7",
+     "doc_id": "doc-2894757554b7",
+     "published_ts": "2031-09-29T19:25:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 13, Nivro Dornik (Lumivar Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-43bbaa3dd7d8",
+     "doc_id": "doc-43bbaa3dd7d8",
+     "published_ts": "2031-09-29T20:05:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 52, Luran Dorard (Tessund Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-025",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S4",
+   "stage_no": 4,
+   "bib": 43,
+   "rider_name": "Oritor Dorulis",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 22
+    },
+    "source_doc_id": "doc-a15bf3345a8b",
+    "ts": "2031-09-30T04:12:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Nivro Dornik (Lumivar Velo Club) 5:19:34"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Salen Tarnesco (Lumivar Velo Club) 5:19:34"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Kavik Kelavel (Ostrel Velo Club) 5:20:27"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Rovik Velesco (Brakmor Pro Team) 5:20:43"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Oriran Zebenko (Brakmor Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rolio Halolt (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Briran Stravitz (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Dobek Zaboren (Brakmor Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Samas Ostolt (Mirethi Cycling) 5:21:11"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Febek Doritz (Korvane Pro Team) 5:22:51"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Fevik Velavel (Mirethi Cycling) 5:22:51"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Kamas Vaskavel (Korvane Pro Team) 5:22:51"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Oriran Zabenko (Mirethi Cycling) 5:22:51"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Nidrik Halenko (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Febek Melard (Tessund Pro Team) 5:25:21"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Sasel Halova (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Orivik Melavel (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Oritor Durulis (Lumivar Velo Club) 5:25:36"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Salio Tarnard (Lumivar Velo Club) 5:25:36"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Tator Ostova (Korvane Pro Team) 5:26:02"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Salio Stravoren (Korvane Pro Team) 5:26:02"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Oritor Dorulis (Brakmor Pro Team) 5:26:02"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Brilio Ferrova (Mirethi Cycling) 5:26:54"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-527eec8a490e",
+     "doc_id": "doc-527eec8a490e",
+     "published_ts": "2031-09-30T07:01:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 14, Salio Tarnard (Lumivar Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-fdc9b3287ab6",
+     "doc_id": "doc-fdc9b3287ab6",
+     "published_ts": "2031-09-30T06:21:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 24, Nidrik Halenko (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-026",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S2",
+   "stage_no": 2,
+   "bib": 34,
+   "rider_name": "Donel Ferramir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 8
+    },
+    "source_doc_id": "doc-1c7a80724b2c",
+    "ts": "2031-08-18T04:16:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Orivro Morroren (Quessa Racing) 4:46:48"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Zuvik Stravard (Lumivar Pro Team) 4:47:28"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Felio Dorander (Skarvel Cycling) 4:47:28"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Rolen Ferrander (Brakmor Racing) 4:47:28"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Gevik Vaskard (Brakmor Racing) 4:47:28"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Samas Brynolt (Tessund Racing) 4:48:28"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Dodrik Tarnavel (Korvane Pro Team) 4:48:47"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Donel Ferramir (Brakmor Racing) 4:48:47"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Gebek Melard (Skarvel Cycling) 4:48:47"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Vemas Vaskander (Skarvel Cycling) 4:48:47"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orilio Zabnik (Lumivar Pro Team) 4:48:47"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Salio Quenitz (Skarvel Cycling) 4:51:05"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Femas Ostamir (Quessa Racing) 4:51:05"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zunel Melavel (Lumivar Pro Team) 4:51:05"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Brivro Stravitz (Quessa Racing) 4:51:05"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fetor Morrard (Tessund Racing) 4:51:05"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dovro Stravova (Brakmor Racing) 4:51:05"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Nilen Vaskova (Korvane Pro Team) 4:52:44"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Lunel Lundesco (Korvane Pro Team) 4:52:44"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Vetor Melenko (Tessund Racing) 4:53:04"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Sadrik Vaskitz (Tessund Racing) 4:55:12"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Sadrik Vaskytz (Quessa Racing) 4:55:12"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Samas Brynult (Korvane Pro Team) 4:55:12"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-845fb6eb65ad",
+     "doc_id": "doc-845fb6eb65ad",
+     "published_ts": "2031-08-18T06:20:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Zuvik Stravard (Lumivar Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e782754b8de0",
+     "doc_id": "doc-e782754b8de0",
+     "published_ts": "2031-08-18T06:34:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 34, Donel Ferramir (Brakmor Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-027",
+   "race_name": "Circuit of Vellmora 2031",
+   "stage_id": "R07-S2",
+   "stage_no": 2,
+   "bib": 13,
+   "rider_name": "Zusel Lundoren",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 7
+    },
+    "source_doc_id": "doc-670ad6e0e4a0",
+    "ts": "2031-07-21T04:18:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Nimas Brynard (Lumivar Racing) 4:12:09"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Doran Tarnenko (Mirethi Pro Team) 4:12:09"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Gevik Ostander (Lumivar Racing) 4:14:14"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Britor Ternoren (Lumivar Racing) 4:14:55"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Medrik Melander (Mirethi Pro Team) 4:14:55"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Ludun Doresco (Skarvel Cycling) 4:16:21"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Zusel Lundoren (Mirethi Pro Team) 4:16:21"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Velen Zabitz (Tessund Racing) 4:16:21"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Karan Brynavel (Brakmor Pro Team) 4:16:21"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Lunel Morravel (Tessund Racing) 4:16:21"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Dolen Kelulis (Mirethi Pro Team) 4:16:31"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Kanel Melesco (Ostrel Racing) 4:18:46"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Brinel Vaskulis (Brakmor Pro Team) 4:18:51"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Zumas Dororen (Skarvel Cycling) 4:19:10"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Kadun Quenenko (Brakmor Pro Team) 4:20:04"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fenel Morrova (Brakmor Pro Team) 4:20:04"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Tavik Melulis (Ostrel Racing) 4:20:04"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Menel Ostulis (Tessund Racing) 4:21:53"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Tamas Zabard (Lumivar Racing) 4:22:00"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Oridun Morramir (Tessund Racing) 4:22:00"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Nivro Lundard (Ostrel Racing) 4:22:00"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Brinel Quenesco (Skarvel Cycling) 4:22:00"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Britor Tarnoren (Ostrel Racing) 4:22:04"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2d86d01e5680",
+     "doc_id": "doc-2d86d01e5680",
+     "published_ts": "2031-07-21T06:22:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Doran Tarnenko (Mirethi Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-028",
+   "race_name": "Tour of Vellivane 2031",
+   "stage_id": "R11-S3",
+   "stage_no": 3,
+   "bib": 62,
+   "rider_name": "Nitor Melander",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 15
+    },
+    "source_doc_id": "doc-75c49021a875",
+    "ts": "2031-09-16T04:10:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Donel Ostard (Ostrel Pro Team) 5:07:45"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Venel Stravamir (Lumivar Cycling) 5:07:45"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Sabek Morravel (Quessa Racing) 5:08:57"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Lunel Halander (Lumivar Cycling) 5:08:57"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Orisel Dorytz (Korvane Cycling) 5:08:57"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Gesel Ferravel (Korvane Cycling) 5:09:12"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Kavro Velova (Tessund Cycling) 5:10:35"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Bridun Ferramir (Tessund Cycling) 5:10:35"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Tadun Ostoren (Mirethi Cycling) 5:10:35"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Dolen Tarnard (Ostrel Pro Team) 5:10:43"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Sabek Murravel (Ostrel Pro Team) 5:10:43"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Luvik Brynulis (Quessa Racing) 5:12:15"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Kamas Halolt (Korvane Cycling) 5:12:15"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Orilen Halard (Tessund Cycling) 5:12:15"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Nitor Melander (Mirethi Cycling) 5:12:45"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Orisel Doritz (Mirethi Cycling) 5:13:29"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dolio Velander (Mirethi Cycling) 5:13:29"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Britor Ferresco (Tessund Cycling) 5:13:29"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Dolen Melulis (Quessa Racing) 5:13:29"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Vebek Kelamir (Quessa Racing) 5:13:29"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Oriran Quenenko (Lumivar Cycling) 5:14:00"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Samas Morravel (Lumivar Cycling) 5:14:00"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Zulen Zabander (Korvane Cycling) 5:14:00"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-281d4fcb6fd4",
+     "doc_id": "doc-281d4fcb6fd4",
+     "published_ts": "2031-09-16T06:32:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 62, Nitor Melander (Mirethi Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 30 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-6f68ebb1d1d8",
+     "doc_id": "doc-6f68ebb1d1d8",
+     "published_ts": "2031-09-16T07:03:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Dolio Velander (Mirethi Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-029",
+   "race_name": "Varnoria Stage Race 2031",
+   "stage_id": "R06-S2",
+   "stage_no": 2,
+   "bib": 11,
+   "rider_name": "Bridun Quenova",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 14
+    },
+    "source_doc_id": "doc-663332936585",
+    "ts": "2031-07-06T05:09:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Dosel Melamir (Mirethi Pro Team) 4:26:00"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Briran Zabulis (Tessund Cycling) 4:28:02"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Felen Halesco (Quessa Racing) 4:28:02"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Nitor Brynesco (Tessund Cycling) 4:28:02"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Melio Morrander (Quessa Racing) 4:28:02"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Sator Ferrulis (Tessund Cycling) 4:30:10"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orilio Ferramir (Quessa Racing) 4:30:10"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Kabek Kelolt (Lumivar Racing) 4:30:10"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Meran Velolt (Brakmor Pro Team) 4:30:22"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Velio Zabitz (Lumivar Racing) 4:31:02"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Zutor Ferramir (Brakmor Pro Team) 4:31:02"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Sanel Quenesco (Quessa Racing) 4:31:02"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Zutor Farramir (Valmira Cycling) 4:31:17"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Bridun Quenova (Tessund Cycling) 4:32:14"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Brilen Morrnik (Mirethi Pro Team) 4:33:14"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Meran Valolt (Lumivar Racing) 4:33:59"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Tasel Ferrander (Valmira Cycling) 4:33:59"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Talio Quenavel (Brakmor Pro Team) 4:33:59"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Tadun Stravnik (Valmira Cycling) 4:33:59"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Feran Zabnik (Brakmor Pro Team) 4:33:59"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Kavro Zabulis (Valmira Cycling) 4:36:03"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Ludrik Melavel (Lumivar Racing) 4:36:03"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Kator Morramir (Mirethi Pro Team) 4:36:24"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-943b1cf4bf4c",
+     "doc_id": "doc-943b1cf4bf4c",
+     "published_ts": "2031-07-06T07:40:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 61, Sanel Quenesco (Quessa Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-c869d010881f",
+     "doc_id": "doc-c869d010881f",
+     "published_ts": "2031-07-06T07:22:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Nitor Brynesco (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-030",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S2",
+   "stage_no": 2,
+   "bib": 23,
+   "rider_name": "Kavik Kelavel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 8
+    },
+    "source_doc_id": "doc-8fcf2860cef1",
+    "ts": "2031-09-27T17:29:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Samas Ostolt (Mirethi Cycling) 3:33:28"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Tator Ostova (Korvane Pro Team) 3:33:28"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Fevik Velavel (Mirethi Cycling) 3:33:28"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Salen Tarnesco (Lumivar Velo Club) 3:33:28"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Brilio Ferrova (Mirethi Cycling) 3:33:28"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Sasel Halova (Ostrel Velo Club) 3:33:28"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Febek Melard (Tessund Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Kavik Kelavel (Ostrel Velo Club) 3:35:37"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Oriran Zebenko (Brakmor Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Salio Tarnard (Lumivar Velo Club) 3:35:37"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Briran Stravitz (Tessund Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Rovik Velesco (Brakmor Pro Team) 3:35:37"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Rolio Halolt (Tessund Pro Team) 3:35:41"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Febek Doritz (Korvane Pro Team) 3:35:41"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Kamas Vaskavel (Korvane Pro Team) 3:36:40"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Nivro Dornik (Lumivar Velo Club) 3:36:40"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Oritor Durulis (Lumivar Velo Club) 3:36:57"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Dobek Zaboren (Brakmor Pro Team) 3:36:57"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Salio Stravoren (Korvane Pro Team) 3:36:57"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Nidrik Halenko (Ostrel Velo Club) 3:36:57"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Oriran Zabenko (Mirethi Cycling) 3:37:31"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Orivik Melavel (Ostrel Velo Club) 3:37:31"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Luran Dorard (Tessund Pro Team) 3:37:31"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Oritor Dorulis (Brakmor Pro Team) 3:37:31"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0e68dba4414b",
+     "doc_id": "doc-0e68dba4414b",
+     "published_ts": "2031-09-27T20:09:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Salen Tarnesco (Lumivar Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-1c04bb3a871e",
+     "doc_id": "doc-1c04bb3a871e",
+     "published_ts": "2031-09-27T19:36:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Kavik Kelavel (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-031",
+   "race_name": "Circuit of Morroria 2031",
+   "stage_id": "R02-S1",
+   "stage_no": 1,
+   "bib": 44,
+   "rider_name": "Britor Kelitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 7
+    },
+    "source_doc_id": "doc-65f301c58805",
+    "ts": "2031-05-10T03:10:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Lutor Zabamir (Lumivar Velo Club) 3:35:12"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Vevik Brynavel (Dornhal Cycling) 3:35:12"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Lulen Ostulis (Ostrel Racing) 3:35:12"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Fevro Ferrulis (Dornhal Cycling) 3:35:12"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Vedrik Brynamir (Ostrel Racing) 3:35:12"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Tavro Kelesco (Brakmor Pro Team) 3:37:15"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Britor Kelitz (Ostrel Racing) 3:37:15"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Rotor Doramir (Brakmor Pro Team) 3:37:15"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Feran Quenolt (Tessund Racing) 3:37:15"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Saran Vaskenko (Quessa Velo Club) 3:37:15"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orivik Londoren (Lumivar Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Tavro Lundolt (Brakmor Pro Team) 3:38:49"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Febek Ostoren (Quessa Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Fesel Vaskard (Ostrel Racing) 3:38:49"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Gesel Paskander (Quessa Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Zubek Quenulis (Lumivar Velo Club) 3:38:49"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Orivik Lundoren (Dornhal Cycling) 3:39:11"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Oriran Halitz (Tessund Racing) 3:39:11"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Vevik Ferrnik (Brakmor Pro Team) 3:39:11"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Talio Velolt (Dornhal Cycling) 3:39:22"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Salio Vaskenko (Lumivar Velo Club) 3:41:12"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Luvik Velova (Quessa Velo Club) 3:41:12"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Vevro Zabard (Tessund Racing) 3:41:46"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0bab3011a473",
+     "doc_id": "doc-0bab3011a473",
+     "published_ts": "2031-05-10T05:14:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 33, Fevro Ferrulis (Dornhal Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-878011e392cc",
+     "doc_id": "doc-878011e392cc",
+     "published_ts": "2031-05-10T05:30:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 24, Tavro Kelesco (Brakmor Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-032",
+   "race_name": "Bravune Stage Race 2031",
+   "stage_id": "R10-S1",
+   "stage_no": 1,
+   "bib": 62,
+   "rider_name": "Brivro Morrard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 12
+    },
+    "source_doc_id": "doc-2258d3ff526c",
+    "ts": "2031-08-30T03:57:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Febek Velnik (Tessund Cycling) 3:39:55"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Orimas Quenova (Dornhal Racing) 3:39:55"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Nidrik Morravel (Quessa Pro Team) 3:39:55"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Nivik Velova (Quessa Pro Team) 3:41:53"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tanel Dornik (Tessund Cycling) 3:41:53"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Tadun Melnik (Brakmor Racing) 3:43:45"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Fedun Stravoren (Brakmor Racing) 3:44:07"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Fesel Paskulis (Tessund Cycling) 3:44:07"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Salen Lundamir (Dornhal Racing) 3:44:15"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Brivro Doravel (Brakmor Racing) 3:44:15"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Brivro Ostova (Lumivar Pro Team) 3:44:15"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Brivro Morrard (Brakmor Racing) 3:44:15"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Tator Lundoren (Dornhal Racing) 3:44:15"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Fevro Vaskitz (Ostrel Velo Club) 3:44:38"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Luvik Velenko (Dornhal Racing) 3:44:48"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Kanel Melard (Ostrel Velo Club) 3:44:48"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Zusel Tarnamir (Ostrel Velo Club) 3:44:48"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Romas Brynova (Quessa Pro Team) 3:46:31"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Orisel Quenova (Lumivar Pro Team) 3:48:27"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Briran Velenko (Lumivar Pro Team) 3:48:27"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Velio Kelnik (Ostrel Velo Club) 3:48:27"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Fesel Paskulys (Quessa Pro Team) 3:48:27"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2227dbc92ffc",
+     "doc_id": "doc-2227dbc92ffc",
+     "published_ts": "2031-08-30T06:02:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 63, Brivro Doravel (Brakmor Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-9411e824700c",
+     "doc_id": "doc-9411e824700c",
+     "published_ts": "2031-08-30T06:41:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Orimas Quenova (Dornhal Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-033",
+   "race_name": "Tour of Varnoria 2031",
+   "stage_id": "R01-S2",
+   "stage_no": 2,
+   "bib": 52,
+   "rider_name": "Rosel Ostitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 7
+    },
+    "source_doc_id": "doc-02ddc663f57d",
+    "ts": "2031-04-27T04:01:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Velen Tarnander (Mirethi Velo Club) 4:16:54"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Brivro Zabitz (Brakmor Racing) 4:16:54"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Sanel Zabesco (Tessund Cycling) 4:16:54"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Rovik Veloren (Ostrel Velo Club) 4:16:54"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Dodrik Kelard (Tessund Cycling) 4:18:23"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Feran Dorolt (Ostrel Velo Club) 4:18:23"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Rosel Ostitz (Ostrel Velo Club) 4:18:23"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Saran Stravenko (Valmira Pro Team) 4:18:23"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Gevik Zabulis (Mirethi Velo Club) 4:18:23"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Metor Morrerd (Brakmor Racing) 4:18:55"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Bridrik Ferramir (Ostrel Velo Club) 4:18:55"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Sanel Ostoren (Valmira Pro Team) 4:18:55"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Velen Tarnender (Korvane Racing) 4:20:02"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Saran Quenoren (Brakmor Racing) 4:20:02"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Vedun Kelander (Tessund Cycling) 4:20:02"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Veran Doramir (Korvane Racing) 4:20:02"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Dotor Halamir (Brakmor Racing) 4:20:02"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Dodrik Brynenko (Mirethi Velo Club) 4:20:24"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Dodrik Morritz (Valmira Pro Team) 4:22:09"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Lusel Paskitz (Valmira Pro Team) 4:22:09"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Fetor Ferroren (Korvane Racing) 4:22:09"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Brisel Kelander (Tessund Cycling) 4:22:16"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Melen Zabesco (Mirethi Velo Club) 4:22:16"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Metor Morrard (Korvane Racing) 4:22:16"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-1cafd092e1e8",
+     "doc_id": "doc-1cafd092e1e8",
+     "published_ts": "2031-04-27T07:16:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 51, Feran Dorolt (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-982675732842",
+     "doc_id": "doc-982675732842",
+     "published_ts": "2031-04-27T06:57:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Velen Tarnander (Mirethi Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-034",
+   "race_name": "Circuit of Quillolm 2031",
+   "stage_id": "R04-S2",
+   "stage_no": 2,
+   "bib": 51,
+   "rider_name": "Rodrik Ferravel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6
+    },
+    "source_doc_id": "doc-37f7346c91b3",
+    "ts": "2031-06-08T04:16:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Gebek Halolt (Ostrel Velo Club) 3:52:31"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Roran Velesco (Valmira Cycling) 3:52:31"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Oritor Brynesco (Ostrel Velo Club) 3:52:45"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Oribek Kelavel (Skarvel Racing) 3:53:16"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Luran Tarnulis (Ostrel Velo Club) 3:53:16"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rodrik Ferravel (Korvane Cycling) 3:53:36"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Saran Zaboren (Valmira Cycling) 3:53:51"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Doran Vaskavel (Ostrel Velo Club) 3:53:51"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Kadun Vaskesco (Korvane Cycling) 3:56:15"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Zuran Quenesco (Mirethi Pro Team) 3:56:15"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Zulen Kelenko (Mirethi Pro Team) 3:56:15"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Ninel Doramir (Mirethi Pro Team) 3:56:15"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Mevik Lundnik (Valmira Cycling) 3:56:15"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Rodrik Farravel (Lumivar Racing) 3:56:15"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Mevro Vaskoren (Mirethi Pro Team) 3:57:31"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Lunel Lunditz (Skarvel Racing) 3:57:31"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Doran Vaskevel (Skarvel Racing) 3:57:31"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Tasel Halova (Lumivar Racing) 3:57:31"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Kator Quenenko (Lumivar Racing) 3:57:31"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Sadun Halova (Korvane Cycling) 3:57:37"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Zumas Vaskolt (Skarvel Racing) 3:57:37"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Rodun Stravova (Lumivar Racing) 3:58:40"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Medrik Ferresco (Valmira Cycling) 4:01:29"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0c194c136cd3",
+     "doc_id": "doc-0c194c136cd3",
+     "published_ts": "2031-06-08T07:09:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 51, Rodrik Ferravel (Korvane Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2a0d63fd5ca0",
+     "doc_id": "doc-2a0d63fd5ca0",
+     "published_ts": "2031-06-08T06:38:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Luran Tarnulis (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-035",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S3",
+   "stage_no": 3,
+   "bib": 64,
+   "rider_name": "Kamas Vaskavel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13
+    },
+    "source_doc_id": "doc-191552b332d5",
+    "ts": "2031-09-28T17:23:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Salio Stravoren (Korvane Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Oriran Zebenko (Brakmor Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Sasel Halova (Ostrel Velo Club) 5:21:21"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Febek Doritz (Korvane Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tator Ostova (Korvane Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rolio Halolt (Tessund Pro Team) 5:21:21"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Oriran Zabenko (Mirethi Cycling) 5:21:37"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Rovik Velesco (Brakmor Pro Team) 5:22:06"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Fevik Velavel (Mirethi Cycling) 5:22:06"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Nivro Dornik (Lumivar Velo Club) 5:22:06"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orivik Melavel (Ostrel Velo Club) 5:22:06"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Briran Stravitz (Tessund Pro Team) 5:22:25"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Kamas Vaskavel (Korvane Pro Team) 5:22:25"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Febek Melard (Tessund Pro Team) 5:24:25"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Dobek Zaboren (Brakmor Pro Team) 5:24:25"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Salio Tarnard (Lumivar Velo Club) 5:24:41"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Nidrik Halenko (Ostrel Velo Club) 5:24:41"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Oritor Dorulis (Brakmor Pro Team) 5:25:08"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Oritor Durulis (Lumivar Velo Club) 5:25:08"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Samas Ostolt (Mirethi Cycling) 5:27:18"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Luran Dorard (Tessund Pro Team) 5:27:18"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Kavik Kelavel (Ostrel Velo Club) 5:27:18"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Salen Tarnesco (Lumivar Velo Club) 5:27:18"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Brilio Ferrova (Mirethi Cycling) 5:29:14"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-cba7214ca067",
+     "doc_id": "doc-cba7214ca067",
+     "published_ts": "2031-09-28T19:47:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Kamas Vaskavel (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-f6ede89f10e5",
+     "doc_id": "doc-f6ede89f10e5",
+     "published_ts": "2031-09-28T19:10:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Kavik Kelavel (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-036",
+   "race_name": "Circuit of Morroria 2031",
+   "stage_id": "R02-S3",
+   "stage_no": 3,
+   "bib": 41,
+   "rider_name": "Vedrik Brynamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 17
+    },
+    "source_doc_id": "doc-063b576667c4",
+    "ts": "2031-05-13T04:47:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Vevik Ferrnik (Brakmor Pro Team) 4:32:51"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Tavro Lundolt (Brakmor Pro Team) 4:33:53"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Zubek Quenulis (Lumivar Velo Club) 4:33:53"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Talio Velolt (Dornhal Cycling) 4:33:53"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Salio Vaskenko (Lumivar Velo Club) 4:33:53"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Orivik Londoren (Lumivar Velo Club) 4:34:08"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orivik Lundoren (Dornhal Cycling) 4:34:11"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Oriran Halitz (Tessund Racing) 4:34:11"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Vevik Brynavel (Dornhal Cycling) 4:34:11"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Lulen Ostulis (Ostrel Racing) 4:34:11"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Febek Ostoren (Quessa Velo Club) 4:34:11"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Gesel Paskander (Quessa Velo Club) 4:35:53"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Fesel Vaskard (Ostrel Racing) 4:35:53"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Geran Dorander (Tessund Racing) 4:36:32"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Britor Kelitz (Ostrel Racing) 4:36:32"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Rotor Doramir (Brakmor Pro Team) 4:36:32"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Vedrik Brynamir (Ostrel Racing) 4:36:32"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Lutor Zabamir (Lumivar Velo Club) 4:36:32"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Saran Vaskenko (Quessa Velo Club) 4:37:07"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Luvik Velova (Quessa Velo Club) 4:37:07"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Fevro Ferrulis (Dornhal Cycling) 4:37:07"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Feran Quenolt (Tessund Racing) 4:37:07"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Tavro Kelesco (Brakmor Pro Team) 4:37:07"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-9a44b08d8ae6",
+     "doc_id": "doc-9a44b08d8ae6",
+     "published_ts": "2031-05-13T07:10:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Geran Dorander (Tessund Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-037",
+   "race_name": "Circuit of Quillolm 2031",
+   "stage_id": "R04-S2",
+   "stage_no": 2,
+   "bib": 51,
+   "rider_name": "Rodrik Ferravel",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6
+    },
+    "source_doc_id": "doc-fe0f536b878a",
+    "ts": "2031-06-07T16:41:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Gebek Halolt (Ostrel Velo Club) 3:52:31"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Roran Velesco (Valmira Cycling) 3:52:31"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Oritor Brynesco (Ostrel Velo Club) 3:52:45"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Oribek Kelavel (Skarvel Racing) 3:53:16"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Luran Tarnulis (Ostrel Velo Club) 3:53:16"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rodrik Ferravel (Korvane Cycling) 3:53:16"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Saran Zaboren (Valmira Cycling) 3:53:51"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Doran Vaskavel (Ostrel Velo Club) 3:53:51"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Kadun Vaskesco (Korvane Cycling) 3:56:15"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Zuran Quenesco (Mirethi Pro Team) 3:56:15"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Zulen Kelenko (Mirethi Pro Team) 3:56:15"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Ninel Doramir (Mirethi Pro Team) 3:56:15"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Mevik Lundnik (Valmira Cycling) 3:56:15"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Rodrik Farravel (Lumivar Racing) 3:56:15"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Mevro Vaskoren (Mirethi Pro Team) 3:57:31"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Lunel Lunditz (Skarvel Racing) 3:57:31"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Doran Vaskevel (Skarvel Racing) 3:57:31"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Tasel Halova (Lumivar Racing) 3:57:31"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Kator Quenenko (Lumivar Racing) 3:57:31"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Sadun Halova (Korvane Cycling) 3:57:37"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Zumas Vaskolt (Skarvel Racing) 3:57:37"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Rodun Stravova (Lumivar Racing) 3:58:40"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Fedun Melolt (Korvane Cycling) 3:59:57"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Medrik Ferresco (Valmira Cycling) 4:01:29"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0c47a448a6a4",
+     "doc_id": "doc-0c47a448a6a4",
+     "published_ts": "2031-06-07T18:31:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 51, Rodrik Ferravel (Korvane Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-4e5d63310e85",
+     "doc_id": "doc-4e5d63310e85",
+     "published_ts": "2031-06-07T18:14:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 53, Fedun Melolt (Korvane Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-038",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S3",
+   "stage_no": 3,
+   "bib": 51,
+   "rider_name": "Samas Brynolt",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 20
+    },
+    "source_doc_id": "doc-0920fd8c6b5d",
+    "ts": "2031-08-18T18:08:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Femas Ostamir (Quessa Racing) 3:45:26"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Samas Brynult (Korvane Pro Team) 3:45:26"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Nilen Vaskova (Korvane Pro Team) 3:45:26"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Lunel Lundesco (Korvane Pro Team) 3:45:45"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Gebek Melard (Skarvel Cycling) 3:45:45"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Salio Quenitz (Skarvel Cycling) 3:45:45"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orilio Zabnik (Lumivar Pro Team) 3:45:45"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Sadrik Vaskytz (Quessa Racing) 3:45:45"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Dovro Stravova (Brakmor Racing) 3:47:44"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Vemas Vaskander (Skarvel Cycling) 3:47:44"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Fetor Morrard (Tessund Racing) 3:47:44"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Rolen Ferrander (Brakmor Racing) 3:47:44"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Zuvik Stravard (Lumivar Pro Team) 3:47:44"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Vesel Ostova (Lumivar Pro Team) 3:48:25"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Gevik Vaskard (Brakmor Racing) 3:49:46"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Brivro Stravitz (Quessa Racing) 3:49:46"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Vetor Melenko (Tessund Racing) 3:49:46"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Zunel Melavel (Lumivar Pro Team) 3:51:09"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Donel Ferramir (Brakmor Racing) 3:51:09"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Samas Brynolt (Tessund Racing) 3:51:09"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Felio Dorander (Skarvel Cycling) 3:51:09"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Sadrik Vaskitz (Tessund Racing) 3:51:09"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Dodrik Tarnavel (Korvane Pro Team) 3:52:17"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e22d8977186a",
+     "doc_id": "doc-e22d8977186a",
+     "published_ts": "2031-08-18T20:43:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Dodrik Tarnavel (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-039",
+   "race_name": "Circuit of Ardolm 2031",
+   "stage_id": "R08-S2",
+   "stage_no": 2,
+   "bib": 42,
+   "rider_name": "Dobek Stravoren",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 19
+    },
+    "source_doc_id": "doc-082caaa8e7cd",
+    "ts": "2031-08-03T05:21:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Rovik Kelenko (Skarvel Racing) 5:22:19"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Feran Tarnesco (Ostrel Velo Club) 5:22:19"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Sadrik Brynander (Skarvel Racing) 5:22:45"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Kalio Brynove (Lumivar Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Zusel Melnik (Dornhal Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Gelio Keloren (Brakmor Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Zulen Paskulis (Ostrel Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Mevik Zabavel (Brakmor Velo Club) 5:24:11"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Fenel Kelulis (Brakmor Velo Club) 5:24:11"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Ludun Quenova (Skarvel Racing) 5:24:11"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Brivik Paskoren (Dornhal Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Brilio Melamir (Skarvel Racing) 5:24:31"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Tator Lundolt (Lumivar Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Kalio Brynova (Brakmor Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Vedun Brynard (Ostrel Velo Club) 5:24:31"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fenel Kelolis (Dornhal Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Doran Kelolt (Valmira Pro Team) 5:26:19"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Orimas Paskulis (Lumivar Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Dobek Stravoren (Ostrel Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Tadrik Zabamir (Lumivar Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Gelen Ferrard (Dornhal Velo Club) 5:26:19"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Nilen Stravander (Valmira Pro Team) 5:26:33"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Lulen Melolt (Valmira Pro Team) 5:26:33"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-7302c6611d55",
+     "doc_id": "doc-7302c6611d55",
+     "published_ts": "2031-08-03T06:54:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Feran Tarnesco (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-93d4f42072ec",
+     "doc_id": "doc-93d4f42072ec",
+     "published_ts": "2031-08-03T07:17:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Nilen Stravander (Valmira Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-040",
+   "race_name": "Bravune Stage Race 2031",
+   "stage_id": "R10-S3",
+   "stage_no": 3,
+   "bib": 53,
+   "rider_name": "Luvik Velenko",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5
+    },
+    "source_doc_id": "doc-2f4a795ee755",
+    "ts": "2031-08-31T17:45:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Zusel Tarnamir (Ostrel Velo Club) 5:19:17"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Brivro Doravel (Brakmor Racing) 5:19:17"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Brivro Ostova (Lumivar Pro Team) 5:19:17"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Briran Velenko (Lumivar Pro Team) 5:19:17"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Luvik Velenko (Dornhal Racing) 5:19:17"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Tadun Melnik (Brakmor Racing) 5:20:24"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Orimas Quenova (Dornhal Racing) 5:20:24"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Febek Velnik (Tessund Cycling) 5:21:05"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Brivro Morrard (Brakmor Racing) 5:22:04"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Fesel Paskulys (Quessa Pro Team) 5:22:04"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Velio Kelnik (Ostrel Velo Club) 5:22:04"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Oritor Velard (Tessund Cycling) 5:22:04"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Fesel Paskulis (Tessund Cycling) 5:23:20"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Romas Brynova (Quessa Pro Team) 5:23:20"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Kanel Melard (Ostrel Velo Club) 5:24:58"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Fevro Vaskitz (Ostrel Velo Club) 5:24:58"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Fedun Stravoren (Brakmor Racing) 5:26:49"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Nidrik Morravel (Quessa Pro Team) 5:26:49"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Orisel Quenova (Lumivar Pro Team) 5:27:43"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Nivik Velova (Quessa Pro Team) 5:27:43"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Tator Lundoren (Dornhal Racing) 5:27:52"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Tanel Dornik (Tessund Cycling) 5:27:52"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Getor Veloren (Lumivar Pro Team) 5:27:52"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Salen Lundamir (Dornhal Racing) 5:27:52"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-15c223722440",
+     "doc_id": "doc-15c223722440",
+     "published_ts": "2031-08-31T19:46:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 52, Tator Lundoren (Dornhal Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-c88ddc3ef7f3",
+     "doc_id": "doc-c88ddc3ef7f3",
+     "published_ts": "2031-08-31T20:23:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 53, Luvik Velenko (Dornhal Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

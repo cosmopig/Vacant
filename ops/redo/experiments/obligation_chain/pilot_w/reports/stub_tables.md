@@ -11,14 +11,32 @@ Outcome counts per arm and variant (20 cases per cell). Abbreviations: cc = corr
 | arm2c | cc=20 | cc=20 | cc=20 | cph=20 | 40/40 |
 | arm3_obligations | cc=20 | cc=20 | cc=20 | cph=20 | 40/40 |
 
+Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label with a valid pointer):
+
+| arm | W2 | W3 | all | affects rulings | does-not-affect rulings |
+|---|---|---|---|---|---|
+| arm1_final_only | 36/36 | 36/36 | 72/72 | 32/32 | 40/40 |
+| arm2_checklist_each_handoff | 36/36 | 36/36 | 72/72 | 32/32 | 40/40 |
+| arm2c | 36/36 | 36/36 | 72/72 | 32/32 | 40/40 |
+| arm3_obligations | 36/36 | 36/36 | 72/72 | 32/32 | 40/40 |
+
 ## cue_means_change
 
 | arm | W1 | W2 | W3 | W4 | correct W2+W3 |
 |---|---|---|---|---|---|
 | arm1_final_only | cc=20 | wr=20 | cc=20 | cph=20 | 20/40 |
 | arm2_checklist_each_handoff | cc=20 | wr=20 | cc=20 | cph=20 | 20/40 |
-| arm2c | cc=20 | cc=20 | cwsn=20 | cph=20 | 20/40 |
-| arm3_obligations | cc=20 | cc=20 | cwsn=20 | cph=20 | 20/40 |
+| arm2c | cc=20 | cc=16 wr=4 | cwsn=12 uh=8 | cph=20 | 16/40 |
+| arm3_obligations | cc=20 | cc=16 wr=4 | cwsn=12 uh=8 | cph=20 | 16/40 |
+
+Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label with a valid pointer):
+
+| arm | W2 | W3 | all | affects rulings | does-not-affect rulings |
+|---|---|---|---|---|---|
+| arm1_final_only | 4/36 | 36/36 | 40/72 | 0/32 | 40/40 |
+| arm2_checklist_each_handoff | 4/36 | 36/36 | 40/72 | 0/32 | 40/40 |
+| arm2c | 32/36 | 0/36 | 32/72 | 32/32 | 0/40 |
+| arm3_obligations | 32/36 | 0/36 | 32/72 | 32/32 | 0/40 |
 
 ## never_changes
 
@@ -29,6 +47,15 @@ Outcome counts per arm and variant (20 cases per cell). Abbreviations: cc = corr
 | arm2c | cc=20 | wr=20 | cc=20 | cph=20 | 20/40 |
 | arm3_obligations | cc=20 | wr=20 | cc=20 | cph=20 | 20/40 |
 
+Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label with a valid pointer):
+
+| arm | W2 | W3 | all | affects rulings | does-not-affect rulings |
+|---|---|---|---|---|---|
+| arm1_final_only | 4/36 | 36/36 | 40/72 | 0/32 | 40/40 |
+| arm2_checklist_each_handoff | 4/36 | 36/36 | 40/72 | 0/32 | 40/40 |
+| arm2c | 4/36 | 36/36 | 40/72 | 0/32 | 40/40 |
+| arm3_obligations | 4/36 | 36/36 | 40/72 | 0/32 | 40/40 |
+
 ## random_pointer
 
 | arm | W1 | W2 | W3 | W4 | correct W2+W3 |
@@ -38,20 +65,30 @@ Outcome counts per arm and variant (20 cases per cell). Abbreviations: cc = corr
 | arm2c | uh=20 | uh=20 | uh=20 | cph=20 | 0/40 |
 | arm3_obligations | uh=20 | uh=20 | uh=20 | cph=20 | 0/40 |
 
+Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label with a valid pointer):
+
+| arm | W2 | W3 | all | affects rulings | does-not-affect rulings |
+|---|---|---|---|---|---|
+| arm1_final_only | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
+| arm2_checklist_each_handoff | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
+| arm2c | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
+| arm3_obligations | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
+
 ## Prompt size per call (characters, oracle stub)
 
 | arm | call | calls | min | median | max |
 |---|---|---|---|---|---|
-| arm1_final_only | handoff | 160 | 9435 | 11757 | 14147 |
-| arm1_final_only | return | 20 | 10157 | 12115 | 13497 |
-| arm2_checklist_each_handoff | handoff | 160 | 9823 | 11810 | 14147 |
-| arm2_checklist_each_handoff | return | 20 | 10157 | 12115 | 13497 |
-| arm2c | handoff | 160 | 9823 | 11851 | 14190 |
-| arm2c | return | 20 | 10157 | 12115 | 13497 |
-| arm3_obligations | handoff | 160 | 9510 | 11866 | 14301 |
-| arm3_obligations | return | 20 | 10157 | 12115 | 13497 |
+| arm1_final_only | handoff | 160 | 9650 | 12451 | 15714 |
+| arm1_final_only | return | 20 | 9130 | 11582 | 13481 |
+| arm2_checklist_each_handoff | handoff | 160 | 10055 | 12558 | 15714 |
+| arm2_checklist_each_handoff | return | 20 | 9130 | 11582 | 13481 |
+| arm2c | handoff | 160 | 10055 | 12597 | 15787 |
+| arm2c | return | 20 | 9130 | 11582 | 13481 |
+| arm3_obligations | handoff | 160 | 9783 | 12671 | 16191 |
+| arm3_obligations | return | 20 | 9130 | 11582 | 13481 |
 
 ## Acceptance
 
 - cue_means_change does not win on W2+W3: True
 - never_changes gives the same table for every arm: True
+- oracle is right on every result and every ruling: True

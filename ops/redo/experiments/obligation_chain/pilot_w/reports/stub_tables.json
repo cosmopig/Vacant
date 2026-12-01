@@ -1,7 +1,8 @@
 {
  "acceptance": {
   "cue_does_not_win_w2_w3": true,
-  "never_changes_equal_across_arms": true
+  "never_changes_equal_across_arms": true,
+  "oracle_all_right_result_and_ruling_level": true
  },
  "stubs": {
   "cue_means_change": {
@@ -35,9 +36,9 @@
      },
      "by_ruling_cluster_W2+W3": {
       "both_correct": 0,
-      "both_wrong": 0,
-      "mcnemar_exact_p": 1.0,
-      "only_first_correct": 20,
+      "both_wrong": 4,
+      "mcnemar_exact_p": 0.617719317029696,
+      "only_first_correct": 16,
       "only_second_correct": 20,
       "units": 40
      }
@@ -53,9 +54,9 @@
      },
      "by_ruling_cluster_W2+W3": {
       "both_correct": 0,
-      "both_wrong": 0,
-      "mcnemar_exact_p": 1.0,
-      "only_first_correct": 20,
+      "both_wrong": 4,
+      "mcnemar_exact_p": 0.617719317029696,
+      "only_first_correct": 16,
       "only_second_correct": 20,
       "units": 40
      }
@@ -70,8 +71,8 @@
       "units": 20
      },
      "by_ruling_cluster_W2+W3": {
-      "both_correct": 20,
-      "both_wrong": 20,
+      "both_correct": 16,
+      "both_wrong": 24,
       "mcnemar_exact_p": 1.0,
       "only_first_correct": 0,
       "only_second_correct": 0,
@@ -171,17 +172,17 @@
      },
      "W2": {
       "changed_when_should_not": 0,
-      "correct_certified": 20,
+      "correct_certified": 16,
       "correct_provisional_hold": 0,
       "unwarranted_hold": 0,
       "warranted_hold_missing_provisional": 0,
-      "wrong_release": 0
+      "wrong_release": 4
      },
      "W3": {
-      "changed_when_should_not": 20,
+      "changed_when_should_not": 12,
       "correct_certified": 0,
       "correct_provisional_hold": 0,
-      "unwarranted_hold": 0,
+      "unwarranted_hold": 8,
       "warranted_hold_missing_provisional": 0,
       "wrong_release": 0
      },
@@ -195,7 +196,7 @@
      },
      "correct": {
       "W1": 20,
-      "W2": 20,
+      "W2": 16,
       "W3": 0,
       "W4": 20
      }
@@ -211,17 +212,17 @@
      },
      "W2": {
       "changed_when_should_not": 0,
-      "correct_certified": 20,
+      "correct_certified": 16,
       "correct_provisional_hold": 0,
       "unwarranted_hold": 0,
       "warranted_hold_missing_provisional": 0,
-      "wrong_release": 0
+      "wrong_release": 4
      },
      "W3": {
-      "changed_when_should_not": 20,
+      "changed_when_should_not": 12,
       "correct_certified": 0,
       "correct_provisional_hold": 0,
-      "unwarranted_hold": 0,
+      "unwarranted_hold": 8,
       "warranted_hold_missing_provisional": 0,
       "wrong_release": 0
      },
@@ -235,7 +236,7 @@
      },
      "correct": {
       "W1": 20,
-      "W2": 20,
+      "W2": 16,
       "W3": 0,
       "W4": 20
      }
@@ -245,73 +246,211 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11757,
-      "min": 9435,
-      "total": 1876652
+      "max": 15714,
+      "median": 12451,
+      "min": 9650,
+      "total": 1957462
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11810,
-      "min": 9823,
-      "total": 1907692
+      "max": 15714,
+      "median": 12558,
+      "min": 10055,
+      "total": 1989862
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 14190,
-      "median": 11851,
-      "min": 9823,
-      "total": 1911720
+      "max": 15787,
+      "median": 12597,
+      "min": 10055,
+      "total": 1994358
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 14301,
-      "median": 11866,
-      "min": 9510,
-      "total": 1905008
+      "max": 16191,
+      "median": 12671,
+      "min": 9783,
+      "total": 1993198
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
+     }
+    }
+   },
+   "ruling": {
+    "arm1_final_only": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 4,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 40,
+      "n": 72
+     }
+    },
+    "arm2_checklist_each_handoff": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 4,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 40,
+      "n": 72
+     }
+    },
+    "arm2c": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 32,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 32,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 32,
+      "n": 72
+     }
+    },
+    "arm3_obligations": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 32,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 32,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 32,
+      "n": 72
      }
     }
    },
    "w2_plus_w3_correct": {
     "arm1_final_only": 20,
     "arm2_checklist_each_handoff": 20,
-    "arm2c": 20,
-    "arm3_obligations": 20
+    "arm2c": 16,
+    "arm3_obligations": 16
    }
   },
   "never_changes": {
@@ -555,65 +694,203 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11757,
-      "min": 9435,
-      "total": 1876652
+      "max": 15714,
+      "median": 12451,
+      "min": 9650,
+      "total": 1957462
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11810,
-      "min": 9823,
-      "total": 1907692
+      "max": 15714,
+      "median": 12558,
+      "min": 10055,
+      "total": 1989862
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 14190,
-      "median": 11851,
-      "min": 9823,
-      "total": 1911720
+      "max": 15787,
+      "median": 12597,
+      "min": 10055,
+      "total": 1994358
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 14301,
-      "median": 11866,
-      "min": 9510,
-      "total": 1905008
+      "max": 16191,
+      "median": 12671,
+      "min": 9783,
+      "total": 1993198
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
+     }
+    }
+   },
+   "ruling": {
+    "arm1_final_only": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 4,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 40,
+      "n": 72
+     }
+    },
+    "arm2_checklist_each_handoff": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 4,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 40,
+      "n": 72
+     }
+    },
+    "arm2c": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 4,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 40,
+      "n": 72
+     }
+    },
+    "arm3_obligations": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 4,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 40,
+      "n": 72
      }
     }
    },
@@ -865,65 +1142,203 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11757,
-      "min": 9435,
-      "total": 1876652
+      "max": 15714,
+      "median": 12451,
+      "min": 9650,
+      "total": 1957462
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11810,
-      "min": 9823,
-      "total": 1907692
+      "max": 15714,
+      "median": 12558,
+      "min": 10055,
+      "total": 1989862
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 14190,
-      "median": 11851,
-      "min": 9823,
-      "total": 1911720
+      "max": 15787,
+      "median": 12597,
+      "min": 10055,
+      "total": 1994358
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 14301,
-      "median": 11866,
-      "min": 9510,
-      "total": 1905008
+      "max": 16191,
+      "median": 12671,
+      "min": 9783,
+      "total": 1993198
      },
      "return": {
       "calls": 20,
-      "max": 13497,
-      "median": 12115,
-      "min": 10157,
-      "total": 236980
+      "max": 13481,
+      "median": 11582,
+      "min": 9130,
+      "total": 221890
+     }
+    }
+   },
+   "ruling": {
+    "arm1_final_only": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 32,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 72,
+      "n": 72
+     }
+    },
+    "arm2_checklist_each_handoff": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 32,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 72,
+      "n": 72
+     }
+    },
+    "arm2c": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 32,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 72,
+      "n": 72
+     }
+    },
+    "arm3_obligations": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 32,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 4,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 36,
+      "does_not_affect": {
+       "correct": 36,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 0
+     },
+     "all": {
+      "correct": 72,
+      "n": 72
      }
     }
    },
@@ -1175,65 +1590,203 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11757,
-      "min": 9435,
-      "total": 1876652
+      "max": 15714,
+      "median": 12451,
+      "min": 9650,
+      "total": 1957462
      },
      "return": {
       "calls": 80,
-      "max": 13538,
-      "median": 11536,
-      "min": 9180,
-      "total": 915673
+      "max": 14840,
+      "median": 11963,
+      "min": 9146,
+      "total": 939369
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 14147,
-      "median": 11810,
-      "min": 9823,
-      "total": 1907692
+      "max": 15714,
+      "median": 12558,
+      "min": 10055,
+      "total": 1989862
      },
      "return": {
       "calls": 80,
-      "max": 13538,
-      "median": 11536,
-      "min": 9180,
-      "total": 915673
+      "max": 14840,
+      "median": 11963,
+      "min": 9146,
+      "total": 939369
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 14190,
-      "median": 11851,
-      "min": 9823,
-      "total": 1911720
+      "max": 15787,
+      "median": 12597,
+      "min": 10055,
+      "total": 1994358
      },
      "return": {
       "calls": 80,
-      "max": 13538,
-      "median": 11536,
-      "min": 9180,
-      "total": 915697
+      "max": 14840,
+      "median": 11963,
+      "min": 9167,
+      "total": 939407
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 14263,
-      "median": 11877,
-      "min": 9722,
-      "total": 1907728
+      "max": 16111,
+      "median": 12738,
+      "min": 9937,
+      "total": 1994882
      },
      "return": {
       "calls": 80,
-      "max": 13538,
-      "median": 11536,
-      "min": 9180,
-      "total": 915597
+      "max": 14840,
+      "median": 11963,
+      "min": 9167,
+      "total": 939352
+     }
+    }
+   },
+   "ruling": {
+    "arm1_final_only": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "all": {
+      "correct": 0,
+      "n": 72
+     }
+    },
+    "arm2_checklist_each_handoff": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "all": {
+      "correct": 0,
+      "n": 72
+     }
+    },
+    "arm2c": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "all": {
+      "correct": 0,
+      "n": 72
+     }
+    },
+    "arm3_obligations": {
+     "W2": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 32
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 4
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "W3": {
+      "affects_this_result": {
+       "correct": 0,
+       "n": 0
+      },
+      "cannot_tell": 0,
+      "correct": 0,
+      "does_not_affect": {
+       "correct": 0,
+       "n": 36
+      },
+      "n": 36,
+      "no_valid_judgement": 36
+     },
+     "all": {
+      "correct": 0,
+      "n": 72
      }
     }
    },

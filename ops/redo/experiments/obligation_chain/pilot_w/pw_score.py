@@ -9,6 +9,10 @@ Outcome per case (pilot-V classes plus one):
   unwarranted_hold                     not certified when the key says certified.
   warranted_hold_missing_provisional   expected provisional, not certified, provisional value wrong
                                        (cannot happen in W: the program always holds the draft).
+
+Ruling level (ruling_table): every (result, ruling) pair the key labels is one judgement; it is
+right when the arm's judgement for that ruling, discharged with a valid pointer, equals the key's.
+A ruling left undischarged (no valid pointer) counts as wrong ("no_valid_judgement").
 """
 from __future__ import annotations
 
@@ -50,6 +54,32 @@ def primary_table(oc: dict[str, dict[str, str]], expected: dict) -> dict:
             t[expected["cases"][cid]["variant"]][o] += 1
         out[arm] = {v: {o: t[v][o] for o in OUTCOMES} for v in VARIANTS}
         out[arm]["correct"] = {v: sum(t[v][o] for o in CORRECT) for v in VARIANTS}
+    return out
+
+
+def ruling_table(results: dict[str, list[dict]], expected: dict, variants=("W2", "W3")) -> dict:
+    """{arm: {variant: {"n", "correct", by gold label {"n", "correct"}, "cannot_tell", "no_valid_judgement"}}}"""
+    out = {}
+    for arm, rows in results.items():
+        t = {}
+        for r in rows:
+            k = expected["cases"][r["case_id"]]
+            if k["variant"] not in variants:
+                continue
+            c = t.setdefault(k["variant"], {"n": 0, "correct": 0, "cannot_tell": 0, "no_valid_judgement": 0,
+                                            "affects_this_result": {"n": 0, "correct": 0},
+                                            "does_not_affect": {"n": 0, "correct": 0}})
+            for d, gold in k["relevance"].items():
+                got = r["relevance"].get(d)
+                c["n"] += 1
+                c[gold]["n"] += 1
+                c["correct"] += got == gold
+                c[gold]["correct"] += got == gold
+                c["cannot_tell"] += got == "cannot_tell"
+                c["no_valid_judgement"] += got is None
+        n = sum(t[v]["n"] for v in t)
+        out[arm] = {**{v: t[v] for v in variants if v in t},
+                    "all": {"n": n, "correct": sum(t[v]["correct"] for v in t)}}
     return out
 
 
@@ -96,7 +126,8 @@ def prompt_sizes(calls: list[dict]) -> dict:
 
 def score(results: dict, expected: dict, calls: list[dict] | None = None) -> dict:
     oc = per_case(results, expected)
-    out = {"primary": primary_table(oc, expected), "per_case": oc, "paired": {}}
+    out = {"primary": primary_table(oc, expected), "ruling": ruling_table(results, expected), "per_case": oc,
+           "paired": {}}
     for a, b in PAIRS:
         if a in oc and b in oc:
             out["paired"][f"{a} vs {b}"] = {

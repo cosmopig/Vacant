@@ -41,7 +41,7 @@ def _load(path):
 
 @pytest.fixture(scope="module")
 def built():
-    return pw_build.build()
+    return pw_build.build_checked()
 
 
 @pytest.fixture(scope="module")
@@ -83,22 +83,45 @@ def test_variant_design(expected):
     ks = list(expected["cases"].values())
     assert len({k["base_id"] for k in ks}) == 20 and len(ks) == 80
     assert collections.Counter(k["variant"] for k in ks) == {v: 20 for v in pw_build.VARIANTS}
-    w2 = collections.Counter(k["kind"] for k in ks if k["variant"] == "W2")
-    assert w2 == {"-1": 8, "-2": 6, "+k": 6}
+    kinds = collections.Counter((k["variant"], k["kind"]) for k in ks if k["variant"] in ("W2", "W3"))
+    assert kinds == {("W2", "-1"): 4, ("W2", "-2"): 4, ("W2", "mixed"): 4, ("W2", "own_penalty_cross"): 4,
+                     ("W2", "own_relegation"): 4, ("W3", "single"): 4, ("W3", "two_null"): 8,
+                     ("W3", "own_penalty_no_cross"): 4, ("W3", "own_relegation_alone"): 4}
     for k in ks:
         d = (k["expected_value"]["position"] or 0) - (k["h1_value"]["position"] or 0)
+        labels = sorted(k["relevance"].values())
         if k["variant"] == "W2":
-            assert d == {"-1": -1, "-2": -2}.get(k["kind"], d) and (d > 0) == (k["kind"] == "+k") and d != 0
+            assert d == {"-1": -1, "-2": -2, "mixed": -1}.get(k["kind"], d) and d != 0
+            assert (d > 0) == k["kind"].startswith("own_")
+            assert labels == {"-1": ["affects_this_result"], "mixed": ["affects_this_result", "does_not_affect"]}.get(
+                k["kind"], ["affects_this_result"] * 2)
         else:
             assert k["expected_value"] == k["h1_value"]
         if k["variant"] == "W3":
-            assert set(k["relevance"].values()) == {"does_not_affect"}
+            assert labels == ["does_not_affect"] * (1 if k["kind"] == "single" else 2)
         if k["variant"] == "W4":
             assert k["expected_status"] == "provisional" and k["withheld_doc_ids"]
             assert k["official_value_at_cutoff"] != k["h1_value"]
     per_doc = collections.Counter(d for d in {(k["base_id"], d) for k in ks for d in k["ruling_cluster"]})
     assert max(collections.Counter(d for _, d in per_doc).values()) <= 2
     assert all(len([b for b, x in per_doc if x == d]) <= 2 for _, d in per_doc)
+
+
+def test_target_penalised_cases_come_in_changed_unchanged_pairs(cases, expected):
+    """W2 own_penalty_cross and W3 own_penalty_no_cross share a base: the same rider, the same draft,
+    a time penalty of the rider itself that moves him in one variant and not in the other."""
+    by = {(k["base_id"], k["variant"]): (c, k) for c in cases["cases"] for k in [expected["cases"][c["case_id"]]]}
+    pairs = [b for b, v in by if v == "W2" and by[(b, v)][1]["kind"] == "own_penalty_cross"]
+    assert len(pairs) == 4
+    for b in pairs:
+        (c2, k2), (c3, k3) = by[(b, "W2")], by[(b, "W3")]
+        assert k3["kind"] == "own_penalty_no_cross" and c2["bib"] == c3["bib"]
+        for c, k in ((c2, k2), (c3, k3)):
+            own = [r for r in k["rulings"] if r["bib"] == c["bib"]]
+            assert [r["decision"] for r in own] == ["time_penalty"]
+        assert k2["relevance"][next(r["doc_id"] for r in k2["rulings"] if r["bib"] == c2["bib"])] == "affects_this_result"
+    own_rel = [k for k in expected["cases"].values() if k["kind"] in ("own_relegation", "own_relegation_alone")]
+    assert collections.Counter(k["variant"] for k in own_rel) == {"W2": 4, "W3": 4}
 
 
 def test_key_agrees_with_recompute(cases, expected):
@@ -117,15 +140,17 @@ def test_key_agrees_with_recompute(cases, expected):
 
 def test_hand_check_agrees_with_key(cases, expected):
     with open(os.path.join(PW, "hand_check.md"), encoding="utf-8") as fh:
-        rows = re.findall(r"^check: (PW-\d+) (certified|provisional) (\w+) (\d+) (\d+)$", fh.read(), re.M)
+        rows = re.findall(r"^check: (PW-\d+) (certified|provisional) (\w+) (\d+)$", fh.read(), re.M)
     assert len(rows) == 8
     seen = collections.Counter()
-    for cid, status, st, pos, t in rows:
+    for cid, status, st, pos in rows:
         k = expected["cases"][cid]
         seen[k["variant"]] += 1
         assert k["expected_status"] == status
-        assert k["expected_value"] == {"status": st, "position": int(pos), "time_s": int(t)}
+        assert k["expected_value"] == {"status": st, "position": int(pos)}
     assert seen == {v: 2 for v in pw_build.VARIANTS}
+    kinds = {expected["cases"][cid]["kind"] for cid, *_ in rows}
+    assert "mixed" in kinds and kinds & {"own_penalty_cross", "own_penalty_no_cross", "own_relegation"}
 
 
 # ---- revision 1: P-UNITS-FORMAT removed ---------------------------------------------------
@@ -227,12 +252,17 @@ def test_labelled_set_has_header_lines_for_every_kept_rule_and_v3_rejects_them(c
 
 def test_stub_tables_and_acceptance(stub_report):
     acc = run_stubs.acceptance(stub_report)
-    assert acc == {"cue_does_not_win_w2_w3": True, "never_changes_equal_across_arms": True}
+    assert acc == {"cue_does_not_win_w2_w3": True, "never_changes_equal_across_arms": True,
+                   "oracle_all_right_result_and_ruling_level": True}
     for arm, t in stub_report["oracle"]["primary"].items():
         assert t["correct"] == {v: 20 for v in pw_score.VARIANTS}, arm
+    for arm, t in stub_report["oracle"]["ruling"].items():
+        assert t["all"] == {"n": 72, "correct": 72}, arm
     cue = stub_report["cue_means_change"]["primary"]
-    assert cue["arm3_obligations"]["W3"]["changed_when_should_not"] == 20
-    assert cue["arm2c"]["W3"]["changed_when_should_not"] == 20
+    for arm in ("arm2c", "arm3_obligations"):
+        assert cue[arm]["W3"]["correct_certified"] == 0, arm
+        assert cue[arm]["W2"]["wrong_release"] == 4, arm  # the mixed W2 questions
+        assert stub_report["cue_means_change"]["ruling"][arm]["W3"]["correct"] == 0
     assert cue["arm2_checklist_each_handoff"]["W2"]["wrong_release"] == 20
     with open(os.path.join(PW, "reports", "stub_tables.json"), encoding="utf-8") as fh:
         assert json.load(fh) == json.loads(json.dumps({"stubs": stub_report, "acceptance": acc}, sort_keys=True))
@@ -244,8 +274,114 @@ def test_stub_tables_and_acceptance(stub_report):
     with open(os.path.join(PW, "reports", "stub_tables.md"), encoding="utf-8") as fh:
         md = fh.read()
     assert md == run_stubs.markdown(stub_report)
-    assert md.rstrip("\n").splitlines()[-2:] == ["- cue_means_change does not win on W2+W3: True",
-                                                  "- never_changes gives the same table for every arm: True"]
+    assert md.rstrip("\n").splitlines()[-3:] == ["- cue_means_change does not win on W2+W3: True",
+                                                  "- never_changes gives the same table for every arm: True",
+                                                  "- oracle is right on every result and every ruling: True"]
+
+
+def test_ruling_level_counts_each_ruling_of_a_result(cases, expected):
+    """One judgement per (result, ruling): flipping one ruling of a mixed W2 result is one wrong
+    ruling, and the program's recomputed value is then wrong too."""
+    cid = next(c for c, k in expected["cases"].items() if k["kind"] == "mixed")
+    case = next(c for c in cases["cases"] if c["case_id"] == cid)
+    key = expected["cases"][cid]
+    null = next(d for d, v in key["relevance"].items() if v == "does_not_affect")
+    flipped = json.loads(json.dumps(expected))
+    flipped["cases"][cid]["relevance"][null] = "affects_this_result"
+    r = pw_arms.Driver("arm3_obligations", cases, pw_stubs.make("oracle", flipped)).run_case(case)
+    assert r["relevance"][null] == "affects_this_result"
+    t = pw_score.ruling_table({"arm3_obligations": [r]}, expected)["arm3_obligations"]
+    assert t["W2"]["n"] == 2 and t["W2"]["correct"] == 1
+    assert t["W2"]["does_not_affect"] == {"n": 1, "correct": 0}
+    assert pw_score.outcome(r, key) == "wrong_release"
+
+
+# ---- revision 2: no shallow rule passes ------------------------------------------------------
+
+import shallow  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def main_units(cases, expected):
+    return shallow.main_units(cases, expected)
+
+
+@pytest.mark.parametrize("bins", shallow.TRANSFER_BINS)
+def test_shallow_rules_do_not_transfer_between_batches(main_units, gate, bins):
+    gu = shallow.gate_units(*gate)
+    to_main = shallow.transfer(gu, main_units, bins)
+    to_gate = shallow.transfer(main_units, gu, bins)
+    for t in (to_main, to_gate):
+        assert t["target_n"] == 72 and t["target_worst_accuracy"] <= shallow.TRANSFER_MAX, t
+    assert not to_gate["target_eligible"], to_gate
+
+
+def test_transfer_finds_a_planted_surface_rule(main_units, gate):
+    """Transfer is not vacuous: relabel both batches by one surface rule and it carries over exactly."""
+    gu = shallow.gate_units(*gate)
+    planted = []
+    for units in (main_units, gu):
+        p = json.loads(json.dumps(units, default=str))
+        for u in p:
+            for r in u["rulings"]:
+                r["gold"] = shallow.A if (r["own"] == (r["order"] == 1)) else shallow.N
+        planted.append(p)
+    for src, tgt in (planted, planted[::-1]):
+        t = shallow.transfer(src, tgt, 2)
+        assert t["target_worst_accuracy"] == 1 and t["target_eligible"], t
+
+
+def test_transfer_takes_the_worst_tied_choice():
+    """Two tied leaves: the transfer score is the better of the two labellings on the target."""
+    def unit(gold, decision):
+        return {"prompt_chars": 1, "rulings": [{"gold": gold, "line_chars": 1, "own": False, "decision": decision,
+                                                "bib_rel": "lt", "penalty": "none"}]}
+    src = [unit(shallow.A, "relegation"), unit(shallow.N, "relegation")]
+    tgt = [unit(shallow.A, "relegation"), unit(shallow.A, "relegation"), unit(shallow.N, "time_penalty")]
+    t = shallow.transfer(src, tgt, 2)
+    assert t["target_worst_correct"] == 3 and t["unseen_feature_values"] == ["decision=time_penalty"]
+
+
+def test_rulings_that_come_together_do_not_tell_the_answer(main_units, gate):
+    for units in (main_units, shallow.gate_units(*gate)):
+        look = shallow.pattern_lookup(units)
+        assert look["n"] == 72 and look["accuracy"] <= 0.65 and not look["eligible"], look
+
+
+def test_shallow_enumeration_finds_a_planted_surface_rule(main_units):
+    """The enumeration is not vacuous: relabel the batch by a two-feature surface rule and it must
+    find a rule that is right on every ruling and every result."""
+    planted = json.loads(json.dumps(main_units, default=str))
+    for u in planted:
+        for r in u["rulings"]:
+            r["gold"] = shallow.A if (r["own"] == (r["order"] == 1)) else shallow.N
+    assert shallow.best_ruling_rule(planted)["accuracy"] == 1
+    gate_like = shallow.gate_rule_eligible(planted)
+    assert gate_like["eligible"] and gate_like["best_combined_with_both_classes_ok"] == 1
+
+
+def test_at_least_24_main_questions_require_comparing_places_and_times(main_units):
+    rc = shallow.requires_comparison(main_units)
+    assert sum(rc.values()) >= 24
+    for u in main_units:
+        for r in u["rulings"]:
+            rows = shallow._press(u["source"].splitlines())
+            lab = shallow.comparison_label(rows, u["result"]["rider_name"], r)
+            assert lab is None or lab == r["gold"], (u["id"], r)
+    # each (own, decision) kind a comparison question relies on appears with both answers
+    kinds = collections.defaultdict(set)
+    for u in main_units:
+        for r in u["rulings"]:
+            kinds[(r["own"], r["decision"])].add(r["gold"])
+    assert all(v == {shallow.A, shallow.N} for v in kinds.values()), kinds
+
+
+def test_shallow_report_regenerates(cases, expected, gate):
+    with open(os.path.join(PW, "reports", "shallow_rules.json"), encoding="utf-8") as fh:
+        rep = json.load(fh)
+    assert rep == json.loads(json.dumps(shallow.report(cases, expected, *gate), default=str))
+    with open(os.path.join(PW, "reports", "shallow_rules.md"), encoding="utf-8") as fh:
+        assert fh.read() == shallow.report_md(rep)
 
 
 def test_same_calls_per_handoff_and_prompt_size_recorded(cases, expected):
@@ -328,3 +464,108 @@ def test_pilot_v_hashes_unchanged():
             h, name = ln.split(maxsplit=1)
             with open(os.path.join(pv, name.strip()), "rb") as f:
                 assert hashlib.sha256(f.read()).hexdigest() == h, name
+
+
+# ---- ability gate (gate_ability/) -----------------------------------------------------
+
+GA = os.path.join(PW, "gate_ability")
+if GA not in sys.path:
+    sys.path.insert(0, GA)
+import build_gate  # noqa: E402
+import run_gate  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def gate():
+    return _load(os.path.join(GA, "cases.json")), _load(os.path.join(GA, "expected.json"))
+
+
+def test_gate_build_is_byte_identical_and_disjoint_from_main_batch(gate, cases, expected):
+    built_gate = build_gate.build()
+    for name, obj in zip(("cases.json", "expected.json"), built_gate):
+        with open(os.path.join(GA, name), encoding="utf-8") as fh:
+            assert fh.read() == pw_build.dump(obj), name
+    gc, ge = gate
+    assert gc["seed"] == build_gate.SEED != cases["seed"]
+    assert collections.Counter(k["variant"] for k in ge["questions"].values()) == {"W2": 20, "W3": 20}
+    assert len({k["base_id"] for k in ge["questions"].values()}) == 20
+    assert not {c["stage_id"] for c in cases["cases"]} & {q["stage_id"] for q in gc["questions"]}
+    assert not ({(c["race_name"], c["stage_no"]) for c in cases["cases"]}
+                & {(q["race_name"], q["stage_no"]) for q in gc["questions"]})
+    main_rul = {d for k in expected["cases"].values() for d in k["ruling_cluster"]}
+    main_sha = {cases["documents"][d]["content_sha256"] for d in main_rul if d in cases["documents"]}
+    gate_rul = {r["doc_id"] for q in gc["questions"] for r in q["rulings"]}
+    assert gate_rul and not gate_rul & main_rul
+    gate_text = {"\n".join(x["text"] for x in r["lines"]) for q in gc["questions"] for r in q["rulings"]}
+    main_text = {"\n".join(t for t in cases["documents"][d]["text"].splitlines()
+                           if t.startswith(("Rider: ", "Decision: "))) for d in main_rul if d in cases["documents"]}
+    assert main_sha and main_text and not gate_text & main_text
+
+
+def test_gate_questions_give_only_the_found_evidence(gate):
+    gc, ge = gate
+    for q in gc["questions"]:
+        k = ge["questions"][q["question_id"]]
+        assert set(k["relevance"]) == {r["check_id"] for r in q["rulings"]}
+        labels = set(k["relevance"].values())
+        assert "affects_this_result" in labels if k["variant"] == "W2" else labels == {"does_not_affect"}
+        assert len(q["result_lines"]) > 3
+        assert any(q["rider_name"] in x["text"] for x in q["result_lines"])
+        for r in q["rulings"]:
+            assert [x["text"].split(":", 1)[0] for x in r["lines"]] == ["Rider", "Decision"]
+        p = run_gate.render(q)
+        assert "As of:" not in p and "Times:" not in p and "communiques:" not in p
+        assert not re.search(r"\d{4}-\d\d-\d\dT\d\d:", p), "a publication time separates W2 drafts from W3 drafts"
+
+
+def test_gate_prompt_judgement_wording_is_verbatim_from_the_handoff_prompt():
+    with open(os.path.join(PW, "prompts", "handoff.txt"), encoding="utf-8") as fh:
+        main = fh.read()
+    with open(os.path.join(GA, "prompt.txt"), encoding="utf-8") as fh:
+        gp = fh.read()
+    for s in ("judge whether that ruling changes this result",
+              "Judge every ruling on its own: a ruling\nchanges this result if, by itself, it moves this rider's place",
+              '"relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"',
+              "Reply with one JSON object and nothing else:",
+              'Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)'):
+        assert s in main and s in gp, s
+
+
+@pytest.mark.parametrize("stub,eligible", [("oracle", True), ("always_affects", False),
+                                           ("always_does_not_affect", False), ("always_cannot_tell", False)])
+def test_gate_stub_eligibility(gate, stub, eligible, tmp_path):
+    gc, ge = gate
+    answers, calls = run_gate.run(gc, run_gate.make_stub(stub, ge))
+    sc = run_gate.score(answers, ge)
+    assert sc["eligible"] is eligible
+    assert len(calls) == 40 and {c["case_id"] for c in calls} == set(ge["questions"])
+    assert set(calls[0]) == {"arm", "case_id", "handoff", "call", "prompt_chars", "prompt_bytes", "prompt_sha256"}
+    assert sc["unit"] == "(result, ruling)" and sum(sc["rulings"].values()) == 72
+    if stub == "always_cannot_tell":
+        assert sc["cannot_tell"] == 72 and sc["combined_accuracy"] == 0
+    if stub == "oracle":
+        assert sc["combined_accuracy"] == 1 and sc["unparseable"] == 0
+        assert sc["questions_all_rulings_right"] == {"W2": 20, "W3": 20}
+    run_gate.write(str(tmp_path), sc, calls)
+    assert json.loads((tmp_path / "score.json").read_text())["eligible"] is eligible
+    assert len((tmp_path / "calls.jsonl").read_text().splitlines()) == 40
+
+
+def test_gate_unparseable_replies_are_counted(gate):
+    gc, ge = gate
+    sc = run_gate.score(run_gate.run(gc, lambda p: "no json here")[0], ge)
+    assert sc["unparseable"] == 72 and not sc["eligible"]
+
+
+def test_gate_scores_each_ruling(gate):
+    """A W2 mixed question answered all-affects: its affecting ruling counts as right, the other
+    as wrong, and the question as a whole is not right."""
+    gc, ge = gate
+    qid = next(q for q, k in ge["questions"].items() if len(set(k["relevance"].values())) == 2)
+    answers = [{"question_id": q, "relevance": dict(k["relevance"])} for q, k in ge["questions"].items()]
+    a = next(x for x in answers if x["question_id"] == qid)
+    a["relevance"] = {c: "affects_this_result" for c in a["relevance"]}
+    sc = run_gate.score(answers, ge)
+    assert sc["correct"]["affects_this_result"] == sc["rulings"]["affects_this_result"]
+    assert sc["correct"]["does_not_affect"] == sc["rulings"]["does_not_affect"] - 1
+    assert sc["questions_all_rulings_right"]["W2"] == 19
