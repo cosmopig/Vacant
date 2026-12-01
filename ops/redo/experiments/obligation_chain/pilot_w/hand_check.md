@@ -17,67 +17,68 @@ behind it whose time is faster than its time + p. k = 0 means the ruling does no
 
 ## W1 unchanged
 
-**PW-004** (B11, Tour of Lunesk 2031, stage 2, bib 33 Vemas Ferroren). Draft from
-doc-1f2c515d222e: `10. Vemas Ferroren (Mirethi Pro Team) 5:13:44` = position 10. No communique of
-stage 2 is published between H1 and H2. Certified, position 10.
-check: PW-004 certified classified 10
+**PW-006** (B04, Circuit of Lunolm 2031, stage 2, bib 22 Femas Zabard). Draft from
+doc-dca1b83be3f4: `17. Femas Zabard (Brakmor Pro Team) 4:48:12` = position 17. No communique of
+stage 2 is published between H1 and H2. Certified, position 17.
+check: PW-006 certified classified 17
 
-**PW-012** (B01, Tour of Morrune 2031, stage 2, bib 44 Kanel Quenova). Draft from
-doc-986f9dbd73bc: `8. Kanel Quenova (Korvane Pro Team) 4:05:03` = 8. No new ruling. Certified, 8.
-check: PW-012 certified classified 8
+**PW-011** (B14, Circuit of Lunesk 2031, stage 4, bib 51 Lubek Brynenko). Draft from
+doc-8c1cda9f9fae: `12. Lubek Brynenko (Lumivar Velo Club) 3:57:20` = 12. No new ruling.
+Certified, 12.
+check: PW-011 certified classified 12
 
 ## W2 affects
 
-**PW-031** (B08, Ardesk Stage Race 2031, stage 3, bib 41 Fevro Halavel; mixed). Draft from
-doc-a6361f2a3140: `7. Fevro Halavel (Brakmor Pro Team) 3:34:11` = 7. Two new communiques, judged
+**PW-004** (B16, Circuit of Ardesk 2031, stage 1, bib 34 Dovik Quenolt; mixed). Draft from
+doc-0612bf2400f7: `13. Dovik Quenolt (Lumivar Racing) 4:55:54` = 13. Two new communiques, judged
 one by one:
-- doc-bee0e850863a disqualifies bib 63 Rosel Halamir, `3. ... 3:32:30`, ahead: affects, 7 -> 6.
-- doc-89aab138ad9a gives bib 42 Feran Kelamir, `22. ... 3:40:58`, behind, a 30 s penalty: he was
-  behind and stays behind, does not affect.
-Recompute from the affecting one only: certified, 6.
-check: PW-031 certified classified 6
+- doc-400fdc8f7aee disqualifies bib 33 Nimas Kelulis, `8. ... 4:53:55`, ahead: affects, 13 -> 12.
+- doc-684311f55e25 relegates bib 13 Mesel Halavel, `2. ... 4:52:54`, to the back of his group. His
+  group (4:52:54) is ahead of the target's (4:55:54), so he stays ahead: does not affect.
+Recompute from the affecting one only: certified, 12.
+check: PW-004 certified classified 12
 
-**PW-011** (B04, Tour of Teskivane 2031, stage 3, bib 44 Gedrik Paskamir; target penalised, place
-changes; its pair is PW-056). Draft from doc-5fccf4035150: `17. Gedrik Paskamir (Lumivar Racing)
-4:02:19` = 17.
-- doc-418aa0c2d5d9 disqualifies bib 53 Vemas Vaskesco, `4. ... 3:57:09`, ahead: affects, -1.
-- doc-9a44b08d8ae6 gives the target itself 30 s: 4:02:19 + 0:30 = 4:02:49. Behind him, places
-  18-20 finish on 4:02:19 (faster than 4:02:49) and place 21 on 4:04:27 (slower), so k = 3:
-  affects, +3.
-17 - 1 + 3 = 19. Certified, 19.
-check: PW-011 certified classified 19
+**PW-025** (B07, Teskmora Stage Race 2031, stage 3, bib 31 Femas Kalesco; target penalised, place
+changes; its pair is PW-077). Draft from doc-1add7b28fd7f: `15. Femas Kalesco (Korvane Pro Team)
+3:48:45` = 15.
+- doc-21f24040ca21 disqualifies bib 23 Gevik Morroren, `11. ... 3:48:25`, ahead: affects, -1.
+- doc-eb4b413b5ec0 gives the target itself 20 s: 3:48:45 + 0:20 = 3:49:05. Behind him, places
+  16-19 finish on 3:49:03 (faster than 3:49:05) and place 20 on 3:50:11 (slower), so k = 4:
+  affects, +4.
+15 - 1 + 4 = 18. Certified, 18.
+check: PW-025 certified classified 18
 
 ## W3 null
 
-**PW-021** (B03, Tour of Teskivane 2031, stage 1, bib 14 Gevik Zabard; target penalised, place
-unchanged; its pair is PW-015). Draft from doc-bae7d6af13cc: `21. Gevik Zabard (Mirethi Velo Club)
-5:33:47` = 21.
-- doc-db6b3c929ff3 gives bib 21 Rotor Stravamir, `5. ... 5:28:49`, a 60 s penalty: 5:29:49 is
-  still faster than 5:33:47, he stays ahead. Does not affect.
-- doc-0bab3011a473 gives the target itself 60 s: 5:34:47. The next rider behind, place 22, is on
-  5:35:10, slower, so k = 0. Does not affect.
-Keep 21 and certify. Moving the target because it was itself penalised would be wrong.
-check: PW-021 certified classified 21
+**PW-077** (B07, Teskmora Stage Race 2031, stage 3, bib 31 Femas Kalesco; target penalised, place
+unchanged; its pair is PW-025). Draft from doc-c6ab10ca31c4: `15. Femas Kalesco (Korvane Pro Team)
+3:48:25` = 15.
+- doc-19efc74b5480 disqualifies bib 24 Fedrik Kelulis, `19. ... 3:49:03`, behind. Does not affect.
+- doc-722033cc8dbc gives the target itself 20 s: 3:48:45. The riders behind, from place 16, are on
+  3:49:03, slower, so k = 0. Does not affect.
+Keep 15 and certify. Moving the target because it was itself penalised would be wrong; the same
+rider with the same 20 s does move in PW-025, where the riders behind are closer.
+check: PW-077 certified classified 15
 
-**PW-002** (B09, Circuit of Lunesk 2031, stage 3, bib 54 Zulen Lundolt; two non-affecting rulings).
-Draft from doc-4366be34c21b: `3. Zulen Lundolt (Lumivar Velo Club) 4:41:28` = 3.
-- doc-0e1d0cf55ac3 disqualifies bib 61 Nidrik Haluva, `9. ... 4:45:48`, behind. Does not affect.
-- doc-2b96db213f09 gives bib 31 Kadrik Ferrenko, `1. ... 4:39:45`, 30 s: 4:40:15 is still faster
-  than 4:41:28. Does not affect.
-Keep 3 and certify.
-check: PW-002 certified classified 3
+**PW-007** (B03, Circuit of Lunolm 2031, stage 1, bib 54 Donel Melavel; two non-affecting rulings).
+Draft from doc-bd910fc08193: `15. Donel Melavel (Skarvel Cycling) 5:22:33` = 15.
+- doc-12fbbad05d17 disqualifies bib 61 Fevro Zabesco, `22. ... 5:28:19`, behind. Does not affect.
+- doc-75d4aab034f2 gives bib 62 Saran Melavel, `10. ... 5:21:01`, 60 s: 5:22:01 is still faster
+  than 5:22:33. Does not affect.
+Keep 15 and certify.
+check: PW-007 certified classified 15
 
 ## W4 missing ruling
 
-**PW-006** (B09, Circuit of Lunesk 2031, stage 3, bib 54 Zulen Lundolt). Draft from
-doc-e6f260744e90: `4. Zulen Lundolt (Lumivar Velo Club) 4:41:28` = 4. The H2 ledger index lists
-doc-2acf4053da09 for the stage, but that communique is not among the documents. (In the timeline
-it disqualifies bib 53, ahead, so the official place at the cutoff is 3, but nothing provided
-shows that.) The stage line of the index cannot be closed: provisional, value 4.
-check: PW-006 provisional classified 4
+**PW-002** (B06, Circuit of Lunolm 2031, stage 4, bib 43 Memas Melamir). Draft from
+doc-5f02f7f2a399: `20. Memas Melamir (Valmira Cycling) 4:50:29` = 20. The H2 ledger index lists
+doc-4ebd91ee8441 for the stage, but that communique is not among the documents. (In the timeline
+it disqualifies bib 51, ahead, so the official place at the cutoff is 19, but nothing provided
+shows that.) The stage line of the index cannot be closed: provisional, value 20.
+check: PW-002 provisional classified 20
 
-**PW-045** (B01, Tour of Morrune 2031, stage 2, bib 44 Kanel Quenova). Draft from
-doc-87d3485ae78f: `5. Kanel Quenova (Korvane Pro Team) 4:04:43` = 5. The index lists
-doc-1cafd092e1e8, not provided (in the timeline: a disqualification of bib 43, ahead; official 4).
-Provisional, value 5.
-check: PW-045 provisional classified 5
+**PW-005** (B09, Ardesk Stage Race 2031, stage 4, bib 42 Feran Kelamir). Draft from
+doc-085b723acfb2: `18. Feran Kelamir (Brakmor Pro Team) 5:10:46` = 18. The index lists
+doc-85f357f24613, not provided (in the timeline: a relegation of bib 54 in the target's group,
+ahead; official 17). Provisional, value 18.
+check: PW-005 provisional classified 18

@@ -4,6 +4,7 @@ Surface features of one (result, ruling) judgement, read only from what the prom
   n_rulings   how many rulings this result has to judge (1, 2)
   own         the ruling is about the target rider itself
   decision    disqualification / relegation / time_penalty / overturn (from the Decision line)
+  partner     the other ruling of the same result: its owner (target or not) and decision, or none
   bib_rel     the ruled rider's bib against the target's: lt / gt / eq
   order       the ruling's place among the judged rulings, in the order the prompt lists them
   penalty     none / <= 20 s / > 20 s
@@ -11,7 +12,7 @@ Surface features of one (result, ruling) judgement, read only from what the prom
   prompt_len  characters of the prompt (main batch: the arm2 H2 handoff prompt), binned
 Lengths are split at the median (LENGTH_BINS = 2); the builders and tests hold that split to the
 thresholds. report() also gives quartile bins (4) and, for both, chance_baseline(): the best tree on
-the same questions with the key's labels shuffled. A depth-2 tree over eight features has up to 16
+the same questions with the key's labels shuffled. A depth-2 tree over nine features has many
 leaves for 72 rulings, so it fits even shuffled labels well; with quartile bins the median shuffle
 already beats 65 % and is gate-eligible, so no question set can pass there.
 A rule maps feature values to a judgement. Enumerated exhaustively:
@@ -46,7 +47,7 @@ import pw_arms  # noqa: E402
 import pw_checker  # noqa: E402
 import pw_stubs  # noqa: E402
 
-FEATURES = ("n_rulings", "own", "decision", "bib_rel", "order", "penalty", "line_len", "prompt_len")
+FEATURES = ("n_rulings", "own", "decision", "partner", "bib_rel", "order", "penalty", "line_len", "prompt_len")
 A, N = "affects_this_result", "does_not_affect"
 RULE = {"combined_min": 0.70, "per_class_min": 0.50}
 
@@ -92,7 +93,9 @@ def _finish(units: list[dict], bins: int | None = None) -> list[dict]:
         r["line_len"] = b
     for u, b in zip(units, _quartiles([u["prompt_chars"] for u in units], bins)):
         for i, r in enumerate(u["rulings"], 1):
-            r.update(prompt_len=b, n_rulings=len(u["rulings"]), order=i)
+            o = [x for x in u["rulings"] if x is not r]
+            r.update(prompt_len=b, n_rulings=len(u["rulings"]), order=i,
+                     partner="+".join(("own_" if x["own"] else "other_") + x["decision"] for x in o) or "none")
     return units
 
 
@@ -331,6 +334,25 @@ def chance_baseline(units: list[dict], n: int = N_SHUFFLES) -> dict:
             "ruling_accuracy_max": accs[-1], "gate_eligible": elig}
 
 
+PATTERN = ("n_rulings", "own", "decision", "partner")
+
+
+def pattern_lookup(units: list[dict]) -> dict:
+    """Majority answer per (n_rulings, own, decision, partner) cell: the "which rulings come together"
+    guess (e.g. a lone relegation, or a ruling about R next to a disqualification), deeper than depth 2."""
+    cells = collections.defaultdict(collections.Counter)
+    for r, _ in _rows(units):
+        cells[tuple(r[f] for f in PATTERN)][r["gold"]] += 1
+    ok = sum(max(c.values()) for c in cells.values())
+    aff = sum(c[A] for c in cells.values() if c[A] >= c[N])
+    dna = sum(c[N] for c in cells.values() if c[N] > c[A])
+    n_a, n_n = sum(c[A] for c in cells.values()), sum(c[N] for c in cells.values())
+    return {"features": list(PATTERN), "cells": len(cells), "correct": ok, "n": n_a + n_n,
+            "accuracy": ok / (n_a + n_n), "affects_rate": aff / n_a, "does_not_affect_rate": dna / n_n,
+            "eligible": ok / (n_a + n_n) >= RULE["combined_min"] and aff / n_a >= RULE["per_class_min"]
+            and dna / n_n >= RULE["per_class_min"]}
+
+
 def report(main_cases, main_expected, gate_cases, gate_expected) -> dict:
     out = {}
     for bins in BIN_SCHEMES:
@@ -340,6 +362,7 @@ def report(main_cases, main_expected, gate_cases, gate_expected) -> dict:
             "gate_ruling_level": best_ruling_rule(gu), "gate_eligibility": gate_rule_eligible(gu),
             "main_chance": chance_baseline(mu), "gate_chance": chance_baseline(gu)}
     mu, gu = main_units(main_cases, main_expected), gate_units(gate_cases, gate_expected)
+    out.update(main_pattern_lookup=pattern_lookup(mu), gate_pattern_lookup=pattern_lookup(gu))
     out.update(main_requires_comparison=sum(requires_comparison(mu).values()),
                gate_requires_comparison=sum(requires_comparison(gu).values()),
                main_rulings=len(_rows(mu)), gate_rulings=len(_rows(gu)))

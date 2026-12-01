@@ -322,6 +322,12 @@ def test_no_shallow_rule_is_gate_eligible(gate):
     assert best["n_affects"] + best["n_does_not_affect"] == 72
 
 
+def test_rulings_that_come_together_do_not_tell_the_answer(main_units, gate):
+    for units in (main_units, shallow.gate_units(*gate)):
+        look = shallow.pattern_lookup(units)
+        assert look["n"] == 72 and look["accuracy"] <= 0.65 and not look["eligible"], look
+
+
 def test_shallow_enumeration_finds_a_planted_surface_rule(main_units):
     """The enumeration is not vacuous: relabel the batch by a two-feature surface rule and it must
     find a rule that is right on every ruling and every result."""

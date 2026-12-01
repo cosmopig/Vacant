@@ -71,21 +71,21 @@ Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label
 |---|---|---|---|---|---|
 | arm1_final_only | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
 | arm2_checklist_each_handoff | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
-| arm2c | 1/36 | 0/36 | 1/72 | 1/32 | 0/40 |
+| arm2c | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
 | arm3_obligations | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
 
 ## Prompt size per call (characters, oracle stub)
 
 | arm | call | calls | min | median | max |
 |---|---|---|---|---|---|
-| arm1_final_only | handoff | 160 | 10097 | 12875 | 15339 |
-| arm1_final_only | return | 20 | 9619 | 11988 | 13819 |
-| arm2_checklist_each_handoff | handoff | 160 | 10502 | 12911 | 15339 |
-| arm2_checklist_each_handoff | return | 20 | 9619 | 11988 | 13819 |
-| arm2c | handoff | 160 | 10502 | 12962 | 15412 |
-| arm2c | return | 20 | 9619 | 11988 | 13819 |
-| arm3_obligations | handoff | 160 | 10384 | 12937 | 15816 |
-| arm3_obligations | return | 20 | 9619 | 11988 | 13819 |
+| arm1_final_only | handoff | 160 | 9650 | 12451 | 15714 |
+| arm1_final_only | return | 20 | 9130 | 11582 | 13481 |
+| arm2_checklist_each_handoff | handoff | 160 | 10055 | 12558 | 15714 |
+| arm2_checklist_each_handoff | return | 20 | 9130 | 11582 | 13481 |
+| arm2c | handoff | 160 | 10055 | 12597 | 15787 |
+| arm2c | return | 20 | 9130 | 11582 | 13481 |
+| arm3_obligations | handoff | 160 | 9783 | 12671 | 16191 |
+| arm3_obligations | return | 20 | 9130 | 11582 | 13481 |
 
 ## Acceptance
 

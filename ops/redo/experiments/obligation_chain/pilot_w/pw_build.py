@@ -68,9 +68,24 @@ N_BASE = 20
 VARIANTS = ("W1", "W2", "W3", "W4")
 BASE_PLANS = ([("own_penalty_cross", "own_penalty_no_cross")] * 4 + [("own_relegation", "two_null")] * 4
               + [("mixed", "own_relegation_alone")] * 4 + [("-2", "two_null")] * 4 + [("-1", "single")] * 4)
+# mixed shares base results with own_relegation_alone, so it has no same-group relegation (once R is
+# relegated, a rider of R's group relegated later stays ahead of R).
+# W3 mirrors a W2 pattern: each affecting kind is swapped for a non-affecting one of the same decision,
+# so the decision types (and the other ruling's) are the same in W2 and W3 over the batch. A relegation
+# of R and its no-change twin sit on different base results: once R is relegated in one window, R is the
+# last of its group in every later one.
+MIRROR = {"ahead_dsq": "behind_dsq", "ahead_relegation_same_group": "ahead_relegation_other_group",
+          "ahead_penalty_cross": "ahead_penalty_no_cross", "own_relegation": "own_relegation_alone",
+          "own_penalty_cross": "own_penalty_no_cross"}
+W2_KINDS = {"-1": (["ahead_dsq"], ["ahead_relegation_same_group"], ["ahead_penalty_cross"],
+                   ["ahead_relegation_same_group"]),
+            "-2": (["ahead_dsq", "ahead_relegation_same_group"], ["ahead_relegation_same_group", "ahead_dsq"],
+                   ["ahead_dsq", "ahead_penalty_cross"], ["ahead_penalty_cross", "ahead_dsq"]),
+            "mixed": (["ahead_dsq", "ahead_relegation_other_group"], ["ahead_penalty_cross", "behind_relegation"],
+                      ["ahead_dsq", "ahead_penalty_no_cross"], ["ahead_penalty_cross", "behind_dsq"])}
+SINGLE_NULL = ("behind_dsq", "ahead_relegation_other_group", "ahead_penalty_no_cross", "behind_relegation")
 AFFECT_CYCLE = ("ahead_relegation_same_group", "ahead_penalty_cross")
-NULL_CYCLE = ("behind_dsq", "ahead_relegation_other_group", "behind_dsq", "ahead_penalty_no_cross", "behind_dsq",
-              "behind_time_penalty")
+NULL_CYCLE = ("behind_dsq", "ahead_relegation_other_group", "ahead_penalty_no_cross", "behind_time_penalty")
 AFFECTING_KINDS = ("ahead_dsq",) + AFFECT_CYCLE + ("own_relegation", "own_penalty_cross")
 NULL_KINDS = tuple(dict.fromkeys(NULL_CYCLE)) + ("behind_relegation", "own_relegation_alone", "own_penalty_no_cross")
 TWIN = {"ahead_dsq": ("behind_dsq",), "behind_dsq": ("ahead_dsq",),
@@ -94,25 +109,23 @@ def rec(st: dict, rid: str) -> dict:
 
 
 def window_kinds(i: int, w2: str, w3: str) -> dict[str, list[str]]:
-    """Ruling kinds per variant for base plan i: the cycles keep decision types balanced. A ruling about
-    R comes with a ruling about another rider (an affecting one ahead in W2, a non-affecting one in
-    W3), so the number of rulings does not tell an own ruling's answer."""
-    # Once R is relegated, a rider of R's group relegated later stays ahead of R (finish order breaks
-    # the tie): no same-group relegation next to a relegation of R.
-    cyc = AFFECT_CYCLE if w3 != "own_relegation_alone" else ("ahead_dsq", "ahead_penalty_cross")
-    a = lambda s: cyc[(2 * i + s) % len(cyc)]  # noqa: E731
-    n = lambda s: NULL_CYCLE[(2 * i + s) % len(NULL_CYCLE)]  # noqa: E731
+    """Ruling kinds per variant for base plan i (j = i % 4 picks the pattern inside each group of four).
+    W3 mirrors W2 (MIRROR), single mirrors -1 by decision, so no ruling's decision, owner, or the other
+    ruling's decision and owner tells its answer. A ruling about R always comes with a disqualification of
+    another rider (ahead in W2, behind in W3): the program adds rulings up on the draft source, and a
+    disqualification is the partner that never moves a rider into the places behind R that R's own
+    ruling counts."""
+    j = i % 4
     w4 = "ahead_dsq" if i % 2 or w3 == "own_relegation_alone" else "ahead_relegation_same_group"
-    own_first = i % 4 == 0
-    # The program adds rulings up on the draft source, so a partner ruling must not move a rider into
-    # the places behind R that R's own ruling counts: a penalty of R gets a disqualification ahead; a
-    # relegation of R gets a disqualification or (odd i) a penalty that sends a rider ahead past R.
-    mate = "ahead_penalty_cross" if w2 == "own_relegation" and not own_first and i % 2 else "ahead_dsq"
-    own_w2 = [w2, mate] if own_first else [mate, w2]
-    m3 = ("ahead_relegation_other_group", "ahead_penalty_no_cross")[i % 2]
-    return {"W1": [], "W4": [w4],
-            "W2": {"-1": [a(0)], "-2": [a(0), a(1)], "mixed": [a(0), n(1)]}.get(w2, own_w2),
-            "W3": {"single": [n(0)], "two_null": [n(0), n(1)]}.get(w3, [w3, n(1)] if own_first else [m3, w3])}
+    own = lambda w: [w, "ahead_dsq" if w in AFFECTING_KINDS else "behind_dsq"][::1 if j % 2 == 0 else -1]  # noqa: E731
+    k2 = own(w2) if w2.startswith("own_") else list(W2_KINDS[w2][j])
+    if w3 == "single":
+        k3 = [SINGLE_NULL[j]]
+    elif w3 == "two_null":
+        k3 = [MIRROR.get(k, k) for k in (k2 if w2 in W2_KINDS else W2_KINDS["mixed"][j])]
+    else:
+        k3 = own(w3)
+    return {"W1": [], "W2": k2, "W3": k3, "W4": [w4]}
 
 
 class Planner:
@@ -221,7 +234,7 @@ def plan_base(race, stg, target, i, rng) -> dict | None:
         for s, kind in enumerate(kinds_of[var]):
             st = pl.standing(ts)
             pen = pen_own if kind.startswith("own_") else PENS[(i + 2 * s + k) % len(PENS)]
-            got = pl.pick_kind(kind, target, st, bib_lt=(i + s + (kind in AFFECTING_KINDS)) % 2 == 0, pen=pen)
+            got = pl.pick_kind(kind, target, st, bib_lt=rng.random() < 0.5, pen=pen)  # independent of the label
             if got is None:
                 return None
             x, d, pen_ = got
