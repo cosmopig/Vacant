@@ -1,6 +1,6 @@
-# PREREG_GATE1 — 義務鏈 gate 1（草稿、未凍結）
+# PREREG_GATE1 — 義務鏈 gate 1（凍結 2026-12-01T06:58Z）
 
-狀態：**草稿，未凍結**。本文件只在決策方確認後才成為凍結版；凍結前不得拿本文件當已完成預註冊引用。
+狀態：**凍結**（2026-12-01T06:58Z，決策方 vacant-hope 2026-12-01 確認設定後由交辦方凍結；第一通模型呼叫之前提交）。
 
 ## 1. 目的
 
@@ -57,6 +57,16 @@ B 是 LM Studio；本實驗使用 llama.cpp server／vLLM。因此即使量化�
 | repeat penalty | 1.1 | 推定為 LM Studio 預設，未能讀回；llama.cpp 用 `repeat_penalty`，vLLM 用 `repetition_penalty` |
 | max_tokens | 8192 | B 的 `maxTokens` |
 | seed | 20261201 | 伺服器支援就設；實際是否生效照實記 |
+
+
+### 凍結時補充（2026-12-01T06:58Z）
+
+- `cases.json` sha256 `1b924db92fd522dbe1fbe4bcdd2b8e7341aa9ec7cd558c5b49eedee5ac081a72`。
+- llama.cpp server（主模型）：`-c 65536 -np 1 -ngl 99 --jinja`，在 Colab L4 上從 ggml-org/llama.cpp 最新 commit 以 `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=89` 編譯。實際 commit 跑完時記進結果。B 是 ctx 262144、parallel 2；gate1 提示短，ctx 不影響輸出，但推論環境不同照實寫明。
+- GGUF：下載後大小必須是 5,627,044,256 bytes、sha256 必須是 `cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13`（與本機 1003 上 B 所用檔、HF 官方值三者一致；交辦方 2026-12-01 已核對本機檔與 HF 值）。不符就不跑。
+- 輔模型（vLLM 0.30.0、`gemma-4-e4b-it-qat`、方向 C 設定 `vllm_gemma4_e4b_cbase.json`）以 `--repeat-penalty-key repetition_penalty` 傳 1.1。vLLM 與 llama.cpp 的懲罰定義不同。
+- 兩模型同一組取樣：temperature 0.8、top_p 0.95、top_k 40、min_p 0.05、repeat penalty 1.1、seed 20261201、max_tokens 8192、關閉思考（`chat_template_kwargs.enable_thinking=false`）。
+- 預算：Colab 第一帳號 L4，上限 10 個運算單元（預算看門地板＝發射時餘額 − 10）。
 
 ## 5. 執行程序
 
