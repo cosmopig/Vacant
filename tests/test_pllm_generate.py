@@ -9,6 +9,7 @@ PLLMDIR = REPO / "ops" / "redo" / "audit" / "pllm_repairer_20261130"
 if str(PLLMDIR) not in sys.path:
     sys.path.insert(0, str(PLLMDIR))
 
+from pllm_common import claim_row_labels  # noqa: E402
 from pllm_generate import extract_python_source, normalized_usage  # noqa: E402
 
 
@@ -29,3 +30,14 @@ def test_usage_cache_fields_stay_unknown_not_zero() -> None:
     assert got["output"] == 2
     assert got["cache_creation"] is None
     assert got["cache_read"] is None
+
+
+def test_duplicate_row_labels_are_deduplicated_in_first_seen_order() -> None:
+    rows = [
+        {"label": "shared row"},
+        {"label": "unique row"},
+        {"label": "shared row"},
+        {"label": "later row"},
+        {"label": "unique row"},
+    ]
+    assert claim_row_labels(rows) == ["shared row", "unique row", "later row"]

@@ -64,6 +64,21 @@ def test_missing_blank_or_duplicate_c0_lines_leave_denominator() -> None:
     assert "c02" not in {r["claim_id"] for r in rows}
 
 
+def test_duplicate_label_claims_leave_selection_numerator_and_denominator() -> None:
+    dup_claims = [
+        {"id": "c01", "label": "shared row", "template_line": "- first shared: ", "structure_type": "table_multi_row"},
+        {"id": "c02", "label": "shared row", "template_line": "- second shared: ", "structure_type": "table_multi_row"},
+        {"id": "c03", "label": "unique row", "template_line": "- unique: ", "structure_type": "table_multi_row"},
+    ]
+    text = "- first shared: same\n- second shared: same\n- unique: kept\n"
+    rows = pllm_select.denominator_rows({1: text}, dup_claims, {1: []})
+    assert [r["claim_id"] for r in rows] == ["c03"]
+    cand = result({"shared row": "same", "unique row": "kept"})
+    got = pllm_select.select_candidate({1: text}, dup_claims, {1: []}, {1: {1: cand}}, 0.5)
+    assert got["candidates"][0]["numerator"] == 1
+    assert got["candidates"][0]["denominator"] == 1
+
+
 def test_pure_selection_performs_no_file_io(monkeypatch) -> None:
     def forbidden(*args, **kwargs):
         raise AssertionError("selection performed file IO")

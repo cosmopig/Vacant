@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from pllm_common import NOT_FOUND, normalize_fixed, write_json  # noqa: E402
+from pllm_common import NOT_FOUND, duplicate_row_labels, normalize_fixed, write_json  # noqa: E402
 
 
 def extract_report_value(report_text: str, template_line: str) -> str | None:
@@ -38,12 +38,13 @@ def extract_report_value(report_text: str, template_line: str) -> str | None:
 def denominator_rows(reports: Mapping[int, str], claims: Sequence[Mapping[str, Any]],
                      flagged_ids: Mapping[int, Sequence[str]]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
+    duplicate_labels = duplicate_row_labels(claims)
     for rep in sorted(reports):
         flagged = set(flagged_ids.get(rep) or [])
         text = reports[rep]
         for claim in claims:
             cid = str(claim["id"])
-            if cid in flagged:
+            if cid in flagged or str(claim["label"]) in duplicate_labels:
                 continue
             value = extract_report_value(text, str(claim["template_line"]))
             if value is None:

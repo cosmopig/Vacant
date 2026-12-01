@@ -343,10 +343,22 @@ def load_table_parts(paths: Sequence[Path]) -> list[dict[str, Any]]:
     return out
 
 
+def duplicate_row_labels(claims: Sequence[Mapping[str, Any]]) -> set[str]:
+    counts: dict[str, int] = {}
+    for claim in claims:
+        label = str(claim["label"])
+        counts[label] = counts.get(label, 0) + 1
+    return {label for label, count in counts.items() if count > 1}
+
+
 def claim_row_labels(claims: Sequence[Mapping[str, Any]]) -> list[str]:
-    labels = [str(c["label"]) for c in claims]
-    if len(labels) != len(set(labels)):
-        raise PllmError("row labels are not unique within a group")
+    labels: list[str] = []
+    seen: set[str] = set()
+    for claim in claims:
+        label = str(claim["label"])
+        if label not in seen:
+            labels.append(label)
+            seen.add(label)
     return labels
 
 

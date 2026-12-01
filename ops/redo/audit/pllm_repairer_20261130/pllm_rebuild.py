@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from pllm_common import NOT_FOUND, write_json, write_text  # noqa: E402
+from pllm_common import NOT_FOUND, duplicate_row_labels, write_json, write_text  # noqa: E402
 
 
 def usable_value(value: Any) -> str | None:
@@ -52,11 +52,12 @@ def rebuild_report(c0_text: str, claims: Sequence[Mapping[str, Any]], flagged_id
         audit = audit_row_lock(c0_text, c0_text, claims, flagged_ids)
         return c0_text, audit
     flagged = set(flagged_ids)
+    duplicate_labels = duplicate_row_labels(claims)
     claim_order = [str(c["id"]) for c in claims]
     values: dict[str, str] = {}
     for claim in claims:
         cid = str(claim["id"])
-        if cid not in flagged:
+        if cid not in flagged or str(claim["label"]) in duplicate_labels:
             continue
         val = usable_value(extracted_by_label.get(str(claim["label"])))
         if val is not None:

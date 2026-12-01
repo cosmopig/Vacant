@@ -60,6 +60,27 @@ def test_not_adopted_is_byte_identical() -> None:
     assert audit["pass"] is True
 
 
+def test_duplicate_label_claims_keep_c0_even_when_program_outputs_label() -> None:
+    dup_claims = [
+        {"id": "c01", "label": "shared row", "template_line": "- first shared: "},
+        {"id": "c02", "label": "shared row", "template_line": "- second shared: "},
+        {"id": "c03", "label": "unique row", "template_line": "- unique: "},
+    ]
+    original = "- first shared: original one\n- second shared: original two\n- unique: wrong\n"
+    rebuilt, audit = rebuild_report(
+        original,
+        dup_claims,
+        ["c01", "c02", "c03"],
+        {"shared row": "DO NOT USE", "unique row": "fixed"},
+        True,
+    )
+    assert "- first shared: original one\n" in rebuilt
+    assert "- second shared: original two\n" in rebuilt
+    assert "- unique: fixed\n" in rebuilt
+    assert "DO NOT USE" not in rebuilt
+    assert audit["pass"] is True
+
+
 def test_row_lock_detects_unflagged_byte_change() -> None:
     original = c0()
     tampered = original.replace("- row one: 1 (0)", "- row one: 1  (0)")
