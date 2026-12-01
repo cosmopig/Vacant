@@ -164,5 +164,341 @@
   "n": 72
  },
  "main_requires_comparison": 40,
- "main_rulings": 72
+ "main_rulings": 72,
+ "transfer": {
+  "gate_to_main_bins_2": {
+   "bins": 2,
+   "cuts": {
+    "line_chars": [
+     84
+    ],
+    "prompt_chars": [
+     2553
+    ]
+   },
+   "source_best_accuracy": 0.6805555555555556,
+   "source_best_correct": 49,
+   "source_n": 72,
+   "target_eligible": false,
+   "target_eligible_roots": [],
+   "target_n": 72,
+   "target_worst_accuracy": 0.5277777777777778,
+   "target_worst_correct": 38,
+   "target_worst_root": "partner",
+   "target_worst_second": {
+    "none": [
+     "line_len"
+    ],
+    "other_disqualification": [
+     "order",
+     "penalty"
+    ],
+    "other_relegation": [
+     "line_len",
+     "order",
+     "penalty",
+     "prompt_len"
+    ],
+    "other_time_penalty": [
+     "None",
+     "bib_rel",
+     "decision",
+     "line_len",
+     "n_rulings",
+     "order",
+     "own",
+     "penalty",
+     "prompt_len"
+    ],
+    "own_relegation": [
+     "order"
+    ],
+    "own_time_penalty": [
+     "line_len"
+    ]
+   },
+   "tied_best_roots": [
+    "partner"
+   ],
+   "tied_leaves": 1,
+   "tied_trees": 72,
+   "unseen_feature_values": [],
+   "unseen_label": [
+    "does_not_affect"
+   ]
+  },
+  "gate_to_main_bins_3": {
+   "bins": 3,
+   "cuts": {
+    "line_chars": [
+     84,
+     86
+    ],
+    "prompt_chars": [
+     2538,
+     2573
+    ]
+   },
+   "source_best_accuracy": 0.7083333333333334,
+   "source_best_correct": 51,
+   "source_n": 72,
+   "target_eligible": false,
+   "target_eligible_roots": [],
+   "target_n": 72,
+   "target_worst_accuracy": 0.4861111111111111,
+   "target_worst_correct": 35,
+   "target_worst_root": "partner",
+   "target_worst_second": {
+    "none": [
+     "line_len"
+    ],
+    "other_disqualification": [
+     "order",
+     "penalty"
+    ],
+    "other_relegation": [
+     "prompt_len"
+    ],
+    "other_time_penalty": [
+     "line_len"
+    ],
+    "own_relegation": [
+     "order"
+    ],
+    "own_time_penalty": [
+     "line_len"
+    ]
+   },
+   "tied_best_roots": [
+    "partner"
+   ],
+   "tied_leaves": 0,
+   "tied_trees": 2,
+   "unseen_feature_values": [],
+   "unseen_label": [
+    "does_not_affect"
+   ]
+  },
+  "gate_to_main_bins_4": {
+   "bins": 4,
+   "cuts": {
+    "line_chars": [
+     83,
+     84,
+     108
+    ],
+    "prompt_chars": [
+     2522,
+     2553,
+     2588
+    ]
+   },
+   "source_best_accuracy": 0.7222222222222222,
+   "source_best_correct": 52,
+   "source_n": 72,
+   "target_eligible": false,
+   "target_eligible_roots": [],
+   "target_n": 72,
+   "target_worst_accuracy": 0.5277777777777778,
+   "target_worst_correct": 38,
+   "target_worst_root": "partner",
+   "target_worst_second": {
+    "none": [
+     "line_len"
+    ],
+    "other_disqualification": [
+     "prompt_len"
+    ],
+    "other_relegation": [
+     "prompt_len"
+    ],
+    "other_time_penalty": [
+     "None",
+     "bib_rel",
+     "decision",
+     "line_len",
+     "n_rulings",
+     "order",
+     "own",
+     "penalty",
+     "prompt_len"
+    ],
+    "own_relegation": [
+     "order"
+    ],
+    "own_time_penalty": [
+     "line_len"
+    ]
+   },
+   "tied_best_roots": [
+    "partner"
+   ],
+   "tied_leaves": 4,
+   "tied_trees": 9,
+   "unseen_feature_values": [],
+   "unseen_label": [
+    "does_not_affect"
+   ]
+  },
+  "main_to_gate_bins_2": {
+   "bins": 2,
+   "cuts": {
+    "line_chars": [
+     85
+    ],
+    "prompt_chars": [
+     12872
+    ]
+   },
+   "source_best_accuracy": 0.6388888888888888,
+   "source_best_correct": 46,
+   "source_n": 72,
+   "target_eligible": false,
+   "target_eligible_roots": [],
+   "target_n": 72,
+   "target_worst_accuracy": 0.5694444444444444,
+   "target_worst_correct": 41,
+   "target_worst_root": "partner",
+   "target_worst_second": {
+    "none": [
+     "line_len",
+     "penalty"
+    ],
+    "other_disqualification": [
+     "None",
+     "bib_rel",
+     "decision",
+     "line_len",
+     "n_rulings",
+     "order",
+     "own",
+     "penalty",
+     "prompt_len"
+    ],
+    "other_relegation": [
+     "line_len",
+     "prompt_len"
+    ],
+    "other_time_penalty": [
+     "None",
+     "bib_rel",
+     "decision",
+     "line_len",
+     "n_rulings",
+     "order",
+     "own",
+     "penalty",
+     "prompt_len"
+    ],
+    "own_relegation": [
+     "order"
+    ],
+    "own_time_penalty": [
+     "line_len"
+    ]
+   },
+   "tied_best_roots": [
+    "partner"
+   ],
+   "tied_leaves": 5,
+   "tied_trees": 324,
+   "unseen_feature_values": [],
+   "unseen_label": [
+    "does_not_affect"
+   ]
+  },
+  "main_to_gate_bins_3": {
+   "bins": 3,
+   "cuts": {
+    "line_chars": [
+     83,
+     86
+    ],
+    "prompt_chars": [
+     12357,
+     13769
+    ]
+   },
+   "source_best_accuracy": 0.6944444444444444,
+   "source_best_correct": 50,
+   "source_n": 72,
+   "target_eligible": false,
+   "target_eligible_roots": [],
+   "target_n": 72,
+   "target_worst_accuracy": 0.5,
+   "target_worst_correct": 36,
+   "target_worst_root": "prompt_len",
+   "target_worst_second": {
+    "0": [
+     "decision"
+    ],
+    "1": [
+     "partner"
+    ],
+    "2": [
+     "partner"
+    ]
+   },
+   "tied_best_roots": [
+    "prompt_len"
+   ],
+   "tied_leaves": 0,
+   "tied_trees": 1,
+   "unseen_feature_values": [],
+   "unseen_label": [
+    "does_not_affect"
+   ]
+  },
+  "main_to_gate_bins_4": {
+   "bins": 4,
+   "cuts": {
+    "line_chars": [
+     83,
+     85,
+     107
+    ],
+    "prompt_chars": [
+     11949,
+     12872,
+     13993
+    ]
+   },
+   "source_best_accuracy": 0.6805555555555556,
+   "source_best_correct": 49,
+   "source_n": 72,
+   "target_eligible": false,
+   "target_eligible_roots": [],
+   "target_n": 72,
+   "target_worst_accuracy": 0.5555555555555556,
+   "target_worst_correct": 40,
+   "target_worst_root": "prompt_len",
+   "target_worst_second": {
+    "0": [
+     "decision",
+     "line_len",
+     "partner",
+     "penalty"
+    ],
+    "1": [
+     "partner"
+    ],
+    "2": [
+     "line_len",
+     "penalty"
+    ],
+    "3": [
+     "penalty"
+    ]
+   },
+   "tied_best_roots": [
+    "prompt_len"
+   ],
+   "tied_leaves": 4,
+   "tied_trees": 8,
+   "unseen_feature_values": [],
+   "unseen_label": [
+    "does_not_affect"
+   ]
+  }
+ }
 }

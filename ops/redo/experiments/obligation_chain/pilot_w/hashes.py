@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ("cases.json", "expected.json", "policy_w.yaml", "prompts/handoff.txt", "prompts/return.txt",
          "checker_validation/labelled_pointers.json", "gate_ability/cases.json", "gate_ability/expected.json",
          "gate_ability/prompt.txt", "gate_ability/run_gate.py", "pw_run_model.py", "probe_params.py",
-         "measure_max_gen.py", "shallow.py", "reports/shallow_rules.json")
+         "measure_max_gen.py", "shallow.py", "reports/shallow_rules.json", "reports/shallow_rules.md")
 
 
 def sums() -> str:
