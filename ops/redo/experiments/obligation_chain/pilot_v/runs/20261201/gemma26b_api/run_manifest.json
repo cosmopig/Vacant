@@ -1,0 +1,103 @@
+{
+  "parameters": {
+    "base_url": "https://models.gputw.ai/v1",
+    "model": "gemma-4-26b-a4b",
+    "out_dir": "~/dev/ops/redo_runs/ocpv_gemma26b_20261201T081534Z",
+    "cases": "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/cases.json",
+    "expected": "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/expected.json",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "top_k": 40,
+    "min_p": 0.05,
+    "repeat_penalty": 1.1,
+    "seed": 20261201,
+    "max_tokens": 8192,
+    "disable_thinking": true,
+    "api_key_env": "GPUTW_KEY",
+    "http_timeout_seconds": 120,
+    "max_transport_retries": 4
+  },
+  "input_sha256": {
+    "cases.json": "a058abe37aef71a0df16d4957371320d6ad2460d4bbd4500fb2f075433897726",
+    "expected.json": "12843fbee69e5ba4bcbbb59781fdfe6784ca93a943338aecef174a086c330781",
+    "arms.py": "bcfe16b7bff9f9f4c4536b943a73cb613e616f61dd5e58ce387a268a22cc71f0",
+    "score.py": "636120bf45c0547d97eeb2107b2b148ad8cd2b1d0406eb29eb296a7641bd7cfb",
+    "prompts/handoff.txt": "dd8b2521123f1bd75749f5f052e7f5e8780b8cc517b38a36833e5db2bec764a2",
+    "prompts/return.txt": "34367bfa480470fe7c469d3c6dc102f64bb3913a32317a82ee77a8f07f010471",
+    "engine.py": "eef993d848065794ffc3223f0a5d90d1e93c44774e874cf0659fdfeee34db816",
+    "deps.py": "28fade6f2a79b127f49a24aaa98e84b64e58d4d8b74d33addc7d672ffd2e748b",
+    "policy.yaml": "95307905363e3adf5e5c0d9546162cf320d95422c03df7102cda6c2e8b3e23e9",
+    "run_model.py": "32ec66ab37fbe58a304fde0f33864e27643afbb73871a975a58a3d595f180231"
+  },
+  "endpoint_reported_model_id": "gemma-4-26b-a4b",
+  "endpoint_models_response": {
+    "object": "list",
+    "data": [
+      {
+        "id": "minimax-h3",
+        "object": "model",
+        "owned_by": "gputw",
+        "type": "video"
+      },
+      {
+        "id": "gemma-4-26b-a4b",
+        "object": "model",
+        "owned_by": "gputw",
+        "type": "chat",
+        "context_length": 262144,
+        "max_output_tokens": 262144,
+        "vision": true
+      },
+      {
+        "id": "medgemma-1.5-4b",
+        "object": "model",
+        "owned_by": "gputw",
+        "type": "chat",
+        "context_length": 131072,
+        "max_output_tokens": 131072,
+        "vision": true
+      },
+      {
+        "id": "breeze-asr-25",
+        "object": "model",
+        "owned_by": "gputw",
+        "type": "transcription"
+      },
+      {
+        "id": "breezyvoice",
+        "object": "model",
+        "owned_by": "gputw",
+        "type": "speech",
+        "voices": [
+          "tw-female-1"
+        ]
+      }
+    ]
+  },
+  "endpoint_models_transport_attempts": [
+    {
+      "attempt": 1,
+      "ok": true
+    }
+  ],
+  "call_metadata_method": "arm is supplied by the per-arm closure; case_id, handoff and prompt_kind are parsed from the fixed prompt text because Driver's CallModel passes only the prompt; call_seq is always recorded and is used in the handoff field if no handoff marker is present",
+  "started_at": "2026-12-01T08:15:34.418490Z",
+  "finished_at": "2026-12-01T08:25:15.263791Z",
+  "arm_order": [
+    "arm1_final_only",
+    "arm2_checklist_each_handoff",
+    "arm3_obligations"
+  ],
+  "n_cases": 48,
+  "call_status_counts": {
+    "ok": 432,
+    "infra_void": 0
+  },
+  "artifacts": {
+    "calls_jsonl": "calls.jsonl",
+    "results_json": "results.json",
+    "score_json": "score.json",
+    "paired_v2_json": "paired_v2.json",
+    "analysis_json": "analysis.json"
+  }
+}

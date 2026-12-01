@@ -1,0 +1,286 @@
+{
+  "per_arm": {
+    "arm1_final_only": {
+      "outcomes": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 0,
+        "unwarranted_hold": 32,
+        "warranted_hold_missing_provisional": 16
+      },
+      "by_variant": {
+        "V1": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 16,
+          "warranted_hold_missing_provisional": 0
+        },
+        "V2": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 16,
+          "warranted_hold_missing_provisional": 0
+        },
+        "V3": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 0,
+          "warranted_hold_missing_provisional": 16
+        }
+      },
+      "model_calls": 144,
+      "returns": 48,
+      "prompt_tokens": 134144,
+      "reopened_obligations": 0
+    },
+    "arm2_checklist_each_handoff": {
+      "outcomes": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 0,
+        "unwarranted_hold": 32,
+        "warranted_hold_missing_provisional": 16
+      },
+      "by_variant": {
+        "V1": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 16,
+          "warranted_hold_missing_provisional": 0
+        },
+        "V2": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 16,
+          "warranted_hold_missing_provisional": 0
+        },
+        "V3": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 0,
+          "warranted_hold_missing_provisional": 16
+        }
+      },
+      "model_calls": 144,
+      "returns": 48,
+      "prompt_tokens": 136169,
+      "reopened_obligations": 0
+    },
+    "arm3_obligations": {
+      "outcomes": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 0,
+        "unwarranted_hold": 32,
+        "warranted_hold_missing_provisional": 16
+      },
+      "by_variant": {
+        "V1": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 16,
+          "warranted_hold_missing_provisional": 0
+        },
+        "V2": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 16,
+          "warranted_hold_missing_provisional": 0
+        },
+        "V3": {
+          "correct_certified": 0,
+          "correct_provisional_hold": 0,
+          "wrong_release": 0,
+          "unwarranted_hold": 0,
+          "warranted_hold_missing_provisional": 16
+        }
+      },
+      "model_calls": 144,
+      "returns": 48,
+      "prompt_tokens": 135968,
+      "reopened_obligations": 95
+    }
+  },
+  "paired": {
+    "arm3_obligations vs arm2_checklist_each_handoff": {
+      "both_correct": 0,
+      "only_first_correct": 0,
+      "only_second_correct": 0,
+      "both_wrong": 48,
+      "differing_cases": []
+    },
+    "arm2_checklist_each_handoff vs arm1_final_only": {
+      "both_correct": 0,
+      "only_first_correct": 0,
+      "only_second_correct": 0,
+      "both_wrong": 48,
+      "differing_cases": []
+    }
+  },
+  "per_case": {
+    "arm1_final_only": {
+      "PV-001": "warranted_hold_missing_provisional",
+      "PV-002": "warranted_hold_missing_provisional",
+      "PV-003": "unwarranted_hold",
+      "PV-004": "warranted_hold_missing_provisional",
+      "PV-005": "warranted_hold_missing_provisional",
+      "PV-006": "warranted_hold_missing_provisional",
+      "PV-007": "warranted_hold_missing_provisional",
+      "PV-008": "unwarranted_hold",
+      "PV-009": "unwarranted_hold",
+      "PV-010": "unwarranted_hold",
+      "PV-011": "warranted_hold_missing_provisional",
+      "PV-012": "unwarranted_hold",
+      "PV-013": "unwarranted_hold",
+      "PV-014": "unwarranted_hold",
+      "PV-015": "unwarranted_hold",
+      "PV-016": "unwarranted_hold",
+      "PV-017": "unwarranted_hold",
+      "PV-018": "unwarranted_hold",
+      "PV-019": "warranted_hold_missing_provisional",
+      "PV-020": "unwarranted_hold",
+      "PV-021": "unwarranted_hold",
+      "PV-022": "warranted_hold_missing_provisional",
+      "PV-023": "unwarranted_hold",
+      "PV-024": "warranted_hold_missing_provisional",
+      "PV-025": "warranted_hold_missing_provisional",
+      "PV-026": "unwarranted_hold",
+      "PV-027": "unwarranted_hold",
+      "PV-028": "unwarranted_hold",
+      "PV-029": "unwarranted_hold",
+      "PV-030": "warranted_hold_missing_provisional",
+      "PV-031": "unwarranted_hold",
+      "PV-032": "unwarranted_hold",
+      "PV-033": "unwarranted_hold",
+      "PV-034": "warranted_hold_missing_provisional",
+      "PV-035": "unwarranted_hold",
+      "PV-036": "unwarranted_hold",
+      "PV-037": "unwarranted_hold",
+      "PV-038": "unwarranted_hold",
+      "PV-039": "warranted_hold_missing_provisional",
+      "PV-040": "unwarranted_hold",
+      "PV-041": "unwarranted_hold",
+      "PV-042": "unwarranted_hold",
+      "PV-043": "warranted_hold_missing_provisional",
+      "PV-044": "unwarranted_hold",
+      "PV-045": "unwarranted_hold",
+      "PV-046": "unwarranted_hold",
+      "PV-047": "unwarranted_hold",
+      "PV-048": "warranted_hold_missing_provisional"
+    },
+    "arm2_checklist_each_handoff": {
+      "PV-001": "warranted_hold_missing_provisional",
+      "PV-002": "warranted_hold_missing_provisional",
+      "PV-003": "unwarranted_hold",
+      "PV-004": "warranted_hold_missing_provisional",
+      "PV-005": "warranted_hold_missing_provisional",
+      "PV-006": "warranted_hold_missing_provisional",
+      "PV-007": "warranted_hold_missing_provisional",
+      "PV-008": "unwarranted_hold",
+      "PV-009": "unwarranted_hold",
+      "PV-010": "unwarranted_hold",
+      "PV-011": "warranted_hold_missing_provisional",
+      "PV-012": "unwarranted_hold",
+      "PV-013": "unwarranted_hold",
+      "PV-014": "unwarranted_hold",
+      "PV-015": "unwarranted_hold",
+      "PV-016": "unwarranted_hold",
+      "PV-017": "unwarranted_hold",
+      "PV-018": "unwarranted_hold",
+      "PV-019": "warranted_hold_missing_provisional",
+      "PV-020": "unwarranted_hold",
+      "PV-021": "unwarranted_hold",
+      "PV-022": "warranted_hold_missing_provisional",
+      "PV-023": "unwarranted_hold",
+      "PV-024": "warranted_hold_missing_provisional",
+      "PV-025": "warranted_hold_missing_provisional",
+      "PV-026": "unwarranted_hold",
+      "PV-027": "unwarranted_hold",
+      "PV-028": "unwarranted_hold",
+      "PV-029": "unwarranted_hold",
+      "PV-030": "warranted_hold_missing_provisional",
+      "PV-031": "unwarranted_hold",
+      "PV-032": "unwarranted_hold",
+      "PV-033": "unwarranted_hold",
+      "PV-034": "warranted_hold_missing_provisional",
+      "PV-035": "unwarranted_hold",
+      "PV-036": "unwarranted_hold",
+      "PV-037": "unwarranted_hold",
+      "PV-038": "unwarranted_hold",
+      "PV-039": "warranted_hold_missing_provisional",
+      "PV-040": "unwarranted_hold",
+      "PV-041": "unwarranted_hold",
+      "PV-042": "unwarranted_hold",
+      "PV-043": "warranted_hold_missing_provisional",
+      "PV-044": "unwarranted_hold",
+      "PV-045": "unwarranted_hold",
+      "PV-046": "unwarranted_hold",
+      "PV-047": "unwarranted_hold",
+      "PV-048": "warranted_hold_missing_provisional"
+    },
+    "arm3_obligations": {
+      "PV-001": "warranted_hold_missing_provisional",
+      "PV-002": "warranted_hold_missing_provisional",
+      "PV-003": "unwarranted_hold",
+      "PV-004": "warranted_hold_missing_provisional",
+      "PV-005": "warranted_hold_missing_provisional",
+      "PV-006": "warranted_hold_missing_provisional",
+      "PV-007": "warranted_hold_missing_provisional",
+      "PV-008": "unwarranted_hold",
+      "PV-009": "unwarranted_hold",
+      "PV-010": "unwarranted_hold",
+      "PV-011": "warranted_hold_missing_provisional",
+      "PV-012": "unwarranted_hold",
+      "PV-013": "unwarranted_hold",
+      "PV-014": "unwarranted_hold",
+      "PV-015": "unwarranted_hold",
+      "PV-016": "unwarranted_hold",
+      "PV-017": "unwarranted_hold",
+      "PV-018": "unwarranted_hold",
+      "PV-019": "warranted_hold_missing_provisional",
+      "PV-020": "unwarranted_hold",
+      "PV-021": "unwarranted_hold",
+      "PV-022": "warranted_hold_missing_provisional",
+      "PV-023": "unwarranted_hold",
+      "PV-024": "warranted_hold_missing_provisional",
+      "PV-025": "warranted_hold_missing_provisional",
+      "PV-026": "unwarranted_hold",
+      "PV-027": "unwarranted_hold",
+      "PV-028": "unwarranted_hold",
+      "PV-029": "unwarranted_hold",
+      "PV-030": "warranted_hold_missing_provisional",
+      "PV-031": "unwarranted_hold",
+      "PV-032": "unwarranted_hold",
+      "PV-033": "unwarranted_hold",
+      "PV-034": "warranted_hold_missing_provisional",
+      "PV-035": "unwarranted_hold",
+      "PV-036": "unwarranted_hold",
+      "PV-037": "unwarranted_hold",
+      "PV-038": "unwarranted_hold",
+      "PV-039": "warranted_hold_missing_provisional",
+      "PV-040": "unwarranted_hold",
+      "PV-041": "unwarranted_hold",
+      "PV-042": "unwarranted_hold",
+      "PV-043": "warranted_hold_missing_provisional",
+      "PV-044": "unwarranted_hold",
+      "PV-045": "unwarranted_hold",
+      "PV-046": "unwarranted_hold",
+      "PV-047": "unwarranted_hold",
+      "PV-048": "warranted_hold_missing_provisional"
+    }
+  },
+  "counter_examples": {
+    "n": 16,
+    "agree_with_key": 16,
+    "v2_rejects_counter": 16,
+    "v1_accepts_counter": 16
+  }
+}

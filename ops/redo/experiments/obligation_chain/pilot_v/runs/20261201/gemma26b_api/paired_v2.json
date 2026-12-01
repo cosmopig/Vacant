@@ -1,0 +1,269 @@
+{
+  "definition": "V2 correct certification, paired by expected.json base_id; arm3 vs arm2",
+  "n_paired_bases": 16,
+  "both_correct": 0,
+  "only_arm3_correct": 0,
+  "only_arm2_correct": 0,
+  "both_wrong": 16,
+  "discordant_arm3_correct": 0,
+  "discordant_arm2_correct": 0,
+  "mcnemar_exact_two_sided_p": 1.0,
+  "rows": [
+    {
+      "base_id": "B01",
+      "arm3": {
+        "case_id": "PV-023",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-023",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B02",
+      "arm3": {
+        "case_id": "PV-040",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-040",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B03",
+      "arm3": {
+        "case_id": "PV-020",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-020",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B04",
+      "arm3": {
+        "case_id": "PV-016",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-016",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B05",
+      "arm3": {
+        "case_id": "PV-027",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-027",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B06",
+      "arm3": {
+        "case_id": "PV-015",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-015",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B07",
+      "arm3": {
+        "case_id": "PV-046",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-046",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B08",
+      "arm3": {
+        "case_id": "PV-045",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-045",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B09",
+      "arm3": {
+        "case_id": "PV-008",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-008",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B10",
+      "arm3": {
+        "case_id": "PV-033",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-033",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B11",
+      "arm3": {
+        "case_id": "PV-035",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-035",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B12",
+      "arm3": {
+        "case_id": "PV-032",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-032",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B13",
+      "arm3": {
+        "case_id": "PV-010",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-010",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B14",
+      "arm3": {
+        "case_id": "PV-038",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-038",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B15",
+      "arm3": {
+        "case_id": "PV-036",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-036",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    },
+    {
+      "base_id": "B16",
+      "arm3": {
+        "case_id": "PV-029",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "arm2": {
+        "case_id": "PV-029",
+        "correct_certified": false,
+        "status": "held",
+        "value": null
+      },
+      "cell": "both_wrong"
+    }
+  ]
+}

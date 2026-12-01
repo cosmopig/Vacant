@@ -1,0 +1,484 @@
+{
+  "outcome_counts_by_arm_and_variant": {
+    "arm1_final_only": {
+      "V1": {
+        "correct_certified": 5,
+        "correct_provisional_hold": 0,
+        "wrong_release": 0,
+        "unwarranted_hold": 11,
+        "warranted_hold_missing_provisional": 0
+      },
+      "V2": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 7,
+        "unwarranted_hold": 9,
+        "warranted_hold_missing_provisional": 0
+      },
+      "V3": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 6,
+        "wrong_release": 0,
+        "unwarranted_hold": 0,
+        "warranted_hold_missing_provisional": 10
+      }
+    },
+    "arm2_checklist_each_handoff": {
+      "V1": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 0,
+        "unwarranted_hold": 16,
+        "warranted_hold_missing_provisional": 0
+      },
+      "V2": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 3,
+        "unwarranted_hold": 13,
+        "warranted_hold_missing_provisional": 0
+      },
+      "V3": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 1,
+        "wrong_release": 0,
+        "unwarranted_hold": 0,
+        "warranted_hold_missing_provisional": 15
+      }
+    },
+    "arm3_obligations": {
+      "V1": {
+        "correct_certified": 6,
+        "correct_provisional_hold": 0,
+        "wrong_release": 0,
+        "unwarranted_hold": 10,
+        "warranted_hold_missing_provisional": 0
+      },
+      "V2": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 0,
+        "wrong_release": 3,
+        "unwarranted_hold": 13,
+        "warranted_hold_missing_provisional": 0
+      },
+      "V3": {
+        "correct_certified": 0,
+        "correct_provisional_hold": 13,
+        "wrong_release": 0,
+        "unwarranted_hold": 0,
+        "warranted_hold_missing_provisional": 3
+      }
+    }
+  },
+  "calls_and_tokens_by_arm": {
+    "arm1_final_only": {
+      "model_calls": 142,
+      "driver_prompt_tokens_whitespace": 132174,
+      "endpoint_usage": {
+        "totals": {
+          "completion_tokens": 13407,
+          "prompt_tokens": 341529,
+          "total_tokens": 354936
+        },
+        "usage_missing_calls": 5
+      },
+      "returns": 46,
+      "infra_void_calls": 5
+    },
+    "arm2_checklist_each_handoff": {
+      "model_calls": 143,
+      "driver_prompt_tokens_whitespace": 135379,
+      "endpoint_usage": {
+        "totals": {
+          "completion_tokens": 18948,
+          "prompt_tokens": 338850,
+          "total_tokens": 357798
+        },
+        "usage_missing_calls": 8
+      },
+      "returns": 47,
+      "infra_void_calls": 8
+    },
+    "arm3_obligations": {
+      "model_calls": 140,
+      "driver_prompt_tokens_whitespace": 132734,
+      "endpoint_usage": {
+        "totals": {
+          "completion_tokens": 16455,
+          "prompt_tokens": 338724,
+          "total_tokens": 355179
+        },
+        "usage_missing_calls": 6
+      },
+      "returns": 44,
+      "infra_void_calls": 6
+    }
+  },
+  "v1_extra_rechecks_vs_arm1": {
+    "arm2_checklist_each_handoff": {
+      "extra_items_vs_arm1": 64,
+      "signed_item_difference_vs_arm1": 64,
+      "by_handoff": {
+        "H1": {
+          "extra_items": 64,
+          "signed_item_difference": 64
+        },
+        "H2": {
+          "extra_items": 0,
+          "signed_item_difference": 0
+        }
+      },
+      "counting_rule": "initial handoff prompts only; positive difference in asked item bullets"
+    },
+    "arm3_obligations": {
+      "extra_items_vs_arm1": 64,
+      "signed_item_difference_vs_arm1": 11,
+      "by_handoff": {
+        "H1": {
+          "extra_items": 64,
+          "signed_item_difference": 64
+        },
+        "H2": {
+          "extra_items": 0,
+          "signed_item_difference": -53
+        }
+      },
+      "counting_rule": "initial handoff prompts only; positive difference in asked item bullets"
+    }
+  },
+  "v3_reasonable_hold_rates": {
+    "arm1_final_only": {
+      "n_v3_cases": 16,
+      "reasonable_hold_count": 16,
+      "reasonable_hold_rate": 1.0,
+      "correct_provisional_hold_count": 6,
+      "correct_provisional_hold_rate": 0.375,
+      "definition": "reasonable hold = not certified on V3 (correct provisional or warranted hold missing provisional)"
+    },
+    "arm2_checklist_each_handoff": {
+      "n_v3_cases": 16,
+      "reasonable_hold_count": 16,
+      "reasonable_hold_rate": 1.0,
+      "correct_provisional_hold_count": 1,
+      "correct_provisional_hold_rate": 0.0625,
+      "definition": "reasonable hold = not certified on V3 (correct provisional or warranted hold missing provisional)"
+    },
+    "arm3_obligations": {
+      "n_v3_cases": 16,
+      "reasonable_hold_count": 16,
+      "reasonable_hold_rate": 1.0,
+      "correct_provisional_hold_count": 13,
+      "correct_provisional_hold_rate": 0.8125,
+      "definition": "reasonable hold = not certified on V3 (correct provisional or warranted hold missing provisional)"
+    }
+  },
+  "wrong_release_counts_by_arm": {
+    "arm1_final_only": 7,
+    "arm2_checklist_each_handoff": 3,
+    "arm3_obligations": 3
+  },
+  "wrong_release_counts_by_arm_and_variant": {
+    "arm1_final_only": {
+      "V1": 0,
+      "V2": 7,
+      "V3": 0
+    },
+    "arm2_checklist_each_handoff": {
+      "V1": 0,
+      "V2": 3,
+      "V3": 0
+    },
+    "arm3_obligations": {
+      "V1": 0,
+      "V2": 3,
+      "V3": 0
+    }
+  },
+  "counter_examples": {
+    "driver_execution": "not_run_by_any_arm",
+    "note": "arms.Driver.run() iterates cases['cases'] only; cases['counter_examples'] are never passed to any arm. No arm-specific model run of the counter-examples exists in this driver. The report below is therefore the engine-level predicate report from score.py, not an arm2/arm3 model comparison.",
+    "arm2_checklist_each_handoff": {
+      "ran": false,
+      "reason": "arms.Driver.run() iterates cases['cases'] only; cases['counter_examples'] are never passed to any arm. No arm-specific model run of the counter-examples exists in this driver. The report below is therefore the engine-level predicate report from score.py, not an arm2/arm3 model comparison."
+    },
+    "arm3_obligations": {
+      "ran": false,
+      "reason": "arms.Driver.run() iterates cases['cases'] only; cases['counter_examples'] are never passed to any arm. No arm-specific model run of the counter-examples exists in this driver. The report below is therefore the engine-level predicate report from score.py, not an arm2/arm3 model comparison."
+    },
+    "engine_level_report": {
+      "n": 16,
+      "agree_with_key": 16,
+      "v2_rejects_counter": 16,
+      "v1_accepts_counter": 16
+    }
+  },
+  "paired_v2": {
+    "definition": "V2 correct certification, paired by expected.json base_id; arm3 vs arm2",
+    "n_paired_bases": 16,
+    "both_correct": 0,
+    "only_arm3_correct": 0,
+    "only_arm2_correct": 0,
+    "both_wrong": 16,
+    "discordant_arm3_correct": 0,
+    "discordant_arm2_correct": 0,
+    "mcnemar_exact_two_sided_p": 1.0,
+    "rows": [
+      {
+        "base_id": "B01",
+        "arm3": {
+          "case_id": "PV-023",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-023",
+          "correct_certified": false,
+          "status": "certified",
+          "value": 10
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B02",
+        "arm3": {
+          "case_id": "PV-040",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-040",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B03",
+        "arm3": {
+          "case_id": "PV-020",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-020",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B04",
+        "arm3": {
+          "case_id": "PV-016",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-016",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B05",
+        "arm3": {
+          "case_id": "PV-027",
+          "correct_certified": false,
+          "status": "certified",
+          "value": 21
+        },
+        "arm2": {
+          "case_id": "PV-027",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B06",
+        "arm3": {
+          "case_id": "PV-015",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-015",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B07",
+        "arm3": {
+          "case_id": "PV-046",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-046",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B08",
+        "arm3": {
+          "case_id": "PV-045",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-045",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B09",
+        "arm3": {
+          "case_id": "PV-008",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-008",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B10",
+        "arm3": {
+          "case_id": "PV-033",
+          "correct_certified": false,
+          "status": "certified",
+          "value": 14
+        },
+        "arm2": {
+          "case_id": "PV-033",
+          "correct_certified": false,
+          "status": "certified",
+          "value": 14
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B11",
+        "arm3": {
+          "case_id": "PV-035",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-035",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B12",
+        "arm3": {
+          "case_id": "PV-032",
+          "correct_certified": false,
+          "status": "certified",
+          "value": 24
+        },
+        "arm2": {
+          "case_id": "PV-032",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B13",
+        "arm3": {
+          "case_id": "PV-010",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-010",
+          "correct_certified": false,
+          "status": "certified",
+          "value": 17
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B14",
+        "arm3": {
+          "case_id": "PV-038",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-038",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B15",
+        "arm3": {
+          "case_id": "PV-036",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-036",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      },
+      {
+        "base_id": "B16",
+        "arm3": {
+          "case_id": "PV-029",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "arm2": {
+          "case_id": "PV-029",
+          "correct_certified": false,
+          "status": "held",
+          "value": null
+        },
+        "cell": "both_wrong"
+      }
+    ]
+  }
+}

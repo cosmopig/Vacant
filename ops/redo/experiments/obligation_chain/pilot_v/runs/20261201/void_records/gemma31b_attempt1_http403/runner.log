@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model.py", line 104, in json_request
+    with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model.py", line 122, in call_with_retries
+    response = json_request(method, url, payload, api_key=api_key)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model.py", line 108, in json_request
+    raise EndpointError(f"HTTP {exc.code}", status=exc.code, body=body) from exc
+run_model.EndpointError: HTTP 403
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model_parallel.py", line 138, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model_parallel.py", line 133, in main
+    run(parse_args(argv))
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model_parallel.py", line 40, in run
+    models_response, model_attempts = rm.call_with_retries("GET", base_url + "/models", api_key=api_key)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/run_model.py", line 131, in call_with_retries
+    raise TransportFailure(attempts) from exc
+run_model.TransportFailure: HTTP 403

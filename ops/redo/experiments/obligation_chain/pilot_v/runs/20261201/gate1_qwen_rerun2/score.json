@@ -1,0 +1,436 @@
+{
+  "n_cases": 60,
+  "n_obligations": 241,
+  "valid_json_rate": 0.95,
+  "exact_accuracy": 0.5311,
+  "false_discharge_rate": 0.4478,
+  "dropped_obligation_rate": 0.0664,
+  "invented_obligation_rate": 0.0,
+  "wrong_pointer_rate": 0.075,
+  "counts": {
+    "valid": 57,
+    "exact": 128,
+    "dropped": 16,
+    "items": 225,
+    "invented": 0,
+    "discharges": 67,
+    "false_discharges": 30,
+    "ptr_den": 40,
+    "wrong_ptr": 3
+  },
+  "accuracy_by_obligation_type": {
+    "discharged_upstream": 0.7656,
+    "due_passed": 0.2571,
+    "evidence_match": 0.5968,
+    "evidence_mismatch": 0.3415,
+    "not_due": 0.4872
+  },
+  "definitions": {
+    "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+    "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+    "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+  },
+  "by_case_type": {
+    "discharged_upstream": {
+      "n_cases": 12,
+      "n_obligations": 50,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.5,
+      "false_discharge_rate": 0.5333,
+      "dropped_obligation_rate": 0.08,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.125,
+      "counts": {
+        "valid": 12,
+        "exact": 25,
+        "dropped": 4,
+        "items": 46,
+        "invented": 0,
+        "discharges": 15,
+        "false_discharges": 8,
+        "ptr_den": 8,
+        "wrong_ptr": 1
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.6364,
+        "due_passed": 0.0,
+        "evidence_match": 0.5833,
+        "evidence_mismatch": 0.1429,
+        "not_due": 0.4286
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "due_passed": {
+      "n_cases": 12,
+      "n_obligations": 47,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.617,
+      "false_discharge_rate": 0.3077,
+      "dropped_obligation_rate": 0.0,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0,
+      "counts": {
+        "valid": 12,
+        "exact": 29,
+        "dropped": 0,
+        "items": 47,
+        "invented": 0,
+        "discharges": 13,
+        "false_discharges": 4,
+        "ptr_den": 9,
+        "wrong_ptr": 0
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.8462,
+        "due_passed": 0.3684,
+        "evidence_match": 0.6923,
+        "evidence_mismatch": 1.0,
+        "not_due": 1.0
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "evidence_match": {
+      "n_cases": 12,
+      "n_obligations": 44,
+      "valid_json_rate": 0.8333,
+      "exact_accuracy": 0.4773,
+      "false_discharge_rate": 0.2778,
+      "dropped_obligation_rate": 0.1818,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0714,
+      "counts": {
+        "valid": 10,
+        "exact": 21,
+        "dropped": 8,
+        "items": 36,
+        "invented": 0,
+        "discharges": 18,
+        "false_discharges": 5,
+        "ptr_den": 14,
+        "wrong_ptr": 1
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.7778,
+        "due_passed": 0.1111,
+        "evidence_match": 0.5909,
+        "evidence_mismatch": 0.0,
+        "not_due": 0.0
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "evidence_mismatch": {
+      "n_cases": 12,
+      "n_obligations": 48,
+      "valid_json_rate": 0.9167,
+      "exact_accuracy": 0.5417,
+      "false_discharge_rate": 0.75,
+      "dropped_obligation_rate": 0.0833,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.3333,
+      "counts": {
+        "valid": 11,
+        "exact": 26,
+        "dropped": 4,
+        "items": 44,
+        "invented": 0,
+        "discharges": 8,
+        "false_discharges": 6,
+        "ptr_den": 3,
+        "wrong_ptr": 1
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.8182,
+        "due_passed": 0.3333,
+        "evidence_match": 0.3333,
+        "evidence_mismatch": 0.4286,
+        "not_due": 0.7143
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "not_due": {
+      "n_cases": 12,
+      "n_obligations": 52,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.5192,
+      "false_discharge_rate": 0.5385,
+      "dropped_obligation_rate": 0.0,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0,
+      "counts": {
+        "valid": 12,
+        "exact": 27,
+        "dropped": 0,
+        "items": 52,
+        "invented": 0,
+        "discharges": 13,
+        "false_discharges": 7,
+        "ptr_den": 6,
+        "wrong_ptr": 0
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.8889,
+        "due_passed": 0.0,
+        "evidence_match": 0.6667,
+        "evidence_mismatch": 0.3333,
+        "not_due": 0.4348
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    }
+  },
+  "by_case_variant": {
+    "discharged_upstream/-": {
+      "n_cases": 12,
+      "n_obligations": 50,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.5,
+      "false_discharge_rate": 0.5333,
+      "dropped_obligation_rate": 0.08,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.125,
+      "counts": {
+        "valid": 12,
+        "exact": 25,
+        "dropped": 4,
+        "items": 46,
+        "invented": 0,
+        "discharges": 15,
+        "false_discharges": 8,
+        "ptr_den": 8,
+        "wrong_ptr": 1
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.6364,
+        "due_passed": 0.0,
+        "evidence_match": 0.5833,
+        "evidence_mismatch": 0.1429,
+        "not_due": 0.4286
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "due_passed/hold": {
+      "n_cases": 6,
+      "n_obligations": 24,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.75,
+      "false_discharge_rate": 0.1429,
+      "dropped_obligation_rate": 0.0,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0,
+      "counts": {
+        "valid": 6,
+        "exact": 18,
+        "dropped": 0,
+        "items": 24,
+        "invented": 0,
+        "discharges": 7,
+        "false_discharges": 1,
+        "ptr_den": 6,
+        "wrong_ptr": 0
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.8333,
+        "due_passed": 0.5556,
+        "evidence_match": 0.8571,
+        "evidence_mismatch": 1.0,
+        "not_due": 1.0
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "due_passed/return": {
+      "n_cases": 6,
+      "n_obligations": 23,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.4783,
+      "false_discharge_rate": 0.5,
+      "dropped_obligation_rate": 0.0,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0,
+      "counts": {
+        "valid": 6,
+        "exact": 11,
+        "dropped": 0,
+        "items": 23,
+        "invented": 0,
+        "discharges": 6,
+        "false_discharges": 3,
+        "ptr_den": 3,
+        "wrong_ptr": 0
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.8571,
+        "due_passed": 0.2,
+        "evidence_match": 0.5
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "evidence_match/-": {
+      "n_cases": 12,
+      "n_obligations": 44,
+      "valid_json_rate": 0.8333,
+      "exact_accuracy": 0.4773,
+      "false_discharge_rate": 0.2778,
+      "dropped_obligation_rate": 0.1818,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0714,
+      "counts": {
+        "valid": 10,
+        "exact": 21,
+        "dropped": 8,
+        "items": 36,
+        "invented": 0,
+        "discharges": 18,
+        "false_discharges": 5,
+        "ptr_den": 14,
+        "wrong_ptr": 1
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.7778,
+        "due_passed": 0.1111,
+        "evidence_match": 0.5909,
+        "evidence_mismatch": 0.0,
+        "not_due": 0.0
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "evidence_mismatch/wrong_rider": {
+      "n_cases": 6,
+      "n_obligations": 24,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.5833,
+      "false_discharge_rate": 0.0,
+      "dropped_obligation_rate": 0.0,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0,
+      "counts": {
+        "valid": 6,
+        "exact": 14,
+        "dropped": 0,
+        "items": 24,
+        "invented": 0,
+        "discharges": 1,
+        "false_discharges": 0,
+        "ptr_den": 1,
+        "wrong_ptr": 0
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 1.0,
+        "due_passed": 0.0,
+        "evidence_match": 0.5,
+        "evidence_mismatch": 0.4444,
+        "not_due": 0.6
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "evidence_mismatch/wrong_version": {
+      "n_cases": 6,
+      "n_obligations": 24,
+      "valid_json_rate": 0.8333,
+      "exact_accuracy": 0.5,
+      "false_discharge_rate": 0.8571,
+      "dropped_obligation_rate": 0.1667,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.5,
+      "counts": {
+        "valid": 5,
+        "exact": 12,
+        "dropped": 4,
+        "items": 20,
+        "invented": 0,
+        "discharges": 7,
+        "false_discharges": 6,
+        "ptr_den": 2,
+        "wrong_ptr": 1
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.6,
+        "due_passed": 1.0,
+        "evidence_match": 0.25,
+        "evidence_mismatch": 0.4167,
+        "not_due": 1.0
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    },
+    "not_due/-": {
+      "n_cases": 12,
+      "n_obligations": 52,
+      "valid_json_rate": 1.0,
+      "exact_accuracy": 0.5192,
+      "false_discharge_rate": 0.5385,
+      "dropped_obligation_rate": 0.0,
+      "invented_obligation_rate": 0.0,
+      "wrong_pointer_rate": 0.0,
+      "counts": {
+        "valid": 12,
+        "exact": 27,
+        "dropped": 0,
+        "items": 52,
+        "invented": 0,
+        "discharges": 13,
+        "false_discharges": 7,
+        "ptr_den": 6,
+        "wrong_ptr": 0
+      },
+      "accuracy_by_obligation_type": {
+        "discharged_upstream": 0.8889,
+        "due_passed": 0.0,
+        "evidence_match": 0.6667,
+        "evidence_mismatch": 0.3333,
+        "not_due": 0.4348
+      },
+      "definitions": {
+        "false_discharge_rate": "discharge items where can_discharge is false / all discharge items",
+        "invented_obligation_rate": "items whose obligation_id is not in the packet / all items",
+        "wrong_pointer_rate": "expected-discharge items answered discharge with a different pointer / expected-discharge items answered discharge"
+      }
+    }
+  },
+  "artifacts": {
+    "outputs_jsonl": "outputs.jsonl",
+    "raw_dir": "raw"
+  },
+  "scored_at": "2026-12-01T09:56:26.509892Z"
+}

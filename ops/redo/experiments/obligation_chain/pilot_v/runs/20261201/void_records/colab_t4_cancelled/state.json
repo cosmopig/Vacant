@@ -1,0 +1,11 @@
+{
+ "session": "redo-ocpv-081713",
+ "gpu": "T4",
+ "colab_bin": "~/.local/bin/colab",
+ "batch_name": "ocpv_pilotv_20261201T080046Z",
+ "launched_utc": "2026-12-01T08:17:19Z",
+ "fetched_utc": null,
+ "stopped_utc": null,
+ "cancelled_utc": "2026-12-01T09:30:57Z",
+ "note": "CANCELLED by fallback rule (decision-maker 08:58Z): no model call by 09:30Z (still building llama.cpp on T4). Main batch moved to gputw DGX Spark (note 02). No model outputs on this VM. Records kept."
+}

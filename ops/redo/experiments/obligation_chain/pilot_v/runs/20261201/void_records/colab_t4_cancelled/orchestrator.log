@@ -1,0 +1,39 @@
+ColabRequestError: Failed to issue request POST 
+https://colab.research.google.com/tun/m/assign?nbh=<redacted>
+794983a........&variant=GPU&accelerator=L4: Service Unavailable
+2026-12-01T08:04:03Z alloc fail
+2026-12-01T08:13:44Z orchestrator stopped by operator during sleep (no session held) to add T4 fallback and per-attempt logging; restarting
+2026-12-01T08:13:53Z try L4 session=redo-ocpv-081353
+https://colab.research.google.com/tun/m/assign?nbh=<redacted>
+e847e4d........&variant=GPU&accelerator=L4: Service Unavailable
+2026-12-01T08:17:13Z alloc fail L4
+2026-12-01T08:17:13Z try T4 session=redo-ocpv-081713
+[colab] Creating session 'redo-ocpv-081713'...
+[colab] Session READY.
+2026-12-01T08:17:19Z SESSION_OK redo-ocpv-081713 gpu=T4
+Running as unit: redo-budget-colab.service; invocation ID: 680f60b54ec64ea5a6854958ffdfc571
+[colab] Uploaded '~/dev/ops/redo_runs_colab/ocpv_pilotv_20261201T080046Z/oc_ocg1.tgz' to '/content/oc.tgz'
+[colab] Uploaded '~/dev/ops/ctl/oc_gate1/vm_pilotv.sh' to '/content/vm_pilotv.sh'
+started
+2026-12-01T08:17:23Z VM job started
+2026-12-01T08:17:27Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:21:32Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:25:46Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:29:49Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:33:52Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:37:54Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:41:58Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:46:01Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:50:04Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:54:07Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T08:58:12Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:02:25Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:06:29Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:10:43Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:14:46Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:18:49Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+[colab] Downloaded '/content/ocg1_snap.tar.gz' to '~/dev/ops/redo_runs_colab/ocpv_pilotv_20261201T080046Z/snapshots/snap_20261201T091849Z.tar.gz'
+2026-12-01T09:18:51Z SNAPSHOT_OK 20261201T091849Z
+2026-12-01T09:23:06Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:27:09Z STATUS OCG1 phase=build gate1_qwen_done=0/60 pilotv_calls=0 DONE=0
+2026-12-01T09:30:57Z operator: state marked CANCELLED (fallback to Spark), stopping orchestrator unit then colab session

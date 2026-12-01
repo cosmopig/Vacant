@@ -1,0 +1,101 @@
+{
+  "label": "qwen_rerun2",
+  "parameters": {
+    "base_url": "http://127.0.0.1:18082/v1",
+    "model": "qwen3.5-9b",
+    "out_dir": "~/dev/ops/redo_runs/ocpv_gemma31b_spark_20261201T082153Z/q9main/gate1_qwen",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "top_k": 40,
+    "min_p": 0.05,
+    "repeat_penalty": 1.1,
+    "repeat_penalty_key": "repeat_penalty",
+    "seed": 20261201,
+    "max_tokens": 8192,
+    "disable_thinking": true,
+    "label": "qwen_rerun2",
+    "http_timeout_seconds": 120,
+    "max_transport_retries": 4
+  },
+  "input_sha256": {
+    "cases.json": "1b924db92fd522dbe1fbe4bcdd2b8e7341aa9ec7cd558c5b49eedee5ac081a72",
+    "prompt.txt": "e210451f883c8e6ccafbdd80da7dd7832792fa97be8afcadfe2406ac632c2224",
+    "score.py": "a9eb83b3d920f0e5839122303ec974de51ef4959b0378d3705e643537fe0c4b8",
+    "run_gate1.py": "bef1f978979ee4abfe63bd048b963ec79ac64f587d2053223584ecfdde0bb5cc"
+  },
+  "endpoint_reported_model_id": "qwen3.5-9b",
+  "endpoint_models_response": {
+    "models": [
+      {
+        "name": "qwen3.5-9b",
+        "model": "qwen3.5-9b",
+        "modified_at": "",
+        "size": "",
+        "digest": "",
+        "type": "model",
+        "description": "",
+        "tags": [
+          ""
+        ],
+        "capabilities": [
+          "completion"
+        ],
+        "parameters": "",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "",
+          "families": [
+            ""
+          ],
+          "parameter_size": "",
+          "quantization_level": ""
+        }
+      }
+    ],
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen3.5-9b",
+        "aliases": [
+          "qwen3.5-9b"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "created": 1796117689,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 248320,
+          "n_ctx": 65536,
+          "n_ctx_train": 262144,
+          "n_embd": 4096,
+          "n_params": 8953803264,
+          "size": 5616076800,
+          "ftype": "Q4_K - Medium"
+        }
+      }
+    ]
+  },
+  "endpoint_models_transport_attempts": [
+    {
+      "attempt": 1,
+      "ok": true
+    }
+  ],
+  "started_at": "2026-12-01T09:34:48.873857Z",
+  "finished_at": "2026-12-01T09:56:26.423067Z",
+  "n_cases": 60,
+  "case_status_counts": {
+    "ok": 60,
+    "infra_void": 0
+  }
+}

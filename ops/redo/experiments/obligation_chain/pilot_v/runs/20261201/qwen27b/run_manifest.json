@@ -1,0 +1,115 @@
+{
+  "parameters": {
+    "base_url": "http://127.0.0.1:18083/v1",
+    "model": "qwen3.8-27b-q4_k_m",
+    "out_dir": "~/dev/ops/redo_runs/ocpv_gemma31b_spark_20261201T082153Z/q27",
+    "cases": "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/cases.json",
+    "expected": "~/dev/wt/oc-review/ops/redo/experiments/obligation_chain/pilot_v/expected.json",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "top_k": 40,
+    "min_p": 0.05,
+    "repeat_penalty": 1.1,
+    "seed": 20261201,
+    "max_tokens": 8192,
+    "disable_thinking": true,
+    "api_key_env": null,
+    "http_timeout_seconds": 120,
+    "max_transport_retries": 4
+  },
+  "workers": 2,
+  "runner": "run_model_parallel.py (wraps run_model.py functions; arms.Driver.run_case per (arm, case))",
+  "job_order": "case-major, arms interleaved in arms.ARMS order",
+  "input_sha256": {
+    "cases.json": "a058abe37aef71a0df16d4957371320d6ad2460d4bbd4500fb2f075433897726",
+    "expected.json": "12843fbee69e5ba4bcbbb59781fdfe6784ca93a943338aecef174a086c330781",
+    "arms.py": "bcfe16b7bff9f9f4c4536b943a73cb613e616f61dd5e58ce387a268a22cc71f0",
+    "score.py": "636120bf45c0547d97eeb2107b2b148ad8cd2b1d0406eb29eb296a7641bd7cfb",
+    "prompts/handoff.txt": "dd8b2521123f1bd75749f5f052e7f5e8780b8cc517b38a36833e5db2bec764a2",
+    "prompts/return.txt": "34367bfa480470fe7c469d3c6dc102f64bb3913a32317a82ee77a8f07f010471",
+    "engine.py": "eef993d848065794ffc3223f0a5d90d1e93c44774e874cf0659fdfeee34db816",
+    "deps.py": "28fade6f2a79b127f49a24aaa98e84b64e58d4d8b74d33addc7d672ffd2e748b",
+    "policy.yaml": "95307905363e3adf5e5c0d9546162cf320d95422c03df7102cda6c2e8b3e23e9",
+    "run_model.py": "32ec66ab37fbe58a304fde0f33864e27643afbb73871a975a58a3d595f180231"
+  },
+  "endpoint_reported_model_id": "qwen3.8-27b-q4_k_m",
+  "endpoint_models_response": {
+    "models": [
+      {
+        "name": "qwen3.8-27b-q4_k_m",
+        "model": "qwen3.8-27b-q4_k_m",
+        "modified_at": "",
+        "size": "",
+        "digest": "",
+        "type": "model",
+        "description": "",
+        "tags": [
+          ""
+        ],
+        "capabilities": [
+          "completion"
+        ],
+        "parameters": "",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "",
+          "families": [
+            ""
+          ],
+          "parameter_size": "",
+          "quantization_level": ""
+        }
+      }
+    ],
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen3.8-27b-q4_k_m",
+        "aliases": [
+          "qwen3.8-27b-q4_k_m"
+        ],
+        "tags": [],
+        "object": "model",
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "created": 1796124767,
+        "owned_by": "llamacpp",
+        "meta": {
+          "vocab_type": 2,
+          "n_vocab": 248320,
+          "n_ctx": 32768,
+          "n_ctx_train": 262144,
+          "n_embd": 5120,
+          "n_params": 27320697856,
+          "size": 16799719424,
+          "ftype": "Q4_K - Medium"
+        }
+      }
+    ]
+  },
+  "endpoint_models_transport_attempts": [
+    {
+      "attempt": 1,
+      "ok": true
+    }
+  ],
+  "started_at": "2026-12-01T11:32:47.072291Z",
+  "finished_at": "2026-12-01T12:27:51.541029Z",
+  "arm_order": [
+    "arm1_final_only",
+    "arm2_checklist_each_handoff",
+    "arm3_obligations"
+  ],
+  "n_cases": 48,
+  "call_status_counts": {
+    "ok": 389,
+    "infra_void": 0
+  }
+}

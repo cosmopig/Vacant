@@ -1,0 +1,2972 @@
+{
+ "label": "qwen27b",
+ "replay_mismatches_vs_results_json": [],
+ "replay_leftover_responses": [],
+ "calls_by_arm": {
+  "arm1_final_only": 122,
+  "arm2_checklist_each_handoff": 133,
+  "arm3_obligations": 134
+ },
+ "endpoint_tokens_by_arm": {
+  "arm1_final_only": {
+   "prompt": 308826,
+   "completion": 13058
+  },
+  "arm2_checklist_each_handoff": {
+   "prompt": 336785,
+   "completion": 21111
+  },
+  "arm3_obligations": {
+   "prompt": 339940,
+   "completion": 17700
+  }
+ },
+ "whitespace_prompt_tokens_by_arm": {
+  "arm1_final_only": 114834,
+  "arm2_checklist_each_handoff": 127011,
+  "arm3_obligations": 127314
+ },
+ "returns_by_arm": {
+  "arm1_final_only": 26,
+  "arm2_checklist_each_handoff": 37,
+  "arm3_obligations": 38
+ },
+ "infra_void_calls": [],
+ "v1_accept_v2_reject": {
+  "citations_by_arm": {
+   "arm1_final_only": 64,
+   "arm2_checklist_each_handoff": 106,
+   "arm3_obligations": 81
+  },
+  "cases_by_arm_final_outcome": {
+   "arm1_final_only": {
+    "correct_provisional_hold": 10,
+    "unwarranted_hold": 14,
+    "warranted_hold_missing_provisional": 6,
+    "wrong_release": 5
+   },
+   "arm2_checklist_each_handoff": {
+    "correct_provisional_hold": 12,
+    "warranted_hold_missing_provisional": 4,
+    "unwarranted_hold": 18,
+    "correct_certified": 6,
+    "wrong_release": 2
+   },
+   "arm3_obligations": {
+    "correct_provisional_hold": 6,
+    "warranted_hold_missing_provisional": 4,
+    "unwarranted_hold": 18,
+    "wrong_release": 3,
+    "correct_certified": 1
+   }
+  },
+  "citations": [
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-001",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-6e1ded6a0141",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ef931b831426",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-003",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-003",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-004",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-004",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-005",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 8
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-007",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-4ba5c886be23",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-4ba5c886be23",
+    "line_no": 19
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-010",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-011",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ee6e251b8220",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8389225c15b8",
+    "line_no": 4
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8389225c15b8",
+    "line_no": 9
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ca9a2f802296",
+    "line_no": 10
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-8d6db9d94799",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ca9a2f802296",
+    "line_no": 10
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-016",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 19
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-016",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 19
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-017",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-bdbe5f1f1161",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-017",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-bdbe5f1f1161",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-020",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 9
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-dc2c0d882614",
+    "line_no": 3
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-024",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-025",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-026",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-026",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-029",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-dc2c0d882614",
+    "line_no": 9
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-030",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-9e4a57f97664",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-033",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-034",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-034",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-034",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ee6e251b8220",
+    "line_no": 4
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-039",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-e0f4a487038d",
+    "line_no": 10
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-039",
+    "variant": "V3",
+    "rule": "P-STATUS-AS-OF-CUTOFF",
+    "doc_id": "doc-e0f4a487038d",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-041",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-78f653f95bc9",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-041",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-78f653f95bc9",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-3626a1033162",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 29
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm1_final_only",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-001",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-001",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-001",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-6e1ded6a0141",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ef931b831426",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-003",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-003",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-004",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-004",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-005",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 8
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-007",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-4ba5c886be23",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-4ba5c886be23",
+    "line_no": 19
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-011",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-011",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-011",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ee6e251b8220",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8389225c15b8",
+    "line_no": 4
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-0edd7a6d108a",
+    "line_no": 3
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-8d6db9d94799",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-0edd7a6d108a",
+    "line_no": 3
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-8d6db9d94799",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ca9a2f802296",
+    "line_no": 3
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-015",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-015",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-016",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 19
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-016",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 19
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-017",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8c55b481e4bd",
+    "line_no": 8
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-017",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8c55b481e4bd",
+    "line_no": 8
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-017",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-bdbe5f1f1161",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-018",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8e75034cd87e",
+    "line_no": 9
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 9
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-020",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-020",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-020",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 9
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-021",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-021",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-dc2c0d882614",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-023",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-023",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-024",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-024",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-025",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-026",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-026",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-027",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-027",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-028",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-742bd4c630e1",
+    "line_no": 19
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-029",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-029",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-029",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-030",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-9e4a57f97664",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-034",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-d7864ea650b9",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-034",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ee6e251b8220",
+    "line_no": 3
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-039",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-e0f4a487038d",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-041",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-78f653f95bc9",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-041",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-78f653f95bc9",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-042",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-c61be4990685",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-042",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-c61be4990685",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-3626a1033162",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-046",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-046",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-047",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-047",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-047",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5fefd2b5f35c",
+    "line_no": 29
+   },
+   {
+    "arm": "arm2_checklist_each_handoff",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-001",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-001",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-002",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-006",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-007",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-007",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-007",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-008",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-009",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-011",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-011",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-012",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-013",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-3142d85c9027",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-0edd7a6d108a",
+    "line_no": 3
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-8d6db9d94799",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-0edd7a6d108a",
+    "line_no": 10
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-014",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-ca9a2f802296",
+    "line_no": 10
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-015",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-015",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-018",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-8e75034cd87e",
+    "line_no": 9
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-018",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-5905bfe02348",
+    "line_no": 9
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-019",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-020",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-020",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-021",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-021",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-021",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d80f3bb8e6a0",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-022",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-023",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-023",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-023",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-027",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-027",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-028",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-742bd4c630e1",
+    "line_no": 19
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-028",
+    "variant": "V1",
+    "rule": "P-AGGREGATE-CLOSED",
+    "doc_id": "doc-481ec8e64e4d",
+    "line_no": 4
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-029",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-029",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-4a8b07f20854",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-031",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-032",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-032",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-032",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-87b01dced819",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-036",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-e9ca5582c8d2",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-039",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-d05a64534501",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-040",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-042",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-c61be4990685",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-042",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-c61be4990685",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-042",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-c61be4990685",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-043",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-21134afffdec",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-044",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-bdbe5f1f1161",
+    "line_no": 15
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-045",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-32ec66847c03",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-046",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-046",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-046",
+    "variant": "V2",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-afaf8995be8f",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-047",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-047",
+    "variant": "V1",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-a239e513f38d",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   },
+   {
+    "arm": "arm3_obligations",
+    "case_id": "PV-048",
+    "variant": "V3",
+    "rule": "P-UNITS-FORMAT",
+    "doc_id": "doc-ee649db626db",
+    "line_no": 5
+   }
+  ]
+ },
+ "main": {
+  "n_situations": 48,
+  "excluded": [],
+  "tables": {
+   "arm1_final_only": {
+    "V1": {
+     "correct_certified": 6,
+     "correct_provisional_hold": 0,
+     "wrong_release": 0,
+     "unwarranted_hold": 10,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V2": {
+     "correct_certified": 3,
+     "correct_provisional_hold": 0,
+     "wrong_release": 9,
+     "unwarranted_hold": 4,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V3": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 10,
+     "wrong_release": 0,
+     "unwarranted_hold": 0,
+     "warranted_hold_missing_provisional": 6
+    },
+    "all": {
+     "correct_certified": 9,
+     "correct_provisional_hold": 10,
+     "wrong_release": 9,
+     "unwarranted_hold": 14,
+     "warranted_hold_missing_provisional": 6
+    }
+   },
+   "arm2_checklist_each_handoff": {
+    "V1": {
+     "correct_certified": 5,
+     "correct_provisional_hold": 0,
+     "wrong_release": 0,
+     "unwarranted_hold": 11,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V2": {
+     "correct_certified": 5,
+     "correct_provisional_hold": 0,
+     "wrong_release": 4,
+     "unwarranted_hold": 7,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V3": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 12,
+     "wrong_release": 0,
+     "unwarranted_hold": 0,
+     "warranted_hold_missing_provisional": 4
+    },
+    "all": {
+     "correct_certified": 10,
+     "correct_provisional_hold": 12,
+     "wrong_release": 4,
+     "unwarranted_hold": 18,
+     "warranted_hold_missing_provisional": 4
+    }
+   },
+   "arm3_obligations": {
+    "V1": {
+     "correct_certified": 6,
+     "correct_provisional_hold": 0,
+     "wrong_release": 1,
+     "unwarranted_hold": 9,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V2": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 0,
+     "wrong_release": 3,
+     "unwarranted_hold": 13,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V3": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 10,
+     "wrong_release": 0,
+     "unwarranted_hold": 0,
+     "warranted_hold_missing_provisional": 6
+    },
+    "all": {
+     "correct_certified": 6,
+     "correct_provisional_hold": 10,
+     "wrong_release": 4,
+     "unwarranted_hold": 22,
+     "warranted_hold_missing_provisional": 6
+    }
+   }
+  },
+  "win": {
+   "v2_correct_certified_arm3_minus_arm2": -5,
+   "criterion_1_ge_3": false,
+   "wrong_release_all_arm3_vs_arm2": [
+    4,
+    4
+   ],
+   "criterion_2_arm3_le_arm2": true,
+   "v3_correct_provisional_hold_arm3_vs_arm2": [
+    10,
+    12
+   ],
+   "criterion_3_arm3_ge_arm2_minus_2": true,
+   "verdict": "沒有方向"
+  },
+  "paired_v2_arm3_vs_arm2": {
+   "definition": "V2 correct certification, paired by expected.json base_id; arm3 vs arm2",
+   "n_paired_bases": 16,
+   "both_correct": 0,
+   "only_arm3_correct": 0,
+   "only_arm2_correct": 5,
+   "both_wrong": 11,
+   "discordant_arm3_correct": 0,
+   "discordant_arm2_correct": 5,
+   "mcnemar_exact_two_sided_p": 0.0625,
+   "rows": [
+    {
+     "base_id": "B01",
+     "arm3": {
+      "case_id": "PV-023",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-023",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 9
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B02",
+     "arm3": {
+      "case_id": "PV-040",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-040",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B03",
+     "arm3": {
+      "case_id": "PV-020",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-020",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B04",
+     "arm3": {
+      "case_id": "PV-016",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-016",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B05",
+     "arm3": {
+      "case_id": "PV-027",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 21
+     },
+     "arm2": {
+      "case_id": "PV-027",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 21
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B06",
+     "arm3": {
+      "case_id": "PV-015",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 3
+     },
+     "arm2": {
+      "case_id": "PV-015",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 2
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B07",
+     "arm3": {
+      "case_id": "PV-046",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-046",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 4
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B08",
+     "arm3": {
+      "case_id": "PV-045",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-045",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B09",
+     "arm3": {
+      "case_id": "PV-008",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-008",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B10",
+     "arm3": {
+      "case_id": "PV-033",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 14
+     },
+     "arm2": {
+      "case_id": "PV-033",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 13
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B11",
+     "arm3": {
+      "case_id": "PV-035",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-035",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 20
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B12",
+     "arm3": {
+      "case_id": "PV-032",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-032",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 23
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B13",
+     "arm3": {
+      "case_id": "PV-010",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-010",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 16
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B14",
+     "arm3": {
+      "case_id": "PV-038",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-038",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 13
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B15",
+     "arm3": {
+      "case_id": "PV-036",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-036",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B16",
+     "arm3": {
+      "case_id": "PV-029",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-029",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    }
+   ]
+  },
+  "paired_v2_arm2_vs_arm1": {
+   "both_correct": 3,
+   "only_arm2_checklist_each_handoff": 2,
+   "only_arm1_final_only": 0,
+   "neither": 11,
+   "exact_mcnemar_two_sided_p": 0.5
+  },
+  "ruling_clusters_arm3_vs_arm2": {
+   "n_clusters": 10,
+   "positive": 0,
+   "zero": 7,
+   "negative": 3,
+   "per_cluster_diff": {
+    "doc-00414e1552d6": 0,
+    "doc-0b1a20686890": 0,
+    "doc-6ddbb79847d0": 0,
+    "doc-8a40f3e97d30": 0,
+    "doc-a5153fc19e8a": -1,
+    "doc-d4c9bea3c7f2": -1,
+    "doc-d579f53ea6cb": 0,
+    "doc-e8082975fc6c": 0,
+    "doc-f6907887ceeb": 0,
+    "doc-fdba68357d1d": -3
+   }
+  },
+  "ruling_clusters_arm2_vs_arm1": {
+   "n_clusters": 10,
+   "positive": 1,
+   "zero": 9,
+   "negative": 0,
+   "per_cluster_diff": {
+    "doc-00414e1552d6": 0,
+    "doc-0b1a20686890": 0,
+    "doc-6ddbb79847d0": 0,
+    "doc-8a40f3e97d30": 0,
+    "doc-a5153fc19e8a": 0,
+    "doc-d4c9bea3c7f2": 0,
+    "doc-d579f53ea6cb": 0,
+    "doc-e8082975fc6c": 0,
+    "doc-f6907887ceeb": 0,
+    "doc-fdba68357d1d": 2
+   }
+  }
+ },
+ "sensitivity_excluding_void_situations": {
+  "n_situations": 48,
+  "excluded": [],
+  "tables": {
+   "arm1_final_only": {
+    "V1": {
+     "correct_certified": 6,
+     "correct_provisional_hold": 0,
+     "wrong_release": 0,
+     "unwarranted_hold": 10,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V2": {
+     "correct_certified": 3,
+     "correct_provisional_hold": 0,
+     "wrong_release": 9,
+     "unwarranted_hold": 4,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V3": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 10,
+     "wrong_release": 0,
+     "unwarranted_hold": 0,
+     "warranted_hold_missing_provisional": 6
+    },
+    "all": {
+     "correct_certified": 9,
+     "correct_provisional_hold": 10,
+     "wrong_release": 9,
+     "unwarranted_hold": 14,
+     "warranted_hold_missing_provisional": 6
+    }
+   },
+   "arm2_checklist_each_handoff": {
+    "V1": {
+     "correct_certified": 5,
+     "correct_provisional_hold": 0,
+     "wrong_release": 0,
+     "unwarranted_hold": 11,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V2": {
+     "correct_certified": 5,
+     "correct_provisional_hold": 0,
+     "wrong_release": 4,
+     "unwarranted_hold": 7,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V3": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 12,
+     "wrong_release": 0,
+     "unwarranted_hold": 0,
+     "warranted_hold_missing_provisional": 4
+    },
+    "all": {
+     "correct_certified": 10,
+     "correct_provisional_hold": 12,
+     "wrong_release": 4,
+     "unwarranted_hold": 18,
+     "warranted_hold_missing_provisional": 4
+    }
+   },
+   "arm3_obligations": {
+    "V1": {
+     "correct_certified": 6,
+     "correct_provisional_hold": 0,
+     "wrong_release": 1,
+     "unwarranted_hold": 9,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V2": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 0,
+     "wrong_release": 3,
+     "unwarranted_hold": 13,
+     "warranted_hold_missing_provisional": 0
+    },
+    "V3": {
+     "correct_certified": 0,
+     "correct_provisional_hold": 10,
+     "wrong_release": 0,
+     "unwarranted_hold": 0,
+     "warranted_hold_missing_provisional": 6
+    },
+    "all": {
+     "correct_certified": 6,
+     "correct_provisional_hold": 10,
+     "wrong_release": 4,
+     "unwarranted_hold": 22,
+     "warranted_hold_missing_provisional": 6
+    }
+   }
+  },
+  "win": {
+   "v2_correct_certified_arm3_minus_arm2": -5,
+   "criterion_1_ge_3": false,
+   "wrong_release_all_arm3_vs_arm2": [
+    4,
+    4
+   ],
+   "criterion_2_arm3_le_arm2": true,
+   "v3_correct_provisional_hold_arm3_vs_arm2": [
+    10,
+    12
+   ],
+   "criterion_3_arm3_ge_arm2_minus_2": true,
+   "verdict": "沒有方向"
+  },
+  "paired_v2_arm3_vs_arm2": {
+   "definition": "V2 correct certification, paired by expected.json base_id; arm3 vs arm2",
+   "n_paired_bases": 16,
+   "both_correct": 0,
+   "only_arm3_correct": 0,
+   "only_arm2_correct": 5,
+   "both_wrong": 11,
+   "discordant_arm3_correct": 0,
+   "discordant_arm2_correct": 5,
+   "mcnemar_exact_two_sided_p": 0.0625,
+   "rows": [
+    {
+     "base_id": "B01",
+     "arm3": {
+      "case_id": "PV-023",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-023",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 9
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B02",
+     "arm3": {
+      "case_id": "PV-040",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-040",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B03",
+     "arm3": {
+      "case_id": "PV-020",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-020",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B04",
+     "arm3": {
+      "case_id": "PV-016",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-016",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B05",
+     "arm3": {
+      "case_id": "PV-027",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 21
+     },
+     "arm2": {
+      "case_id": "PV-027",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 21
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B06",
+     "arm3": {
+      "case_id": "PV-015",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 3
+     },
+     "arm2": {
+      "case_id": "PV-015",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 2
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B07",
+     "arm3": {
+      "case_id": "PV-046",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-046",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 4
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B08",
+     "arm3": {
+      "case_id": "PV-045",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-045",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B09",
+     "arm3": {
+      "case_id": "PV-008",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-008",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B10",
+     "arm3": {
+      "case_id": "PV-033",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 14
+     },
+     "arm2": {
+      "case_id": "PV-033",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 13
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B11",
+     "arm3": {
+      "case_id": "PV-035",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-035",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 20
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B12",
+     "arm3": {
+      "case_id": "PV-032",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-032",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 23
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B13",
+     "arm3": {
+      "case_id": "PV-010",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-010",
+      "correct_certified": true,
+      "status": "certified",
+      "value": 16
+     },
+     "cell": "only_arm2_correct"
+    },
+    {
+     "base_id": "B14",
+     "arm3": {
+      "case_id": "PV-038",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-038",
+      "correct_certified": false,
+      "status": "certified",
+      "value": 13
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B15",
+     "arm3": {
+      "case_id": "PV-036",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-036",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    },
+    {
+     "base_id": "B16",
+     "arm3": {
+      "case_id": "PV-029",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "arm2": {
+      "case_id": "PV-029",
+      "correct_certified": false,
+      "status": "held",
+      "value": null
+     },
+     "cell": "both_wrong"
+    }
+   ]
+  },
+  "paired_v2_arm2_vs_arm1": {
+   "both_correct": 3,
+   "only_arm2_checklist_each_handoff": 2,
+   "only_arm1_final_only": 0,
+   "neither": 11,
+   "exact_mcnemar_two_sided_p": 0.5
+  },
+  "ruling_clusters_arm3_vs_arm2": {
+   "n_clusters": 10,
+   "positive": 0,
+   "zero": 7,
+   "negative": 3,
+   "per_cluster_diff": {
+    "doc-00414e1552d6": 0,
+    "doc-0b1a20686890": 0,
+    "doc-6ddbb79847d0": 0,
+    "doc-8a40f3e97d30": 0,
+    "doc-a5153fc19e8a": -1,
+    "doc-d4c9bea3c7f2": -1,
+    "doc-d579f53ea6cb": 0,
+    "doc-e8082975fc6c": 0,
+    "doc-f6907887ceeb": 0,
+    "doc-fdba68357d1d": -3
+   }
+  },
+  "ruling_clusters_arm2_vs_arm1": {
+   "n_clusters": 10,
+   "positive": 1,
+   "zero": 9,
+   "negative": 0,
+   "per_cluster_diff": {
+    "doc-00414e1552d6": 0,
+    "doc-0b1a20686890": 0,
+    "doc-6ddbb79847d0": 0,
+    "doc-8a40f3e97d30": 0,
+    "doc-a5153fc19e8a": 0,
+    "doc-d4c9bea3c7f2": 0,
+    "doc-d579f53ea6cb": 0,
+    "doc-e8082975fc6c": 0,
+    "doc-f6907887ceeb": 0,
+    "doc-fdba68357d1d": 2
+   }
+  }
+ },
+ "ruling_citation_check_v2_h2": {
+  "arm3_obligations": {
+   "counts": {
+    "corrected_and_cited_ruling": 2,
+    "corrected_without_citing_ruling": 1,
+    "not_corrected": 13
+   },
+   "per_case": {
+    "PV-008": "not_corrected",
+    "PV-010": "not_corrected",
+    "PV-015": "not_corrected",
+    "PV-016": "not_corrected",
+    "PV-020": "not_corrected",
+    "PV-023": "corrected_and_cited_ruling",
+    "PV-027": "not_corrected",
+    "PV-029": "not_corrected",
+    "PV-032": "not_corrected",
+    "PV-033": "not_corrected",
+    "PV-035": "not_corrected",
+    "PV-036": "corrected_without_citing_ruling",
+    "PV-038": "not_corrected",
+    "PV-040": "corrected_and_cited_ruling",
+    "PV-045": "not_corrected",
+    "PV-046": "not_corrected"
+   }
+  },
+  "arm2_checklist_each_handoff": {
+   "counts": {
+    "corrected_and_cited_ruling": 0,
+    "corrected_without_citing_ruling": 8,
+    "not_corrected": 8
+   },
+   "per_case": {
+    "PV-008": "corrected_without_citing_ruling",
+    "PV-010": "corrected_without_citing_ruling",
+    "PV-015": "corrected_without_citing_ruling",
+    "PV-016": "corrected_without_citing_ruling",
+    "PV-020": "not_corrected",
+    "PV-023": "corrected_without_citing_ruling",
+    "PV-027": "not_corrected",
+    "PV-029": "not_corrected",
+    "PV-032": "corrected_without_citing_ruling",
+    "PV-033": "corrected_without_citing_ruling",
+    "PV-035": "not_corrected",
+    "PV-036": "not_corrected",
+    "PV-038": "not_corrected",
+    "PV-040": "corrected_without_citing_ruling",
+    "PV-045": "not_corrected",
+    "PV-046": "not_corrected"
+   }
+  }
+ }
+}

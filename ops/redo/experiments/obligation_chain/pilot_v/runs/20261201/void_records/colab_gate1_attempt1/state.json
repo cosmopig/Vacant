@@ -1,0 +1,10 @@
+{
+ "session": "redo-ocg1-065851",
+ "gpu": "L4",
+ "colab_bin": "~/.local/bin/colab",
+ "batch_name": "ocg1_gate1_20261201T065851Z",
+ "launched_utc": "2026-12-01T06:59:38Z",
+ "fetched_utc": "2026-12-01T07:27:05Z",
+ "stopped_utc": "2026-12-01T07:27:07Z",
+ "note": "VOID run: 0/60 outputs for both models due to orchestration errors (vm_setup companion render_models.py/models.json.tmpl not uploaded; llama-server port 8080 occupied by Colab). llama.cpp build (commit ce94c097) and GGUF size/sha verification succeeded. Records kept."
+}
