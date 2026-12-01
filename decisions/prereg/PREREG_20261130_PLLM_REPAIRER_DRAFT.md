@@ -159,3 +159,12 @@
 3. 凍結紀錄建議沿用 `vacant.prereg_freeze/1` 形狀，至少固定：本文件 sha256、提示詞版本與 sha256、k、溫度、τ、沙箱資源上限、產生／執行／挑選／重建／評分／分析程式 sha256、統計次數與種子、兩台模型讀回、開發集調參紀錄索引 sha256。
 4. 確認集分析輸出必須另記：新分析檔 sha256、輸入 c0／旗標／L 結果的雜湊清單、P-LLM 執行時間、與複製批 L 執行時間的時間差、行鎖稽核結果、固定結論句與所有描述性報告。
 5. 本文件目前是**未凍結草稿**；凍結行、凍結時間、文件自身 sha256 與凍結提交雜湊只能在決策方授權後補。凍結後不得以拼字、格式或澄清為由修改實質規則。
+
+## 凍結後說明 01：同組重複行標籤（追加於 2026-12-01T00:56Z）
+
+1. **發現時間與接觸邊界**：2026-12-01T00:47Z 後、本修復任務交辦前，確認集四片中的兩片在產生管線遇到結構錯誤 `row labels are not unique within a group` 而中斷；交辦方於本修復任務開始時回報。除錯誤類型、凍結輸入結構，以及確認集 manifest 的非答案欄位計數外，沒有查看任何確認集正確性、候選輸出、重建結果或評分結果。
+2. **凍結值不變**：提示詞 `v1`、k＝1、溫度 0.7、τ＝0.5、確認集全部組，以及 `FROZEN_PARAMS.json` 都不變。本節是凍結後修正紀錄，不冒充凍結前已知的規則；後續確認集報告必須把本節列為凍結後修正，不得宣稱實作在凍結前已包含此規則。
+3. **同組重複行標籤的處理**：給候選程式的 `row_labels` 先對同組 label 去重，並保持第一次出現的順序。若同組內多個 claim 的 label 完全相同，則所有帶該重複 label 的 claim（不只第二個以後者）一律不由 P-LLM 替換、保留 c0 原值，即使候選程式對該標籤有輸出；這些 claim 不進候選挑選的一致率分子與分母；它們仍照原報告內容進入評分。產生程式遇到這種組不再丟例外。其餘行為不變。
+4. **方向**：此規則只會讓 P-LLM 少改行，不會讓它多改行，也不讀答案、不看確認集輸出；方向是保守的。
+5. **開發集逐位元不變驗證**：以 `--set dev --k 1 --temperature 0.7 --tau 0.5 --prompt-version v1` 和既有五個開發集 run（`dev_k5_t07_v1_s1`、`dev_k5_t07_v1_s2b`、`dev_k5_t07_v1_s3`、`dev_k5_t07_v1_s3b`、`dev_k5_t07_v1_s4`）離線重用重跑，未呼叫模型。與 `dev_tuning_log.jsonl` 原 `dev_reuse_k1_tau0.5` 那筆相比，`prompt_template_sha256`、`group_count`、`executable_rate`、`groups_with_at_least_one_executable`、兩個採用率、`dev_point_estimate_p_minus_l`、`row_lock_failed_reports`、`batch_invalid`、`token_totals`、`cache_inclusive_input_total`、`per_group_tokens`、`per_group_token_summary`、`sandbox_limits` 全部完全相同；這些指標 canonical JSON 的 sha256 前後都是 `ed4e07030fd90a20556bb934b6570e0b4e1d7fd3c5c09919ad83851ac1038d3a`。關鍵值：78 組、可執行率 0.5512820512820513、至少一個可執行候選 43 組、非 void 採用率 0.038461538461538464、P-LLM−L 點估計 -0.3974358974358974、行鎖失敗 0、`batch_invalid=false`。
+6. **受影響數**：只用確認集 manifest 的非答案欄位計數，受同組重複 label 影響的是 2 組、4 個 claim；未讀取或輸出任何答案值。
