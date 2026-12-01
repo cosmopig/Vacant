@@ -24,6 +24,7 @@ from ..intake import contract as C
 from ..intake import flow
 from . import agents as A
 from . import install as INS
+from .compat import agent_compat
 from .hookpolicy import feedback_text
 
 EXIT = {"accept": 0, "reject": 40, "hold": 41, "escalate": 42, "void": 43}
@@ -236,6 +237,7 @@ def cmd_install(args) -> int:
     rc = 0
     skipped: list[str] = []
     done: list[str] = []
+    unsupported: list[str] = []
     for n in names:
         if n not in A.AGENTS:
             print(f"  {n}: unknown agent", file=sys.stderr)
@@ -252,6 +254,11 @@ def cmd_install(args) -> int:
             continue
         print(f"  {n}: {A.AGENTS[n].hook_install_note} — {', '.join(op['path'] for op in ops)}")
         done.append(n)
+        cp = agent_compat(n, found.get(n))
+        if cp and cp["status"] == "unsupported":
+            sys.stdout.flush()
+            print(f"  WARNING {n}: {cp['message']}", file=sys.stderr)
+            unsupported.append(n)
     if skipped:
         print(f"  not found on this machine: {', '.join(skipped)} (skipped; `vacant install "
               f"--force` writes their config anyway)")
@@ -275,9 +282,14 @@ def cmd_install(args) -> int:
         print("[vacant install] no supported agent found (pi, Claude Code, OpenCode, Codex). "
               "Install one, then run `vacant install` again.")
         return 1
-    print(f"[vacant install] done. Open your agent as usual; each task is checked against its own "
-          f"recorded steps before it is handed back. Data: {INS.state_root().parent} "
-          f"(remove everything with `vacant uninstall`).")
+    undo = (f"Data: {INS.state_root().parent} (`vacant uninstall` restores your agents' config files; "
+            f"recorded data stays there until you delete it).")
+    if unsupported:
+        print(f"[vacant install] installed. Open your agent as usual, but the delivery check cannot "
+              f"run on: {', '.join(unsupported)} (see the warning above; steps are still recorded). {undo}")
+    else:
+        print(f"[vacant install] done. Open your agent as usual; each task is checked against its own "
+              f"recorded steps before it is handed back. {undo}")
     print("  See what Vacant recorded and checked: `vacant dashboard --open` (local, read-only).")
     hint = _path_hint()
     if hint:
@@ -356,6 +368,9 @@ def status() -> dict[str, dict]:
                          else "missing")
             checks.append({"op": op["op"], "path": str(p), "state": state})
         out[n] = {"binary": found.get(n), "installed": bool(ops), "config": checks}
+        cp = agent_compat(n, found.get(n)) if ops else None
+        if cp:
+            out[n]["compat"] = cp
     return out
 
 
@@ -371,6 +386,9 @@ def cmd_adapters(args) -> int:
                    "DRIFTED: " + ", ".join(f"{c['path']} {c['state']}" for c in s["config"]
                                            if c["state"] != "present"))
         print(f"  {n:<9} binary={s['binary'] or '-':<40} {summary}")
+        cp = s.get("compat") or {}
+        if cp.get("status") == "unsupported":
+            print(f"            WARNING: {cp['message']}")
     print("  ('configured' means the files are in place; whether a hook fires is only known "
           "from its events in ~/.vacant/intake/hooks/events.jsonl)")
     return 0

@@ -1268,8 +1268,47 @@ _TRACE_SUB: tuple[str, ...] = ("show", "verify", "report", "blame", "actors", "r
 _AUDIT_SUB: tuple[str, ...] = ("list", "show", "export")
 
 
+_TOP_HELP = """\
+usage: vacant <command> [options]      (`vacant <command> --help` for details)
+
+Vacant records what your coding agent does and checks the delivery before it is handed back.
+
+Zero-config (pi / Claude Code / OpenCode / Codex):
+  install        add Vacant's hook to every supported agent found on this machine
+  dashboard      local read-only view of hooks, recorded projects and delivery notes (--open)
+  trace show     every recorded step of this project: who, which tool, what it wrote
+  uninstall      restore your agents' original config files
+
+Task contract (your own acceptance checks):
+  contract       quick | init | lock | validate | show  — write and sign what "done" means
+  check          run the contract's checks on the current files (no record kept)
+  submit         check and record a candidate delivery
+  release        publish an accepted candidate to its destination and read it back
+  task           status | verify | report  — every task ever opened
+  do             run an agent headless in an isolated workspace and submit its result
+
+Try it without an agent or model:
+  demo gate      30-second demo: a fake agent says "done", the acceptance check refuses it
+
+Other:
+  --version      print the installed version
+  If another package's `vacant` shadows this one, use `vacant-network` or `python3 -m vacant_network`.
+  Older research commands (init, info, call, bench, up, toggle, status, scoreboard, audit, ...)
+  are still available: `vacant <command> --help`.
+"""
+
+
 def main(argv: list[str] | None = None) -> int:
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw in (["-h"], ["--help"], ["help"]):
+        print(_TOP_HELP, end="")
+        return 0
+    if raw[:1] == ["help"] and len(raw) >= 2:
+        return main(raw[1:] + ["--help"])
+    if raw in (["--version"], ["-V"]):
+        from . import __version__
+        print(f"vacant-network {__version__}")
+        return 0
     if raw[:1] and raw[0] in _INTAKE_TOP:
         from .intake.cli import main as intake_main
         return intake_main(raw)

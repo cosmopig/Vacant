@@ -110,14 +110,17 @@ def install_status() -> dict[str, Any]:
         states = [c.get("state") for c in s.get("config", [])]
         if not s.get("installed"):
             health = "not_installed"
-        elif states and all(x == "present" for x in states):
-            health = "ok"
-        else:
+        elif not (states and all(x == "present" for x in states)):
             health = "drift"  # 掛鉤被拿掉或被改過：Vacant 在這個 agent 上可能沒在作用
+        elif (s.get("compat") or {}).get("status") == "unsupported":
+            health = "unsupported_version"  # 掛鉤在，但這個 agent 版本不發交件檢查要的事件
+        else:
+            health = "ok"
         meta = ((raw or {}).get("agents") or {}).get(name) or {}
         rows.append({"name": name, "binary": s.get("binary"), "installed": bool(s.get("installed")),
                      "health": health, "config": s.get("config", []),
-                     "installed_at": meta.get("installed_at")})
+                     "installed_at": meta.get("installed_at"),
+                     "compat": s.get("compat")})
     return {
         "version": __version__,
         "vacant_home": str(state_dir()),
@@ -596,7 +599,7 @@ const ago=ms=>{if(!ms)return'—';const s=(Date.now()-ms)/1000;if(s<60)return Ma
   if(s<3600)return Math.round(s/60)+' 分鐘前';if(s<86400)return Math.round(s/3600)+' 小時前';return Math.round(s/86400)+' 天前'};
 const tsS=t=>t?ago(t*1000):'—';
 const MODE={evidence:['開啟（交件前檢查）','ok'],observe:['只記錄、不退回','warn'],off:['關閉','bad']};
-const HEALTH={ok:['掛鉤正常','ok'],drift:['掛鉤被移除或改過','bad'],not_installed:['沒裝','muted']};
+const HEALTH={ok:['掛鉤正常','ok'],unsupported_version:['此版本不會跑交件檢查（請升級）','bad'],drift:['掛鉤被移除或改過','bad'],not_installed:['沒裝','muted']};
 const ACT={allow:'放行',continue:'退回',deny:'擋下',block:'擋下',ask:'問人'};
 const STATE={present:'在',missing:'不見了',modified:'被改過',unreadable:'讀不到'};
 let SEL=null;
@@ -614,7 +617,7 @@ function renderInstall(i){
   h+=`<div class="scroll"><table><tr><th>agent</th><th>找到程式</th><th>狀態</th><th>設定檔</th><th>安裝時間</th></tr>`;
   for(const a of i.agents){const hh=HEALTH[a.health]||[a.health,''];
     h+=`<tr><td><b>${esc(a.name)}</b></td><td>${a.binary?'<span class="ok">是</span>':'<span class="muted">否</span>'}</td>
-    <td class="${hh[1]}">${esc(hh[0])}</td><td>${a.config.map(c=>`<div class="mono">${esc(c.path)} <span class="chip ${c.state==='present'?'ok':'bad'}">${esc(STATE[c.state]||c.state)}</span></div>`).join('')||'<span class="muted">—</span>'}</td>
+    <td class="${hh[1]}">${esc(hh[0])}${a.compat&&a.compat.status==='unsupported'?`<div class="small mono">${esc(a.compat.message)}</div>`:''}</td><td>${a.config.map(c=>`<div class="mono">${esc(c.path)} <span class="chip ${c.state==='present'?'ok':'bad'}">${esc(STATE[c.state]||c.state)}</span></div>`).join('')||'<span class="muted">—</span>'}</td>
     <td class="small muted">${esc(a.installed_at||'—')}</td></tr>`}
   h+=`</table></div><p class="muted small">狀態目錄：<code>${esc(i.vacant_home)}</code>${i.budget_reminder?' · 回合預算提醒：開':''}</p>`;
   $('install').className='';$('install').innerHTML=h;
