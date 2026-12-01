@@ -386,7 +386,7 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 - wheel sha256：`7a2c30b79b2a30fb3f797e3624d18a6518c8f1c5ebc5fecc889f3709ed0ee390`
 - wheel 來源 commit：`e008aae64`
 - 三模型共同上下文 C＝`131072`、27B jobs＝`3`；KV 容量輸入 `{3: 486422}`；`choose_common_context({3: 486422})` 完整輸出 `(131072, 3)`；KV 探測 VM 讀回 startup log sha256 `09dd83f8782d7924295febfb23e6a48ba8f185b6549dce0951d35614510c1740`（`--max-num-seqs 3 --max-model-len 131072`，ready 250 秒，`GPU KV cache size: 486,422 tokens`，131072/請求 concurrency 3.71x）。
-- 三模型選定 jobs：27B＝3、E4B＝1（正式啟動 KV=234994；jobs 3 需 393216、jobs 2 需 262144 均不合格，jobs 1 合格且撞頂率估計 0.2%）、12B＝1（正式啟動每片需 `KV ≥ 131072`）。27B probe 的 vLLM ready 啟動日誌 sha256 `51146b5508c2048a7e3dbb3e7b24aac234820426c4aab68be62715f899497dbb`、含探測流量完整檔 sha256 `5d67db62f212b750ef6fe054c652e8b836f3a89edf3746eb63c58a935215522b`；probe 輸出原檔不在本機，不偽造 sha256，量測值照 §9.5。12B／E4B probe 輸出 sha256：`TODO_FILL_AFTER_SMOKE_PROBE`。
+- 三模型選定 jobs：27B＝3、E4B＝1（正式啟動 KV=234994；jobs 3 需 393216、jobs 2 需 262144 均不合格，jobs 1 合格且撞頂率估計 0.2%）、12B＝1（正式啟動每片需 `KV ≥ 131072`）。27B probe 的 vLLM ready 啟動日誌 sha256 `51146b5508c2048a7e3dbb3e7b24aac234820426c4aab68be62715f899497dbb`、含探測流量完整檔 sha256 `5d67db62f212b750ef6fe054c652e8b836f3a89edf3746eb63c58a935215522b`；probe 輸出原檔不在本機，不偽造 sha256，量測值照 §9.5。12B／E4B probe 輸出 sha256：12B `cfb6906acd6168704bd380186844fcaa9a3c6d884ea61d30acc47327409b5b7b`、E4B `dc73c5d167f8ba24a0d2eff24b62d175e51c14fd662beffc04ed6f6845fb9cb9`。
 - 600 秒上限撞頂率估計輸入：歸檔 pooled counts n=606；原檔不在本機，由 §4.1 histogram 重建排序 counts，`json.dumps(list)` sha256 `817687e100b4b57466ea3ebe5bf95d059f1259ea22440f6210fc5b48921e6aa8`。27B `choose_jobs` 帶 `--kv-cache-tokens 486422 --common-context-c 131072` 完整輸出：
 
   ```text
@@ -404,14 +404,14 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 - 27B 實際量化：`RedHatAI/Qwen3.8-27B-INT4`，compressed-tensors INT4 W4A16；FP8 不用。FP8 失敗摘要與 INT4 冒煙重做結果見 §9.5（INT4 功能擋門 PASS）。
 - 2026-11-30 決策方裁決補充：E4B 維持 jobs 1，不以第二次 KV 讀回上調（規則只准降；兩段已凍結，事後上調等於看結果改規則）；27B 維持 A-only（兩個主要比較只需要 27B 的 A，P 是加分項，結果說明必寫「27B 的 P 因預算降級未跑」）；U 維持凍結值 155；27B A-only 重配 A100，六小時內配不到回決策方。
 - E4B VM 讀回值（初次 jobs=3、VOID）：L4 session `redo-cbase_e4b-234740`，2026-11-29 23:47:40Z 啟動正式 vLLM；凍結設定為 provider `colab-vllm-nothink`／reasoning `off`、vLLM 0.30.0、`max_model_len 131072`、`max_num_seqs 16`、parser `gemma4`。啟動日誌讀回 `GPU KV cache size: 234,994 tokens, Maximum concurrency for 131,072 tokens per request: 1.79x`；`vllm_server.log` sha256 `ef487c0a72cb970c90048b3cea55050ba7cd8267973265c15fcc47c2f9bfadf3`。jobs 3／2 不合格、jobs 1 合格，E4B jobs＝1。初次批次在任何格完成前停止（0 個 `cell.json`），標 VOID、不進分析、紀錄保留。完整 rendered `models.json` 與逐字 `vllm_argv` 若交辦方補回，追加於此，不把本次未提供的欄位偽裝成已逐字讀回。
-- 12B VM 讀回值：`TODO_FILL_AFTER_LAUNCH`；填時每片都必須確認 `--max-model-len 131072`、`KV ≥ 131072`（jobs=1）與片間模型／量化／ctx／KV／vLLM 版本一致。
-- 27B 完整計畫正式啟動讀回（SUPERSEDED）：同模型檔 `RedHatAI_Qwen3.8-27B-INT4`、`max_model_len 131072`、`max_num_seqs 3`、parser `qwen3_coder`、vLLM 0.30.0；`GPU KV cache size: 551,958 tokens, Maximum concurrency for 131,072 tokens per request: 4.21x`（≥ 3×131072）；log sha256 `caeed091374f6d116b7494c9d390c2b05dcbb7cb6042d9e4bba2442692e0bde4`。正式格執行目錄 `/srv/redo/runs/c_baseline_q27b_colab_20261129T234626Z`，與冒煙的 `/srv/redo/run` 分開。凍結設定為 provider `colab-vllm-nothink`／reasoning `off`；完整 rendered `models.json` 與逐字 `vllm_argv` 若交辦方補回，追加於此。27B A-only 啟動讀回：`TODO_FILL_AFTER_LAUNCH_READBACK`（交辦方待補）。
+- 12B VM 讀回值：不適用；12B 因實測速度超出預算停跑，未發射正式片。
+- 27B 完整計畫正式啟動讀回（SUPERSEDED）：同模型檔 `RedHatAI_Qwen3.8-27B-INT4`、`max_model_len 131072`、`max_num_seqs 3`、parser `qwen3_coder`、vLLM 0.30.0；`GPU KV cache size: 551,958 tokens, Maximum concurrency for 131,072 tokens per request: 4.21x`（≥ 3×131072）；log sha256 `caeed091374f6d116b7494c9d390c2b05dcbb7cb6042d9e4bba2442692e0bde4`。正式格執行目錄 `/srv/redo/runs/c_baseline_q27b_colab_20261129T234626Z`，與冒煙的 `/srv/redo/run` 分開。凍結設定為 provider `colab-vllm-nothink`／reasoning `off`；完整 rendered `models.json` 與逐字 `vllm_argv` 若交辦方補回，追加於此。27B A-only 啟動讀回：模型檔 `RedHatAI_Qwen3.8-27B-INT4`、`--max-model-len 131072`、`--max-num-seqs 3`、`--tool-call-parser qwen3_coder`、vLLM 0.30.0；`GPU KV cache size: 486,422 tokens, Maximum concurrency for 131,072 tokens per request: 3.71x`（≥ 3×131072）、`Available KV cache memory: 15.99 GiB`、模型載入 16.84 GiB；讀回時 GPU 用 35392/40960 MiB，計算行程只有一個 `VLLM::EngineCore`；log sha256 `951a287474773009600641482133ad40dfd7f66275cf67657b31d15cb36ca0d7`。
 - 實際使用的正式計畫 sha256（`sha256sum` 檔案值；括號內為 `launch_batch.sh` 寫入 launch metadata 的 canonical `plan_sha256`）：27B 完整 A+P（SUPERSEDED）`ad110f9a070a8431e01e124ac465ee546f2691727b636e15a68f218b46f30ef0`（canonical `56158cb48d81f92df8537f14888821f826513d5b1b8cda540efa0d04cefc8d96`）；27B A-only `39c6e158eb1ed5bbd84f03b047d43c7bfc71de9038ecd0c8d9fe211f14f6e856`（canonical `6eeb30cfec25e6f8eb7c9fad01bdc70cfdfc97cde617ce0f64bbe46b9c56adef`）；E4B jobs=1 正式計畫 `0215d5f8e60b75bc53cb14ac09e2d57ebde46c7b678e2b950b9e4a7b4bf5f97e`（canonical `eeb2e99467115e8a0bbf8e871cada350949b8283a8fd6cec8ec622e56af5871c`）；E4B r2 降級備用 `84c9d44e72542ae3e36b0125f0532e663b0bf765fd6d33288ceb2c4c0fd7194c`（canonical `c2cace503448a990ecc4e8381619b4a93b0323265d395b719acd4b78b47d80eb`）；E4B 初次 VOID jobs=3 使用的舊檔案值 `e9c85edfb068f01f37f2e2b74161bfc0ab41bae533a6a98e198c6321eecd4650`（canonical `c97a40548c0780c8c6092ad96515ec84308da07f68598c46234c0840ca558f7b`）。
 - 三份冒煙結果：已填 §9.5；每格平均牆鐘 27B 81.3 秒、27B A 格 32.05 秒、E4B 100.75 秒、12B 375.6 秒；用量估計與第一步降級已填 §9.4：27B 改 A-only，未觸發第二步 reps=2。
 - L4 重試起訖、是否進入 A100 退路、實際機型：27B A100 22:20:45Z 配到、未退 L4；E4B 實際 L4；12B 三片 L4 申請在 23:48–23:50Z 因帳號同時 GPU session 上限被拒，非 L4 缺貨，未觸發 A100 退路，待名額後用兩片計畫。
 - 孤兒 session 清理紀錄（時間、前綴、數量、錯誤摘要）：既有 27B 冒煙孤兒／誤停事實見 §9.5；本次 12B 是名額拒絕，無 orphan session 清理；其他逐次清理仍待交辦方補。
 - 27B INT4 重冒煙結果：功能擋門 PASS（詳 §9.5）；A100 在 2026-11-29 22:20:45Z 配到，早於 22:30Z 截止；未因「A100 配不到」改 L4，27B 執行機＝A100。
-- 12B 實際分片數、使用的片計畫檔、各片 VM 讀回一致性（模型／量化／ctx／KV／vLLM 版本）與不一致片作廢重跑紀錄：尚未發射；三片申請因帳號名額被拒後，依裁決 D.2 等待空出的名額，預定使用 `c_baseline_g12b_shard2of0_colab.json` 與 `c_baseline_g12b_shard2of1_colab.json` 依序發射；讀回一致性 `TODO_FILL_AFTER_LAUNCH`。
+- 12B 實際分片數、使用的片計畫檔、各片 VM 讀回一致性（模型／量化／ctx／KV／vLLM 版本）與不一致片作廢重跑紀錄：尚未發射；三片申請因帳號名額被拒後，依裁決 D.2 等待空出的名額，預定使用 `c_baseline_g12b_shard2of0_colab.json` 與 `c_baseline_g12b_shard2of1_colab.json` 依序發射；讀回一致性：不適用；12B 因實測速度超出預算停跑，未發射正式片。
 
 ### 量具備註：同機同設定 KV 讀回不穩
 
@@ -441,11 +441,20 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 - 瑕疵 2：停機快照固定打包 `/srv/redo/run`。修正：改為打包該批 state 的 `remote_run_root`。
 - 修正後 2026-11-30 01:50:33Z 重啟看門，第一筆：balance 172.53、need 33（27B A-only，A100 預設 4 小時）。修改前的版本另存保留（私有）。
 
+### 完成批次的結果取回、盲性 keepalive 與快照紀錄（2026-12-01）
+
+- 27B A-only（重配）：2026-11-30 01:41:09Z 配到 A100，批次 `2026-11-30T01:41:24Z` 開始，`2026-11-30T05:26:52Z` 結束，`redo_rc=0`；結果 tarball sha256 `9f1aae6422bdc2abfde23d7b262c15eff2d99c9888a67fa2cc6aecea15554b87`。啟動讀回已填 §11.1：INT4、131072、jobs 3、`qwen3_coder`、vLLM 0.30.0、KV 486,422（3.71x）、log sha256 `951a287474773009600641482133ad40dfd7f66275cf67657b31d15cb36ca0d7`。
+- E4B r2 的 08:17:31Z 嘗試：keepalive 腳本沒有執行權限而未能啟動，session 約 08:37–08:47Z 被 idle reclaim；未看到或取回結果，標 VOID、不進分析。這是交辦方操作工具錯誤，不是模型或實驗條件差異。
+- E4B r2 重發：2026-11-30 09:24:38Z 發射，L4，批次 `2026-12-01T02:37:32Z` 結束，`redo_rc=0`；結果 tarball sha256 `b5b8e78685c2cecd4235ee92b290f61ac03e81f5b365067bde5e78ceddfd3055`。讀回：模型 `gemma-4-e4b-it-qat`、`max_model_len 131072`、`max_num_seqs 16`、parser `gemma4`、vLLM 0.30.0；`GPU KV cache size: 234,994 tokens, Maximum concurrency for 131,072 tokens per request: 1.79x`；`Available KV cache memory: 3.9 GiB`；log sha256 `98ffe0d10c8142225d6c7854cabeddc07e640759efa8b136873e397168f24abf`。
+- 重發起 keepalive 使用盲性版 `colab_keepalive_fetch4.sh`：狀態行只有完成組數、逾時格數與 infra_void 格數，不含通過計數；每小時打包只存、不解、不評分。09:24 重發的 launcher exec 一度因缺少執行權限失敗，keepalive 於約 09:50Z 手動接上；09:24 重發本身完成並取回。
+- 每小時打包 sha 清單共 12 檔；最後一檔 `hourly_20261201T024416Z.tar.gz` 的 sha256 `c8bbabdcd461890991887b163a97b7a4838702c23995c2f7ebc48a27d3a216b9`。keepalive log 另記 `HOURLY_SNAPSHOT_FAILED 20261130T214448Z`（21:59:48Z 記錄）與 `HOURLY_SNAPSHOT_FAILED 20261130T230030Z`（23:15:30Z 記錄）；這兩次沒有對應的 sha 清單項目。
+- E4B 重發用量：08:17Z VOID 嘗試前餘額 129.46、該次後 128.70，差 0.76；09:24Z 成功重發開始時 128.70，結束取回後最後餘額 88.24，成功段差 40.46。含 08:17Z VOID 嘗試合計 41.22 單位，低於 §9.4.2 的 45 單位上限；凍結地板 84.46，最後餘額高於地板 3.78。餘額讀數來自帳號預算看門記錄，精度照原記錄。
+
 ### E4B 操作性停止規則檢查（r2 重發後填）
 
 | 批次 | 規則 | 檢查時間 UTC | 結果 | 計數 |
 |---|---|---|---|---|
-| E4B r2 重發 | §9.4.1(c)：依 `ended` 排序的前 30 格中 `timed_out=true` >15 格就停機回報 | `TODO_FILL_AFTER_FIRST30` | `TODO_GATE_PASS_OR_GATE_TRIP` | `TODO_FILL_TIMED_OUT_COUNT_OF_FIRST30` |
+| E4B r2 重發 | §9.4.1(c)：依 `ended` 排序的前 30 格中 `timed_out=true` >15 格就停機回報 | `2026-11-30T11:57:03Z` | `GATE_PASS` | `0/30` |
 
 ### 11.2 各模型實際開始與結束時間（UTC；發射後填）
 
@@ -453,10 +462,10 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 |---|---|---|---|---|---|
 | 27B 完整 A+P（SUPERSEDED） | 首選 A100；22:30Z 仍配不到且 L4 KV 合格時退 L4（僅 §9.2） | A100（22:20:45Z 配到；未退 L4） | `2026-11-29T23:46:26Z` | `2026-11-29 23:5xZ（精確停止時間待交辦方補）` | `9f208c51aab2c748082436564c3fa2afe1b8551f`（當時分支 HEAD；launch meta 待核） |
 | 27B A-only（初次；看門事故停止） | 首選 A100 | A100（同一台，`--reuse-session`） | `2026-11-29T23:55:35Z` | `2026-11-30T00:06:48Z`（看門事故停共用 session；精確行程終止時間待交辦方補） | `9f208c51aab2c748082436564c3fa2afe1b8551f`（當時分支 HEAD；launch meta 待核） |
-| 27B A-only（重配） | 首選 A100 | A100（新 VM，2026-11-30 01:41:09Z 配到；非 reuse-session） | `2026-11-30T01:41:09Z`（配到時間；批次開始時間待補） | `TODO_FILL_AFTER_FINISH` | `TODO_FILL_FROM_LAUNCH_METADATA` |
+| 27B A-only（重配） | 首選 A100 | A100（新 VM，2026-11-30 01:41:09Z 配到；非 reuse-session） | `2026-11-30T01:41:24Z`（01:41:09Z 配到） | `2026-11-30T05:26:52Z` | `9f3ee94f74736b568d26cc4a05981d9ec9aedb5e` |
 | E4B 初次 jobs=3（VOID） | 首選 L4；退路 A100（僅 §9.2） | L4 | `2026-11-29T23:47:40Z` | 任何 cell 完成前停止；精確停止時間待交辦方補 | `9f208c51aab2c748082436564c3fa2afe1b8551f`（當時分支 HEAD；launch meta 待核） |
 | E4B jobs=1 reps3 正式批（VOID） | 首選 L4；退路 A100（僅 §9.2） | L4 | `2026-11-30T00:14:30Z`（批次 id 時間） | `2026-11-30T01:37:20Z`（預算看門停；完成約 12 格未取回） | `0a48afde8082698c167a16e5f6f54f29b1fc8883`（推定當時分支 HEAD；launch meta 待核） |
-| E4B r2 重發 | 首選 L4；退路 A100（僅 §9.2） | `TODO_FILL_AT_RELAUNCH` | `TODO_FILL_AFTER_RELAUNCH` | `TODO_FILL_AFTER_FINISH` | `TODO_FILL_AFTER_RELAUNCH` |
+| E4B r2 重發 | 首選 L4；退路 A100（僅 §9.2） | L4 | `2026-11-30T09:24:38Z` | `2026-12-01T02:37:32Z` | `46472a9f1aab72d41333b6bc5f68bf73b92f20a7` |
 | 12B shard2of1（VOID，批次未開始） | 首選 L4 分片 | L4（2026-11-30 01:4xZ 配到） | 批次未開始 | 批次開始前由交辦方停掉 session | 無（沒有 `state.json`） |
 | 12B | 首選 L4 分片；只開得 1 個 GPU VM 時退路 A100（僅 §9.2） | 停跑（§9.4.1：實測速度超出預算） | 不適用 | 不適用 | 不適用 |
 
@@ -471,22 +480,23 @@ VM 中途遺失時照 harness 續跑規則用快照在同規格 VM 接著跑，�
 | E4B jobs | `1`（正式啟動 KV=234994；jobs 3／2 不合格，jobs 1 合格） | `2026-11-30T00:08:29Z` | `THIS_STAGE2_COMMIT` |
 | 12B jobs | `1` | `2026-11-29T20:10:57Z` | `be528fd2571fdd505333f90b1dc3901537311a67` |
 | 12B 分片數與片計畫 | 尚未發射；三片 L4 申請因帳號同時 GPU session 上限被拒（非 L4 缺貨）；待名額後用 `shard2of{0,1}` | `2026-11-30T00:08:29Z` | `THIS_STAGE2_COMMIT` |
-| 12B 各片 VM 讀回一致性 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
+| 12B 各片 VM 讀回一致性 | 不適用；12B 停跑，未發射正式片 | `2026-12-01T03:13:22Z` | `THIS_CBASELINE_COMPLETION_COMMIT` |
 | 27B 改機原因／時間（若退 L4） | 未退 L4；A100 2026-11-29 22:20:45Z 配到 | `2026-11-29T23:32:28Z` | `eb5e7c6f66362562530de6a8ea34f688ac65f46d` |
 | 27B 實際量化 | `RedHatAI/Qwen3.8-27B-INT4`（compressed-tensors INT4 W4A16） | `2026-11-29T17:52:31Z` | `2156363f385bf2e2d174f0f5c37bfd4ad40f812a` |
 | E4B VM 讀回值 | KV=234994、131072/請求 concurrency 1.79x；log sha256 `ef487c0a…fadf3`；初次 jobs=3 批 VOID | `2026-11-30T00:08:29Z` | `THIS_STAGE2_COMMIT` |
-| 12B VM 讀回值 | `TODO_FILL_AFTER_LAUNCH` | `TODO_FILL_WHEN_FILLED` | `TODO_FILL_COMMIT_SHA` |
-| 27B VM 讀回值 | 完整 A+P 啟動：KV=551958、concurrency 4.21x、log sha256 `caeed091…0bde4`；A-only 讀回待補 | `2026-11-30T00:08:29Z` | `THIS_STAGE2_COMMIT` |
+| 12B VM 讀回值 | 不適用；12B 停跑，未發射正式片 | `2026-12-01T03:13:22Z` | `THIS_CBASELINE_COMPLETION_COMMIT` |
+| 27B VM 讀回值 | 完整 A+P 啟動：KV=551958、concurrency 4.21x、log sha256 `caeed091…0bde4`；A-only 重配啟動：KV=486422、concurrency 3.71x、log sha256 `951a2874…a0d7` | `2026-12-01T03:13:22Z` | `THIS_CBASELINE_COMPLETION_COMMIT` |
 | 27B 規模降級 | 第一步：27B 只跑 A；完整 A+P 批 9 格後停止，SUPERSEDED、不進分析 | `2026-11-30T00:08:29Z` | `THIS_STAGE2_COMMIT` |
 | launch_batch reuse-session venv | 工具修正：重用 session 時先把舊 `/opt/redo/rc_venv` 改名保留再建新 venv；手動 mitigation `rc_venv.smoke_prev`、`rc_venv.q27b_full_prev` 照實記錄 | `2026-11-30T00:08:29Z` | `THIS_STAGE2_COMMIT` |
 
-這張表內的數值是 §9.1 分段凍結下的規則輸出、寫死降級順序的輸出或 VM 讀回值；填入與提交不改選取規則，**不算凍結後更正**。`THIS_STAGE2_COMMIT` 是刻意符號，不是占位：git commit 雜湊包含本檔內容，無法在同一個 commit 內嵌入自己的 sha；本次收尾輸出必須印出實際 commit sha，後續發射補充引用第二段凍結時使用該實際 sha。第一段表內的 `eb5e7c6f66362562530de6a8ea34f688ac65f46d` 是由後續 commit `9f208c51aab2c748082436564c3fa2afe1b8551f` 補記的實際填值提交。
+這張表內的數值是 §9.1 分段凍結下的規則輸出、寫死降級順序的輸出或 VM 讀回值；填入與提交不改選取規則，**不算凍結後更正**。`THIS_STAGE2_COMMIT` 是刻意符號，不是占位：git commit 雜湊包含本檔內容，無法在同一個 commit 內嵌入自己的 sha；本次收尾輸出必須印出實際 commit sha，後續發射補充引用第二段凍結時使用該實際 sha。第一段表內的 `eb5e7c6f66362562530de6a8ea34f688ac65f46d` 是由後續 commit `9f208c51aab2c748082436564c3fa2afe1b8551f` 補記的實際填值提交。 `THIS_CBASELINE_COMPLETION_COMMIT` 同理是刻意符號；本次收尾輸出必須印出實際 commit sha。
 
 ### 11.4 每小時用量紀錄欄位（非實驗消耗另列）
 
 | 時間 UTC | 實驗 VM 消耗 | 非實驗消耗（孤兒機／配機失敗／看門誤停） | 算進 U 的累計消耗 | 備註 |
 |---|---:|---:|---:|---|
 | `2026-11-30T00:06:48Z` | —（事故列） | 約 2 單位 | 待每小時結算 | 預算看門把 SUPERSEDED 27B 完整批仍算作在跑；need 258 > balance 176.69 − margin 10，快照並停掉共用 A100 session；A-only 進度隨 VM 消失（停機快照在私有區） |
-| `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` | `TODO_FILL_HOURLY` |
+| `2026-11-30T08:47:42Z` | — | 0.76 | 79.54 | E4B r2 08:17Z 嘗試因 keepalive 無執行權限而 VOID；餘額 129.46→128.70，列操作工具消耗，沒有結果進分析 |
+| `2026-12-01T02:48:50Z` | 40.46 | — | 120.00 | E4B r2 09:24Z 成功重發段餘額 128.70→88.24；含 08:17Z VOID 的 E4B 重發合計 41.22 ≤ 45，最後餘額高於凍結地板 84.46 多 3.78；累計消耗以 208.24 參考餘額與原記錄兩位小數計 |
 
 非實驗消耗不算進實驗格的單位估算，但算進 U＝155。
