@@ -1,0 +1,99 @@
+{
+ "schema": "vacant.confirm4_freeze/1",
+ "frozen_utc": "2026-12-01T01:51:31Z",
+ "note": "readback observed via LM Studio API, lms ps, lms runtime ls at 2026-12-01T01:50:07Z",
+ "files": {
+  "ops/redo/redo.py": "4c687dcaf469b63b672bacc99eed60a715fdac43090a27b9b2793b1a889baefb",
+  "ops/redo/plans/confirm4_vacantdo_pypi092_pi_gemma12b_1003.json": "faad529db4a60409f0568e0cb109f9fd4adb1d51b6e0f157b24498bde0e89bd2",
+  "ops/redo/plans/confirm4_vacantdo_pypi092_pi_gemma12b_1004.json": "75910aca4440e1c765d1501d40c9af2357997f1ec38f68b8df720b5a89fda07a",
+  "ops/redo/audit/confirm4_20261201/PREREG_NOTES.md": "614a530988ba9e0cfff760775035c4e143a08df76a0b383f0057923a99fb77f8",
+  "ops/redo/audit/confirm4_20261201/build_freeze.py": "c8cda305a1b1e98d75b0bdf9cd0492d804314a658f46bcea7d3ee66f84bea90f"
+ },
+ "plans": {
+  "ops/redo/plans/confirm4_vacantdo_pypi092_pi_gemma12b_1003.json": {
+   "sha256": "3e619fd10921398c1f9e148e0dd3c93c77dc373e065679dff6552fc7041db8f6",
+   "file_sha256": "faad529db4a60409f0568e0cb109f9fd4adb1d51b6e0f157b24498bde0e89bd2",
+   "plan_id": "confirm4_vacantdo_pypi092_pi_gemma12b_1003"
+  },
+  "ops/redo/plans/confirm4_vacantdo_pypi092_pi_gemma12b_1004.json": {
+   "sha256": "8feacb03ae100bd1a46a58a3a3bb14c7243056a630858961192241543bfff6ec",
+   "file_sha256": "75910aca4440e1c765d1501d40c9af2357997f1ec38f68b8df720b5a89fda07a",
+   "plan_id": "confirm4_vacantdo_pypi092_pi_gemma12b_1004"
+  }
+ },
+ "wheel": {
+  "filename": "vacant_network-0.9.2-py3-none-any.whl",
+  "sha256": "e2a793b2259a89956e7aea87424a54425a77ea1706dc676a63799732e756a2e8",
+  "expected_sha256": "e2a793b2259a89956e7aea87424a54425a77ea1706dc676a63799732e756a2e8",
+  "matches_expected": true
+ },
+ "vacant": {
+  "version_stdout": "vacant 0.9.2",
+  "expected_version": "vacant 0.9.2",
+  "path_resolution": "PATH vacant resolves to the operator-supplied PyPI 0.9.2 venv executable (path not recorded)",
+  "pip_freeze": [
+   "PyJWT==2.15.1",
+   "annotated-types==0.8.0",
+   "anyio==4.16.0",
+   "attrs==26.1.0",
+   "certifi==2026.11.20",
+   "cffi==2.1.1",
+   "click==8.5.1",
+   "cryptography==50.0.2",
+   "h11==0.16.0",
+   "httpcore==1.0.9",
+   "httpx-sse==0.4.3",
+   "httpx==0.29.0",
+   "idna==3.20",
+   "jsonschema-specifications==2025.9.1",
+   "jsonschema==4.26.0",
+   "mcp==1.30.0",
+   "pip==24.0",
+   "pycparser==3.12",
+   "pydantic-settings==2.16.3",
+   "pydantic==2.14.4",
+   "pydantic_core==2.50.5",
+   "python-dotenv==1.2.4",
+   "python-multipart==0.0.34",
+   "referencing==0.37.0",
+   "rpds-py==2026.9.1",
+   "sse-starlette==3.7.1",
+   "starlette==1.10.0",
+   "typing-inspection==0.4.5",
+   "typing_extensions==4.16.0",
+   "uvicorn==0.55.0",
+   "vacant-network==0.9.2  # normalized; local wheel path redacted, wheel sha256 is in the wheel field"
+  ],
+  "pip_freeze_sha256": "440e158df9c1ef10479bb06b85eac3680f45b479e066da8178af546e756718ed"
+ },
+ "model_readback": {
+  "expected": {
+   "common": {
+    "model": "gemma-4-12b-it-qat",
+    "ctx": 262144,
+    "parallel": 4
+   },
+   "engine_contains": {
+    "1003": "2.73.0",
+    "1004": "2.73.0"
+   }
+  },
+  "hosts": {
+   "1003": {
+    "model": "gemma-4-12b-it-qat",
+    "ctx": 262144,
+    "parallel": 4,
+    "engine": "cuda12-avx2@2.73.0"
+   },
+   "1004": {
+    "model": "gemma-4-12b-it-qat",
+    "ctx": 262144,
+    "parallel": 4,
+    "engine": "cuda12-avx2@2.73.0"
+   }
+  },
+  "matches_expected": true,
+  "mismatches": [],
+  "historical_note": "confirm1 had no recorded parallel value for 1003; parallel=4 is a confirm4 launch requirement, not a claim about confirm1."
+ }
+}

@@ -48,7 +48,7 @@ Requires: cryptography, jsonschema, mcp
 | P 臂 argv | `vacant do pi …`；argv[0] 是 `vacant` | 同左 | argv[1:] 與 confirm2 逐字相同；argv[0] 的解析方式見本節「argv[0] 與 leakcheck」 |
 | P 臂 env | 新增 `VACANT_HOME={logs}/vacant-home`；`VACANT_WORK={logs}/vacant-work` 照舊 | 同左 | 唯一新增的環境變數；兩者是姊妹目錄，不巢狀 |
 | `--hooks` | 不加 | 不加 | 與 confirm2 相同；不開每步掛鉤 |
-| `states` 固定句 | 結構相同；只把受測 wheel 改成 PyPI 0.9.2、機器改成 1003／2.73.0 | 結構相同；只把受測 wheel 改成 PyPI 0.9.2；1004／2.46.0 不變 | 判定門檻、p 值、禁說邊界未改 |
+| `states` 固定句 | 結構相同；只把受測 wheel 改成 PyPI 0.9.2、機器改成 1003／2.73.0 | 結構相同；只把受測 wheel 改成 PyPI 0.9.2；引擎改成 1004 目前的 2.73.0（confirm2 當時 2.46.0，已升級） | 判定門檻、p 值、禁說邊界未改 |
 | `exclusions` / `primary` / `authorization` / `stop_rules` | 同 confirm2 | 同 confirm2 | 逐字相同 |
 | `known_limits` | 更新受測 wheel、機器、收據鏈落盤、argv[0] 解析、1003 parallel 歷史缺口；另寫明本批只是同題重複 | 更新受測 wheel、機器、收據鏈落盤、argv[0] 解析；另寫明本批只是同題重複 | 其餘限制照 confirm2 |
 | `replication` | confirm4 兩台各自判 state；與 confirm1／1c／confirm2 只並列不併表 | 同左 | 沿用 confirm2 的 replication 原則，改成 confirm4 對象 |
@@ -118,7 +118,7 @@ freeze 檢查：
 
 - 兩台 `model` 必須正好是 `gemma-4-12b-it-qat`。
 - 兩台 `ctx` 必須是 `262144`、`parallel` 必須是 `4`。
-- engine 字串必須分別含 `2.73.0`（1003）與 `2.46.0`（1004）；任一不合就不產生 `freeze.json`，停下回報，不得自行換模型或改條件。
+- engine 字串兩台都必須含 `2.73.0`（2026-12-01 讀回：1004 已由 confirm2 時的 2.46.0 升級；交辦方於凍結前更正）；任一不合就不產生 `freeze.json`，停下回報，不得自行換模型或改條件。
 - 1004 的 parallel=4 是 confirm2 時的設定；**1003 在 confirm1 時的 parallel 沒有紀錄**。因此 parallel=4 只是 confirm4 的發射條件，不得回頭說成 confirm1 的歷史事實。
 
 `ops/redo/audit/confirm4_20261201/build_freeze.py` 收集：兩份計畫的 redo canonical sha256（另記 raw file sha256）、`redo.py` 與本稽核包檔案 sha256、PyPI wheel sha256、`vacant --version`、PATH 解析檢查結果、venv `pip freeze --all` 的正規化清單（本機 wheel 路徑移除，wheel 本身以 sha256 表示），以及兩台讀回。私密輸入路徑只存在交辦方命令列，不寫進 `freeze.json`。

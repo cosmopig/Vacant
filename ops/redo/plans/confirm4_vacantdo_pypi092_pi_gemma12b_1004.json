@@ -151,7 +151,7 @@
   "why": "(1) README 寫著 0.9.2 本身沒有自己的實驗批次；confirm2 量的是本機打包、要發布的 wheel (sha256 37005ec2aa91…)，而 PyPI 上使用者實際裝到的 vacant-network==0.9.2 wheel 是另一個檔 (sha256 e2a793b2259a…)；(2) confirm2 已經解掉「P 臂同時裝 pi 擴充」的但書，本批照同一份設計 只換受測 wheel；(3) 這批題原生約五成、不在天花板，是產品數字；但這是同一份 34 題的再一次重複量測，不是新題目上的證據。",
   "primary": "P 對 A，34 題 × 5 次重複＝170 對；精確雙尾 McNemar，α＝0.05。b＝只有 A 過、c＝只有 P 過。",
   "states": {
-   "EFFECTIVE": "170 對全部完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。可以說：「在這 34 題、pi、gemma-4-12b（1004，llama.cpp 2.46.0）、同樣 1800 秒上限下，PyPI 的 vacant-network==0.9.2（`vacant do pi`，零設定重開；pi 不載入任何 Vacant 擴充）交出通過的成果，比原生 pi 一次跑到底多（數字、P 的內層平均嘗試數、模型呼叫數一起講）」。不可以說：不帶條件的「Vacant 讓 agent 更好」、外推到別的模型／題庫／沒有可執行測試的工作；這 34 題用過多次，是同一批題上的複製，不是泛化證據。",
+   "EFFECTIVE": "170 對全部完成（扣 infra_void）、c > b 且 p < 0.05、驗收放行卻錯＝0。可以說：「在這 34 題、pi、gemma-4-12b（1004，llama.cpp 2.73.0）、同樣 1800 秒上限下，PyPI 的 vacant-network==0.9.2（`vacant do pi`，零設定重開；pi 不載入任何 Vacant 擴充）交出通過的成果，比原生 pi 一次跑到底多（數字、P 的內層平均嘗試數、模型呼叫數一起講）」。不可以說：不帶條件的「Vacant 讓 agent 更好」、外推到別的模型／題庫／沒有可執行測試的工作；這 34 題用過多次，是同一批題上的複製，不是泛化證據。",
    "UNRESOLVED": "完成但 p ≥ 0.05（不論方向）。只記方向與大小；不是負結果。停下來回報，不准加 rep、換題、改時限之後再看一次。",
    "CONTRADICTS": "b > c 且 p < 0.05。不下任何方向的效果結論；停下來回報。",
    "INCOMPLETE": "還沒跑完。只能續跑，不能看了一半的數字改計畫。",
@@ -165,7 +165,7 @@
    "A 的時限 1800 秒與 e001／e002 相同，但那些批次的格子環境（vlab cell）與本 harness 不同，數字不可併表。",
    "P 臂的內層嘗試沒有 harness 的 infra 重試（模型崩潰會吃掉一次嘗試），A 臂有；這個不對稱只會壓低 P。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時從 {logs}/vacant-work 的 pi 日誌補算。",
-   "跑在 1004（llama.cpp 2.46.0，與 redo1 同一台、同一個引擎），但 P 臂與 A 臂的定義與 confirm2 相同；1004 的 gemma 與實驗室助手共用。",
+   "跑在 1004（llama.cpp 2.73.0；與 redo1、confirm2 同一台，但引擎已由當時的 2.46.0 升級，絕對數字與 confirm2 不可直接併表），但 P 臂與 A 臂的定義與 confirm2 相同；1004 的 gemma 與實驗室助手共用。",
    "P 臂＝PyPI vacant-network==0.9.2 wheel（sha256 e2a793b2259a89956e7aea87424a54425a77ea1706dc676a63799732e756a2e8）裝在獨立 venv；config_dir 只複製 models.json，不載入 Vacant 的 pi 擴充。",
    "34 題在 e001／e002／e016／realrun／confirm1／confirm1c 都用過：同一批題上的複製，不是沒看過的題。",
    "P 的模型呼叫數 harness 量不到（usage=none），結案時用 p_model_calls.py 補算。",

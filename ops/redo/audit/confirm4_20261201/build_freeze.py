@@ -29,7 +29,7 @@ EXPECTED_COMMON = {
 }
 EXPECTED_ENGINE_PART = {
     "1003": "2.73.0",
-    "1004": "2.46.0",
+    "1004": "2.73.0",  # 2026-12-01: 1004 engine upgraded since confirm2 (was 2.46.0); readback is authoritative
 }
 REPO_FILES = [
     "ops/redo/redo.py",
