@@ -1,0 +1,88 @@
+{
+ "gemma26b_api": {
+  "by_reason": {
+   "line_supports_different_predicate": 6,
+   "malformed": 0,
+   "other_strict_condition": 31,
+   "right_document_wrong_line": 444,
+   "wrong_document_kind": 0,
+   "wrong_subject": 1
+  },
+  "by_rule": {
+   "P-AGGREGATE-CLOSED": 35,
+   "P-STATUS-AS-OF-CUTOFF": 64,
+   "P-UNITS-FORMAT": 383
+  },
+  "pointers": 482,
+  "replay_mismatches_vs_results": 0
+ },
+ "gemma31b_r1_appendix": {
+  "by_reason": {
+   "line_supports_different_predicate": 3,
+   "malformed": 0,
+   "other_strict_condition": 3,
+   "right_document_wrong_line": 347,
+   "wrong_document_kind": 0,
+   "wrong_subject": 0
+  },
+  "by_rule": {
+   "P-AGGREGATE-CLOSED": 81,
+   "P-STATUS-AS-OF-CUTOFF": 3,
+   "P-UNITS-FORMAT": 269
+  },
+  "pointers": 353,
+  "replay_mismatches_vs_results": 0
+ },
+ "gemma31b_r2": {
+  "by_reason": {
+   "line_supports_different_predicate": 3,
+   "malformed": 0,
+   "other_strict_condition": 2,
+   "right_document_wrong_line": 335,
+   "wrong_document_kind": 0,
+   "wrong_subject": 0
+  },
+  "by_rule": {
+   "P-AGGREGATE-CLOSED": 79,
+   "P-STATUS-AS-OF-CUTOFF": 3,
+   "P-UNITS-FORMAT": 258
+  },
+  "pointers": 340,
+  "replay_mismatches_vs_results": 0
+ },
+ "qwen27b": {
+  "by_reason": {
+   "line_supports_different_predicate": 26,
+   "malformed": 0,
+   "other_strict_condition": 28,
+   "right_document_wrong_line": 197,
+   "wrong_document_kind": 0,
+   "wrong_subject": 0
+  },
+  "by_rule": {
+   "P-AGGREGATE-CLOSED": 62,
+   "P-STATUS-AS-OF-CUTOFF": 1,
+   "P-UNITS-FORMAT": 188
+  },
+  "pointers": 251,
+  "replay_mismatches_vs_results": 0
+ },
+ "qwen9b_main": {
+  "by_reason": {
+   "line_supports_different_predicate": 34,
+   "malformed": 0,
+   "other_strict_condition": 26,
+   "right_document_wrong_line": 149,
+   "wrong_document_kind": 0,
+   "wrong_subject": 30
+  },
+  "by_rule": {
+   "P-AGGREGATE-CLOSED": 69,
+   "P-IDENTITY-BIB": 19,
+   "P-STATUS-AS-OF-CUTOFF": 37,
+   "P-UNITS-FORMAT": 114
+  },
+  "pointers": 239,
+  "replay_mismatches_vs_results": 0
+ }
+}

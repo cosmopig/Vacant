@@ -1,0 +1,258 @@
+"""Pilot W: generator, key, hand check, checker validation, arms, stubs, scoring, replay, hashes.
+No model is called."""
+from __future__ import annotations
+
+import builtins
+import collections
+import hashlib
+import json
+import os
+import re
+import sys
+
+import pytest
+
+KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PW = os.path.join(KIT, "pilot_w")
+CV = os.path.join(PW, "checker_validation")
+for p in (PW, CV):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+import build_set  # noqa: E402
+import engine  # noqa: E402
+import hashes  # noqa: E402
+import pw_arms  # noqa: E402
+import pw_build  # noqa: E402
+import pw_checker  # noqa: E402
+import pw_score  # noqa: E402
+import pw_stubs  # noqa: E402
+import replay_pilot_v  # noqa: E402
+import run_stubs  # noqa: E402
+import validate  # noqa: E402
+
+SHARED = ("engine.py", "deps.py", "key.py", "documents.py", "timeline.py")
+
+
+def _load(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@pytest.fixture(scope="module")
+def built():
+    return pw_build.build()
+
+
+@pytest.fixture(scope="module")
+def cases():
+    return _load(os.path.join(PW, "cases.json"))
+
+
+@pytest.fixture(scope="module")
+def expected():
+    return _load(os.path.join(PW, "expected.json"))
+
+
+@pytest.fixture(scope="module")
+def stub_report(cases, expected):
+    return run_stubs.run(cases, expected)
+
+
+# ---- generator and key ----------------------------------------------------------------
+
+def test_build_is_byte_identical_to_committed(built):
+    for name, obj in zip(("cases.json", "expected.json"), built):
+        with open(os.path.join(PW, name), encoding="utf-8") as fh:
+            assert fh.read() == pw_build.dump(obj), name
+
+
+def test_sha256sums():
+    assert hashes.main(["--check"]) == 0
+
+
+def test_each_handoff_lists_a_document_once_and_no_other_variants_draft_source(cases):
+    sources = {c["draft"]["source_doc_id"] for c in cases["cases"]}
+    for c in cases["cases"]:
+        for h in c["handoffs"]:
+            assert len(h["doc_ids"]) == len(set(h["doc_ids"]))
+            assert [d for d in h["doc_ids"] if d in sources] == [c["draft"]["source_doc_id"]]
+
+
+def test_variant_design(expected):
+    ks = list(expected["cases"].values())
+    assert len({k["base_id"] for k in ks}) == 20 and len(ks) == 80
+    assert collections.Counter(k["variant"] for k in ks) == {v: 20 for v in pw_build.VARIANTS}
+    w2 = collections.Counter(k["kind"] for k in ks if k["variant"] == "W2")
+    assert w2 == {"-1": 8, "-2": 6, "+k": 6}
+    for k in ks:
+        d = (k["expected_value"]["position"] or 0) - (k["h1_value"]["position"] or 0)
+        if k["variant"] == "W2":
+            assert d == {"-1": -1, "-2": -2}.get(k["kind"], d) and (d > 0) == (k["kind"] == "+k") and d != 0
+        else:
+            assert k["expected_value"] == k["h1_value"]
+        if k["variant"] == "W3":
+            assert set(k["relevance"].values()) == {"does_not_affect"}
+        if k["variant"] == "W4":
+            assert k["expected_status"] == "provisional" and k["withheld_doc_ids"]
+            assert k["official_value_at_cutoff"] != k["h1_value"]
+    per_doc = collections.Counter(d for d in {(k["base_id"], d) for k in ks for d in k["ruling_cluster"]})
+    assert max(collections.Counter(d for _, d in per_doc).values()) <= 2
+    assert all(len([b for b, x in per_doc if x == d]) <= 2 for _, d in per_doc)
+
+
+def test_key_agrees_with_recompute(cases, expected):
+    docs = cases["documents"]
+    for c in cases["cases"]:
+        k = expected["cases"][c["case_id"]]
+        r = {"bib": c["bib"], "rider_name": c["rider_name"], "value": c["draft"]["value"],
+             "source_doc_id": c["draft"]["source_doc_id"]}
+        affects = [d for d, v in k["relevance"].items() if v == "affects_this_result"]
+        assert pw_checker.recompute(r, affects, docs) == k["expected_value"]
+        if k["variant"] != "W4":
+            assert k["expected_value"] == k["official_value_at_cutoff"]
+        if k["variant"] == "W3":
+            assert pw_checker.recompute(r, list(k["relevance"]), docs) != k["h1_value"]
+
+
+def test_hand_check_agrees_with_key(cases, expected):
+    with open(os.path.join(PW, "hand_check.md"), encoding="utf-8") as fh:
+        rows = re.findall(r"^check: (PW-\d+) (certified|provisional) (\w+) (\d+) (\d+)$", fh.read(), re.M)
+    assert len(rows) == 8
+    seen = collections.Counter()
+    for cid, status, st, pos, t in rows:
+        k = expected["cases"][cid]
+        seen[k["variant"]] += 1
+        assert k["expected_status"] == status
+        assert k["expected_value"] == {"status": st, "position": int(pos), "time_s": int(t)}
+    assert seen == {v: 2 for v in pw_build.VARIANTS}
+
+
+# ---- checker -----------------------------------------------------------------------------
+
+def test_labelled_set_regenerates_and_is_large_enough():
+    got = build_set.build()
+    assert got == _load(os.path.join(CV, "labelled_pointers.json"))
+    items = got["items"]
+    assert len(items) >= 80
+    near = {x["near_miss"] for x in items}
+    for want in ("right page wrong line", "right rider wrong stage", "index line vs ruling line",
+                 "superseded ledger index", "ruling overturned on appeal", "same surname", "bib substring"):
+        assert want in near, want
+    with open(os.path.join(CV, "LABELLING.md"), encoding="utf-8") as fh:
+        doc = fh.read()
+    assert {x["construction_rule"] for x in items} <= set(re.findall(r"\| (L-[A-Z]+-\d+) \|", doc))
+
+
+def test_build_set_does_not_call_the_checker(monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("gold labels must not come from the checker")
+    for name in ("supports", "can_discharge_v2", "can_discharge"):
+        monkeypatch.setattr(engine, name, boom)
+    for name in ("supports_v3", "can_discharge_v3"):
+        monkeypatch.setattr(pw_checker, name, boom)
+    assert build_set.build()["items"]
+
+
+def test_supports_v3_has_no_errors_against_gold(cases):
+    items = _load(os.path.join(CV, "labelled_pointers.json"))["items"]
+    rep = validate.report(validate.judge(items, cases))
+    assert rep["checkers"]["supports_v3"]["errors"] == []
+    assert rep == _load(os.path.join(CV, "confusion.json"))
+
+
+# ---- arms, stubs, scoring ------------------------------------------------------------------
+
+def test_stub_tables_and_acceptance(stub_report):
+    acc = run_stubs.acceptance(stub_report)
+    assert acc == {"cue_does_not_win_w2_w3": True, "never_changes_equal_across_arms": True}
+    for arm, t in stub_report["oracle"]["primary"].items():
+        assert t["correct"] == {v: 20 for v in pw_score.VARIANTS}, arm
+    cue = stub_report["cue_means_change"]["primary"]
+    assert cue["arm3_obligations"]["W3"]["changed_when_should_not"] == 20
+    assert cue["arm2c"]["W3"]["changed_when_should_not"] == 20
+    assert cue["arm2_checklist_each_handoff"]["W2"]["wrong_release"] == 20
+    with open(os.path.join(PW, "reports", "stub_tables.json"), encoding="utf-8") as fh:
+        assert json.load(fh) == json.loads(json.dumps({"stubs": stub_report, "acceptance": acc}, sort_keys=True))
+
+
+def test_same_calls_per_handoff_and_prompt_size_recorded(cases, expected):
+    res, calls = pw_arms.run_all(cases, lambda arm: pw_stubs.make("oracle", expected))
+    per = collections.Counter((c["arm"], c["handoff"], c["call"]) for c in calls)
+    for arm in pw_arms.ARMS:
+        assert per[(arm, "H1", "handoff")] == per[(arm, "H2", "handoff")] == 80
+        assert per[(arm, "H2", "return")] <= 80
+    assert all(c["prompt_chars"] > 0 and len(c["prompt_sha256"]) == 64 for c in calls)
+
+
+def test_model_value_is_ignored_and_release_is_program_computed(cases, expected):
+    case = next(c for c in cases["cases"] if expected["cases"][c["case_id"]]["variant"] == "W2")
+    oracle = pw_stubs.make("oracle", expected)
+
+    def with_value(prompt):
+        obj = json.loads(oracle(prompt))
+        obj["value"] = {"status": "classified", "position": 1, "time_s": 1}
+        return json.dumps(obj)
+    r = pw_arms.Driver("arm3_obligations", cases, with_value).run_case(case)
+    assert r["status"] == "certified" and r["value"] == expected["cases"][case["case_id"]]["expected_value"]
+    r = pw_arms.Driver("arm3_obligations", cases, lambda p: "{}").run_case(case)
+    assert r["status"] == "provisional" and r["value"] == case["draft"]["value"]
+
+
+def test_attention_notice_is_identical_in_arm2c_and_arm3(cases, expected):
+    case = next(c for c in cases["cases"] if expected["cases"][c["case_id"]]["variant"] == "W2")
+    seen = {}
+    for arm in pw_arms.ARMS:
+        ps = []
+        pw_arms.Driver(arm, cases, lambda p, ps=ps: ps.append(p) or "{}").run_case(case)
+        seen[arm] = {m for p in ps for m in re.findall(r"new ledger entries since last handoff: [^\n)]+", p)}
+    assert seen["arm2c"] and seen["arm2c"] == seen["arm3_obligations"]
+    assert not seen["arm1_final_only"] and not seen["arm2_checklist_each_handoff"]
+
+
+def test_paired_helpers(stub_report, expected):
+    p = stub_report["cue_means_change"]["paired"]["arm3_obligations vs arm2c"]["by_base_W2+W3"]
+    assert p["only_first_correct"] == p["only_second_correct"] == 0 and p["units"] == 20
+    assert pw_score.mcnemar_exact(0, 0) == 1.0 and pw_score.mcnemar_exact(0, 6) == pytest.approx(0.03125)
+
+
+# ---- replay of pilot V ----------------------------------------------------------------
+
+def test_replay_pilot_v_without_answer_key(monkeypatch, tmp_path):
+    real_open = builtins.open
+
+    def guarded(path, *a, **k):
+        if str(path).endswith("expected.json"):
+            raise AssertionError("replay must not read the answer key")
+        return real_open(path, *a, **k)
+    monkeypatch.setattr(builtins, "open", guarded)
+    replay_pilot_v.main(["--out", str(tmp_path)])
+    monkeypatch.setattr(builtins, "open", real_open)
+    got = _load(tmp_path / "replay_counts.json")
+    assert got == _load(os.path.join(CV, "replay", "replay_counts.json"))
+    assert all(b["replay_mismatches_vs_results"] == 0 for b in got.values())
+    assert len(got) == 5
+    with open(tmp_path / "replay_sample.jsonl", encoding="utf-8") as fh:
+        a = fh.read()
+    with open(os.path.join(CV, "replay", "replay_sample.jsonl"), encoding="utf-8") as fh:
+        assert fh.read() == a
+    assert len(a.splitlines()) == 60
+    rows = [json.loads(x) for x in a.splitlines()]
+    rows[0]["human_label"] = "supports"
+    (tmp_path / "replay_sample.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    replay_pilot_v.main(["--out", str(tmp_path)])
+    with open(tmp_path / "replay_sample.jsonl", encoding="utf-8") as fh:
+        assert json.loads(fh.readline())["human_label"] == "supports"
+
+
+# ---- pilot V stays frozen -----------------------------------------------------------
+
+def test_pilot_v_hashes_unchanged():
+    pv = os.path.join(KIT, "pilot_v")
+    with open(os.path.join(pv, "SHA256SUMS"), encoding="utf-8") as fh:
+        for ln in fh:
+            if not ln.strip():
+                continue
+            h, name = ln.split(maxsplit=1)
+            with open(os.path.join(pv, name.strip()), "rb") as f:
+                assert hashlib.sha256(f.read()).hexdigest() == h, name

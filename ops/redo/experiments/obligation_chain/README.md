@@ -103,3 +103,11 @@ documents still come from one generator, so this pilot tests a mechanism, not fa
 correctness. A stub cannot show whether a model uses a reopening reason; the `draft_echo` stub
 releases the stale V2 value in every arm because the program checks that each cited line supports
 its item, not that the value is the recomputed one.
+
+## Pilot W
+
+Second-generation pilot in `pilot_w/` (see `pilot_w/README.md`): the model only cites evidence
+pointers and judges relevance, `recompute()` computes the released value, the evidence checker is
+validated against construction-labelled pointers, W3 null-change controls and an `arm2c`
+attention-cue arm are added. **Nothing in pilot W was run against a model.** `pilot_v/` and the
+shared modules are unchanged. Tests: `python -m pytest -q tests/test_pilot_w.py`.
