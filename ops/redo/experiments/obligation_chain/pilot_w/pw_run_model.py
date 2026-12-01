@@ -142,14 +142,14 @@ class Client:
         error's own fields are read (pydantic-style "loc", OpenAI-style "param", and message strings), never an
         echoed request."""
         cand = [k for k in sent if k not in ("model", "messages", "stream")]
-        texts, locs = [], set()
+        texts, locs, params = [], set(), set()
 
         def walk(o):
             if isinstance(o, dict):
                 if isinstance(o.get("loc"), list):
                     locs.update(x for x in o["loc"] if x in cand)
-                if o.get("param") in cand:  # OpenAI-style error.param
-                    locs.add(o["param"])
+                if o.get("param") in cand:  # OpenAI-style error.param; the message may name others
+                    params.add(o["param"])
                 texts.extend(o[k] for k in ("message", "msg", "error", "detail") if isinstance(o.get(k), str))
                 for v in o.values():
                     if isinstance(v, list) or (isinstance(v, dict) and v is not o.get("input")):
@@ -162,7 +162,7 @@ class Client:
             walk(json.loads(raw))
         except ValueError:
             texts.append(raw.decode("utf-8", "replace"))
-        found = locs or {k for k in cand for t in texts if re.search(rf"\b{re.escape(k)}\b", t)}
+        found = locs or params | {k for k in cand for t in texts if re.search(rf"\b{re.escape(k)}\b", t)}
         return found.pop() if len(found) == 1 else None
 
     def _send(self, body: dict, attempts: list[dict]) -> tuple[int | None, bytes, str | None]:

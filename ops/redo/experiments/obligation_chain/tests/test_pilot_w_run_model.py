@@ -337,6 +337,13 @@ def test_400_that_names_the_key_only_in_error_param_is_resent(fake, tmp_path):
     assert rec["rejected_keys"] == ["top_k"] and text == "ok 0.0" and "top_k" not in fake.bodies[1]["body"]
 
 
+def test_error_param_with_a_message_naming_another_key_is_not_guessed(fake, tmp_path):
+    fake.reject, fake.fail_status = "top_k", 400
+    fake.error_body = {"error": {"message": "top_k cannot be used together with seed", "param": "top_k"}}
+    text, rec = client(fake, tmp_path).call("x", {"arm": "a", "case_id": "c", "handoff": "h", "call": "handoff"})
+    assert rec["rejected_keys"] == [] and rec["status"] == "infra_void" and len(fake.bodies) == 1
+
+
 def test_ambiguous_rejection_is_not_guessed(fake, tmp_path):
     fake.reject, fake.fail_status = "top_k", 400
     fake.error_body = {"error": {"message": "top_k and seed are not supported together"}}
