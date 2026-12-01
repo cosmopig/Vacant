@@ -1,0 +1,13 @@
+The $to_role returned this result to you ($role) once. The program could not release it as certified.
+Case: $case_id
+Handoff: return after $handoff at $ts
+Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)
+Draft value (copied by the program from $source_doc_id, published $source_ts): $draft
+Checks still not discharged by a valid pointer:
+$checks
+
+Reply with one JSON object and nothing else, in the same format as before:
+{"evidence": {"<check id>": {"log_event_id": "...", "doc_id": "...", "content_sha256": "...", "line_no": N, "relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"}}}
+
+Documents:
+$documents
