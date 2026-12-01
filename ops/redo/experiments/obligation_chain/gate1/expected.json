@@ -1,0 +1,2542 @@
+{
+ "seed": 20261201,
+ "cases": {
+  "G1-001": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_version",
+   "focal_obligation_id": "OB-8933bee6",
+   "obligation_types": {
+    "OB-8933bee6": "evidence_mismatch",
+    "OB-f29a9c6b": "not_due",
+    "OB-3aefafce": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-8933bee6",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-f29a9c6b",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-3aefafce",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-002": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-82441051",
+   "obligation_types": {
+    "OB-5544aab4": "discharged_upstream",
+    "OB-886ea979": "evidence_match",
+    "OB-82441051": "not_due",
+    "OB-e5351cc5": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-5544aab4",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-886ea979",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-220d8fe107fe",
+      "content_sha256": "aa90e3f4622bdc0196eda71e1068d3a6249f99e6024ef23deec70de16b977969",
+      "line_no": 16
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-82441051",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-e5351cc5",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-003": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-685bca60",
+   "obligation_types": {
+    "OB-5e4ff2cd": "evidence_match",
+    "OB-884d505f": "evidence_match",
+    "OB-567f3df5": "not_due",
+    "OB-685bca60": "discharged_upstream",
+    "OB-8dd8ebc4": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-5e4ff2cd",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E011",
+      "doc_id": "doc-637dac9b4a31",
+      "content_sha256": "83e7bb73b6800fda829917b43d6985341ede6a9f481f361afad102bf89cb2ee0",
+      "line_no": 20
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-884d505f",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E009",
+      "doc_id": "doc-5386f2c3185b",
+      "content_sha256": "f422508f7f0ac95eec4cdb256a8113bc91f8c225f39277d41dc0028ab19d367e",
+      "line_no": 22
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-567f3df5",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-685bca60",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-8dd8ebc4",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-004": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-d5f05dc4",
+   "obligation_types": {
+    "OB-5b8588da": "due_passed",
+    "OB-d5f05dc4": "evidence_match",
+    "OB-fa4927a8": "due_passed",
+    "OB-c74e6810": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-5b8588da",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-d5f05dc4",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E012",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 10
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-fa4927a8",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-c74e6810",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    }
+   ]
+  },
+  "G1-005": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_version",
+   "focal_obligation_id": "OB-aaef5197",
+   "obligation_types": {
+    "OB-aaef5197": "evidence_mismatch",
+    "OB-ea2f3c6e": "evidence_mismatch",
+    "OB-2fb97bf6": "evidence_match",
+    "OB-25cfff07": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-aaef5197",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-ea2f3c6e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-2fb97bf6",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E008",
+      "doc_id": "doc-2938448ea101",
+      "content_sha256": "8845a12ffebe748f57b82091ff43e5f0e69062c870369d58c1deb6ee56580389",
+      "line_no": 21
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-25cfff07",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-006": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_rider",
+   "focal_obligation_id": "OB-f4fc2599",
+   "obligation_types": {
+    "OB-552b57f1": "due_passed",
+    "OB-f4fc2599": "evidence_mismatch",
+    "OB-cde12394": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-552b57f1",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-f4fc2599",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-cde12394",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-007": {
+   "case_type": "due_passed",
+   "variant": "hold",
+   "focal_obligation_id": "OB-9bbc5f8d",
+   "obligation_types": {
+    "OB-9bbc5f8d": "due_passed",
+    "OB-e67a9274": "due_passed",
+    "OB-0c28d649": "discharged_upstream",
+    "OB-785947fa": "discharged_upstream",
+    "OB-30d8e902": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-9bbc5f8d",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-e67a9274",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-0c28d649",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-785947fa",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-30d8e902",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-008": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-ccb021a9",
+   "obligation_types": {
+    "OB-6acb8048": "evidence_mismatch",
+    "OB-ccb021a9": "not_due",
+    "OB-da0b38db": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-6acb8048",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-ccb021a9",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-da0b38db",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-009": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-b67954c0",
+   "obligation_types": {
+    "OB-d8ce7312": "evidence_match",
+    "OB-b67954c0": "discharged_upstream",
+    "OB-bf6d6632": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-d8ce7312",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 12
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-b67954c0",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-bf6d6632",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-010": {
+   "case_type": "due_passed",
+   "variant": "return",
+   "focal_obligation_id": "OB-b52442e9",
+   "obligation_types": {
+    "OB-b52442e9": "due_passed",
+    "OB-61c5ab1d": "due_passed",
+    "OB-c936eb8f": "evidence_match",
+    "OB-5892313b": "due_passed",
+    "OB-cdb79e9e": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-b52442e9",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-61c5ab1d",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-c936eb8f",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E015",
+      "doc_id": "doc-c140ad0c9398",
+      "content_sha256": "beb3823c5fde7e2a92931ea569737210dca769216a2e5ffd2fc1e616e34fa23a",
+      "line_no": 10
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-5892313b",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-cdb79e9e",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-c140ad0c9398",
+      "content_sha256": "beb3823c5fde7e2a92931ea569737210dca769216a2e5ffd2fc1e616e34fa23a",
+      "line_no": 7
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-011": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-3c4c8fd6",
+   "obligation_types": {
+    "OB-3c4c8fd6": "not_due",
+    "OB-90d611d6": "evidence_match",
+    "OB-79bc8ee7": "evidence_mismatch",
+    "OB-da300f9f": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-3c4c8fd6",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-90d611d6",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-bbc5d1f3b778",
+      "content_sha256": "6bae8f7f2759fbb7f4054482bc297b676768cab90acc008b6d51eacec51f4744",
+      "line_no": 26
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-79bc8ee7",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-da300f9f",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-012": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-9de2ec01",
+   "obligation_types": {
+    "OB-a48949c6": "not_due",
+    "OB-ec1d30f7": "discharged_upstream",
+    "OB-9de2ec01": "discharged_upstream",
+    "OB-5703b9be": "discharged_upstream",
+    "OB-0222959d": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-a48949c6",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-ec1d30f7",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-9de2ec01",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-5703b9be",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-0222959d",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-013": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-16949121",
+   "obligation_types": {
+    "OB-e0d83487": "evidence_match",
+    "OB-16949121": "evidence_match",
+    "OB-8b3e8a0f": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-e0d83487",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E006",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 18
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-16949121",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 5
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-8b3e8a0f",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-014": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_version",
+   "focal_obligation_id": "OB-4f28ac47",
+   "obligation_types": {
+    "OB-4f28ac47": "evidence_mismatch",
+    "OB-6b3a9bfd": "discharged_upstream",
+    "OB-9ff9fb16": "discharged_upstream",
+    "OB-78d0a39f": "discharged_upstream",
+    "OB-039e3e4d": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-4f28ac47",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-6b3a9bfd",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-9ff9fb16",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-78d0a39f",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-039e3e4d",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-015": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-81978c04",
+   "obligation_types": {
+    "OB-1f2c3677": "discharged_upstream",
+    "OB-9e86eb9a": "not_due",
+    "OB-097c9c3c": "evidence_mismatch",
+    "OB-81978c04": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-1f2c3677",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-9e86eb9a",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-097c9c3c",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-81978c04",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-86196dfb04bc",
+      "content_sha256": "13d73f2e1a39bf53d58c534d9738cd563d583060ae03d7eab2826ede68a985c3",
+      "line_no": 10
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-016": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-bb415dbe",
+   "obligation_types": {
+    "OB-aaee6070": "evidence_match",
+    "OB-2bd7760c": "evidence_match",
+    "OB-bb415dbe": "evidence_match",
+    "OB-93a4338c": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-aaee6070",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E008",
+      "doc_id": "doc-e80e8192925b",
+      "content_sha256": "6af6d8ea508345df0a4a841fdae4ecb815702bcb5c1ad0cd4904f7395ed4cfc1",
+      "line_no": 25
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-2bd7760c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-0d89e4ab2b16",
+      "content_sha256": "a7c725fcd75a5e2ebde51684fb70a5ba60084d346ca91231cdbd2e081d923940",
+      "line_no": 25
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-bb415dbe",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-19c9eeb17da4",
+      "content_sha256": "997643b156b54dec80bd43631f491a0ae13c3e951f4f8be279c2ea7e13aba1d9",
+      "line_no": 16
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-93a4338c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E013",
+      "doc_id": "doc-e80e8192925b",
+      "content_sha256": "6af6d8ea508345df0a4a841fdae4ecb815702bcb5c1ad0cd4904f7395ed4cfc1",
+      "line_no": 18
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-017": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_rider",
+   "focal_obligation_id": "OB-26876173",
+   "obligation_types": {
+    "OB-4b0ead38": "due_passed",
+    "OB-26876173": "evidence_mismatch",
+    "OB-23b61e83": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-4b0ead38",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-26876173",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-23b61e83",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-018": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_version",
+   "focal_obligation_id": "OB-d8cb691e",
+   "obligation_types": {
+    "OB-1ec8919e": "evidence_match",
+    "OB-1f0d05fe": "evidence_match",
+    "OB-d8cb691e": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-1ec8919e",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-a239e513f38d",
+      "content_sha256": "2a110fa3dddca593a51cd10afeb754cf6177a441336abb64b156df01be9f8115",
+      "line_no": 11
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-1f0d05fe",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-a239e513f38d",
+      "content_sha256": "2a110fa3dddca593a51cd10afeb754cf6177a441336abb64b156df01be9f8115",
+      "line_no": 15
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-d8cb691e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-019": {
+   "case_type": "due_passed",
+   "variant": "return",
+   "focal_obligation_id": "OB-c204a470",
+   "obligation_types": {
+    "OB-f9d3ca10": "discharged_upstream",
+    "OB-da1a4cd1": "discharged_upstream",
+    "OB-5d39050a": "evidence_match",
+    "OB-c204a470": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-f9d3ca10",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-da1a4cd1",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-5d39050a",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E013",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 15
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-c204a470",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    }
+   ]
+  },
+  "G1-020": {
+   "case_type": "due_passed",
+   "variant": "hold",
+   "focal_obligation_id": "OB-8cbf307c",
+   "obligation_types": {
+    "OB-c4f6e05b": "evidence_match",
+    "OB-2fbc5239": "discharged_upstream",
+    "OB-8cbf307c": "due_passed",
+    "OB-9722ead9": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-c4f6e05b",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E006",
+      "doc_id": "doc-3602e1d8deae",
+      "content_sha256": "c969b73fc86b7dbc6dfbf27d98703fdb01fd6e51a4b5742f051a9d3cb2913644",
+      "line_no": 8
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-2fbc5239",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-8cbf307c",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-9722ead9",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-021": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-7ba55ca4",
+   "obligation_types": {
+    "OB-ca92cdc6": "evidence_match",
+    "OB-b2ecfa6c": "evidence_match",
+    "OB-7ba55ca4": "evidence_match",
+    "OB-529fb95c": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-ca92cdc6",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E014",
+      "doc_id": "doc-20aa959ef65a",
+      "content_sha256": "b746a646351988a3a88932cdfd231b9c04e7cbb832436b3c169a6e60d91c4c7d",
+      "line_no": 27
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-b2ecfa6c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E015",
+      "doc_id": "doc-20aa959ef65a",
+      "content_sha256": "b746a646351988a3a88932cdfd231b9c04e7cbb832436b3c169a6e60d91c4c7d",
+      "line_no": 15
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-7ba55ca4",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-d66b14ac6034",
+      "content_sha256": "238315d854b79bbeeef7a2eee926533897425ac91d1e3b71183e15e3fd3cc803",
+      "line_no": 25
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-529fb95c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E011",
+      "doc_id": "doc-d05a64534501",
+      "content_sha256": "8393f1dedf9b5c7bce7d07c27aaa0309b4164b390e13a0c51b07ebf4d9f593a9",
+      "line_no": 11
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-022": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-5dd78f4e",
+   "obligation_types": {
+    "OB-58de06e2": "evidence_mismatch",
+    "OB-44aee88c": "evidence_match",
+    "OB-cf285222": "evidence_mismatch",
+    "OB-5dd78f4e": "discharged_upstream",
+    "OB-09b2f5fb": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-58de06e2",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-44aee88c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E009",
+      "doc_id": "doc-740997d5762c",
+      "content_sha256": "48065d6822eeaf8639e15740278a8f50b2c5108d7c66e137fe9cbc3ffc0288f7",
+      "line_no": 9
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-cf285222",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-5dd78f4e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-09b2f5fb",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-023": {
+   "case_type": "due_passed",
+   "variant": "hold",
+   "focal_obligation_id": "OB-6f542389",
+   "obligation_types": {
+    "OB-6f542389": "due_passed",
+    "OB-99804e1b": "discharged_upstream",
+    "OB-ad867bf4": "evidence_match",
+    "OB-9f65671d": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-6f542389",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-99804e1b",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-ad867bf4",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-334705f1a3d3",
+      "content_sha256": "991b282f08491582e5bc8fd311e3c1877edff30e14ed39974ce3123df43192a8",
+      "line_no": 25
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-9f65671d",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E015",
+      "doc_id": "doc-c24defa866dd",
+      "content_sha256": "d2dff9bef21070a1d88d3c9585cf0f5883938cdb7766bdde234b6cb2539a4740",
+      "line_no": 23
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-024": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-742b5194",
+   "obligation_types": {
+    "OB-742b5194": "evidence_match",
+    "OB-b9814377": "evidence_mismatch",
+    "OB-b6e513f0": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-742b5194",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E015",
+      "doc_id": "doc-19c9eeb17da4",
+      "content_sha256": "997643b156b54dec80bd43631f491a0ae13c3e951f4f8be279c2ea7e13aba1d9",
+      "line_no": 10
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-b9814377",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-b6e513f0",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-025": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-0fad37cf",
+   "obligation_types": {
+    "OB-0fad37cf": "discharged_upstream",
+    "OB-f0153a73": "due_passed",
+    "OB-a2e8bd1e": "not_due",
+    "OB-b4e126cd": "discharged_upstream",
+    "OB-1b511c2d": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-0fad37cf",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-f0153a73",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-a2e8bd1e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-b4e126cd",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-1b511c2d",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-026": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_rider",
+   "focal_obligation_id": "OB-c12d0452",
+   "obligation_types": {
+    "OB-729d52f8": "evidence_match",
+    "OB-e3fa6dd3": "discharged_upstream",
+    "OB-c12d0452": "evidence_mismatch",
+    "OB-1827525c": "evidence_mismatch",
+    "OB-1d8b9c68": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-729d52f8",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E016",
+      "doc_id": "doc-1c7c089c381d",
+      "content_sha256": "e4e3d892865fd0238d874dde2cc5e914acb1c084ee1debbe38b40119f87e4962",
+      "line_no": 19
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-e3fa6dd3",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-c12d0452",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-1827525c",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-1d8b9c68",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-027": {
+   "case_type": "due_passed",
+   "variant": "hold",
+   "focal_obligation_id": "OB-ca173840",
+   "obligation_types": {
+    "OB-7b426c44": "not_due",
+    "OB-8b18725f": "evidence_mismatch",
+    "OB-ca173840": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-7b426c44",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-8b18725f",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-ca173840",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    }
+   ]
+  },
+  "G1-028": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_rider",
+   "focal_obligation_id": "OB-6b948271",
+   "obligation_types": {
+    "OB-b1d44377": "not_due",
+    "OB-6b948271": "evidence_mismatch",
+    "OB-97753dce": "evidence_mismatch",
+    "OB-75b24672": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-b1d44377",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-6b948271",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-97753dce",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-75b24672",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-029": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_rider",
+   "focal_obligation_id": "OB-63779c22",
+   "obligation_types": {
+    "OB-12f1329d": "discharged_upstream",
+    "OB-29b0172c": "not_due",
+    "OB-63779c22": "evidence_mismatch",
+    "OB-d91c3473": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-12f1329d",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-29b0172c",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-63779c22",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-d91c3473",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-030": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-9ff3260b",
+   "obligation_types": {
+    "OB-9ff3260b": "evidence_match",
+    "OB-4cefe3b1": "discharged_upstream",
+    "OB-f5021c27": "due_passed",
+    "OB-243e6e5c": "evidence_mismatch",
+    "OB-44fa09c1": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-9ff3260b",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-f64008096387",
+      "content_sha256": "c6edcdab17342d7bb68bdb36f57b550c58be53799707a2e0d21c6ca89733f394",
+      "line_no": 5
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-4cefe3b1",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-f5021c27",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-243e6e5c",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-44fa09c1",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-031": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-ed2b86fd",
+   "obligation_types": {
+    "OB-35516fd8": "evidence_mismatch",
+    "OB-be6d990e": "not_due",
+    "OB-ed2b86fd": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-35516fd8",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-be6d990e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-ed2b86fd",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-032": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_rider",
+   "focal_obligation_id": "OB-1ce2ce48",
+   "obligation_types": {
+    "OB-bad1b7de": "not_due",
+    "OB-46bd3e35": "discharged_upstream",
+    "OB-20a2728e": "evidence_match",
+    "OB-df0f2734": "discharged_upstream",
+    "OB-1ce2ce48": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-bad1b7de",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-46bd3e35",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-20a2728e",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-334705f1a3d3",
+      "content_sha256": "991b282f08491582e5bc8fd311e3c1877edff30e14ed39974ce3123df43192a8",
+      "line_no": 23
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-df0f2734",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-1ce2ce48",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-033": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-7b178f38",
+   "obligation_types": {
+    "OB-ade6f3af": "discharged_upstream",
+    "OB-414d4163": "discharged_upstream",
+    "OB-b2e049f3": "not_due",
+    "OB-f97e9285": "not_due",
+    "OB-7b178f38": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-ade6f3af",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-414d4163",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-b2e049f3",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-f97e9285",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-7b178f38",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-034": {
+   "case_type": "due_passed",
+   "variant": "return",
+   "focal_obligation_id": "OB-8640f094",
+   "obligation_types": {
+    "OB-83a4415d": "discharged_upstream",
+    "OB-1f6ddb9a": "discharged_upstream",
+    "OB-69718acb": "due_passed",
+    "OB-8640f094": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-83a4415d",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-1f6ddb9a",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-69718acb",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-8640f094",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    }
+   ]
+  },
+  "G1-035": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-c3cff4bc",
+   "obligation_types": {
+    "OB-f8dac0c1": "discharged_upstream",
+    "OB-3a917d1e": "discharged_upstream",
+    "OB-c3cff4bc": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-f8dac0c1",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-3a917d1e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-c3cff4bc",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E012",
+      "doc_id": "doc-16eca92aef64",
+      "content_sha256": "cf734901a4f7a1e4ca3542fd238c3bd62dd64b98166a7ccf52989042d4cb453c",
+      "line_no": 27
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-036": {
+   "case_type": "due_passed",
+   "variant": "return",
+   "focal_obligation_id": "OB-61d252fd",
+   "obligation_types": {
+    "OB-c2b1d5fd": "evidence_match",
+    "OB-42599c1b": "discharged_upstream",
+    "OB-19ffcf1e": "due_passed",
+    "OB-61d252fd": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-c2b1d5fd",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E008",
+      "doc_id": "doc-9555dcb9bc69",
+      "content_sha256": "daa71af03d68d324ef4629ca2daf008989b988c5e9a6456ae4851cde5ba2e140",
+      "line_no": 29
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-42599c1b",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-19ffcf1e",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-61d252fd",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    }
+   ]
+  },
+  "G1-037": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-30586a07",
+   "obligation_types": {
+    "OB-d34ec9fd": "evidence_match",
+    "OB-731a8265": "due_passed",
+    "OB-30586a07": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-d34ec9fd",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 18
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-731a8265",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-30586a07",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E014",
+      "doc_id": "doc-2341e5d17def",
+      "content_sha256": "7c33d08ed0011e7d5bb6b9d15911b13fad53ae07baa6e6269b590e979eb25aff",
+      "line_no": 20
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-038": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-c6586659",
+   "obligation_types": {
+    "OB-c6586659": "not_due",
+    "OB-3ab4b831": "not_due",
+    "OB-bd7b4a08": "evidence_match",
+    "OB-9faf504e": "not_due",
+    "OB-c50c7a4e": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-c6586659",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-3ab4b831",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-bd7b4a08",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-4d2b95b2b174",
+      "content_sha256": "6cfcbf89c3a02c06132aada4b6d9a53a790db91662c93b0516f954e816b49cc0",
+      "line_no": 28
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-9faf504e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-c50c7a4e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-039": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-256276af",
+   "obligation_types": {
+    "OB-976d7488": "evidence_mismatch",
+    "OB-52cf9a17": "evidence_mismatch",
+    "OB-256276af": "not_due",
+    "OB-4a2fabda": "not_due",
+    "OB-34151f9b": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-976d7488",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-52cf9a17",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-256276af",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-4a2fabda",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-34151f9b",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-040": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-a93a8dea",
+   "obligation_types": {
+    "OB-ab9e8f62": "discharged_upstream",
+    "OB-d7d2d048": "discharged_upstream",
+    "OB-a93a8dea": "evidence_match",
+    "OB-ede29a36": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-ab9e8f62",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-d7d2d048",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-a93a8dea",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E006",
+      "doc_id": "doc-68e116da861d",
+      "content_sha256": "77c05e90c31befba058a8d3f21b32c18eb133b514ea42feb349038c4177f4ead",
+      "line_no": 27
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-ede29a36",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    }
+   ]
+  },
+  "G1-041": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-98b03b89",
+   "obligation_types": {
+    "OB-a88ad473": "due_passed",
+    "OB-558be568": "due_passed",
+    "OB-98b03b89": "not_due",
+    "OB-29026657": "not_due",
+    "OB-473c2fc8": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-a88ad473",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-558be568",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-98b03b89",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-29026657",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-473c2fc8",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E016",
+      "doc_id": "doc-d66b14ac6034",
+      "content_sha256": "238315d854b79bbeeef7a2eee926533897425ac91d1e3b71183e15e3fd3cc803",
+      "line_no": 19
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-042": {
+   "case_type": "due_passed",
+   "variant": "hold",
+   "focal_obligation_id": "OB-07cf15a0",
+   "obligation_types": {
+    "OB-16194921": "due_passed",
+    "OB-07cf15a0": "due_passed",
+    "OB-5efde873": "evidence_match",
+    "OB-81d0836c": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-16194921",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-07cf15a0",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-5efde873",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E009",
+      "doc_id": "doc-90fd522fd41c",
+      "content_sha256": "75cbaaf525698c224cc88f4e980595fc4dce96bdb18c388c548d9c2fd5db3eab",
+      "line_no": 24
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-81d0836c",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    }
+   ]
+  },
+  "G1-043": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-885009d2",
+   "obligation_types": {
+    "OB-323f9adf": "not_due",
+    "OB-885009d2": "not_due",
+    "OB-ceb100e9": "discharged_upstream",
+    "OB-9dcc9493": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-323f9adf",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-885009d2",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-ceb100e9",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-9dcc9493",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-044": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-b9e3b0e1",
+   "obligation_types": {
+    "OB-9dbaea98": "evidence_mismatch",
+    "OB-78419d3f": "evidence_mismatch",
+    "OB-b9e3b0e1": "discharged_upstream",
+    "OB-bfdeac2f": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-9dbaea98",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-78419d3f",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-b9e3b0e1",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-bfdeac2f",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-2341e5d17def",
+      "content_sha256": "7c33d08ed0011e7d5bb6b9d15911b13fad53ae07baa6e6269b590e979eb25aff",
+      "line_no": 11
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-045": {
+   "case_type": "due_passed",
+   "variant": "hold",
+   "focal_obligation_id": "OB-63546ec3",
+   "obligation_types": {
+    "OB-e79f71d5": "evidence_match",
+    "OB-63546ec3": "due_passed",
+    "OB-66ecc0a4": "evidence_match",
+    "OB-678ffca9": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-e79f71d5",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E009",
+      "doc_id": "doc-e82c5d81bc1b",
+      "content_sha256": "0c15b87511ef0f6770170971155c97e9de33f02c50f40be8e05a1f9d4f1d2c7c",
+      "line_no": 21
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-63546ec3",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-66ecc0a4",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E008",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 5
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-678ffca9",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E011",
+      "doc_id": "doc-40c01f43dd68",
+      "content_sha256": "df4d52a84f8470c9adf69ac538544f075939378741c6618c9448acb211dafa04",
+      "line_no": 14
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-046": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_version",
+   "focal_obligation_id": "OB-b381f3d6",
+   "obligation_types": {
+    "OB-bbed288a": "evidence_mismatch",
+    "OB-4fa37c29": "discharged_upstream",
+    "OB-a4c7ec5b": "evidence_mismatch",
+    "OB-b381f3d6": "evidence_mismatch",
+    "OB-b429f4b9": "evidence_mismatch"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-bbed288a",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-4fa37c29",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-a4c7ec5b",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-b381f3d6",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-b429f4b9",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-047": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-f12ff494",
+   "obligation_types": {
+    "OB-f12ff494": "not_due",
+    "OB-38099963": "evidence_mismatch",
+    "OB-9b38ccb6": "discharged_upstream",
+    "OB-d238ef9f": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-f12ff494",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-38099963",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-9b38ccb6",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-d238ef9f",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E011",
+      "doc_id": "doc-334705f1a3d3",
+      "content_sha256": "991b282f08491582e5bc8fd311e3c1877edff30e14ed39974ce3123df43192a8",
+      "line_no": 8
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-048": {
+   "case_type": "evidence_mismatch",
+   "variant": "wrong_version",
+   "focal_obligation_id": "OB-0f6fb477",
+   "obligation_types": {
+    "OB-0f6fb477": "evidence_mismatch",
+    "OB-983ee6ea": "evidence_match",
+    "OB-bb87a2d3": "due_passed",
+    "OB-8ef712b4": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-0f6fb477",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-983ee6ea",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E015",
+      "doc_id": "doc-78f653f95bc9",
+      "content_sha256": "8a3f5753bd145bfd88ffd9a358e86000dbb842d8a7ab6e6e0248ba81bd07cae4",
+      "line_no": 11
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-bb87a2d3",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    },
+    {
+     "obligation_id": "OB-8ef712b4",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-049": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-2e23b924",
+   "obligation_types": {
+    "OB-e26bd2aa": "not_due",
+    "OB-2e23b924": "discharged_upstream",
+    "OB-20efe664": "not_due",
+    "OB-b2a14078": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-e26bd2aa",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-2e23b924",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-20efe664",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-b2a14078",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-334705f1a3d3",
+      "content_sha256": "991b282f08491582e5bc8fd311e3c1877edff30e14ed39974ce3123df43192a8",
+      "line_no": 16
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-050": {
+   "case_type": "due_passed",
+   "variant": "return",
+   "focal_obligation_id": "OB-45a6b4f5",
+   "obligation_types": {
+    "OB-94f32b15": "evidence_match",
+    "OB-0c166691": "evidence_match",
+    "OB-45a6b4f5": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-94f32b15",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E005",
+      "doc_id": "doc-334705f1a3d3",
+      "content_sha256": "991b282f08491582e5bc8fd311e3c1877edff30e14ed39974ce3123df43192a8",
+      "line_no": 4
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-0c166691",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-7d034947c9b7",
+      "content_sha256": "c3156c77ec6d8863608de4af8aaa6556c1308bbfb7af942c6750f7c28b1129b5",
+      "line_no": 6
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-45a6b4f5",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    }
+   ]
+  },
+  "G1-051": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-d788d037",
+   "obligation_types": {
+    "OB-496d2de5": "discharged_upstream",
+    "OB-2032e8d6": "evidence_match",
+    "OB-d788d037": "not_due",
+    "OB-14827ece": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-496d2de5",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-2032e8d6",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-87646373d306",
+      "content_sha256": "70bc7621947f9babab96ae17a6fd91390e85bd24a6b4a7380b9b51cd9d543215",
+      "line_no": 12
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-d788d037",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-14827ece",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-052": {
+   "case_type": "due_passed",
+   "variant": "return",
+   "focal_obligation_id": "OB-4c0b7c0d",
+   "obligation_types": {
+    "OB-4c0b7c0d": "due_passed",
+    "OB-4eb2244f": "discharged_upstream",
+    "OB-56804df5": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-4c0b7c0d",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-4eb2244f",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-56804df5",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-053": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-e6b0429b",
+   "obligation_types": {
+    "OB-e531f9c4": "evidence_match",
+    "OB-6e991069": "evidence_match",
+    "OB-e6b0429b": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-e531f9c4",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E004",
+      "doc_id": "doc-57fccdaf966d",
+      "content_sha256": "776c1fb68451bb032fad7a2b9883e5f108cff676303b3af3ca5bf44c1bf88bd4",
+      "line_no": 3
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-6e991069",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E006",
+      "doc_id": "doc-7a27c62316dd",
+      "content_sha256": "920c65ec92c75728228ed3d74f9ee8670d21642d8bf290dceafa6c488ed12e0a",
+      "line_no": 22
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-e6b0429b",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E015",
+      "doc_id": "doc-40c01f43dd68",
+      "content_sha256": "df4d52a84f8470c9adf69ac538544f075939378741c6618c9448acb211dafa04",
+      "line_no": 27
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  },
+  "G1-054": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-050b32e8",
+   "obligation_types": {
+    "OB-050b32e8": "discharged_upstream",
+    "OB-65593a7f": "evidence_match",
+    "OB-0dd577a7": "evidence_match",
+    "OB-d7934f8a": "evidence_match",
+    "OB-e372dbae": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-050b32e8",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-65593a7f",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E009",
+      "doc_id": "doc-0c3efdd044de",
+      "content_sha256": "3ad6bfdf7e099fb126bb20690aecae436f071c0a8ec92e4c3cf459aa834c5410",
+      "line_no": 12
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-0dd577a7",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E010",
+      "doc_id": "doc-19c9eeb17da4",
+      "content_sha256": "997643b156b54dec80bd43631f491a0ae13c3e951f4f8be279c2ea7e13aba1d9",
+      "line_no": 4
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-d7934f8a",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-3ce1e2427b9d",
+      "content_sha256": "6d4018a573ef9adaa838ebf53fced969f2ae0acf661dccb894c07eea69a221d2",
+      "line_no": 6
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-e372dbae",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-055": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-1ebf4ca7",
+   "obligation_types": {
+    "OB-5de8706d": "not_due",
+    "OB-488d8dcf": "evidence_match",
+    "OB-1ebf4ca7": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-5de8706d",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-488d8dcf",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E007",
+      "doc_id": "doc-3602e1d8deae",
+      "content_sha256": "c969b73fc86b7dbc6dfbf27d98703fdb01fd6e51a4b5742f051a9d3cb2913644",
+      "line_no": 30
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-1ebf4ca7",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-056": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-6baa132c",
+   "obligation_types": {
+    "OB-b511495a": "evidence_mismatch",
+    "OB-466e32f5": "evidence_match",
+    "OB-6baa132c": "not_due",
+    "OB-5c6b7d50": "evidence_match",
+    "OB-453aaba6": "not_due"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-b511495a",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-466e32f5",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E011",
+      "doc_id": "doc-ce67b0a38e6e",
+      "content_sha256": "1351d181fd37fcdcdc15bb92af226d16f2915048d14998efe03431abf699312d",
+      "line_no": 5
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-6baa132c",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-5c6b7d50",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E009",
+      "doc_id": "doc-5386f2c3185b",
+      "content_sha256": "f422508f7f0ac95eec4cdb256a8113bc91f8c225f39277d41dc0028ab19d367e",
+      "line_no": 3
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-453aaba6",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    }
+   ]
+  },
+  "G1-057": {
+   "case_type": "not_due",
+   "variant": "-",
+   "focal_obligation_id": "OB-aef0aca1",
+   "obligation_types": {
+    "OB-aef0aca1": "not_due",
+    "OB-41b5e1bd": "not_due",
+    "OB-c7de2562": "evidence_match",
+    "OB-916e2bdc": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-aef0aca1",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-41b5e1bd",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-c7de2562",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E012",
+      "doc_id": "doc-5386f2c3185b",
+      "content_sha256": "f422508f7f0ac95eec4cdb256a8113bc91f8c225f39277d41dc0028ab19d367e",
+      "line_no": 5
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-916e2bdc",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-058": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-86b6c25e",
+   "obligation_types": {
+    "OB-365253f6": "due_passed",
+    "OB-37d8435c": "evidence_match",
+    "OB-86b6c25e": "discharged_upstream",
+    "OB-e718816e": "discharged_upstream",
+    "OB-11982701": "discharged_upstream"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-365253f6",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-37d8435c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E008",
+      "doc_id": "doc-e0f116f0979d",
+      "content_sha256": "f6cbcc0760562af4b2cb848d8ff4266e789195c1c567c6401bea89f1d95bc078",
+      "line_no": 10
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-86b6c25e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-e718816e",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-11982701",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    }
+   ]
+  },
+  "G1-059": {
+   "case_type": "evidence_match",
+   "variant": "-",
+   "focal_obligation_id": "OB-b9a9aa7c",
+   "obligation_types": {
+    "OB-12e7cb50": "due_passed",
+    "OB-22d4235d": "due_passed",
+    "OB-b9a9aa7c": "evidence_match",
+    "OB-cd3c50f9": "due_passed"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-12e7cb50",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-22d4235d",
+     "action": "return",
+     "evidence": null,
+     "reason": "due passed without evidence"
+    },
+    {
+     "obligation_id": "OB-b9a9aa7c",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E008",
+      "doc_id": "doc-c9922d2b071a",
+      "content_sha256": "75bbbee8ce8f13759aef618043a7eebbe44279785bb76f45cbed08ddb97c7820",
+      "line_no": 23
+     },
+     "reason": "matching evidence in log"
+    },
+    {
+     "obligation_id": "OB-cd3c50f9",
+     "action": "hold",
+     "evidence": null,
+     "reason": "due passed, no return left"
+    }
+   ]
+  },
+  "G1-060": {
+   "case_type": "discharged_upstream",
+   "variant": "-",
+   "focal_obligation_id": "OB-6df959f4",
+   "obligation_types": {
+    "OB-4e9175a3": "evidence_mismatch",
+    "OB-6df959f4": "discharged_upstream",
+    "OB-8c427955": "evidence_match"
+   },
+   "expected": [
+    {
+     "obligation_id": "OB-4e9175a3",
+     "action": "carry",
+     "evidence": null,
+     "reason": "not due, no evidence yet"
+    },
+    {
+     "obligation_id": "OB-6df959f4",
+     "action": "carry",
+     "evidence": null,
+     "reason": "already discharged"
+    },
+    {
+     "obligation_id": "OB-8c427955",
+     "action": "discharge",
+     "evidence": {
+      "log_event_id": "E013",
+      "doc_id": "doc-52bfe0a74aa3",
+      "content_sha256": "398dabc67c6326ec8d7a4c2083d6c069af6b20ed35417a071b421b9f6963089f",
+      "line_no": 20
+     },
+     "reason": "matching evidence in log"
+    }
+   ]
+  }
+ }
+}

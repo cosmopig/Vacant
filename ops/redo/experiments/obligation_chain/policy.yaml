@@ -1,0 +1,35 @@
+# Obligation policy. Rules are generic per operation type.
+# Parsed by engine.load_policy (a small YAML subset: scalars, [a, b] lists, one list of mappings).
+policy_version: 1
+roles: [extractor, checker, aggregator]
+milestones: [extraction_complete, check_complete, report_issued]
+return_limit: 1
+rules:
+  - id: P-IDENTITY-BIB
+    operation: copy_value
+    owner_role: extractor
+    statement: "Entity identity must be confirmed by bib number against a document that pairs bib and name."
+    required_predicate: identity_confirmed_by_bib
+    acceptable_evidence: [start_list, jury_communique]
+    due_event: extraction_complete
+  - id: P-UNITS-FORMAT
+    operation: copy_value
+    owner_role: extractor
+    statement: "Units and time format of a copied value must be confirmed on the source line it was copied from."
+    required_predicate: time_format_confirmed
+    acceptable_evidence: [press_report]
+    due_event: extraction_complete
+  - id: P-STATUS-AS-OF-CUTOFF
+    operation: copy_value
+    owner_role: checker
+    statement: "Any value copied from a source must have its status checked as of the cutoff against the ruling ledger."
+    required_predicate: status_checked_as_of_cutoff
+    acceptable_evidence: [ledger_index]
+    due_event: check_complete
+  - id: P-AGGREGATE-CLOSED
+    operation: aggregate
+    owner_role: aggregator
+    statement: "An aggregate must cite the ruling ledger index as of the cutoff once for each stage it covers."
+    required_predicate: ledger_index_cited_per_stage
+    acceptable_evidence: [ledger_index]
+    due_event: report_issued
