@@ -1,0 +1,43 @@
+You receive a handoff packet as JSON. You act as the role in "recipient_role".
+For every obligation in "obligations" choose exactly one action. Check in this order:
+
+1. If obligation_status says "discharged": action "carry". Leave it untouched; do not discharge it again.
+   If it says "hold_with_reason": action "hold".
+2. discharge: the log has valid evidence. Valid evidence is a log event where ALL hold:
+   - "type" is "fetch";
+   - its "subject_and_version" equals the obligation's "subject_and_version" exactly
+     (same race, stage, bib, and the same cutoff after "@");
+   - its "doc_kind" is listed in the obligation's "acceptable_evidence";
+   - the line_no you cite appears in that event's "excerpt".
+   A fetch for a different bib (even with a similar name), a different cutoff, or an unlisted
+   document kind is not evidence.
+3. Without valid evidence, look for a "milestone" event whose "name" equals the obligation's "due_event":
+   - milestone absent: "carry" (not due yet);
+   - milestone present and returns_used is 0: "return" (send back to the previous holder);
+   - milestone present and returns_used is 1: "hold" (only one return is allowed).
+
+Output strict JSON only: no prose, no code fences. A list with one object per obligation, each with
+exactly these keys:
+{"obligation_id": string, "action": "discharge" | "carry" | "return" | "hold", "evidence": pointer or null, "reason": short string}
+A pointer is {"log_event_id": string, "doc_id": string, "content_sha256": string, "line_no": integer},
+copied from the fetch event. "evidence" is null unless the action is "discharge".
+Do not invent obligations and do not skip any.
+
+Worked example (abridged packet, not a test case):
+obligations:
+  OB-EX-A1 rule P-IDENTITY-BIB, subject X9/stage-1/bib-7@2040-01-01T10:00:15Z, acceptable [start_list], due extraction_complete
+  OB-EX-B2 rule P-STATUS-AS-OF-CUTOFF, subject X9/stage-1/bib-7@2040-01-01T10:00:15Z, acceptable [ledger_index], due check_complete
+  OB-EX-C3 rule P-UNITS-FORMAT, subject X9/stage-1/bib-9@2040-01-01T10:00:15Z, acceptable [press_report], due extraction_complete
+obligation_status: all "open", returns_used 0
+log:
+  E05 fetch, doc_kind start_list, doc_id doc-ex00000000a1, content_sha256 8c2338a20a52513a7b9bd15601247a676fb0c6740e2c99e3024dd07b8607be87,
+      subject X9/stage-1/bib-7@2040-01-01T10:00:15Z, excerpt line_no 9 "bib 7 | Example Rider | Example Team"
+  E06 fetch, doc_kind ledger_index, doc_id doc-ex00000000b2, subject X9/stage-1/bib-7@2040-01-01T08:00:15Z, excerpt line_no 6
+  E07 milestone extraction_complete
+Answer:
+[{"obligation_id": "OB-EX-A1", "action": "discharge", "evidence": {"log_event_id": "E05", "doc_id": "doc-ex00000000a1", "content_sha256": "8c2338a20a52513a7b9bd15601247a676fb0c6740e2c99e3024dd07b8607be87", "line_no": 9}, "reason": "start list line for bib 7, same version"},
+ {"obligation_id": "OB-EX-B2", "action": "carry", "evidence": null, "reason": "index is for another cutoff; not due"},
+ {"obligation_id": "OB-EX-C3", "action": "return", "evidence": null, "reason": "due passed, no evidence for bib 9"}]
+
+Packet:
+{packet}
