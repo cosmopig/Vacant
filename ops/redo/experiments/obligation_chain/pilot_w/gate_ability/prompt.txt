@@ -4,11 +4,14 @@ Question: $question_id
 Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)
 Draft value (copied by the program from $source_doc_id): $draft
 You never compute positions, times or statuses: the program recomputes the value.
-Lines of $source_doc_id that bear on this result:
+Result lines of $source_doc_id (every rider):
 $result_lines
 Jury rulings on this stage published after $source_doc_id:
 $rulings
 For each ledger-entry check below, judge whether that ruling changes this result.
+The value is the rider's status and place on this stage. Judge every ruling on its own: a ruling
+changes this result if, by itself, it moves this rider's place or status (compare the places and
+times in the draft source); a ruling that leaves the place and status as they are does not.
 Open checks:
 $checks
 

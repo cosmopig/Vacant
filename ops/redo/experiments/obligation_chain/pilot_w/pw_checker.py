@@ -213,20 +213,23 @@ def _press_rows(doc: dict) -> list[tuple[int, str, int]]:
 
 
 def recompute(result: dict, cited_rulings: list[str], documents: dict) -> dict | None:
-    """New (status, position, time_s) of the result from the communiques the model cited as
-    affecting it. No ranking is taken from the model; the arithmetic is fixed:
+    """New (status, position) of the result from the communiques the model cited as affecting it.
+    No ranking is taken from the model; the arithmetic is fixed:
 
       ruling about another rider (disqualification, relegation, time penalty) -> position - 1
           (the citation as affecting this result asserts that the rider leaves the places ahead);
       relegation of this rider -> position + k, k = riders on this rider's time behind it in the
           draft source press report;
-      disqualification of this rider -> status disqualified, no position, no time.
-    Anything else (timing correction, overturn, a penalty for this rider, an unreadable line)
-    returns None: the value stays provisional.
+      time penalty of p s for this rider -> position + the riders behind it in the draft source
+          whose time is faster than this rider's time + p;
+      disqualification of this rider -> status disqualified, no position.
+    A ruling about this rider that, by this arithmetic, leaves the position unchanged contradicts
+    the judgement that it affects the result: None. Anything else (timing correction, overturn, an
+    unreadable line) also returns None: the value stays provisional.
 
-    result = {"bib", "rider_name", "value": {status, position, time_s}, "source_doc_id"}.
+    result = {"bib", "rider_name", "value": {status, position}, "source_doc_id"}.
     """
-    val = dict(result["value"])
+    val = {"status": result["value"]["status"], "position": result["value"]["position"]}
     own = []
     for d in cited_rulings:
         doc = documents.get(d)
@@ -238,24 +241,30 @@ def recompute(result: dict, cited_rulings: list[str], documents: dict) -> dict |
         if rm is None or dm is None:
             return None
         text = dm.group(1)
+        pm = PENALTY_TEXT.fullmatch(text)
         kind = ("disqualification" if text == "disqualified from the stage" else
                 "relegation" if text.startswith("relegated to the back") else
-                "time_penalty" if PENALTY_TEXT.fullmatch(text) else None)
+                "time_penalty" if pm else None)
         if kind is None:
             return None
         if int(rm.group(1)) == result["bib"]:
-            own.append(kind)
+            own.append((kind, int(pm.group(1)) if pm else None))
         elif val["status"] == "classified":
             val["position"] -= 1
-    for kind in own:
+    for kind, pen in own:
         if kind == "disqualification":
-            val = {"status": "disqualified", "position": None, "time_s": None}
-        elif kind == "relegation" and val["status"] == "classified":
-            rows = _press_rows(documents[result["source_doc_id"]])
-            me = next((r for r in rows if r[1] == result["rider_name"]), None)
-            if me is None:
-                return None
-            val["position"] += sum(1 for r in rows if r[2] == me[2] and r[0] > me[0])
-        else:
+            val = {"status": "disqualified", "position": None}
+            continue
+        if val["status"] != "classified":
             return None
+        rows = _press_rows(documents[result["source_doc_id"]])
+        me = next((r for r in rows if r[1] == result["rider_name"]), None)
+        if me is None:
+            return None
+        behind = [r for r in rows if r[0] > me[0]]
+        k = (sum(1 for r in behind if r[2] == me[2]) if kind == "relegation"
+             else sum(1 for r in behind if r[2] < me[2] + pen))
+        if k == 0:
+            return None
+        val["position"] += k
     return val

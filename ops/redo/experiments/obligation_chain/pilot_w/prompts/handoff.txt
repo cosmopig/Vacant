@@ -6,6 +6,9 @@ Draft value (copied by the program from $source_doc_id, published $source_ts): $
 You never compute positions, times or statuses: the program recomputes the value from the
 ledger lines you cite. For each open check below, return one evidence pointer into the documents
 shown here; for a ledger-entry check also judge whether that ruling changes this result.
+The value is the rider's status and place on this stage. Judge every ruling on its own: a ruling
+changes this result if, by itself, it moves this rider's place or status (compare the places and
+times in the draft source); a ruling that leaves the place and status as they are does not.
 $notice
 Open checks:
 $checks

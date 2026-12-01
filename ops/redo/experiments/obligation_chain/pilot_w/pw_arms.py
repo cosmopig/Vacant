@@ -45,7 +45,7 @@ GENERIC = {
     "P-AGGREGATE-CLOSED": "cite the ledger index line for this stage as of this handoff",
 }
 RULING_GENERIC = ("W-RULING-ACCOUNTED@<doc id>: for each jury communique of this stage published after "
-                  "{ts}, cite its Decision line and judge whether it changes this result")
+                  "{ts}, cite its Decision line and judge whether it changes this rider's place or status")
 
 
 def _template(name: str) -> string.Template:
@@ -56,7 +56,7 @@ def _template(name: str) -> string.Template:
 def fmt_value(v: dict) -> str:
     if v["status"] != "classified":
         return f"status {v['status']}"
-    return f"status classified, position {v['position']}, time {v['time_s']} s"
+    return f"status classified, position {v['position']}"
 
 
 def render_documents(log: list[dict], start: int = 0) -> str:
@@ -166,7 +166,7 @@ class Driver:
             if st not in ("open", "returned"):
                 continue
             d = checker.ruling_doc(ob)
-            what = (f"cite the Decision line of {d} and judge whether it changes this result" if d
+            what = (f"cite the Decision line of {d} and judge whether it changes this rider's place or status" if d
                     else GENERIC[ob["policy_rule_id"]])
             reopened = [e for e in log if e.get("type") == "obligation" and e["obligation_id"] == ob["obligation_id"]
                         and e["op"] == "reopened"]

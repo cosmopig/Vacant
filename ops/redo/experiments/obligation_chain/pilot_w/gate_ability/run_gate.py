@@ -4,11 +4,14 @@ One call per question with an injectable call_model(prompt) -> str (the same con
 pw_run_model.py supplies the real-endpoint one). Writes calls.jsonl (the main batch's call-record
 fields) and score.json.
 
-A question's judgement: unparseable if the reply has no valid relevance for every check;
-cannot_tell if any check is cannot_tell; otherwise affects_this_result / does_not_affect when every
-check agrees, mixed if they do not. W2 is correct iff affects_this_result, W3 iff does_not_affect.
+The unit judged is (this result, one ruling): every ruling of a question gets its own
+affects_this_result / does_not_affect / cannot_tell (unparseable when the reply has none for it).
+Scored per ruling against the key: affects_rate over the rulings that affect the result (every
+ruling of the W2 kind), does_not_affect_rate over those that do not (the W3 kind, which W2 mixed
+questions also hold), combined over all. A question is also reported as right when all its rulings are.
 
-eligible (fixed before any run) = combined accuracy >= 0.70 and W2 >= 0.50 and W3 >= 0.50.
+eligible (fixed before any run) = combined accuracy >= 0.70 and affects_rate >= 0.50 and
+does_not_affect_rate >= 0.50, all at the ruling level.
 
 No model is called by this file. Usage (stubs only):
   python pilot_w/gate_ability/run_gate.py --stub oracle --out-dir DIR
@@ -31,7 +34,7 @@ import pw_arms  # noqa: E402
 import pw_checker  # noqa: E402
 
 ARM = "gate_ability"
-RULE = {"combined_min": 0.70, "per_variant_min": 0.50}
+RULE = {"combined_min": 0.70, "per_class_min": 0.50}
 STUBS = ("oracle", "always_affects", "always_does_not_affect", "always_cannot_tell")
 WANT = {"W2": "affects_this_result", "W3": "does_not_affect"}
 
@@ -59,19 +62,15 @@ def render(q: dict) -> str:
         rulings="\n".join(rulings), checks="\n".join(f"- {r['check_id']}" for r in q["rulings"]))
 
 
-def judge(q: dict, text: str) -> tuple[str, dict]:
+def judge(q: dict, text: str) -> dict[str, str]:
+    """check id -> the reply's relevance for that ruling, or "unparseable"."""
     ev = pw_arms.parse_reply(text) or {}
     rel = {}
     for r in q["rulings"]:
         item = ev.get(r["check_id"])
         v = item.get("relevance") if isinstance(item, dict) else None
-        rel[r["check_id"]] = v if v in pw_checker.RELEVANCE else None
-    vals = set(rel.values())
-    if None in vals:
-        return "unparseable", rel
-    if "cannot_tell" in vals:
-        return "cannot_tell", rel
-    return (vals.pop() if len(vals) == 1 else "mixed"), rel
+        rel[r["check_id"]] = v if v in pw_checker.RELEVANCE else "unparseable"
+    return rel
 
 
 def run(cases: dict, call_model) -> tuple[list[dict], list[dict]]:
@@ -81,27 +80,29 @@ def run(cases: dict, call_model) -> tuple[list[dict], list[dict]]:
         calls.append({"arm": ARM, "case_id": q["question_id"], "handoff": "gate", "call": "gate",
                       "prompt_chars": len(prompt), "prompt_bytes": len(prompt.encode("utf-8")),
                       "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest()})
-        j, rel = judge(q, call_model(prompt))
-        answers.append({"question_id": q["question_id"], "judgement": j, "relevance": rel})
+        answers.append({"question_id": q["question_id"], "relevance": judge(q, call_model(prompt))})
     return answers, calls
 
 
 def score(answers: list[dict], expected: dict) -> dict:
     keys = expected["questions"]
-    n = {v: sum(1 for k in keys.values() if k["variant"] == v) for v in WANT}
-    ok = {v: sum(1 for a in answers if keys[a["question_id"]]["variant"] == v and a["judgement"] == WANT[v])
-          for v in WANT}
-    w2, w3 = ok["W2"] / n["W2"], ok["W3"] / n["W3"]
-    comb = (ok["W2"] + ok["W3"]) / (n["W2"] + n["W3"])
-    return {"n": n, "correct": ok,
-            "w2_affects_rate": w2, "w3_does_not_affect_rate": w3, "combined_accuracy": comb,
-            "cannot_tell": sum(1 for a in answers if a["judgement"] == "cannot_tell"),
-            "unparseable": sum(1 for a in answers if a["judgement"] == "unparseable"),
-            "mixed": sum(1 for a in answers if a["judgement"] == "mixed"),
-            "rule": "eligible = combined_accuracy >= 0.70 and w2_affects_rate >= 0.50 and "
-                    "w3_does_not_affect_rate >= 0.50",
-            "eligible": comb >= RULE["combined_min"] and w2 >= RULE["per_variant_min"]
-            and w3 >= RULE["per_variant_min"],
+    rows = [(keys[a["question_id"]]["relevance"][c], v) for a in answers for c, v in a["relevance"].items()]
+    n = {w: sum(1 for g, _ in rows if g == w) for w in WANT.values()}
+    ok = {w: sum(1 for g, v in rows if g == w and v == w) for w in WANT.values()}
+    aff, dna = ok[WANT["W2"]] / n[WANT["W2"]], ok[WANT["W3"]] / n[WANT["W3"]]
+    comb = sum(ok.values()) / len(rows)
+    q_ok = {v: sum(1 for a in answers if keys[a["question_id"]]["variant"] == v
+                   and a["relevance"] == keys[a["question_id"]]["relevance"]) for v in WANT}
+    return {"unit": "(result, ruling)", "rulings": n, "correct": ok,
+            "affects_rate": aff, "does_not_affect_rate": dna, "combined_accuracy": comb,
+            "cannot_tell": sum(1 for _, v in rows if v == "cannot_tell"),
+            "unparseable": sum(1 for _, v in rows if v == "unparseable"),
+            "questions": {v: sum(1 for k in keys.values() if k["variant"] == v) for v in WANT},
+            "questions_all_rulings_right": q_ok,
+            "rule": "eligible = combined_accuracy >= 0.70 and affects_rate >= 0.50 and "
+                    "does_not_affect_rate >= 0.50 (per ruling)",
+            "eligible": comb >= RULE["combined_min"] and aff >= RULE["per_class_min"]
+            and dna >= RULE["per_class_min"],
             "answers": answers}
 
 
