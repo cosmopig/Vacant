@@ -38,11 +38,6 @@ Outcome counts per arm and variant (20 cases per cell). Abbreviations: cc = corr
 | arm2c | uh=20 | uh=20 | uh=20 | cph=20 | 0/40 |
 | arm3_obligations | uh=20 | uh=20 | uh=20 | cph=20 | 0/40 |
 
-## Acceptance
-
-- cue_means_change does not win on W2+W3: True
-- never_changes gives the same table for every arm: True
-
 ## Prompt size per call (characters, oracle stub)
 
 | arm | call | calls | min | median | max |
@@ -55,3 +50,8 @@ Outcome counts per arm and variant (20 cases per cell). Abbreviations: cc = corr
 | arm2c | return | 20 | 10157 | 12115 | 13497 |
 | arm3_obligations | handoff | 160 | 9510 | 11866 | 14301 |
 | arm3_obligations | return | 20 | 10157 | 12115 | 13497 |
+
+## Acceptance
+
+- cue_means_change does not win on W2+W3: True
+- never_changes gives the same table for every arm: True

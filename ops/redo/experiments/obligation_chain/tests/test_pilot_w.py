@@ -206,6 +206,23 @@ def test_supports_v3_has_no_errors_against_gold(cases):
     assert rep == _load(os.path.join(CV, "confusion.json"))
 
 
+def test_labelled_set_has_header_lines_for_every_kept_rule_and_v3_rejects_them(cases):
+    items = _load(os.path.join(CV, "labelled_pointers.json"))["items"]
+    hdr = [x for x in items if (x["near_miss"] or "").endswith(("header of P", "header of the H2 index",
+                                                                 "header of the communique"))]
+    want = {"P-IDENTITY-BIB": {"Times"}, "P-STATUS-AS-OF-CUTOFF": {"As of", "Race", "Stage", "Times"},
+            "P-AGGREGATE-CLOSED": {"As of", "Race", "Stage", "Times"},
+            build_set.RULING: {"Race", "Stage", "Published", "Times", "As of"}}
+    got = collections.defaultdict(set)
+    for x in hdr:
+        assert x["gold"] == "does_not_support" and x["cited_text"].startswith(x["near_miss"].split(":")[0] + ": ")
+        got[x["rule"]].add(x["near_miss"].split(":")[0])
+    assert dict(got) == want
+    assert any(x["construction_rule"] == "L-ID-2" and x["cited_text"].startswith("Race: ") for x in items)
+    judged = {j["item_id"]: j for j in validate.judge(hdr, cases)}
+    assert not any(j["supports_v3"] for j in judged.values())
+
+
 # ---- arms, stubs, scoring ------------------------------------------------------------------
 
 def test_stub_tables_and_acceptance(stub_report):
@@ -219,6 +236,16 @@ def test_stub_tables_and_acceptance(stub_report):
     assert cue["arm2_checklist_each_handoff"]["W2"]["wrong_release"] == 20
     with open(os.path.join(PW, "reports", "stub_tables.json"), encoding="utf-8") as fh:
         assert json.load(fh) == json.loads(json.dumps({"stubs": stub_report, "acceptance": acc}, sort_keys=True))
+    never = stub_report["never_changes"]["primary"]
+    assert len({json.dumps(never[a], sort_keys=True) for a in pw_arms.ARMS}) == 1
+    cue_w23 = stub_report["cue_means_change"]["w2_plus_w3_correct"]
+    for arm in pw_arms.ARMS:
+        assert cue_w23[arm] < stub_report["oracle"]["w2_plus_w3_correct"][arm], arm
+    with open(os.path.join(PW, "reports", "stub_tables.md"), encoding="utf-8") as fh:
+        md = fh.read()
+    assert md == run_stubs.markdown(stub_report)
+    assert md.rstrip("\n").splitlines()[-2:] == ["- cue_means_change does not win on W2+W3: True",
+                                                  "- never_changes gives the same table for every arm: True"]
 
 
 def test_same_calls_per_handoff_and_prompt_size_recorded(cases, expected):

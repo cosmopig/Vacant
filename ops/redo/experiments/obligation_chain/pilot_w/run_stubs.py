@@ -55,14 +55,14 @@ def markdown(rep: dict) -> str:
             cells = [" ".join(f"{SHORT[o]}={n}" for o, n in t[v].items() if n) for v in pw_score.VARIANTS]
             lines.append(f"| {arm} | " + " | ".join(cells) + f" | {r['w2_plus_w3_correct'][arm]}/40 |")
         lines.append("")
-    acc = acceptance(rep)
-    lines += ["## Acceptance", "", f"- cue_means_change does not win on W2+W3: {acc['cue_does_not_win_w2_w3']}",
-              f"- never_changes gives the same table for every arm: {acc['never_changes_equal_across_arms']}", ""]
     lines += ["## Prompt size per call (characters, oracle stub)", "", "| arm | call | calls | min | median | max |",
               "|---|---|---|---|---|---|"]
     for arm, kinds in rep["oracle"]["prompt_sizes"].items():
         for kind, s in kinds.items():
             lines.append(f"| {arm} | {kind} | {s['calls']} | {s['min']} | {s['median']} | {s['max']} |")
+    acc = acceptance(rep)
+    lines += ["", "## Acceptance", "", f"- cue_means_change does not win on W2+W3: {acc['cue_does_not_win_w2_w3']}",
+              f"- never_changes gives the same table for every arm: {acc['never_changes_equal_across_arms']}"]
     return "\n".join(lines) + "\n"
 
 

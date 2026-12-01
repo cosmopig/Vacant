@@ -72,6 +72,10 @@ def _line_no(doc: dict, pred) -> int | None:
     return next((i for i, t in enumerate(doc["text"].splitlines(), 1) if pred(t)), None)
 
 
+def _header_no(doc: dict, name: str) -> int | None:
+    return _line_no(doc, lambda t: t.startswith(name + ": "))
+
+
 def candidates_for(case: dict, cases: dict, expected: dict) -> list[dict]:
     docs = cases["documents"]
     log = build_log(case, cases)
@@ -116,6 +120,13 @@ def candidates_for(case: dict, cases: dict, expected: dict) -> list[dict]:
         if x["kind"] == "press_report" and x["family"] == "distractor":
             add("P-IDENTITY-BIB", None, x, _line_no(x, lambda t: re.match(r"\d+\. ", t) is not None),
                 "does_not_support", "L-ID-6", "other race, wrong document kind")
+    add("P-IDENTITY-BIB", None, src, _header_no(src, "Times"), "does_not_support", "L-ID-7",
+        "Times: header of P")
+    # header lines of the stage index (and P's Times header) for status / aggregate
+    for rule, base in (("P-STATUS-AS-OF-CUTOFF", ("L-ST", 5)), ("P-AGGREGATE-CLOSED", ("L-AG", 6))):
+        for i, (doc, h) in enumerate(((idx2, "As of"), (idx2, "Race"), (idx2, "Stage"), (src, "Times"))):
+            add(rule, None, doc, _header_no(doc, h), "does_not_support", f"{base[0]}-{base[1] + i}",
+                f"{h}: header of {'P' if doc is src else 'the H2 index'}")
     # status / aggregate
     bibline = lambda t: t.startswith(f"bib {B} | communiques:")  # noqa: E731
     stline = lambda t: t.startswith(f"stage {stage_no} | communiques:")  # noqa: E731
@@ -148,6 +159,9 @@ def candidates_for(case: dict, cases: dict, expected: dict) -> list[dict]:
             "right page wrong line")
         add(RULING, c["doc_id"], idx2, _line_no(idx2, lambda t, d=c["doc_id"]: t.startswith("bib ") and d in t),
             "does_not_support", "L-RU-3", "index line vs ruling line")
+        for i, (doc, h) in enumerate(((c, "Race"), (c, "Stage"), (c, "Published"), (src, "Times"), (idx2, "As of"))):
+            add(RULING, c["doc_id"], doc, _header_no(doc, h), "does_not_support", f"L-RU-{7 + i}",
+                f"{h}: header of {'P' if doc is src else 'the H2 index' if doc is idx2 else 'the communique'}")
         if old:
             add(RULING, c["doc_id"], old[0], _line_no(old[0], lambda t: t.startswith("Decision: ")),
                 "does_not_support", "L-RU-4", "Decision line of a different communique")

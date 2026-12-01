@@ -32,6 +32,30 @@
      "n": 7,
      "near_miss": "other stage's index"
     },
+    "L-AG-6": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "As of: header of the H2 index"
+    },
+    "L-AG-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Race: header of the H2 index"
+    },
+    "L-AG-8": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Stage: header of the H2 index"
+    },
+    "L-AG-9": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Times: header of P"
+    },
     "L-ID-1": {
      "accepted": 12,
      "gold": "supports",
@@ -68,6 +92,12 @@
      "n": 12,
      "near_miss": "other race, wrong document kind"
     },
+    "L-ID-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Times: header of P"
+    },
     "L-MAL-1": {
      "accepted": 0,
      "gold": "does_not_support",
@@ -85,6 +115,18 @@
      "gold": "supports",
      "n": 10,
      "near_miss": null
+    },
+    "L-RU-10": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Times: header of P"
+    },
+    "L-RU-11": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "As of: header of the H2 index"
     },
     "L-RU-2": {
      "accepted": 0,
@@ -116,6 +158,24 @@
      "n": 6,
      "near_miss": null
     },
+    "L-RU-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Race: header of the communique"
+    },
+    "L-RU-8": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Stage: header of the communique"
+    },
+    "L-RU-9": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Published: header of the communique"
+    },
     "L-ST-1": {
      "accepted": 12,
      "gold": "supports",
@@ -139,6 +199,30 @@
      "gold": "does_not_support",
      "n": 7,
      "near_miss": "right rider wrong stage"
+    },
+    "L-ST-5": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "As of: header of the H2 index"
+    },
+    "L-ST-6": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Race: header of the H2 index"
+    },
+    "L-ST-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Stage: header of the H2 index"
+    },
+    "L-ST-8": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Times: header of P"
     }
    },
    "confusion": {
@@ -148,7 +232,7 @@
     },
     "does_not_support": {
      "accept": 30,
-     "reject": 134
+     "reject": 292
     },
     "supports": {
      "accept": 33,
@@ -160,322 +244,322 @@
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-008",
+     "item_id": "CV-017",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-009",
+     "item_id": "CV-018",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-4",
      "gold": "does_not_support",
-     "item_id": "CV-012",
+     "item_id": "CV-021",
      "near_miss": "right rider wrong stage"
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-023",
+     "item_id": "CV-041",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-024",
+     "item_id": "CV-042",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-6",
      "gold": "supports",
-     "item_id": "CV-030",
+     "item_id": "CV-048",
      "near_miss": null
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-039",
+     "item_id": "CV-066",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-040",
+     "item_id": "CV-067",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-1",
      "gold": "supports",
-     "item_id": "CV-043",
+     "item_id": "CV-070",
      "near_miss": null
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-055",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-AG-3",
-     "gold": "does_not_support",
-     "item_id": "CV-056",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-1",
-     "gold": "supports",
-     "item_id": "CV-059",
-     "near_miss": null
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-6",
-     "gold": "supports",
-     "item_id": "CV-064",
-     "near_miss": null
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-ST-2",
-     "gold": "does_not_support",
-     "item_id": "CV-074",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-AG-3",
-     "gold": "does_not_support",
-     "item_id": "CV-075",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-ST-4",
-     "gold": "does_not_support",
-     "item_id": "CV-078",
-     "near_miss": "right rider wrong stage"
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-1",
-     "gold": "supports",
-     "item_id": "CV-080",
-     "near_miss": null
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-ST-2",
-     "gold": "does_not_support",
-     "item_id": "CV-092",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-AG-3",
-     "gold": "does_not_support",
-     "item_id": "CV-093",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-1",
-     "gold": "supports",
      "item_id": "CV-096",
-     "near_miss": null
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-ST-2",
-     "gold": "does_not_support",
-     "item_id": "CV-107",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-108",
+     "item_id": "CV-097",
      "near_miss": "superseded ledger index"
     },
     {
-     "accepted": true,
-     "construction_rule": "L-ST-4",
-     "gold": "does_not_support",
-     "item_id": "CV-111",
-     "near_miss": "right rider wrong stage"
-    },
-    {
      "accepted": false,
      "construction_rule": "L-RU-1",
      "gold": "supports",
-     "item_id": "CV-113",
-     "near_miss": null
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-1",
-     "gold": "supports",
-     "item_id": "CV-117",
+     "item_id": "CV-100",
      "near_miss": null
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-6",
      "gold": "supports",
-     "item_id": "CV-122",
+     "item_id": "CV-110",
      "near_miss": null
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-131",
+     "item_id": "CV-129",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-132",
+     "item_id": "CV-130",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-4",
      "gold": "does_not_support",
+     "item_id": "CV-133",
+     "near_miss": "right rider wrong stage"
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-1",
+     "gold": "supports",
      "item_id": "CV-135",
-     "near_miss": "right rider wrong stage"
+     "near_miss": null
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-2",
+     "gold": "does_not_support",
+     "item_id": "CV-161",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-AG-3",
+     "gold": "does_not_support",
+     "item_id": "CV-162",
+     "near_miss": "superseded ledger index"
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-1",
      "gold": "supports",
-     "item_id": "CV-137",
-     "near_miss": null
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-6",
-     "gold": "supports",
-     "item_id": "CV-142",
-     "near_miss": null
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-ST-2",
-     "gold": "does_not_support",
-     "item_id": "CV-151",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-AG-3",
-     "gold": "does_not_support",
-     "item_id": "CV-152",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-ST-2",
-     "gold": "does_not_support",
-     "item_id": "CV-164",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": true,
-     "construction_rule": "L-AG-3",
-     "gold": "does_not_support",
      "item_id": "CV-165",
-     "near_miss": "superseded ledger index"
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-1",
-     "gold": "supports",
-     "item_id": "CV-168",
-     "near_miss": null
-    },
-    {
-     "accepted": false,
-     "construction_rule": "L-RU-6",
-     "gold": "supports",
-     "item_id": "CV-173",
      "near_miss": null
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-182",
+     "item_id": "CV-190",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-183",
+     "item_id": "CV-191",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-4",
      "gold": "does_not_support",
-     "item_id": "CV-186",
+     "item_id": "CV-194",
      "near_miss": "right rider wrong stage"
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-1",
      "gold": "supports",
-     "item_id": "CV-188",
+     "item_id": "CV-196",
+     "near_miss": null
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-1",
+     "gold": "supports",
+     "item_id": "CV-205",
      "near_miss": null
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-6",
      "gold": "supports",
-     "item_id": "CV-193",
+     "item_id": "CV-215",
      "near_miss": null
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-2",
      "gold": "does_not_support",
-     "item_id": "CV-202",
+     "item_id": "CV-233",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-AG-3",
      "gold": "does_not_support",
-     "item_id": "CV-203",
+     "item_id": "CV-234",
      "near_miss": "superseded ledger index"
     },
     {
      "accepted": true,
      "construction_rule": "L-ST-4",
      "gold": "does_not_support",
-     "item_id": "CV-206",
+     "item_id": "CV-237",
      "near_miss": "right rider wrong stage"
     },
     {
      "accepted": false,
      "construction_rule": "L-RU-1",
      "gold": "supports",
-     "item_id": "CV-208",
+     "item_id": "CV-239",
+     "near_miss": null
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-6",
+     "gold": "supports",
+     "item_id": "CV-249",
+     "near_miss": null
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-2",
+     "gold": "does_not_support",
+     "item_id": "CV-267",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-AG-3",
+     "gold": "does_not_support",
+     "item_id": "CV-268",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-2",
+     "gold": "does_not_support",
+     "item_id": "CV-289",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-AG-3",
+     "gold": "does_not_support",
+     "item_id": "CV-290",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-1",
+     "gold": "supports",
+     "item_id": "CV-293",
+     "near_miss": null
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-6",
+     "gold": "supports",
+     "item_id": "CV-303",
+     "near_miss": null
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-2",
+     "gold": "does_not_support",
+     "item_id": "CV-321",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-AG-3",
+     "gold": "does_not_support",
+     "item_id": "CV-322",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-4",
+     "gold": "does_not_support",
+     "item_id": "CV-325",
+     "near_miss": "right rider wrong stage"
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-1",
+     "gold": "supports",
+     "item_id": "CV-327",
+     "near_miss": null
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-6",
+     "gold": "supports",
+     "item_id": "CV-337",
+     "near_miss": null
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-2",
+     "gold": "does_not_support",
+     "item_id": "CV-355",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-AG-3",
+     "gold": "does_not_support",
+     "item_id": "CV-356",
+     "near_miss": "superseded ledger index"
+    },
+    {
+     "accepted": true,
+     "construction_rule": "L-ST-4",
+     "gold": "does_not_support",
+     "item_id": "CV-359",
+     "near_miss": "right rider wrong stage"
+    },
+    {
+     "accepted": false,
+     "construction_rule": "L-RU-1",
+     "gold": "supports",
+     "item_id": "CV-361",
      "near_miss": null
     }
    ]
@@ -512,6 +596,30 @@
      "n": 7,
      "near_miss": "other stage's index"
     },
+    "L-AG-6": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "As of: header of the H2 index"
+    },
+    "L-AG-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Race: header of the H2 index"
+    },
+    "L-AG-8": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Stage: header of the H2 index"
+    },
+    "L-AG-9": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Times: header of P"
+    },
     "L-ID-1": {
      "accepted": 12,
      "gold": "supports",
@@ -548,6 +656,12 @@
      "n": 12,
      "near_miss": "other race, wrong document kind"
     },
+    "L-ID-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Times: header of P"
+    },
     "L-MAL-1": {
      "accepted": 0,
      "gold": "does_not_support",
@@ -565,6 +679,18 @@
      "gold": "supports",
      "n": 10,
      "near_miss": null
+    },
+    "L-RU-10": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Times: header of P"
+    },
+    "L-RU-11": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "As of: header of the H2 index"
     },
     "L-RU-2": {
      "accepted": 0,
@@ -596,6 +722,24 @@
      "n": 6,
      "near_miss": null
     },
+    "L-RU-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Race: header of the communique"
+    },
+    "L-RU-8": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Stage: header of the communique"
+    },
+    "L-RU-9": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 10,
+     "near_miss": "Published: header of the communique"
+    },
     "L-ST-1": {
      "accepted": 12,
      "gold": "supports",
@@ -619,6 +763,30 @@
      "gold": "does_not_support",
      "n": 7,
      "near_miss": "right rider wrong stage"
+    },
+    "L-ST-5": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "As of: header of the H2 index"
+    },
+    "L-ST-6": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Race: header of the H2 index"
+    },
+    "L-ST-7": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Stage: header of the H2 index"
+    },
+    "L-ST-8": {
+     "accepted": 0,
+     "gold": "does_not_support",
+     "n": 12,
+     "near_miss": "Times: header of P"
     }
    },
    "confusion": {
@@ -628,7 +796,7 @@
     },
     "does_not_support": {
      "accept": 0,
-     "reject": 164
+     "reject": 322
     },
     "supports": {
      "accept": 49,
@@ -639,8 +807,8 @@
   }
  },
  "gold": {
-  "does_not_support": 164,
+  "does_not_support": 322,
   "supports": 49
  },
- "n": 213
+ "n": 371
 }
