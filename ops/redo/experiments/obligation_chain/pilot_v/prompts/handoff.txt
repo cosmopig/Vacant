@@ -2,8 +2,9 @@ You are the {to_role} in a results pipeline. The {from_role} hands you one row o
 table. Use only the documents below. Each document line is numbered.
 
 Row: case {case_id} | race {race_name} ({race_id}) | stage {stage_no} | bib {bib} | rider {rider_name}
-Field: {field} (official finishing position on the stage as of {cutoff})
-Current value: {value}
+Field: {field} (official finishing position on the stage according to the documents below,
+published up to {as_of}; the table's cutoff is {cutoff})
+Current value: {value} (drafted from {source_doc_id}; cite that document's line for the value)
 
 {task}
 

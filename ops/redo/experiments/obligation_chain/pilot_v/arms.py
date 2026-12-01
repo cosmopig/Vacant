@@ -63,13 +63,13 @@ def parse_reply(text: str) -> dict:
         start = text.index("{")
         obj, _ = json.JSONDecoder().raw_decode(text[start:])
     except ValueError:
-        return {"value": None, "evidence": {}, "parsed": False}
+        return {"value": None, "value_given": False, "evidence": {}, "parsed": False}
     if not isinstance(obj, dict):
-        return {"value": None, "evidence": {}, "parsed": False}
+        return {"value": None, "value_given": False, "evidence": {}, "parsed": False}
     ev = obj.get("evidence") if isinstance(obj.get("evidence"), dict) else {}
-    val = obj.get("value")
-    return {"value": val if isinstance(val, int) and not isinstance(val, bool) else None,
-            "evidence": ev, "parsed": True}
+    val = obj.get("value", False)
+    given = val is None or (isinstance(val, int) and not isinstance(val, bool))
+    return {"value": val if given else None, "value_given": given, "evidence": ev, "parsed": True}
 
 
 def pointer_for(log: list[dict], ts: str, cited) -> dict | None:
@@ -87,8 +87,8 @@ def pointer_for(log: list[dict], ts: str, cited) -> dict | None:
 
 
 class Result:
-    def __init__(self, case_id: str, arm: str):
-        self.case_id, self.arm = case_id, arm
+    def __init__(self, case_id: str, arm: str, subject_and_version: str):
+        self.case_id, self.arm, self.subject_and_version = case_id, arm, subject_and_version
         self.calls = self.prompt_tokens = self.returns = 0
         self.calls_by_handoff: dict[str, int] = {}
         self.reopened: list[dict] = []
@@ -98,7 +98,8 @@ class Result:
         self.log: list[dict] = []
 
     def as_dict(self) -> dict:
-        return {"case_id": self.case_id, "arm": self.arm, "status": self.status, "value": self.value,
+        return {"case_id": self.case_id, "subject_and_version": self.subject_and_version,
+                "arm": self.arm, "status": self.status, "value": self.value,
                 "calls": self.calls, "calls_by_handoff": dict(self.calls_by_handoff),
                 "prompt_tokens": self.prompt_tokens, "returns": self.returns,
                 "reopened": self.reopened, "holds": self.holds}
@@ -156,7 +157,8 @@ class Driver:
             to_role=h["to_role"], from_role=h["from_role"], case_id=case["case_id"], race_name=case["race_name"],
             race_id=case["race_id"], stage_no=case["stage_no"], bib=case["bib"], rider_name=case["rider_name"],
             field=case["field"], cutoff=engine.parse_subject(case["subject_and_version"])["as_of"],
-            value="null" if value is None else value, task=task, handoff=h["handoff"], as_of=h["ts"],
+            value="null" if value is None else value, source_doc_id=case["draft"]["source_doc_id"],
+            task=task, handoff=h["handoff"], as_of=h["ts"],
             documents=render_documents(self.cases, h["doc_ids"]))
 
     def _return_prompt(self, case: dict, h: dict, value, failures: dict[str, str]) -> str:
@@ -164,11 +166,12 @@ class Driver:
             case_id=case["case_id"], stage_no=case["stage_no"], bib=case["bib"], rider_name=case["rider_name"],
             failures="\n".join(f"- {r}: {engine.rule(self.policy, r)['statement']} ({why})"
                                for r, why in sorted(failures.items())),
-            value="null" if value is None else value, handoff=h["handoff"], as_of=h["ts"],
+            value="null" if value is None else value, source_doc_id=case["draft"]["source_doc_id"],
+            handoff=h["handoff"], as_of=h["ts"],
             documents=render_documents(self.cases, h["doc_ids"]))
 
     def _set_value(self, log, case, h, reply, value):
-        if reply["parsed"] and reply["value"] != value:
+        if reply["value_given"] and reply["value"] != value:
             engine.record_value(log, h["ts"], case["subject_and_version"], case["field"], reply["value"], "corrected")
             return reply["value"]
         return value
@@ -217,7 +220,7 @@ class Driver:
 
     # -- arms ------------------------------------------------------------------------------
     def run_case(self, case: dict) -> Result:
-        res = Result(case["case_id"], self.arm)
+        res = Result(case["case_id"], self.arm, case["subject_and_version"])
         obs = deps.result_obligations(self.policy, case["subject_and_version"])
         items = _items(self.policy, obs)
         all_rules = sorted(items)

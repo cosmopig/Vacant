@@ -286,3 +286,36 @@ def test_score_report(run, cases, expected):
     assert set(rep["paired"]) == {"arm3_obligations vs arm2_checklist_each_handoff",
                                   "arm2_checklist_each_handoff vs arm1_final_only"}
     assert rep["paired"]["arm3_obligations vs arm2_checklist_each_handoff"]["both_wrong"] == 16
+
+
+def test_score_rejects_results_from_other_cases(cases, expected):
+    c7, e7 = build_cases.build(7)
+    res = arms.run_all(c7, stubs.STUBS["oracle"](c7, e7))
+    assert score.score(res, c7, e7)["per_arm"]["arm3_obligations"]["outcomes"]["wrong_release"] == 0
+    with pytest.raises(ValueError, match="not produced from these cases"):
+        score.score(res, cases, expected)
+
+
+def test_reply_without_value_keeps_current_value(cases, expected):
+    assert arms.parse_reply('{"evidence": {}}')["value_given"] is False
+    assert arms.parse_reply('{"value": "4", "evidence": {}}')["value_given"] is False
+    assert arms.parse_reply('{"value": null, "evidence": {}}')["value_given"] is True
+    oracle = stubs.STUBS["oracle"](cases, expected)
+
+    def no_value(prompt):
+        obj = json.loads(oracle(prompt))
+        del obj["value"]
+        return json.dumps(obj)
+    v1 = _variant(expected, "V1")
+    for row in arms.Driver("arm3_obligations", cases, no_value).run():
+        if row["case_id"] in v1:
+            assert (row["status"], row["value"]) == ("certified", expected["cases"][row["case_id"]]["expected_value"])
+
+
+def test_prompt_names_draft_source_and_handoff_date(cases):
+    seen = []
+    arms.Driver("arm2_checklist_each_handoff", {**cases, "cases": cases["cases"][:1]},
+                lambda p: seen.append(p) or "{}").run()
+    c = cases["cases"][0]
+    assert all(f"drafted from {c['draft']['source_doc_id']}" in p for p in seen)
+    assert f"published up to {c['handoffs'][0]['ts']}" in seen[0]

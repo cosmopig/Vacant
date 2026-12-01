@@ -67,7 +67,12 @@ def counter_report(cases: dict, expected: dict) -> dict:
 
 def score(results: dict[str, list[dict]], cases: dict, expected: dict) -> dict:
     out: dict = {"per_arm": {}, "paired": {}, "per_case": {}}
+    subj = {c["case_id"]: c["subject_and_version"] for c in cases["cases"]}
     for arm, rows in results.items():
+        bad = [r["case_id"] for r in rows if subj.get(r["case_id"]) != r.get("subject_and_version")]
+        if bad:
+            raise ValueError(f"{arm}: results for {', '.join(bad[:3])} were not produced from these "
+                             "cases (pass the --cases/--expected the run used)")
         oc = {r["case_id"]: outcome(r, expected["cases"][r["case_id"]]) for r in rows}
         out["per_case"][arm] = oc
         by_var: dict[str, Counter] = {}

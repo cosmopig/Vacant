@@ -1,7 +1,7 @@
 Your previous answer for case {case_id} (stage {stage_no}, bib {bib}, rider {rider_name}) was
 returned once. These items were not supported by the line you cited:
 {failures}
-Value you reported: {value}
+Value you reported: {value} (drafted from {source_doc_id}; cite that document's line for the value)
 
 Cite, for each item, the line that supports it, and correct the value if it is wrong. Same JSON
 format as before:
