@@ -61,3 +61,45 @@ from a fresh build, so regenerate them after any generator change.
   and wrong.
 - Exact accuracy needs the right action and, for discharge, the exact pointer.
 - An already discharged obligation must be left as `carry` with `evidence: null`.
+
+## Pilot V: evidence that supports the claim, dependencies, three arms
+
+**Nothing in pilot V was run against a model.** The three arm drivers take a
+`call_model(prompt) -> str` function; the tests and the commands below pass deterministic stubs
+(`pilot_v/stubs.py`). The runner that calls a real model is written elsewhere. Gate-1 files and
+their recorded hashes are unchanged; `engine.can_discharge` keeps its gate-1 meaning.
+
+| Path | What it is |
+|---|---|
+| `engine.py` (v2 section) | `supports(obligation, pointer, log)` checks the content of the cited line against the obligation's `required_predicate` (same bib on the start-list / communique line; the drafted rider and position on the draft's press line; the subject's ledger-index line, or the stage line `stage N \| communiques: ...`, with every communique it lists fetched). `can_discharge_v2 = can_discharge and supports` (with a reopen-aware state). `counter_example()` returns another line of the same fetched page that `can_discharge` accepts and `supports` rejects. |
+| `documents.py` | `ledger_index_v2()`: `ledger_index()` plus the stage line, under its own `doc_id` (`ledger_index()` is unchanged). |
+| `deps.py` | Dependency sets and rule B. Each fetch is tagged with a lineage and a version; each v2 discharge records `depends_on` (cited document, draft source, the stage ledger index and its listed communiques). A later fetch of the same lineage with a new version reopens every discharged obligation that relied on it, the reason naming the change (for a ledger index: each new communique and its bib, so another rider's ruling counts). A stage ledger index listing a communique that is not among the provided documents puts the certification obligation on `hold_with_reason`; the value is then released as `provisional`. |
+| `pilot_v/build_cases.py` | Seeded (20261201) generator: 16 base results (rider, stage, `position`) × V1 unchanged / V2 other-rider DSQ or relegation between handoffs / V3 that ruling's communique withheld, each handed over twice (extractor → checker at H1, checker → aggregator at H2, release after H2); plus 16 counter-examples, 4 per predicate. Writes `cases.json` (what the arms see; variant and key stripped, case ids shuffled) and `expected.json` (key). |
+| `pilot_v/arms.py` | `arm1_final_only`, `arm2_checklist_each_handoff`, `arm3_obligations` (semantics in the module docstring). One call per result per handoff in every arm, one return per result. |
+| `pilot_v/prompts/` | `handoff.txt` and `return.txt`, the only two prompt templates. |
+| `pilot_v/score.py` | Outcome per case (`correct_certified`, `correct_provisional_hold`, `wrong_release`, `unwarranted_hold`, `warranted_hold_missing_provisional`), counts per arm and variant, paired comparisons arm3 vs arm2 and arm2 vs arm1, model calls, returns and whitespace prompt tokens per arm, counter-example acceptance under v1 and v2. |
+| `pilot_v/hand_check.md` | Six cases (two per variant) worked by hand from the documents; `tests/test_pilot_v.py` checks the key agrees. |
+| `pilot_v/SHA256SUMS` | sha256 of `cases.json`, `expected.json` and both prompts (checked by the tests). |
+
+Commands, from this directory:
+
+```
+python3 pilot_v/build_cases.py                                  # regenerate pilot_v/cases.json and expected.json
+python3 pilot_v/build_cases.py --seed 7 --out /tmp/pv           # another seed, elsewhere
+(cd pilot_v && sha256sum -c SHA256SUMS)                         # committed case file and prompts
+python3 pilot_v/arms.py --stub oracle --out /tmp/res.json       # three arms, oracle stub (also: draft_echo, wrong_line_once)
+python3 pilot_v/score.py /tmp/res.json                          # outcome counts, paired comparisons, calls, tokens
+python3 -m pytest -q tests                                      # whole kit, gate 1 included
+python3 -m pytest -q tests/test_pilot_v.py                      # pilot V only
+```
+
+Under the oracle stub all three arms give the key's outcome on all 48 cases with 96 calls each;
+they differ only where the design says: arm1 asks nothing at H1, arm3 asks nothing at H2 on V1
+(its checks are kept) and is the only arm that records reopenings (4 per V2 and V3 case).
+Whether those differences change outcomes with a real model is what the pilot is for.
+
+**Limitations.** The time gap between handoffs creates stale sources, but the key and the
+documents still come from one generator, so this pilot tests a mechanism, not factual
+correctness. A stub cannot show whether a model uses a reopening reason; the `draft_echo` stub
+releases the stale V2 value in every arm because the program checks that each cited line supports
+its item, not that the value is the recomputed one.
