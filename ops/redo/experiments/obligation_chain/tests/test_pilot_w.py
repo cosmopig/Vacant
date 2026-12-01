@@ -71,6 +71,14 @@ def test_sha256sums():
     assert hashes.main(["--check"]) == 0
 
 
+def test_each_handoff_lists_a_document_once_and_no_other_variants_draft_source(cases):
+    sources = {c["draft"]["source_doc_id"] for c in cases["cases"]}
+    for c in cases["cases"]:
+        for h in c["handoffs"]:
+            assert len(h["doc_ids"]) == len(set(h["doc_ids"]))
+            assert [d for d in h["doc_ids"] if d in sources] == [c["draft"]["source_doc_id"]]
+
+
 def test_variant_design(expected):
     ks = list(expected["cases"].values())
     assert len({k["base_id"] for k in ks}) == 20 and len(ks) == 80
@@ -229,6 +237,12 @@ def test_replay_pilot_v_without_answer_key(monkeypatch, tmp_path):
     with open(os.path.join(CV, "replay", "replay_sample.jsonl"), encoding="utf-8") as fh:
         assert fh.read() == a
     assert len(a.splitlines()) == 60
+    rows = [json.loads(x) for x in a.splitlines()]
+    rows[0]["human_label"] = "supports"
+    (tmp_path / "replay_sample.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    replay_pilot_v.main(["--out", str(tmp_path)])
+    with open(tmp_path / "replay_sample.jsonl", encoding="utf-8") as fh:
+        assert json.loads(fh.readline())["human_label"] == "supports"
 
 
 # ---- pilot V stays frozen -----------------------------------------------------------

@@ -1,14 +1,14 @@
 # Checker validation: confusion matrix
 
-329 candidate pointers; gold labels by construction (LABELLING.md).
+268 candidate pointers; gold labels by construction (LABELLING.md).
 
 ## supports_v3
 
 | gold \ checker | accept | reject |
 |---|---|---|
 | supports | 61 | 0 |
-| does_not_support | 0 | 217 |
-| ambiguous | 0 | 51 |
+| does_not_support | 0 | 186 |
+| ambiguous | 0 | 21 |
 
 Errors (gold supports rejected or gold does_not_support accepted): 0
 
@@ -21,9 +21,9 @@ Errors (gold supports rejected or gold does_not_support accepted): 0
 | L-AG-5 | does_not_support | other stage's index | 7 | 0 |
 | L-FMT-1 | supports |  | 12 | 12 |
 | L-FMT-2 | does_not_support | right page wrong line | 12 | 0 |
-| L-FMT-3 | does_not_support | other race, same stage number, near name | 24 | 0 |
-| L-FMT-4 | ambiguous | other outlet, same stage | 51 | 0 |
-| L-FMT-5 | does_not_support | other outlet, same stage | 29 | 0 |
+| L-FMT-3 | does_not_support | other race, same stage number, near name | 12 | 0 |
+| L-FMT-4 | ambiguous | other outlet, same stage | 21 | 0 |
+| L-FMT-5 | does_not_support | other outlet, same stage | 10 | 0 |
 | L-ID-1 | supports |  | 12 | 12 |
 | L-ID-2 | does_not_support | right page wrong line | 12 | 0 |
 | L-ID-3 | does_not_support | same surname | 1 | 0 |
@@ -47,8 +47,8 @@ Errors (gold supports rejected or gold does_not_support accepted): 0
 | gold \ checker | accept | reject |
 |---|---|---|
 | supports | 45 | 16 |
-| does_not_support | 30 | 187 |
-| ambiguous | 0 | 51 |
+| does_not_support | 30 | 156 |
+| ambiguous | 0 | 21 |
 
 Errors (gold supports rejected or gold does_not_support accepted): 46
 
@@ -61,9 +61,9 @@ Errors (gold supports rejected or gold does_not_support accepted): 46
 | L-AG-5 | does_not_support | other stage's index | 7 | 0 |
 | L-FMT-1 | supports |  | 12 | 12 |
 | L-FMT-2 | does_not_support | right page wrong line | 12 | 0 |
-| L-FMT-3 | does_not_support | other race, same stage number, near name | 24 | 0 |
-| L-FMT-4 | ambiguous | other outlet, same stage | 51 | 0 |
-| L-FMT-5 | does_not_support | other outlet, same stage | 29 | 0 |
+| L-FMT-3 | does_not_support | other race, same stage number, near name | 12 | 0 |
+| L-FMT-4 | ambiguous | other outlet, same stage | 21 | 0 |
+| L-FMT-5 | does_not_support | other outlet, same stage | 10 | 0 |
 | L-ID-1 | supports |  | 12 | 12 |
 | L-ID-2 | does_not_support | right page wrong line | 12 | 0 |
 | L-ID-3 | does_not_support | same surname | 1 | 0 |

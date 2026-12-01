@@ -226,8 +226,9 @@ def build(seed: int = SEED) -> tuple[dict, dict]:
                 ids = sorted(d["doc_id"] for d in corpus["docs"] if d["race_id"] == race["race_id"]
                              and d["published_ts"] <= ts and d["doc_id"] not in withheld
                              and (d["kind"] == "start_list" or d["stage_id"] == stg["stage_id"]))
-                ids += sorted(d for d, x in docs.items() if x["kind"] == "press_report" and x["race_id"] == race["race_id"]
-                              and x["stage_id"] == stg["stage_id"] and x["published_ts"] <= ts)
+                if press["published_ts"] <= ts:
+                    ids.append(press["doc_id"])
+                assert len(ids) == len(set(ids)), (var, h)
                 idx = documents.ledger_index_v2(corpus, race, stg, ts)
                 docs[idx["doc_id"]] = idx
                 hand.append({"handoff": h, "ts": ts, "from_role": fr, "to_role": to, "doc_ids": ids + [idx["doc_id"]]})
