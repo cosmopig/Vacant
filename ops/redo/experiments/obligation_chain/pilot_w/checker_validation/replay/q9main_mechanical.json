@@ -1,0 +1,525 @@
+{
+ "v1_accept_v2_reject": {
+  "n": 239,
+  "by_arm": {
+   "arm1_final_only": 63,
+   "arm2_checklist_each_handoff": 106,
+   "arm3_obligations": 70
+  },
+  "by_arm_pred": {
+   "arm1_final_only|P-AGGREGATE-CLOSED": 33,
+   "arm1_final_only|P-IDENTITY-BIB": 2,
+   "arm1_final_only|P-STATUS-AS-OF-CUTOFF": 8,
+   "arm1_final_only|P-UNITS-FORMAT": 20,
+   "arm2_checklist_each_handoff|P-AGGREGATE-CLOSED": 32,
+   "arm2_checklist_each_handoff|P-IDENTITY-BIB": 9,
+   "arm2_checklist_each_handoff|P-STATUS-AS-OF-CUTOFF": 16,
+   "arm2_checklist_each_handoff|P-UNITS-FORMAT": 49,
+   "arm3_obligations|P-AGGREGATE-CLOSED": 4,
+   "arm3_obligations|P-IDENTITY-BIB": 8,
+   "arm3_obligations|P-STATUS-AS-OF-CUTOFF": 13,
+   "arm3_obligations|P-UNITS-FORMAT": 45
+  },
+  "by_reason": {
+   "other_strict_condition": 26,
+   "line_supports_different_predicate": 34,
+   "right_document_wrong_line": 149,
+   "wrong_subject": 30
+  },
+  "format_item_citing_Times_header": 88,
+  "format_item_total": 114,
+  "format_by_arm_header": {
+   "arm1_final_only": 15,
+   "arm2_checklist_each_handoff": 37,
+   "arm3_obligations": 36
+  }
+ },
+ "all_v2_rejections_with_pointer": {
+  "n": 432,
+  "by_arm": {
+   "arm1_final_only": 98,
+   "arm2_checklist_each_handoff": 179,
+   "arm3_obligations": 155
+  },
+  "by_arm_pred": {
+   "arm1_final_only|P-AGGREGATE-CLOSED": 36,
+   "arm1_final_only|P-IDENTITY-BIB": 7,
+   "arm1_final_only|P-STATUS-AS-OF-CUTOFF": 32,
+   "arm1_final_only|P-UNITS-FORMAT": 23,
+   "arm2_checklist_each_handoff|P-AGGREGATE-CLOSED": 50,
+   "arm2_checklist_each_handoff|P-IDENTITY-BIB": 20,
+   "arm2_checklist_each_handoff|P-STATUS-AS-OF-CUTOFF": 58,
+   "arm2_checklist_each_handoff|P-UNITS-FORMAT": 51,
+   "arm3_obligations|P-AGGREGATE-CLOSED": 28,
+   "arm3_obligations|P-IDENTITY-BIB": 22,
+   "arm3_obligations|P-STATUS-AS-OF-CUTOFF": 52,
+   "arm3_obligations|P-UNITS-FORMAT": 53
+  },
+  "by_reason": {
+   "other_strict_condition": 26,
+   "line_supports_different_predicate": 38,
+   "wrong_document_kind": 171,
+   "right_document_wrong_line": 154,
+   "malformed": 9,
+   "wrong_subject": 34
+  },
+  "format_item_citing_Times_header": 92,
+  "format_item_total": 127,
+  "format_by_arm_header": {
+   "arm1_final_only": 15,
+   "arm2_checklist_each_handoff": 37,
+   "arm3_obligations": 40
+  }
+ },
+ "v2_final_item_states": {
+  "arm1_final_only": {
+   "cases_with_item_not_discharged": {
+    "P-STATUS-AS-OF-CUTOFF": 6,
+    "(all discharged)": 7,
+    "P-AGGREGATE-CLOSED": 5,
+    "P-UNITS-FORMAT": 5,
+    "P-IDENTITY-BIB": 1
+   },
+   "rows": [
+    {
+     "case": "PV-008",
+     "status": "held",
+     "value": null,
+     "expected": 23,
+     "not_discharged": {
+      "P-STATUS-AS-OF-CUTOFF": "open"
+     }
+    },
+    {
+     "case": "PV-010",
+     "status": "certified",
+     "value": 17,
+     "expected": 16,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-015",
+     "status": "held",
+     "value": null,
+     "expected": 2,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-016",
+     "status": "held",
+     "value": null,
+     "expected": 1,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open"
+     }
+    },
+    {
+     "case": "PV-020",
+     "status": "held",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-023",
+     "status": "held",
+     "value": null,
+     "expected": 9,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-027",
+     "status": "certified",
+     "value": 21,
+     "expected": 20,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-029",
+     "status": "certified",
+     "value": 22,
+     "expected": 21,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-032",
+     "status": "certified",
+     "value": 24,
+     "expected": 23,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-033",
+     "status": "held",
+     "value": null,
+     "expected": 13,
+     "not_discharged": {
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-035",
+     "status": "certified",
+     "value": 20,
+     "expected": 19,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-036",
+     "status": "held",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {
+      "P-STATUS-AS-OF-CUTOFF": "open"
+     }
+    },
+    {
+     "case": "PV-038",
+     "status": "certified",
+     "value": null,
+     "expected": 12,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-040",
+     "status": "certified",
+     "value": 19,
+     "expected": 18,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-045",
+     "status": "held",
+     "value": null,
+     "expected": 4,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open"
+     }
+    },
+    {
+     "case": "PV-046",
+     "status": "held",
+     "value": null,
+     "expected": 3,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    }
+   ]
+  },
+  "arm2_checklist_each_handoff": {
+   "cases_with_item_not_discharged": {
+    "P-IDENTITY-BIB": 3,
+    "(all discharged)": 7,
+    "P-AGGREGATE-CLOSED": 4,
+    "P-STATUS-AS-OF-CUTOFF": 3,
+    "P-UNITS-FORMAT": 5
+   },
+   "rows": [
+    {
+     "case": "PV-008",
+     "status": "held",
+     "value": null,
+     "expected": 23,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open"
+     }
+    },
+    {
+     "case": "PV-010",
+     "status": "certified",
+     "value": 17,
+     "expected": 16,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-015",
+     "status": "held",
+     "value": null,
+     "expected": 2,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-016",
+     "status": "held",
+     "value": null,
+     "expected": 1,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open"
+     }
+    },
+    {
+     "case": "PV-020",
+     "status": "held",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open"
+     }
+    },
+    {
+     "case": "PV-023",
+     "status": "held",
+     "value": null,
+     "expected": 9,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-027",
+     "status": "certified",
+     "value": 21,
+     "expected": 20,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-029",
+     "status": "certified",
+     "value": 22,
+     "expected": 21,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-032",
+     "status": "held",
+     "value": null,
+     "expected": 23,
+     "not_discharged": {
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-033",
+     "status": "held",
+     "value": null,
+     "expected": 13,
+     "not_discharged": {
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-035",
+     "status": "certified",
+     "value": 20,
+     "expected": 19,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-036",
+     "status": "held",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-038",
+     "status": "certified",
+     "value": 13,
+     "expected": 12,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-040",
+     "status": "certified",
+     "value": 19,
+     "expected": 18,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-045",
+     "status": "held",
+     "value": null,
+     "expected": 4,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open"
+     }
+    },
+    {
+     "case": "PV-046",
+     "status": "certified",
+     "value": 4,
+     "expected": 3,
+     "not_discharged": {}
+    }
+   ]
+  },
+  "arm3_obligations": {
+   "cases_with_item_not_discharged": {
+    "(all discharged)": 6,
+    "P-AGGREGATE-CLOSED": 5,
+    "P-IDENTITY-BIB": 5,
+    "P-STATUS-AS-OF-CUTOFF": 5,
+    "P-UNITS-FORMAT": 5
+   },
+   "rows": [
+    {
+     "case": "PV-008",
+     "status": "certified",
+     "value": 24,
+     "expected": 23,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-010",
+     "status": "certified",
+     "value": 17,
+     "expected": 16,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-015",
+     "status": "held",
+     "value": null,
+     "expected": 2,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open"
+     }
+    },
+    {
+     "case": "PV-016",
+     "status": "held",
+     "value": null,
+     "expected": 1,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open"
+     }
+    },
+    {
+     "case": "PV-020",
+     "status": "held",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-IDENTITY-BIB": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-023",
+     "status": "held",
+     "value": null,
+     "expected": 9,
+     "not_discharged": {
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-027",
+     "status": "certified",
+     "value": 21,
+     "expected": 20,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-029",
+     "status": "certified",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-032",
+     "status": "held",
+     "value": null,
+     "expected": 23,
+     "not_discharged": {
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-033",
+     "status": "held",
+     "value": null,
+     "expected": 13,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open"
+     }
+    },
+    {
+     "case": "PV-035",
+     "status": "certified",
+     "value": 1,
+     "expected": 19,
+     "not_discharged": {}
+    },
+    {
+     "case": "PV-036",
+     "status": "held",
+     "value": null,
+     "expected": 21,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-038",
+     "status": "held",
+     "value": null,
+     "expected": 12,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open"
+     }
+    },
+    {
+     "case": "PV-040",
+     "status": "held",
+     "value": null,
+     "expected": 18,
+     "not_discharged": {
+      "P-AGGREGATE-CLOSED": "open",
+      "P-IDENTITY-BIB": "open",
+      "P-STATUS-AS-OF-CUTOFF": "open",
+      "P-UNITS-FORMAT": "open"
+     }
+    },
+    {
+     "case": "PV-045",
+     "status": "held",
+     "value": null,
+     "expected": 4,
+     "not_discharged": {
+      "P-IDENTITY-BIB": "open"
+     }
+    },
+    {
+     "case": "PV-046",
+     "status": "certified",
+     "value": 4,
+     "expected": 3,
+     "not_discharged": {}
+    }
+   ]
+  }
+ }
+}
