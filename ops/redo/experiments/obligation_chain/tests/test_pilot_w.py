@@ -143,6 +143,36 @@ def test_units_format_is_not_a_pilot_w_rule(cases, expected):
         assert ps and not any("P-UNITS-FORMAT" in p for p in ps), arm
 
 
+GUIDE = re.compile(r"^Which line to cite for each check:\n.*?^Do not cite header lines[^\n]*$", re.M | re.S)
+
+
+def test_line_guidance_is_verbatim_identical_in_every_arm(cases, expected):
+    stub = pw_stubs.make("never_changes", expected)
+    seen = collections.defaultdict(dict)
+    for arm in pw_arms.ARMS:
+        drv = pw_arms.Driver(arm, cases, lambda p: (seen_p.append(p), stub(p))[1])
+        for c in cases["cases"]:
+            seen_p = []
+            drv.run_case(c)
+            for p, rec in zip(seen_p, drv.calls[-len(seen_p):]):
+                g = GUIDE.findall(p)
+                assert len(g) == 1, (arm, c["case_id"])
+                seen[(c["case_id"], rec["handoff"], rec["call"])][arm] = g[0]
+    assert any(k[2] == "return" for k in seen)
+    for k, by_arm in seen.items():
+        if k[2] == "handoff":
+            assert set(by_arm) == set(pw_arms.ARMS), k
+        assert len(set(by_arm.values())) == 1, k
+    g = next(iter(seen.values()))["arm1_final_only"]
+    for want in ("P-IDENTITY-BIB: the start-list line", "P-STATUS-AS-OF-CUTOFF: the line for this bib",
+                 "P-AGGREGATE-CLOSED: the line for this stage", 'W-RULING-ACCOUNTED@<doc id>: the "Decision:" line',
+                 '"Race:", "Stage:", "As of:"', '"Times:"'):
+        assert want in g, want
+    for name in ("handoff.txt", "return.txt"):
+        with open(os.path.join(PW, "prompts", name), encoding="utf-8") as fh:
+            assert len(GUIDE.findall(fh.read())) == 1, name
+
+
 # ---- checker -----------------------------------------------------------------------------
 
 def test_labelled_set_regenerates_and_is_large_enough():

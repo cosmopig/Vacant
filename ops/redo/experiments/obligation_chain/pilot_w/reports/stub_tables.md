@@ -47,11 +47,11 @@ Outcome counts per arm and variant (20 cases per cell). Abbreviations: cc = corr
 
 | arm | call | calls | min | median | max |
 |---|---|---|---|---|---|
-| arm1_final_only | handoff | 160 | 8611 | 10933 | 13323 |
-| arm1_final_only | return | 20 | 9333 | 11291 | 12673 |
-| arm2_checklist_each_handoff | handoff | 160 | 8999 | 10986 | 13323 |
-| arm2_checklist_each_handoff | return | 20 | 9333 | 11291 | 12673 |
-| arm2c | handoff | 160 | 8999 | 11027 | 13366 |
-| arm2c | return | 20 | 9333 | 11291 | 12673 |
-| arm3_obligations | handoff | 160 | 8686 | 11042 | 13477 |
-| arm3_obligations | return | 20 | 9333 | 11291 | 12673 |
+| arm1_final_only | handoff | 160 | 9435 | 11757 | 14147 |
+| arm1_final_only | return | 20 | 10157 | 12115 | 13497 |
+| arm2_checklist_each_handoff | handoff | 160 | 9823 | 11810 | 14147 |
+| arm2_checklist_each_handoff | return | 20 | 10157 | 12115 | 13497 |
+| arm2c | handoff | 160 | 9823 | 11851 | 14190 |
+| arm2c | return | 20 | 10157 | 12115 | 13497 |
+| arm3_obligations | handoff | 160 | 9510 | 11866 | 14301 |
+| arm3_obligations | return | 20 | 10157 | 12115 | 13497 |
