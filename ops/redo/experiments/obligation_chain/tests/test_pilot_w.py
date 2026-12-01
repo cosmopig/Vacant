@@ -377,6 +377,7 @@ def test_gate_questions_give_only_the_found_evidence(gate):
             assert [x["text"].split(":", 1)[0] for x in r["lines"]] == ["Rider", "Decision"]
         p = run_gate.render(q)
         assert "As of:" not in p and "Times:" not in p and "communiques:" not in p
+        assert not re.search(r"\d{4}-\d\d-\d\dT\d\d:", p), "a publication time separates W2 drafts from W3 drafts"
 
 
 def test_gate_prompt_judgement_wording_is_verbatim_from_the_handoff_prompt():
@@ -387,8 +388,7 @@ def test_gate_prompt_judgement_wording_is_verbatim_from_the_handoff_prompt():
     for s in ("judge whether that ruling changes this result",
               '"relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"',
               "Reply with one JSON object and nothing else:",
-              'Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)',
-              "Draft value (copied by the program from $source_doc_id, published $source_ts): $draft"):
+              'Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)'):
         assert s in main and s in gp, s
 
 

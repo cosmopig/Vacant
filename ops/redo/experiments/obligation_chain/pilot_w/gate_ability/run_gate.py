@@ -42,16 +42,18 @@ def load(name: str) -> dict:
 
 
 def render(q: dict) -> str:
+    """No timestamps: in pw_build every W2 draft is the evening report and every W3 draft the
+    morning one, so a publication time would answer the question without reading the ruling."""
     with open(os.path.join(HERE, "prompt.txt"), encoding="utf-8") as fh:
         t = string.Template(fh.read())
     d = q["draft"]
     rulings = []
     for r in q["rulings"]:
-        rulings.append(f"=== jury communique {r['doc_id']} | published {r['published_ts']} ===")
+        rulings.append(f"=== jury communique {r['doc_id']} ===")
         rulings += [f"{x['line_no']:>3}| {x['text']}" for x in r["lines"]]
     return t.substitute(
         question_id=q["question_id"], race_name=q["race_name"], stage_no=q["stage_no"], bib=q["bib"],
-        rider_name=q["rider_name"], source_doc_id=d["source_doc_id"], source_ts=d["ts"],
+        rider_name=q["rider_name"], source_doc_id=d["source_doc_id"],
         draft=pw_arms.fmt_value(d["value"]),
         result_lines="\n".join(f"{x['line_no']:>3}| {x['text']}" for x in q["result_lines"]),
         rulings="\n".join(rulings), checks="\n".join(f"- {r['check_id']}" for r in q["rulings"]))
@@ -122,7 +124,7 @@ def make_stub(name: str, expected: dict | None = None):
 
 def write(out_dir: str, sc: dict, calls: list[dict]) -> None:
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "calls.jsonl"), "a", encoding="utf-8") as fh:
+    with open(os.path.join(out_dir, "calls.jsonl"), "x", encoding="utf-8") as fh:
         for c in calls:
             fh.write(json.dumps(c, sort_keys=True) + "\n")
     with open(os.path.join(out_dir, "score.json"), "w", encoding="utf-8") as fh:

@@ -53,7 +53,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     os.makedirs(a.out_dir, exist_ok=True)
     client = pw_run_model.Client(a.base_url, a.model, pw_run_model.sampling_from(a),
-                                 os.path.join(a.out_dir, "max_gen_calls.jsonl"), a.timeout_s, a.api_key_env)
+                                 pw_run_model.fresh_log(os.path.join(a.out_dir, "max_gen_calls.jsonl")), a.timeout_s, a.api_key_env)
     started = pw_run_model.now()
     res = measure(client, a.repeats)
     rep = {"started_at": started, "ended_at": pw_run_model.now(), "base_url": client.base, "model": a.model,

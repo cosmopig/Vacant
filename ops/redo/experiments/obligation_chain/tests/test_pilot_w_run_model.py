@@ -42,6 +42,9 @@ class Fake:
         self.bodies, self.fail_n, self.fail_status, self.reject, self.delay_s = [], 0, 503, None, 0.0
         self.answer = lambda prompt, body: ("ok " + str(body.get("temperature")), "stop")
         self.models = ["fake-model"]
+        self.raw = None
+        self.cap = True
+        self.error_body = None
 
 
 @pytest.fixture
@@ -64,7 +67,11 @@ def fake():
                 pass
 
         def do_GET(self):
-            if self.path == "/v1/models":
+            if self.path == "/v1/redirect":
+                self.send_response(307)
+                self.send_header("Location", "http://127.0.0.2:9/elsewhere")
+                self.end_headers()
+            elif self.path == "/v1/models":
                 self._send(200, {"object": "list", "data": [{"id": m} for m in st.models]})
             else:
                 self._send(404, {"error": "no"})
@@ -78,10 +85,13 @@ def fake():
                 st.fail_n -= 1
                 return self._send(st.fail_status, {"error": "busy"})
             if st.reject and st.reject in body:
-                return self._send(400, {"error": {"message": f"Unrecognized request argument supplied: {st.reject}"}})
+                return self._send(st.fail_status if st.error_body else 400, st.error_body or {
+                    "error": {"message": f"Unrecognized request argument supplied: {st.reject}"}})
+            if st.raw is not None:
+                return self._send(200, st.raw)
             prompt = body["messages"][0]["content"]
             text, fin = st.answer(prompt, body)
-            n = min(len(text.split()), body["max_tokens"])
+            n = min(len(text.split()), body["max_tokens"]) if st.cap else len(text.split())
             self._send(200, {"id": "x", "object": "chat.completion", "model": body["model"],
                              "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
                                           "finish_reason": fin}],
@@ -288,3 +298,66 @@ def test_measure_structure_on_fake_endpoint(fake, tmp_path):
     assert rep["longest_wall_s"] >= 0.05 and rep["recommended_timeout_s"] == -(-rep["longest_wall_s"] * 2 // 1)
     assert isinstance(rep["recommended_timeout_s"], int) and rep["tok_per_s_at_longest"] > 0
     assert rep["calls"][0]["completion_tokens"] == 300 and rep["endpoint_model_ids"] == ["fake-model"]
+
+
+def test_redirects_are_not_followed(fake, tmp_path):
+    c = client(fake, tmp_path)
+    st, _, err = c._http("GET", "/v1/redirect")
+    assert st == 307 and err is None
+
+
+@pytest.mark.parametrize("raw", [[], {"choices": []}, {"choices": [{"message": {"content": None}}]}, {"x": 1}])
+def test_200_without_a_text_completion_is_infra_void(fake, tmp_path, raw):
+    fake.raw = raw
+    text, rec = client(fake, tmp_path).call("x", {"arm": "a", "case_id": "c", "handoff": "h", "call": "handoff"})
+    assert text == "" and rec["status"] == "infra_void" and rec["error"] == "invalid_response"
+    assert rec["finish_reason"] is None and rec["usage"] is None
+
+
+def test_every_5xx_is_retried(fake, tmp_path):
+    fake.fail_n, fake.fail_status = 1, 507
+    text, rec = client(fake, tmp_path).call("x", {"arm": "a", "case_id": "c", "handoff": "h", "call": "handoff"})
+    assert text == "ok 0.0" and [a["http_status"] for a in rec["attempts"]] == [507, 200]
+
+
+def test_422_that_echoes_the_request_names_the_rejected_key_by_loc(fake, tmp_path):
+    fake.reject, fake.fail_status = "top_k", 422
+    fake.error_body = {"detail": [{"loc": ["body", "top_k"], "msg": "extra fields not permitted",
+                                   "input": {"top_k": 20, "chat_template_kwargs": {"enable_thinking": False}}}]}
+    text, rec = client(fake, tmp_path).call("x", {"arm": "a", "case_id": "c", "handoff": "h", "call": "handoff"})
+    assert rec["rejected_keys"] == ["top_k"] and text == "ok 0.0"
+    assert "chat_template_kwargs" in fake.bodies[1]["body"]
+
+
+def test_ambiguous_rejection_is_not_guessed(fake, tmp_path):
+    fake.reject, fake.fail_status = "top_k", 400
+    fake.error_body = {"error": {"message": "top_k and seed are not supported together"}}
+    text, rec = client(fake, tmp_path).call("x", {"arm": "a", "case_id": "c", "handoff": "h", "call": "handoff"})
+    assert rec["rejected_keys"] == [] and rec["status"] == "infra_void" and len(fake.bodies) == 1
+
+
+def test_out_dir_with_a_call_log_is_refused(fake, tmp_path):
+    (tmp_path / "calls.jsonl").write_text("{}\n")
+    with pytest.raises(FileExistsError):
+        pw_run_model.main(["--target", "gate", "--base-url", fake.url, "--out-dir", str(tmp_path), "--timeout-s", "5",
+                           *CLI])
+    (tmp_path / "probe_calls.jsonl").write_text("{}\n")
+    with pytest.raises(FileExistsError):
+        probe_params.main(["--base-url", fake.url, "--out-dir", str(tmp_path), "--timeout-s", "5", *CLI])
+
+
+def test_probe_counts_a_rejected_key_as_not_honoured(fake, tmp_path):
+    fake.reject = "seed"
+    probe_params.main(["--base-url", fake.url, "--out-dir", str(tmp_path), "--timeout-s", "5", *CLI])
+    ch = json.loads((tmp_path / "params_probe.json").read_text())["checks"]
+    assert ch["same_seed_same_text"]["result"] == "未生效" and ch["same_seed_same_text"]["rejected_keys"] == ["seed"]
+    assert "seed" in ch["rejected_keys"]
+
+
+def test_probe_length_stop_beyond_16_tokens_is_not_honoured(fake, tmp_path):
+    fake.answer = lambda p, b: (" ".join(["w"] * 40), "length")
+    fake.cap = False
+    probe_params.main(["--base-url", fake.url, "--out-dir", str(tmp_path), "--timeout-s", "5",
+                       *[x if x != "512" else "64" for x in CLI]])
+    ch = json.loads((tmp_path / "params_probe.json").read_text())["checks"]
+    assert ch["max_tokens_16"]["result"] == "未生效"

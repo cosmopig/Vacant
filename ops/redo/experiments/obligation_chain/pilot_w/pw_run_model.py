@@ -9,9 +9,10 @@ Rules (fixed before any run):
     max_tokens, and chat_template_kwargs {"enable_thinking": not --disable-thinking};
   - if the endpoint rejects a key (HTTP 400/422 whose body names a sent key), that is logged and
     the request is sent once more with the same remaining parameters; nothing else is dropped;
-  - transport errors (connection errors, timeouts, HTTP 408/429/5xx) are retried at most 4 times;
-    after that, or on any other HTTP error, the call is recorded as infra_void and returns "";
-    the batch goes on;
+  - transport errors (connection errors, timeouts, broken bodies, HTTP 408/429/5xx) are retried at
+    most 4 times; after that, or on any other HTTP error (redirects included: they are not
+    followed), or on a 200 without a text completion, the call is recorded as infra_void and
+    returns ""; the batch goes on;
   - every call is appended to calls.jsonl with the prompt sha256, the request parameters (no key),
     the full response JSON and text, usage, finish_reason, wall clock, start/end timestamps and
     every attempt.
@@ -27,6 +28,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -43,10 +45,25 @@ sys.path.insert(0, os.path.join(HERE, "gate_ability"))
 
 SAMPLING = ("temperature", "top_p", "top_k", "repeat_penalty", "seed", "max_tokens")
 MAX_RETRIES = 4
-RETRY_STATUS = {408, 429, 500, 502, 503, 504}
+RETRY_STATUS = {408, 429}  # and every 5xx
 CASE = re.compile(r"^(?:Case|Question): (\S+)$", re.M)
 HANDOFF = re.compile(r"^Handoff: (?:return after )?(\S+) at ", re.M)
 MANUAL = ("lmstudio_version", "engine_version", "context_length", "parallel")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is an HTTP error here: following it could carry the bearer key to another origin."""
+
+    def redirect_request(self, *a, **kw):
+        return None
+
+
+def _err_class(e: BaseException) -> str:
+    return "timeout" if isinstance(e, (TimeoutError, socket.timeout)) else type(e).__name__
+
+
+def retryable(status: int | None) -> bool:
+    return status is not None and (status in RETRY_STATUS or 500 <= status < 600)
 
 
 def now() -> str:
@@ -74,6 +91,7 @@ class Client:
         self.api_key = os.environ.get(api_key_env) if api_key_env else None
         self.sleep, self.backoff_s = sleep, backoff_s
         self.n = 0
+        self._opener = urllib.request.build_opener(_NoRedirect)
         os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
 
     # -- HTTP -------------------------------------------------------------------------------
@@ -88,17 +106,17 @@ class Client:
         data = None if body is None else json.dumps(body).encode("utf-8")
         req = urllib.request.Request(self.base + path, data=data, method=method, headers=self._headers())
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_s) as r:
+            with self._opener.open(req, timeout=self.timeout_s) as r:
                 return r.status, r.read(), None
         except urllib.error.HTTPError as e:
-            return e.code, e.read(), None
-        except (TimeoutError, socket.timeout):
-            return None, b"", "timeout"
+            try:
+                return e.code, e.read(), None
+            except (OSError, http.client.HTTPException) as e2:
+                return e.code, b"", _err_class(e2)
         except urllib.error.URLError as e:
-            reason = e.reason
-            return None, b"", "timeout" if isinstance(reason, (TimeoutError, socket.timeout)) else type(reason).__name__
-        except (ConnectionError, OSError) as e:
-            return None, b"", type(e).__name__
+            return None, b"", _err_class(e.reason) if isinstance(e.reason, BaseException) else "URLError"
+        except (OSError, http.client.HTTPException) as e:
+            return None, b"", _err_class(e)
 
     def model_ids(self) -> list[str] | None:
         st, raw, _ = self._http("GET", "/v1/models")
@@ -120,11 +138,29 @@ class Client:
     def _rejected_key(self, status: int | None, raw: bytes, sent: dict) -> str | None:
         if status not in (400, 422):
             return None
-        text = raw.decode("utf-8", "replace")
-        for k in sorted(sent, key=len, reverse=True):
-            if k not in ("model", "messages", "stream") and re.search(rf"\b{re.escape(k)}\b", text):
-                return k
-        return None
+        """The one sent sampling key the error is about, or None when that is not unambiguous. Only the
+        error's own fields are read (pydantic-style "loc", and message strings), never an echoed request."""
+        cand = [k for k in sent if k not in ("model", "messages", "stream")]
+        texts, locs = [], set()
+
+        def walk(o):
+            if isinstance(o, dict):
+                if isinstance(o.get("loc"), list):
+                    locs.update(x for x in o["loc"] if x in cand)
+                texts.extend(o[k] for k in ("message", "msg", "error", "detail") if isinstance(o.get(k), str))
+                for v in o.values():
+                    if isinstance(v, list) or (isinstance(v, dict) and v is not o.get("input")):
+                        walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+
+        try:
+            walk(json.loads(raw))
+        except ValueError:
+            texts.append(raw.decode("utf-8", "replace"))
+        found = locs or {k for k in cand for t in texts if re.search(rf"\b{re.escape(k)}\b", t)}
+        return found.pop() if len(found) == 1 else None
 
     def _send(self, body: dict, attempts: list[dict]) -> tuple[int | None, bytes, str | None]:
         for i in range(MAX_RETRIES + 1):
@@ -132,7 +168,7 @@ class Client:
             st, raw, err = self._http("POST", "/v1/chat/completions", body)
             attempts.append({"attempt": len(attempts) + 1, "http_status": st, "error": err,
                              "wall_s": round(time.monotonic() - t0, 3)})
-            if err is None and st not in RETRY_STATUS:
+            if err is None and not retryable(st):
                 return st, raw, None
             if i < MAX_RETRIES:
                 self.sleep(self.backoff_s * (2 ** i))
@@ -165,17 +201,22 @@ class Client:
                 err = "invalid_json"
         elif err is None:
             err = f"http_{st}"
-        text = ""
+        text, ch = "", None
         if resp is not None:
-            ch = (resp.get("choices") or [{}])[0] if isinstance(resp, dict) else {}
-            text = ((ch.get("message") or {}).get("content")) or ""
-            rec["finish_reason"] = ch.get("finish_reason")
-            rec["usage"] = resp.get("usage")
-        else:
-            rec["finish_reason"], rec["usage"] = None, None
+            chs = resp.get("choices") if isinstance(resp, dict) else None
+            ch = chs[0] if isinstance(chs, list) and chs and isinstance(chs[0], dict) else None
+            content = (ch.get("message") or {}).get("content") if ch and isinstance(ch.get("message"), dict) else None
+            if isinstance(content, str):
+                text = content
+            else:
+                err = "invalid_response"
+        ok = err is None
+        rec["finish_reason"] = ch.get("finish_reason") if ok else None
+        rec["usage"] = resp.get("usage") if ok else None
+        if resp is None:
             rec["error_body"] = raw.decode("utf-8", "replace")[:2000] if raw else None
-        rec["status"] = "ok" if resp is not None else "infra_void"
-        rec["error"] = None if resp is not None else err
+        rec["status"] = "ok" if ok else "infra_void"
+        rec["error"] = err
         rec["response"] = resp
         rec["text"] = text
         with open(self.log_path, "a", encoding="utf-8") as fh:
@@ -192,6 +233,13 @@ class Client:
             meta = {"arm": arm, "case_id": c[1] if c else None, "handoff": h[1] if h else kind, "call": kind}
             return self.call(prompt, meta)[0]
         return call_model
+
+
+def fresh_log(path: str) -> str:
+    """Refuse to append to another run's call log."""
+    if os.path.exists(path):
+        raise FileExistsError(f"{path} exists; use a new --out-dir")
+    return path
 
 
 def sampling_from(a) -> dict:
@@ -238,7 +286,7 @@ def run_target(a, sleep=time.sleep) -> dict:
     import pw_score
     import run_gate
     os.makedirs(a.out_dir, exist_ok=True)
-    client = Client(a.base_url, a.model, sampling_from(a), os.path.join(a.out_dir, "calls.jsonl"), a.timeout_s,
+    client = Client(a.base_url, a.model, sampling_from(a), fresh_log(os.path.join(a.out_dir, "calls.jsonl")), a.timeout_s,
                     a.api_key_env, sleep=sleep)
     started, model_ids = now(), client.model_ids()
     if a.target == "gate":
