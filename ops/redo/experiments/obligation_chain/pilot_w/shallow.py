@@ -80,21 +80,31 @@ BIN_SCHEMES = (LENGTH_BINS, 4)
 N_SHUFFLES = 10
 
 
-def _quartiles(xs: list[int], bins: int | None = None) -> list[int]:
-    bins = bins or LENGTH_BINS
+def _cut_points(xs: list[int], bins: int) -> list[int]:
     s = sorted(xs)
-    cuts = [s[len(s) * q // bins] for q in range(1, bins)]
-    return [sum(x >= c for c in cuts) for x in xs]
+    return [s[len(s) * q // bins] for q in range(1, bins)]
 
 
-def _finish(units: list[dict], bins: int | None = None) -> list[dict]:
-    rs = [r for u in units for r in u["rulings"]]
-    for r, b in zip(rs, _quartiles([r["line_chars"] for r in rs], bins)):
-        r["line_len"] = b
-    for u, b in zip(units, _quartiles([u["prompt_chars"] for u in units], bins)):
+def length_cuts(units: list[dict], bins: int | None = None) -> dict[str, list[int]]:
+    """Cut points of the two length features on units (median for 2 bins, quantiles otherwise)."""
+    bins = bins or LENGTH_BINS
+    return {"line_chars": _cut_points([r["line_chars"] for u in units for r in u["rulings"]], bins),
+            "prompt_chars": _cut_points([u["prompt_chars"] for u in units], bins)}
+
+
+def _bin(x: int, cuts: list[int]) -> int:
+    return sum(x >= c for c in cuts)
+
+
+def _finish(units: list[dict], bins: int | None = None, cuts: dict | None = None) -> list[dict]:
+    """Fill in the features; length bins from cuts (another batch's, for transfer) or units' own."""
+    cuts = cuts or length_cuts(units, bins)
+    for u in units:
+        b = _bin(u["prompt_chars"], cuts["prompt_chars"])
         for i, r in enumerate(u["rulings"], 1):
             o = [x for x in u["rulings"] if x is not r]
-            r.update(prompt_len=b, n_rulings=len(u["rulings"]), order=i,
+            r.update(line_len=_bin(r["line_chars"], cuts["line_chars"]), prompt_len=b,
+                     n_rulings=len(u["rulings"]), order=i,
                      partner="+".join(("own_" if x["own"] else "other_") + x["decision"] for x in o) or "none")
     return units
 
@@ -334,6 +344,138 @@ def chance_baseline(units: list[dict], n: int = N_SHUFFLES) -> dict:
             "ruling_accuracy_max": accs[-1], "gate_eligible": elig}
 
 
+# ---- cross-batch transfer (the criterion, revision 2 addendum) -----------------------------------
+TRANSFER_BINS = (2, 3, 4)
+TRANSFER_MAX = 0.60
+
+
+def _labels(a: int, n: int) -> set[str]:
+    """Majority label(s) of a leaf: both on a tie."""
+    return ({A} if a >= n else set()) | ({N} if n >= a else set())
+
+
+def tied_best_trees(units: list[dict]) -> tuple[int, list[dict]]:
+    """Every depth <= 2 tree with the best accuracy on units: per root, the tied second features for each
+    root value and the tied majority labels of every leaf."""
+    rows = _rows(units)
+    best, out = -1, []
+    for f1 in (None,) + FEATURES:
+        groups = collections.defaultdict(list)
+        for r, u in rows:
+            groups[r[f1] if f1 else None].append((r, u))
+        total, spec = 0, {}
+        for v, sub in groups.items():
+            opts = {}
+            for f2 in (None,) + FEATURES:
+                if f2 == f1:
+                    continue
+                leaves = collections.defaultdict(lambda: [0, 0])
+                for r, _ in sub:
+                    leaves[r[f2] if f2 else None][0 if r["gold"] == A else 1] += 1
+                opts[f2] = (sum(max(a, n) for a, n in leaves.values()),
+                            {w: _labels(a, n) for w, (a, n) in leaves.items()})
+            m = max(x[0] for x in opts.values())
+            total += m
+            spec[v] = {f2: lab for f2, (sc, lab) in opts.items() if sc == m}
+        if total > best:
+            best, out = total, []
+        if total == best:
+            out.append({"root": f1, "spec": spec})
+    return best, out
+
+
+def _leaf_frontier(a: int, n: int, labels: set[str]) -> list[int]:
+    g = [-1] * (a + 1)
+    if N in labels:
+        g[0] = n
+    if A in labels:
+        g[a] = max(g[a], 0)
+    return g
+
+
+def _pmax(f: list[int], g: list[int]) -> list[int]:
+    m = max(len(f), len(g))
+    f, g = f + [-1] * (m - len(f)), g + [-1] * (m - len(g))
+    return [max(x, y) for x, y in zip(f, g)]
+
+
+def _tree_frontier(tree: dict, rows, default: set[str]) -> list[int]:
+    """Over every tied choice of the tree: max correct does_not_affect for each count of correct affects
+    on rows. A feature value the source batch did not have gets the source's overall majority label."""
+    f1, spec = tree["root"], tree["spec"]
+    groups = collections.defaultdict(list)
+    for r in rows:
+        groups[r[f1] if f1 else None].append(r)
+    f = [0]
+    for v, sub in groups.items():
+        if v not in spec:
+            a = sum(r["gold"] == A for r in sub)
+            f = _maxplus(f, _leaf_frontier(a, len(sub) - a, default))
+            continue
+        br = [-1]
+        for f2, lab in spec[v].items():
+            leaves = collections.defaultdict(lambda: [0, 0])
+            for r in sub:
+                leaves[r[f2] if f2 else None][0 if r["gold"] == A else 1] += 1
+            g = [0]
+            for w, (a, n) in leaves.items():
+                g = _maxplus(g, _leaf_frontier(a, n, lab.get(w, default)))
+            br = _pmax(br, g)
+        f = _maxplus(f, br)
+    return f
+
+
+def transfer(src: list[dict], tgt: list[dict], bins: int) -> dict:
+    """Pick the best trees on src (length cuts of src), score them on tgt with src's cuts. Worst case over
+    every tied tree and tied leaf: the highest tgt accuracy, and whether any choice is eligible on tgt."""
+    import copy
+    src, tgt = copy.deepcopy(src), copy.deepcopy(tgt)
+    cuts = length_cuts(src, bins)
+    _finish(src, cuts=cuts)
+    _finish(tgt, cuts=cuts)
+    best, trees = tied_best_trees(src)
+    s_a = sum(r["gold"] == A for r, _ in _rows(src))
+    default = _labels(s_a, len(_rows(src)) - s_a)
+    rows = [r for r, _ in _rows(tgt)]
+    t_a = sum(r["gold"] == A for r in rows)
+    t_n = len(rows) - t_a
+    worst = {"correct": -1}
+    eligible = []
+    for t in trees:
+        f = _tree_frontier(t, rows, default)
+        top = max(ca + cn for ca, cn in enumerate(f) if cn >= 0)
+        if top > worst["correct"]:
+            worst = {"correct": top, "root": t["root"],
+                     "second": {str(v): sorted(str(x) for x in o) for v, o in t["spec"].items()}}
+        if any(cn >= 0 and ca / t_a >= RULE["per_class_min"] and cn / t_n >= RULE["per_class_min"]
+               and (ca + cn) / len(rows) >= RULE["combined_min"] for ca, cn in enumerate(f)):
+            eligible.append(t["root"])
+    seen = {k: {str(r[k]) for r, _ in _rows(src)} for k in FEATURES}
+    unseen = sorted({f"{k}={r[k]}" for r in rows for k in FEATURES if str(r[k]) not in seen[k]})
+    return {"bins": bins, "cuts": cuts, "source_best_correct": best, "source_n": len(_rows(src)),
+            "source_best_accuracy": best / len(_rows(src)), "tied_best_roots": [str(t["root"]) for t in trees],
+            "tied_trees": sum(_prod(len(o) for o in t["spec"].values()) for t in trees),
+            "tied_leaves": sum(len(x) > 1 for t in trees for o in t["spec"].values() for lab in o.values()
+                               for x in lab.values()),
+            "unseen_feature_values": unseen, "unseen_label": sorted(default),
+            "target_n": len(rows), "target_worst_correct": worst["correct"],
+            "target_worst_accuracy": worst["correct"] / len(rows), "target_worst_root": worst["root"],
+            "target_worst_second": worst["second"], "target_eligible": bool(eligible),
+            "target_eligible_roots": [str(x) for x in eligible]}
+
+
+def _prod(xs) -> int:
+    out = 1
+    for x in xs:
+        out *= x
+    return out
+
+
+def transfer_report(mu: list[dict], gu: list[dict]) -> dict:
+    return {f"{d}_bins_{b}": transfer(s, t, b) for b in TRANSFER_BINS
+            for d, s, t in (("gate_to_main", gu, mu), ("main_to_gate", mu, gu))}
+
+
 PATTERN = ("n_rulings", "own", "decision", "partner")
 
 
@@ -362,11 +504,51 @@ def report(main_cases, main_expected, gate_cases, gate_expected) -> dict:
             "gate_ruling_level": best_ruling_rule(gu), "gate_eligibility": gate_rule_eligible(gu),
             "main_chance": chance_baseline(mu), "gate_chance": chance_baseline(gu)}
     mu, gu = main_units(main_cases, main_expected), gate_units(gate_cases, gate_expected)
+    out["transfer"] = transfer_report(mu, gu)
     out.update(main_pattern_lookup=pattern_lookup(mu), gate_pattern_lookup=pattern_lookup(gu))
     out.update(main_requires_comparison=sum(requires_comparison(mu).values()),
                gate_requires_comparison=sum(requires_comparison(gu).values()),
                main_rulings=len(_rows(mu)), gate_rulings=len(_rows(gu)))
     return out
+
+
+def report_md(rep: dict) -> str:
+    pct = lambda x: f"{100 * x:.1f}%"  # noqa: E731
+    out = ["# Shallow rules on the pilot-W questions", "",
+           "Generated by `shallow.py` from `cases.json`, `expected.json` and `gate_ability/`. A rule reads only",
+           "surface features (`shallow.FEATURES`), never a place or a time; trees have depth <= 2.", "",
+           "## Cross-batch transfer (the criterion)", "",
+           "Best trees picked on the source batch (its own length cut points), scored on the target batch's",
+           "rulings with the source's cut points. Worst case over every tied best tree and every tied leaf;",
+           "a feature value the source lacks gets the source's overall majority label. Required: target",
+           f"accuracy <= {pct(TRANSFER_MAX)} in every row, and not eligible when the target is the gate batch.", "",
+           "| direction | length bins | source best | tied trees | target worst accuracy | target eligible | worst root |",
+           "|---|---|---|---|---|---|---|"]
+    for k, v in sorted(rep["transfer"].items(), key=lambda kv: (kv[1]["bins"], kv[0])):
+        out.append(f"| {k.rsplit('_bins_', 1)[0].replace('_', ' ')} | {v['bins']} | "
+                   f"{v['source_best_correct']}/{v['source_n']} | {v['tied_trees']} | "
+                   f"{v['target_worst_correct']}/{v['target_n']} = {pct(v['target_worst_accuracy'])} | "
+                   f"{'yes' if v['target_eligible'] else 'no'} | {v['target_worst_root']} |")
+    out += ["", "## Same-batch fit (report only, not a test threshold)", "",
+            "Best tree picked and scored on the same batch, next to the same search on the key's labels",
+            f"shuffled across rulings {N_SHUFFLES} times. The shuffled labels carry no rule, so the gap between",
+            "the two columns is what the batch's own labels add; on 72 rulings the search fits noise well.", "",
+            "| length bins | main per ruling, real key | main, shuffled (median, min-max) | main result level, real key "
+            "| gate best combined (both classes >= 0.50), real key | gate eligible, real key | gate eligible, shuffled |",
+            "|---|---|---|---|---|---|---|"]
+    for b in BIN_SCHEMES:
+        v = rep[f"length_bins_{b}"]
+        mr, mc, gc, ge = v["main_ruling_level"], v["main_chance"], v["gate_chance"], v["gate_eligibility"]
+        out.append(f"| {b} | {mr['correct']}/{mr['n']} = {pct(mr['accuracy'])} | {pct(mc['ruling_accuracy_median'])} "
+                   f"({pct(mc['ruling_accuracy_min'])}-{pct(mc['ruling_accuracy_max'])}) | "
+                   f"{v['main_result_level_W2+W3']['correct']}/40 | {ge['best_combined_with_both_classes_ok']:.3f} | "
+                   f"{'yes' if ge['eligible'] else 'no'} | {gc['gate_eligible']}/{gc['shuffles']} |")
+    mp, gp = rep["main_pattern_lookup"], rep["gate_pattern_lookup"]
+    out += ["", f"Pattern lookup ({' x '.join(mp['features'])}, majority per cell): main {mp['correct']}/{mp['n']}, "
+            f"gate {gp['correct']}/{gp['n']}, eligible: {'yes' if mp['eligible'] or gp['eligible'] else 'no'}.",
+            f"Questions that need comparing places and times: main {rep['main_requires_comparison']}/40, "
+            f"gate {rep['gate_requires_comparison']}/40.", ""]
+    return "\n".join(out)
 
 
 if __name__ == "__main__":
@@ -376,4 +558,6 @@ if __name__ == "__main__":
     with open(os.path.join(HERE, "reports", "shallow_rules.json"), "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=1, sort_keys=True, default=str)
         fh.write("\n")
+    with open(os.path.join(HERE, "reports", "shallow_rules.md"), "w", encoding="utf-8") as fh:
+        fh.write(report_md(json.loads(json.dumps(rep, default=str))))
     print(json.dumps(rep, indent=1, sort_keys=True, default=str))

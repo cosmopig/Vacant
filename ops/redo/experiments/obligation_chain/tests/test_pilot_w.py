@@ -306,20 +306,40 @@ def main_units(cases, expected):
     return shallow.main_units(cases, expected)
 
 
-def test_shallow_rules_do_not_answer_the_main_batch(main_units):
-    units = main_units
-    assert len(units) == 40
-    rl = shallow.best_ruling_rule(units)
-    assert rl["n"] == 72 and rl["accuracy"] <= 0.65, rl
-    res = shallow.best_result_rule(units)
-    assert res["n"] == 40 and res["correct"] <= 26, res
-
-
-def test_no_shallow_rule_is_gate_eligible(gate):
+@pytest.mark.parametrize("bins", shallow.TRANSFER_BINS)
+def test_shallow_rules_do_not_transfer_between_batches(main_units, gate, bins):
     gu = shallow.gate_units(*gate)
-    best = shallow.gate_rule_eligible(gu)
-    assert best["eligible"] is False and best["best_combined_with_both_classes_ok"] < 0.70, best
-    assert best["n_affects"] + best["n_does_not_affect"] == 72
+    to_main = shallow.transfer(gu, main_units, bins)
+    to_gate = shallow.transfer(main_units, gu, bins)
+    for t in (to_main, to_gate):
+        assert t["target_n"] == 72 and t["target_worst_accuracy"] <= shallow.TRANSFER_MAX, t
+    assert not to_gate["target_eligible"], to_gate
+
+
+def test_transfer_finds_a_planted_surface_rule(main_units, gate):
+    """Transfer is not vacuous: relabel both batches by one surface rule and it carries over exactly."""
+    gu = shallow.gate_units(*gate)
+    planted = []
+    for units in (main_units, gu):
+        p = json.loads(json.dumps(units, default=str))
+        for u in p:
+            for r in u["rulings"]:
+                r["gold"] = shallow.A if (r["own"] == (r["order"] == 1)) else shallow.N
+        planted.append(p)
+    for src, tgt in (planted, planted[::-1]):
+        t = shallow.transfer(src, tgt, 2)
+        assert t["target_worst_accuracy"] == 1 and t["target_eligible"], t
+
+
+def test_transfer_takes_the_worst_tied_choice():
+    """Two tied leaves: the transfer score is the better of the two labellings on the target."""
+    def unit(gold, decision):
+        return {"prompt_chars": 1, "rulings": [{"gold": gold, "line_chars": 1, "own": False, "decision": decision,
+                                                "bib_rel": "lt", "penalty": "none"}]}
+    src = [unit(shallow.A, "relegation"), unit(shallow.N, "relegation")]
+    tgt = [unit(shallow.A, "relegation"), unit(shallow.A, "relegation"), unit(shallow.N, "time_penalty")]
+    t = shallow.transfer(src, tgt, 2)
+    assert t["target_worst_correct"] == 3 and t["unseen_feature_values"] == ["decision=time_penalty"]
 
 
 def test_rulings_that_come_together_do_not_tell_the_answer(main_units, gate):
@@ -358,7 +378,10 @@ def test_at_least_24_main_questions_require_comparing_places_and_times(main_unit
 
 def test_shallow_report_regenerates(cases, expected, gate):
     with open(os.path.join(PW, "reports", "shallow_rules.json"), encoding="utf-8") as fh:
-        assert json.load(fh) == json.loads(json.dumps(shallow.report(cases, expected, *gate), default=str))
+        rep = json.load(fh)
+    assert rep == json.loads(json.dumps(shallow.report(cases, expected, *gate), default=str))
+    with open(os.path.join(PW, "reports", "shallow_rules.md"), encoding="utf-8") as fh:
+        assert fh.read() == shallow.report_md(rep)
 
 
 def test_same_calls_per_handoff_and_prompt_size_recorded(cases, expected):
