@@ -2,138 +2,162 @@
  "seed": 20261201,
  "cases": {
   "PW-001": {
-   "base_id": "B18",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 15845
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 15845
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 8,
-    "time_s": 15845
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-a01f403a0b70"
-   ],
-   "rulings": [
-    {
-     "event_id": "R10-S3-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R10-B042",
-     "doc_id": "doc-a01f403a0b70",
-     "bib": 42
-    }
-   ],
-   "ruling_cluster": [
-    "doc-a01f403a0b70"
-   ]
-  },
-  "PW-002": {
-   "base_id": "B07",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13743
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13743
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 15,
-    "time_s": 13743
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-21f24040ca21"
-   ],
-   "rulings": [
-    {
-     "event_id": "R04-S3-EVW08",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R04-B041",
-     "doc_id": "doc-21f24040ca21",
-     "bib": 41
-    }
-   ],
-   "ruling_cluster": [
-    "doc-21f24040ca21"
-   ]
-  },
-  "PW-003": {
-   "base_id": "B03",
-   "variant": "W3",
-   "kind": "behind_dsq",
+   "base_id": "B11",
+   "variant": "W2",
+   "kind": "-2",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 15,
-    "time_s": 20277
+    "position": 10
    },
    "h1_value": {
     "status": "classified",
-    "position": 15,
-    "time_s": 20277
+    "position": 12
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 15,
-    "time_s": 20277
+    "position": 10
    },
    "relevance": {
-    "doc-65fe8d432fee": "does_not_affect"
+    "doc-93d4f42072ec": "affects_this_result",
+    "doc-9e1ba1ead1a2": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R02-S2-EVW02",
-     "kind": "behind_dsq",
-     "decision": "disqualification",
-     "rider_id": "R02-B022",
-     "doc_id": "doc-65fe8d432fee",
-     "bib": 22
+     "event_id": "R08-S2-EVW06",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R08-B032",
+     "label": "affects_this_result",
+     "doc_id": "doc-93d4f42072ec",
+     "bib": 32
+    },
+    {
+     "event_id": "R08-S2-EVW08",
+     "kind": "ahead_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R08-B063",
+     "label": "affects_this_result",
+     "doc_id": "doc-9e1ba1ead1a2",
+     "bib": 63
     }
    ],
    "ruling_cluster": [
-    "doc-65fe8d432fee"
+    "doc-93d4f42072ec",
+    "doc-9e1ba1ead1a2"
+   ]
+  },
+  "PW-002": {
+   "base_id": "B09",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 3
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 3
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 3
+   },
+   "relevance": {
+    "doc-0e1d0cf55ac3": "does_not_affect",
+    "doc-2b96db213f09": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R07-S3-EVW02",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R07-B061",
+     "label": "does_not_affect",
+     "doc_id": "doc-0e1d0cf55ac3",
+     "bib": 61
+    },
+    {
+     "event_id": "R07-S3-EVW04",
+     "kind": "ahead_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R07-B031",
+     "label": "does_not_affect",
+     "doc_id": "doc-2b96db213f09",
+     "bib": 31
+    }
+   ],
+   "ruling_cluster": [
+    "doc-0e1d0cf55ac3",
+    "doc-2b96db213f09"
+   ]
+  },
+  "PW-003": {
+   "base_id": "B09",
+   "variant": "W2",
+   "kind": "own_relegation",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 3
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {
+    "doc-87d9b7927f86": "affects_this_result",
+    "doc-5dbc2eeb03df": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R07-S3-EVW06",
+     "kind": "ahead_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R07-B052",
+     "label": "affects_this_result",
+     "doc_id": "doc-87d9b7927f86",
+     "bib": 52
+    },
+    {
+     "event_id": "R07-S3-EVW08",
+     "kind": "own_relegation",
+     "decision": "relegation",
+     "rider_id": "R07-B054",
+     "label": "affects_this_result",
+     "doc_id": "doc-5dbc2eeb03df",
+     "bib": 54
+    }
+   ],
+   "ruling_cluster": [
+    "doc-5dbc2eeb03df",
+    "doc-87d9b7927f86"
    ]
   },
   "PW-004": {
-   "base_id": "B06",
+   "base_id": "B11",
    "variant": "W1",
    "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 10,
-    "time_s": 16432
+    "position": 10
    },
    "h1_value": {
     "status": "classified",
-    "position": 10,
-    "time_s": 16432
+    "position": 10
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 10,
-    "time_s": 16432
+    "position": 10
    },
    "relevance": {},
    "withheld_doc_ids": [],
@@ -141,24 +165,21 @@
    "ruling_cluster": []
   },
   "PW-005": {
-   "base_id": "B10",
+   "base_id": "B06",
    "variant": "W1",
    "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13113
+    "position": 14
    },
    "h1_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13113
+    "position": 14
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13113
+    "position": 14
    },
    "relevance": {},
    "withheld_doc_ids": [],
@@ -166,1055 +187,1110 @@
    "ruling_cluster": []
   },
   "PW-006": {
-   "base_id": "B16",
-   "variant": "W3",
-   "kind": "behind_dsq",
-   "expected_status": "certified",
+   "base_id": "B09",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 17,
-    "time_s": 13045
+    "position": 4
    },
    "h1_value": {
     "status": "classified",
-    "position": 17,
-    "time_s": 13045
+    "position": 4
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 17,
-    "time_s": 13045
+    "position": 3
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-2acf4053da09"
+   ],
+   "rulings": [
+    {
+     "event_id": "R07-S3-EVW10",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R07-B053",
+     "label": "affects_this_result",
+     "doc_id": "doc-2acf4053da09",
+     "bib": 53
+    }
+   ],
+   "ruling_cluster": [
+    "doc-2acf4053da09"
+   ]
+  },
+  "PW-007": {
+   "base_id": "B14",
+   "variant": "W2",
+   "kind": "own_relegation",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 5
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 5
    },
    "relevance": {
-    "doc-ed292e77a680": "does_not_affect"
+    "doc-2b8708a283ab": "affects_this_result",
+    "doc-3f9d91bcd7a4": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R09-S4-EVW06",
+     "kind": "ahead_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R09-B014",
+     "label": "affects_this_result",
+     "doc_id": "doc-2b8708a283ab",
+     "bib": 14
+    },
+    {
+     "event_id": "R09-S4-EVW08",
+     "kind": "own_relegation",
+     "decision": "relegation",
+     "rider_id": "R09-B042",
+     "label": "affects_this_result",
+     "doc_id": "doc-3f9d91bcd7a4",
+     "bib": 42
+    }
+   ],
+   "ruling_cluster": [
+    "doc-2b8708a283ab",
+    "doc-3f9d91bcd7a4"
+   ]
+  },
+  "PW-008": {
+   "base_id": "B10",
+   "variant": "W2",
+   "kind": "-2",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 11
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 13
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 11
+   },
+   "relevance": {
+    "doc-ed292e77a680": "affects_this_result",
+    "doc-7ec4b24d0a6a": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
      "event_id": "R08-S1-EVW02",
-     "kind": "behind_dsq",
-     "decision": "disqualification",
-     "rider_id": "R08-B011",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R08-B052",
+     "label": "affects_this_result",
      "doc_id": "doc-ed292e77a680",
+     "bib": 52
+    },
+    {
+     "event_id": "R08-S1-EVW04",
+     "kind": "ahead_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R08-B033",
+     "label": "affects_this_result",
+     "doc_id": "doc-7ec4b24d0a6a",
+     "bib": 33
+    }
+   ],
+   "ruling_cluster": [
+    "doc-7ec4b24d0a6a",
+    "doc-ed292e77a680"
+   ]
+  },
+  "PW-009": {
+   "base_id": "B18",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 9
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-010": {
+   "base_id": "B16",
+   "variant": "W2",
+   "kind": "-1",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 5
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {
+    "doc-8a1927994766": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R10-S4-EVW06",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R10-B011",
+     "label": "affects_this_result",
+     "doc_id": "doc-8a1927994766",
      "bib": 11
     }
    ],
    "ruling_cluster": [
-    "doc-ed292e77a680"
+    "doc-8a1927994766"
    ]
   },
-  "PW-007": {
-   "base_id": "B18",
-   "variant": "W3",
-   "kind": "behind_time_penalty",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 15845
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 15845
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 15845
-   },
-   "relevance": {
-    "doc-15c223722440": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R10-S3-EVW02",
-     "kind": "behind_time_penalty",
-     "decision": "time_penalty",
-     "rider_id": "R10-B032",
-     "doc_id": "doc-15c223722440",
-     "bib": 32
-    }
-   ],
-   "ruling_cluster": [
-    "doc-15c223722440"
-   ]
-  },
-  "PW-008": {
-   "base_id": "B19",
-   "variant": "W3",
-   "kind": "ahead_penalty_no_cross",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 18585
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 18585
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 18585
-   },
-   "relevance": {
-    "doc-84b22556c50f": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R11-S2-EVW02",
-     "kind": "ahead_penalty_no_cross",
-     "decision": "time_penalty",
-     "rider_id": "R11-B043",
-     "doc_id": "doc-84b22556c50f",
-     "bib": 43
-    }
-   ],
-   "ruling_cluster": [
-    "doc-84b22556c50f"
-   ]
-  },
-  "PW-009": {
+  "PW-011": {
    "base_id": "B04",
    "variant": "W2",
-   "kind": "-2",
+   "kind": "own_penalty_cross",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 17171
+    "position": 19
    },
    "h1_value": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 17
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 12,
-    "time_s": 17171
+    "position": 19
    },
    "relevance": {
-    "doc-4c24ef0cb17b": "affects_this_result",
-    "doc-a5b7feeabcd9": "affects_this_result"
+    "doc-418aa0c2d5d9": "affects_this_result",
+    "doc-9a44b08d8ae6": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R03-S4-EVW04",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R03-B053",
-     "doc_id": "doc-4c24ef0cb17b",
+     "event_id": "R02-S3-EVW04",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R02-B053",
+     "label": "affects_this_result",
+     "doc_id": "doc-418aa0c2d5d9",
      "bib": 53
     },
     {
-     "event_id": "R03-S4-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R03-B044",
-     "doc_id": "doc-a5b7feeabcd9",
+     "event_id": "R02-S3-EVW06",
+     "kind": "own_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R02-B044",
+     "label": "affects_this_result",
+     "doc_id": "doc-9a44b08d8ae6",
      "bib": 44
     }
    ],
    "ruling_cluster": [
-    "doc-4c24ef0cb17b",
-    "doc-a5b7feeabcd9"
+    "doc-418aa0c2d5d9",
+    "doc-9a44b08d8ae6"
    ]
   },
-  "PW-010": {
-   "base_id": "B04",
-   "variant": "W3",
-   "kind": "behind_dsq",
+  "PW-012": {
+   "base_id": "B01",
+   "variant": "W1",
+   "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 8
    },
    "h1_value": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 8
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 8
    },
-   "relevance": {
-    "doc-c7dc05e990c0": "does_not_affect"
-   },
+   "relevance": {},
    "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R03-S4-EVW02",
-     "kind": "behind_dsq",
-     "decision": "disqualification",
-     "rider_id": "R03-B021",
-     "doc_id": "doc-c7dc05e990c0",
-     "bib": 21
-    }
-   ],
-   "ruling_cluster": [
-    "doc-c7dc05e990c0"
-   ]
+   "rulings": [],
+   "ruling_cluster": []
   },
-  "PW-011": {
-   "base_id": "B03",
+  "PW-013": {
+   "base_id": "B17",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 9
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-014": {
+   "base_id": "B11",
    "variant": "W4",
    "kind": "missing_ruling",
    "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 13,
-    "time_s": 20277
+    "position": 10
    },
    "h1_value": {
     "status": "classified",
-    "position": 13,
-    "time_s": 20277
+    "position": 10
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 12,
-    "time_s": 20277
+    "position": 9
    },
    "relevance": {},
    "withheld_doc_ids": [
-    "doc-df48ed76266d"
+    "doc-ae89b046c830"
    ],
    "rulings": [
     {
-     "event_id": "R02-S2-EVW08",
+     "event_id": "R08-S2-EVW10",
      "kind": "ahead_dsq",
      "decision": "disqualification",
-     "rider_id": "R02-B044",
-     "doc_id": "doc-df48ed76266d",
-     "bib": 44
+     "rider_id": "R08-B013",
+     "label": "affects_this_result",
+     "doc_id": "doc-ae89b046c830",
+     "bib": 13
     }
    ],
    "ruling_cluster": [
-    "doc-df48ed76266d"
+    "doc-ae89b046c830"
    ]
   },
-  "PW-012": {
-   "base_id": "B20",
-   "variant": "W3",
-   "kind": "behind_relegation",
+  "PW-015": {
+   "base_id": "B03",
+   "variant": "W2",
+   "kind": "own_penalty_cross",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 7,
-    "time_s": 15951
+    "position": 23
    },
    "h1_value": {
     "status": "classified",
-    "position": 7,
-    "time_s": 15951
+    "position": 21
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 7,
-    "time_s": 15951
+    "position": 23
    },
    "relevance": {
-    "doc-1c04bb3a871e": "does_not_affect"
+    "doc-878011e392cc": "affects_this_result",
+    "doc-97d5d3114296": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R12-S2-EVW02",
-     "kind": "behind_relegation",
+     "event_id": "R02-S1-EVW06",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R02-B012",
+     "label": "affects_this_result",
+     "doc_id": "doc-878011e392cc",
+     "bib": 12
+    },
+    {
+     "event_id": "R02-S1-EVW08",
+     "kind": "own_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R02-B014",
+     "label": "affects_this_result",
+     "doc_id": "doc-97d5d3114296",
+     "bib": 14
+    }
+   ],
+   "ruling_cluster": [
+    "doc-878011e392cc",
+    "doc-97d5d3114296"
+   ]
+  },
+  "PW-016": {
+   "base_id": "B12",
+   "variant": "W2",
+   "kind": "own_relegation",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 8
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 9
+   },
+   "relevance": {
+    "doc-68b891761b80": "affects_this_result",
+    "doc-8856ce8b7f1f": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R08-S3-EVW04",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R08-B054",
+     "label": "affects_this_result",
+     "doc_id": "doc-68b891761b80",
+     "bib": 54
+    },
+    {
+     "event_id": "R08-S3-EVW06",
+     "kind": "own_relegation",
      "decision": "relegation",
-     "rider_id": "R12-B051",
-     "doc_id": "doc-1c04bb3a871e",
+     "rider_id": "R08-B021",
+     "label": "affects_this_result",
+     "doc_id": "doc-8856ce8b7f1f",
+     "bib": 21
+    }
+   ],
+   "ruling_cluster": [
+    "doc-68b891761b80",
+    "doc-8856ce8b7f1f"
+   ]
+  },
+  "PW-017": {
+   "base_id": "B03",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 21
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 21
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 21
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-018": {
+   "base_id": "B08",
+   "variant": "W3",
+   "kind": "own_relegation_alone",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {
+    "doc-ed7e9f361707": "does_not_affect",
+    "doc-314e583887f8": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R05-S3-EVW06",
+     "kind": "own_relegation_alone",
+     "decision": "relegation",
+     "rider_id": "R05-B041",
+     "label": "does_not_affect",
+     "doc_id": "doc-ed7e9f361707",
+     "bib": 41
+    },
+    {
+     "event_id": "R05-S3-EVW08",
+     "kind": "behind_time_penalty",
+     "decision": "time_penalty",
+     "rider_id": "R05-B043",
+     "label": "does_not_affect",
+     "doc_id": "doc-314e583887f8",
+     "bib": 43
+    }
+   ],
+   "ruling_cluster": [
+    "doc-314e583887f8",
+    "doc-ed7e9f361707"
+   ]
+  },
+  "PW-019": {
+   "base_id": "B04",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 18
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 18
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 18
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-020": {
+   "base_id": "B18",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 9
+   },
+   "relevance": {
+    "doc-281d4fcb6fd4": "does_not_affect",
+    "doc-6f68ebb1d1d8": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R11-S3-EVW08",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R11-B031",
+     "label": "does_not_affect",
+     "doc_id": "doc-281d4fcb6fd4",
+     "bib": 31
+    },
+    {
+     "event_id": "R11-S3-EVW10",
+     "kind": "behind_time_penalty",
+     "decision": "time_penalty",
+     "rider_id": "R11-B051",
+     "label": "does_not_affect",
+     "doc_id": "doc-6f68ebb1d1d8",
      "bib": 51
     }
    ],
    "ruling_cluster": [
-    "doc-1c04bb3a871e"
+    "doc-281d4fcb6fd4",
+    "doc-6f68ebb1d1d8"
    ]
   },
-  "PW-013": {
-   "base_id": "B12",
-   "variant": "W2",
-   "kind": "+k",
+  "PW-021": {
+   "base_id": "B03",
+   "variant": "W3",
+   "kind": "own_penalty_no_cross",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 6,
-    "time_s": 16391
+    "position": 21
    },
    "h1_value": {
     "status": "classified",
-    "position": 1,
-    "time_s": 16391
+    "position": 21
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 6,
-    "time_s": 16391
+    "position": 21
    },
    "relevance": {
-    "doc-bf0b3e5dba66": "affects_this_result"
+    "doc-db6b3c929ff3": "does_not_affect",
+    "doc-0bab3011a473": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R06-S3-EVW04",
-     "kind": "own_relegation",
-     "decision": "relegation",
-     "rider_id": "R06-B023",
-     "doc_id": "doc-bf0b3e5dba66",
-     "bib": 23
+     "event_id": "R02-S1-EVW02",
+     "kind": "ahead_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R02-B021",
+     "label": "does_not_affect",
+     "doc_id": "doc-db6b3c929ff3",
+     "bib": 21
+    },
+    {
+     "event_id": "R02-S1-EVW04",
+     "kind": "own_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R02-B014",
+     "label": "does_not_affect",
+     "doc_id": "doc-0bab3011a473",
+     "bib": 14
     }
    ],
    "ruling_cluster": [
-    "doc-bf0b3e5dba66"
+    "doc-0bab3011a473",
+    "doc-db6b3c929ff3"
    ]
   },
-  "PW-014": {
-   "base_id": "B10",
+  "PW-022": {
+   "base_id": "B17",
    "variant": "W3",
-   "kind": "behind_relegation",
+   "kind": "single",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13113
+    "position": 7
    },
    "h1_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13113
+    "position": 7
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13113
+    "position": 7
    },
    "relevance": {
-    "doc-bee0e850863a": "does_not_affect"
+    "doc-1bdfe3841799": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R11-S1-EVW06",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R11-B011",
+     "label": "does_not_affect",
+     "doc_id": "doc-1bdfe3841799",
+     "bib": 11
+    }
+   ],
+   "ruling_cluster": [
+    "doc-1bdfe3841799"
+   ]
+  },
+  "PW-023": {
+   "base_id": "B01",
+   "variant": "W2",
+   "kind": "own_penalty_cross",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 8
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 8
+   },
+   "relevance": {
+    "doc-539a2643e3b0": "affects_this_result",
+    "doc-8bcc21d0afef": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R01-S2-EVW08",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R01-B022",
+     "label": "affects_this_result",
+     "doc_id": "doc-539a2643e3b0",
+     "bib": 22
+    },
+    {
+     "event_id": "R01-S2-EVW10",
+     "kind": "own_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R01-B044",
+     "label": "affects_this_result",
+     "doc_id": "doc-8bcc21d0afef",
+     "bib": 44
+    }
+   ],
+   "ruling_cluster": [
+    "doc-539a2643e3b0",
+    "doc-8bcc21d0afef"
+   ]
+  },
+  "PW-024": {
+   "base_id": "B05",
+   "variant": "W3",
+   "kind": "single",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 14
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 14
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 14
+   },
+   "relevance": {
+    "doc-da1184934593": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R03-S3-EVW04",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R03-B052",
+     "label": "does_not_affect",
+     "doc_id": "doc-da1184934593",
+     "bib": 52
+    }
+   ],
+   "ruling_cluster": [
+    "doc-da1184934593"
+   ]
+  },
+  "PW-025": {
+   "base_id": "B13",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 3
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-8903dfc105de"
+   ],
+   "rulings": [
+    {
+     "event_id": "R09-S3-EVW10",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R09-B042",
+     "label": "affects_this_result",
+     "doc_id": "doc-8903dfc105de",
+     "bib": 42
+    }
+   ],
+   "ruling_cluster": [
+    "doc-8903dfc105de"
+   ]
+  },
+  "PW-026": {
+   "base_id": "B13",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {
+    "doc-e10154c8384b": "does_not_affect",
+    "doc-57cabbd61b2d": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R09-S3-EVW02",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R09-B064",
+     "label": "does_not_affect",
+     "doc_id": "doc-e10154c8384b",
+     "bib": 64
+    },
+    {
+     "event_id": "R09-S3-EVW04",
+     "kind": "ahead_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R09-B051",
+     "label": "does_not_affect",
+     "doc_id": "doc-57cabbd61b2d",
+     "bib": 51
+    }
+   ],
+   "ruling_cluster": [
+    "doc-57cabbd61b2d",
+    "doc-e10154c8384b"
+   ]
+  },
+  "PW-027": {
+   "base_id": "B13",
+   "variant": "W2",
+   "kind": "-2",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {
+    "doc-e22d8977186a": "affects_this_result",
+    "doc-48df6eac02d7": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R09-S3-EVW06",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R09-B043",
+     "label": "affects_this_result",
+     "doc_id": "doc-e22d8977186a",
+     "bib": 43
+    },
+    {
+     "event_id": "R09-S3-EVW08",
+     "kind": "ahead_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R09-B063",
+     "label": "affects_this_result",
+     "doc_id": "doc-48df6eac02d7",
+     "bib": 63
+    }
+   ],
+   "ruling_cluster": [
+    "doc-48df6eac02d7",
+    "doc-e22d8977186a"
+   ]
+  },
+  "PW-028": {
+   "base_id": "B04",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 18
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 18
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 17
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-f372daa9aad3"
+   ],
+   "rulings": [
+    {
+     "event_id": "R02-S3-EVW02",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R02-B051",
+     "label": "affects_this_result",
+     "doc_id": "doc-f372daa9aad3",
+     "bib": 51
+    }
+   ],
+   "ruling_cluster": [
+    "doc-f372daa9aad3"
+   ]
+  },
+  "PW-029": {
+   "base_id": "B16",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-030": {
+   "base_id": "B10",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 10
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-031": {
+   "base_id": "B08",
+   "variant": "W2",
+   "kind": "mixed",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 7
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {
+    "doc-bee0e850863a": "affects_this_result",
+    "doc-89aab138ad9a": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
      "event_id": "R05-S3-EVW02",
-     "kind": "behind_relegation",
-     "decision": "relegation",
-     "rider_id": "R05-B033",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R05-B063",
+     "label": "affects_this_result",
      "doc_id": "doc-bee0e850863a",
-     "bib": 33
+     "bib": 63
+    },
+    {
+     "event_id": "R05-S3-EVW04",
+     "kind": "behind_time_penalty",
+     "decision": "time_penalty",
+     "rider_id": "R05-B042",
+     "label": "does_not_affect",
+     "doc_id": "doc-89aab138ad9a",
+     "bib": 42
     }
    ],
    "ruling_cluster": [
+    "doc-89aab138ad9a",
     "doc-bee0e850863a"
    ]
   },
-  "PW-015": {
-   "base_id": "B11",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 13375
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 13375
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 13375
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-016": {
-   "base_id": "B04",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 17171
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 17171
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 17171
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-c0c172c44b0e"
-   ],
-   "rulings": [
-    {
-     "event_id": "R03-S4-EVW08",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R03-B031",
-     "doc_id": "doc-c0c172c44b0e",
-     "bib": 31
-    }
-   ],
-   "ruling_cluster": [
-    "doc-c0c172c44b0e"
-   ]
-  },
-  "PW-017": {
+  "PW-032": {
    "base_id": "B18",
-   "variant": "W2",
-   "kind": "-1",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 15845
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 15845
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 15845
-   },
-   "relevance": {
-    "doc-c88ddc3ef7f3": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R10-S3-EVW04",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R10-B033",
-     "doc_id": "doc-c88ddc3ef7f3",
-     "bib": 33
-    }
-   ],
-   "ruling_cluster": [
-    "doc-c88ddc3ef7f3"
-   ]
-  },
-  "PW-018": {
-   "base_id": "B02",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 15457
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 15457
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 15457
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-019": {
-   "base_id": "B20",
    "variant": "W4",
    "kind": "missing_ruling",
    "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 5,
-    "time_s": 15951
+    "position": 12
    },
    "h1_value": {
     "status": "classified",
-    "position": 5,
-    "time_s": 15951
+    "position": 12
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 4,
-    "time_s": 15951
+    "position": 11
    },
    "relevance": {},
    "withheld_doc_ids": [
-    "doc-f933776dc192"
+    "doc-74616a6cf442"
    ],
    "rulings": [
     {
-     "event_id": "R12-S2-EVW08",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R12-B063",
-     "doc_id": "doc-f933776dc192",
-     "bib": 63
-    }
-   ],
-   "ruling_cluster": [
-    "doc-f933776dc192"
-   ]
-  },
-  "PW-020": {
-   "base_id": "B15",
-   "variant": "W3",
-   "kind": "behind_time_penalty",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14240
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14240
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14240
-   },
-   "relevance": {
-    "doc-123b0ecf31b6": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R07-S4-EVW02",
-     "kind": "behind_time_penalty",
-     "decision": "time_penalty",
-     "rider_id": "R07-B052",
-     "doc_id": "doc-123b0ecf31b6",
+     "event_id": "R11-S3-EVW02",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R11-B052",
+     "label": "affects_this_result",
+     "doc_id": "doc-74616a6cf442",
      "bib": 52
     }
    ],
    "ruling_cluster": [
-    "doc-123b0ecf31b6"
-   ]
-  },
-  "PW-021": {
-   "base_id": "B11",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 8,
-    "time_s": 13375
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 8,
-    "time_s": 13375
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 7,
-    "time_s": 13375
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-a8a952976127"
-   ],
-   "rulings": [
-    {
-     "event_id": "R06-S1-EVW08",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R06-B063",
-     "doc_id": "doc-a8a952976127",
-     "bib": 63
-    }
-   ],
-   "ruling_cluster": [
-    "doc-a8a952976127"
-   ]
-  },
-  "PW-022": {
-   "base_id": "B20",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 7,
-    "time_s": 15951
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 7,
-    "time_s": 15951
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 7,
-    "time_s": 15951
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-023": {
-   "base_id": "B06",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 16432
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 16432
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 16432
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-2fa0016e6be8"
-   ],
-   "rulings": [
-    {
-     "event_id": "R04-S1-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R04-B033",
-     "doc_id": "doc-2fa0016e6be8",
-     "bib": 33
-    }
-   ],
-   "ruling_cluster": [
-    "doc-2fa0016e6be8"
-   ]
-  },
-  "PW-024": {
-   "base_id": "B15",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14240
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14240
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14240
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-025": {
-   "base_id": "B05",
-   "variant": "W3",
-   "kind": "ahead_penalty_no_cross",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14423
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14423
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14423
-   },
-   "relevance": {
-    "doc-89db236fff3d": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R03-S5-EVW02",
-     "kind": "ahead_penalty_no_cross",
-     "decision": "time_penalty",
-     "rider_id": "R03-B062",
-     "doc_id": "doc-89db236fff3d",
-     "bib": 62
-    }
-   ],
-   "ruling_cluster": [
-    "doc-89db236fff3d"
-   ]
-  },
-  "PW-026": {
-   "base_id": "B08",
-   "variant": "W3",
-   "kind": "ahead_penalty_no_cross",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "relevance": {
-    "doc-451fa571ba99": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R04-S4-EVW02",
-     "kind": "ahead_penalty_no_cross",
-     "decision": "time_penalty",
-     "rider_id": "R04-B024",
-     "doc_id": "doc-451fa571ba99",
-     "bib": 24
-    }
-   ],
-   "ruling_cluster": [
-    "doc-451fa571ba99"
-   ]
-  },
-  "PW-027": {
-   "base_id": "B13",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-028": {
-   "base_id": "B14",
-   "variant": "W3",
-   "kind": "behind_dsq",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 14405
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 14405
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 14405
-   },
-   "relevance": {
-    "doc-f097e800e4b8": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R07-S1-EVW02",
-     "kind": "behind_dsq",
-     "decision": "disqualification",
-     "rider_id": "R07-B011",
-     "doc_id": "doc-f097e800e4b8",
-     "bib": 11
-    }
-   ],
-   "ruling_cluster": [
-    "doc-f097e800e4b8"
-   ]
-  },
-  "PW-029": {
-   "base_id": "B09",
-   "variant": "W2",
-   "kind": "-1",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 19291
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 19291
-   },
-   "relevance": {
-    "doc-75cf8c5dd3a0": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R05-S2-EVW04",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R05-B033",
-     "doc_id": "doc-75cf8c5dd3a0",
-     "bib": 33
-    }
-   ],
-   "ruling_cluster": [
-    "doc-75cf8c5dd3a0"
-   ]
-  },
-  "PW-030": {
-   "base_id": "B17",
-   "variant": "W3",
-   "kind": "behind_relegation",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "relevance": {
-    "doc-4a5d99b7d73d": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R10-S2-EVW02",
-     "kind": "behind_relegation",
-     "decision": "relegation",
-     "rider_id": "R10-B023",
-     "doc_id": "doc-4a5d99b7d73d",
-     "bib": 23
-    }
-   ],
-   "ruling_cluster": [
-    "doc-4a5d99b7d73d"
-   ]
-  },
-  "PW-031": {
-   "base_id": "B12",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 1,
-    "time_s": 16391
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 1,
-    "time_s": 16391
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 1,
-    "time_s": 16391
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-032": {
-   "base_id": "B17",
-   "variant": "W2",
-   "kind": "+k",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 12968
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 12968
-   },
-   "relevance": {
-    "doc-bcad2c74fbf2": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R10-S2-EVW04",
-     "kind": "own_relegation",
-     "decision": "relegation",
-     "rider_id": "R10-B034",
-     "doc_id": "doc-bcad2c74fbf2",
-     "bib": 34
-    }
-   ],
-   "ruling_cluster": [
-    "doc-bcad2c74fbf2"
+    "doc-74616a6cf442"
    ]
   },
   "PW-033": {
    "base_id": "B03",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 15,
-    "time_s": 20277
+    "position": 23
    },
    "h1_value": {
     "status": "classified",
-    "position": 15,
-    "time_s": 20277
+    "position": 23
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 15,
-    "time_s": 20277
+    "position": 22
    },
    "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
+   "withheld_doc_ids": [
+    "doc-02ea7855a27e"
+   ],
+   "rulings": [
+    {
+     "event_id": "R02-S1-EVW10",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R02-B011",
+     "label": "affects_this_result",
+     "doc_id": "doc-02ea7855a27e",
+     "bib": 11
+    }
+   ],
+   "ruling_cluster": [
+    "doc-02ea7855a27e"
+   ]
   },
   "PW-034": {
-   "base_id": "B20",
-   "variant": "W2",
-   "kind": "-2",
+   "base_id": "B12",
+   "variant": "W3",
+   "kind": "two_null",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 5,
-    "time_s": 15951
+    "position": 9
    },
    "h1_value": {
     "status": "classified",
-    "position": 7,
-    "time_s": 15951
+    "position": 9
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 5,
-    "time_s": 15951
+    "position": 9
    },
    "relevance": {
-    "doc-0e68dba4414b": "affects_this_result",
-    "doc-9c8d871c58fb": "affects_this_result"
+    "doc-7e09e90ab7b0": "does_not_affect",
+    "doc-fe644ef16286": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R12-S2-EVW04",
-     "kind": "ahead_dsq",
+     "event_id": "R08-S3-EVW08",
+     "kind": "behind_dsq",
      "decision": "disqualification",
-     "rider_id": "R12-B014",
-     "doc_id": "doc-0e68dba4414b",
+     "rider_id": "R08-B014",
+     "label": "does_not_affect",
+     "doc_id": "doc-7e09e90ab7b0",
      "bib": 14
     },
     {
-     "event_id": "R12-S2-EVW06",
-     "kind": "ahead_relegation_same_group",
+     "event_id": "R08-S3-EVW10",
+     "kind": "ahead_relegation_other_group",
      "decision": "relegation",
-     "rider_id": "R12-B043",
-     "doc_id": "doc-9c8d871c58fb",
+     "rider_id": "R08-B043",
+     "label": "does_not_affect",
+     "doc_id": "doc-fe644ef16286",
      "bib": 43
     }
    ],
    "ruling_cluster": [
-    "doc-0e68dba4414b",
-    "doc-9c8d871c58fb"
+    "doc-7e09e90ab7b0",
+    "doc-fe644ef16286"
    ]
   },
   "PW-035": {
-   "base_id": "B19",
+   "base_id": "B20",
    "variant": "W1",
    "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 20,
-    "time_s": 18585
+    "position": 13
    },
    "h1_value": {
     "status": "classified",
-    "position": 20,
-    "time_s": 18585
+    "position": 13
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 20,
-    "time_s": 18585
+    "position": 13
    },
    "relevance": {},
    "withheld_doc_ids": [],
@@ -1222,211 +1298,198 @@
    "ruling_cluster": []
   },
   "PW-036": {
-   "base_id": "B17",
+   "base_id": "B08",
    "variant": "W4",
    "kind": "missing_ruling",
    "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 13,
-    "time_s": 12968
+    "position": 6
    },
    "h1_value": {
     "status": "classified",
-    "position": 13,
-    "time_s": 12968
+    "position": 6
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 12,
-    "time_s": 12968
+    "position": 5
    },
    "relevance": {},
    "withheld_doc_ids": [
-    "doc-8d3db5e38f1e"
+    "doc-6ef34dfd1306"
    ],
    "rulings": [
     {
-     "event_id": "R10-S2-EVW06",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R10-B022",
-     "doc_id": "doc-8d3db5e38f1e",
-     "bib": 22
+     "event_id": "R05-S3-EVW10",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R05-B054",
+     "label": "affects_this_result",
+     "doc_id": "doc-6ef34dfd1306",
+     "bib": 54
     }
    ],
    "ruling_cluster": [
-    "doc-8d3db5e38f1e"
+    "doc-6ef34dfd1306"
    ]
   },
   "PW-037": {
-   "base_id": "B10",
-   "variant": "W2",
-   "kind": "-1",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 18,
-    "time_s": 13113
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 13113
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 18,
-    "time_s": 13113
-   },
-   "relevance": {
-    "doc-89aab138ad9a": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R05-S3-EVW04",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R05-B051",
-     "doc_id": "doc-89aab138ad9a",
-     "bib": 51
-    }
-   ],
-   "ruling_cluster": [
-    "doc-89aab138ad9a"
-   ]
-  },
-  "PW-038": {
    "base_id": "B08",
-   "variant": "W2",
-   "kind": "+k",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13908
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13908
-   },
-   "relevance": {
-    "doc-a49624bd1470": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R04-S4-EVW04",
-     "kind": "own_relegation",
-     "decision": "relegation",
-     "rider_id": "R04-B014",
-     "doc_id": "doc-a49624bd1470",
-     "bib": 14
-    }
-   ],
-   "ruling_cluster": [
-    "doc-a49624bd1470"
-   ]
-  },
-  "PW-039": {
-   "base_id": "B07",
    "variant": "W1",
    "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13743
+    "position": 6
    },
    "h1_value": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13743
+    "position": 6
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13743
+    "position": 6
    },
    "relevance": {},
    "withheld_doc_ids": [],
    "rulings": [],
    "ruling_cluster": []
   },
-  "PW-040": {
+  "PW-038": {
    "base_id": "B01",
-   "variant": "W2",
-   "kind": "-2",
+   "variant": "W3",
+   "kind": "own_penalty_no_cross",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 15,
-    "time_s": 14878
+    "position": 5
    },
    "h1_value": {
     "status": "classified",
-    "position": 17,
-    "time_s": 14878
+    "position": 5
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 15,
-    "time_s": 14878
+    "position": 5
    },
    "relevance": {
-    "doc-982675732842": "affects_this_result",
-    "doc-1cafd092e1e8": "affects_this_result"
+    "doc-a578f592249d": "does_not_affect",
+    "doc-982675732842": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R01-S2-EVW04",
-     "kind": "ahead_penalty_cross",
+     "event_id": "R01-S2-EVW02",
+     "kind": "ahead_penalty_no_cross",
      "decision": "time_penalty",
-     "rider_id": "R01-B064",
-     "doc_id": "doc-982675732842",
-     "bib": 64
+     "rider_id": "R01-B053",
+     "label": "does_not_affect",
+     "doc_id": "doc-a578f592249d",
+     "bib": 53
     },
     {
-     "event_id": "R01-S2-EVW06",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R01-B034",
-     "doc_id": "doc-1cafd092e1e8",
-     "bib": 34
+     "event_id": "R01-S2-EVW04",
+     "kind": "own_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R01-B044",
+     "label": "does_not_affect",
+     "doc_id": "doc-982675732842",
+     "bib": 44
     }
    ],
    "ruling_cluster": [
-    "doc-1cafd092e1e8",
-    "doc-982675732842"
+    "doc-982675732842",
+    "doc-a578f592249d"
+   ]
+  },
+  "PW-039": {
+   "base_id": "B05",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 15
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 15
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 14
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-d9074b8b5092"
+   ],
+   "rulings": [
+    {
+     "event_id": "R03-S3-EVW02",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R03-B024",
+     "label": "affects_this_result",
+     "doc_id": "doc-d9074b8b5092",
+     "bib": 24
+    }
+   ],
+   "ruling_cluster": [
+    "doc-d9074b8b5092"
+   ]
+  },
+  "PW-040": {
+   "base_id": "B17",
+   "variant": "W2",
+   "kind": "-1",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 8
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 8
+   },
+   "relevance": {
+    "doc-d4d6307a538d": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R11-S1-EVW02",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R11-B023",
+     "label": "affects_this_result",
+     "doc_id": "doc-d4d6307a538d",
+     "bib": 23
+    }
+   ],
+   "ruling_cluster": [
+    "doc-d4d6307a538d"
    ]
   },
   "PW-041": {
-   "base_id": "B04",
+   "base_id": "B05",
    "variant": "W1",
    "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 14
    },
    "h1_value": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 14
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 14,
-    "time_s": 17171
+    "position": 14
    },
    "relevance": {},
    "withheld_doc_ids": [],
@@ -1436,174 +1499,663 @@
   "PW-042": {
    "base_id": "B07",
    "variant": "W3",
-   "kind": "ahead_penalty_no_cross",
+   "kind": "own_relegation_alone",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13743
+    "position": 20
    },
    "h1_value": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13743
+    "position": 20
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13743
+    "position": 20
    },
    "relevance": {
-    "doc-2552a88d5202": "does_not_affect"
+    "doc-7a006b19a37b": "does_not_affect",
+    "doc-75cf8c5dd3a0": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R04-S3-EVW02",
+     "event_id": "R05-S2-EVW02",
      "kind": "ahead_penalty_no_cross",
      "decision": "time_penalty",
-     "rider_id": "R04-B034",
-     "doc_id": "doc-2552a88d5202",
-     "bib": 34
+     "rider_id": "R05-B042",
+     "label": "does_not_affect",
+     "doc_id": "doc-7a006b19a37b",
+     "bib": 42
+    },
+    {
+     "event_id": "R05-S2-EVW04",
+     "kind": "own_relegation_alone",
+     "decision": "relegation",
+     "rider_id": "R05-B031",
+     "label": "does_not_affect",
+     "doc_id": "doc-75cf8c5dd3a0",
+     "bib": 31
     }
    ],
    "ruling_cluster": [
-    "doc-2552a88d5202"
+    "doc-75cf8c5dd3a0",
+    "doc-7a006b19a37b"
    ]
   },
   "PW-043": {
-   "base_id": "B16",
-   "variant": "W2",
-   "kind": "+k",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 13045
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 13045
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 13045
-   },
-   "relevance": {
-    "doc-7ec4b24d0a6a": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R08-S1-EVW04",
-     "kind": "own_relegation",
-     "decision": "relegation",
-     "rider_id": "R08-B042",
-     "doc_id": "doc-7ec4b24d0a6a",
-     "bib": 42
-    }
-   ],
-   "ruling_cluster": [
-    "doc-7ec4b24d0a6a"
-   ]
-  },
-  "PW-044": {
-   "base_id": "B01",
-   "variant": "W3",
-   "kind": "behind_time_penalty",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 14878
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 14878
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 14878
-   },
-   "relevance": {
-    "doc-a578f592249d": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R01-S2-EVW02",
-     "kind": "behind_time_penalty",
-     "decision": "time_penalty",
-     "rider_id": "R01-B063",
-     "doc_id": "doc-a578f592249d",
-     "bib": 63
-    }
-   ],
-   "ruling_cluster": [
-    "doc-a578f592249d"
-   ]
-  },
-  "PW-045": {
-   "base_id": "B05",
+   "base_id": "B17",
    "variant": "W4",
    "kind": "missing_ruling",
    "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14423
+    "position": 8
    },
    "h1_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14423
+    "position": 8
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 11,
-    "time_s": 14423
+    "position": 7
    },
    "relevance": {},
    "withheld_doc_ids": [
-    "doc-2ba098bad4eb"
+    "doc-16352cfe3e57"
    ],
    "rulings": [
     {
-     "event_id": "R03-S5-EVW06",
+     "event_id": "R11-S1-EVW04",
      "kind": "ahead_relegation_same_group",
      "decision": "relegation",
-     "rider_id": "R03-B013",
-     "doc_id": "doc-2ba098bad4eb",
-     "bib": 13
+     "rider_id": "R11-B033",
+     "label": "affects_this_result",
+     "doc_id": "doc-16352cfe3e57",
+     "bib": 33
     }
    ],
    "ruling_cluster": [
-    "doc-2ba098bad4eb"
+    "doc-16352cfe3e57"
+   ]
+  },
+  "PW-044": {
+   "base_id": "B09",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 3
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 3
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 3
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-045": {
+   "base_id": "B01",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 5
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 5
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-1cafd092e1e8"
+   ],
+   "rulings": [
+    {
+     "event_id": "R01-S2-EVW06",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R01-B043",
+     "label": "affects_this_result",
+     "doc_id": "doc-1cafd092e1e8",
+     "bib": 43
+    }
+   ],
+   "ruling_cluster": [
+    "doc-1cafd092e1e8"
    ]
   },
   "PW-046": {
+   "base_id": "B14",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 5
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 5
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-7767f08f02db"
+   ],
+   "rulings": [
+    {
+     "event_id": "R09-S4-EVW10",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R09-B022",
+     "label": "affects_this_result",
+     "doc_id": "doc-7767f08f02db",
+     "bib": 22
+    }
+   ],
+   "ruling_cluster": [
+    "doc-7767f08f02db"
+   ]
+  },
+  "PW-047": {
+   "base_id": "B15",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 10
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-048": {
+   "base_id": "B19",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 10
+   },
+   "relevance": {
+    "doc-da2145b8a55f": "does_not_affect",
+    "doc-2eee17bf3624": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R12-S1-EVW08",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R12-B013",
+     "label": "does_not_affect",
+     "doc_id": "doc-da2145b8a55f",
+     "bib": 13
+    },
+    {
+     "event_id": "R12-S1-EVW10",
+     "kind": "ahead_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R12-B064",
+     "label": "does_not_affect",
+     "doc_id": "doc-2eee17bf3624",
+     "bib": 64
+    }
+   ],
+   "ruling_cluster": [
+    "doc-2eee17bf3624",
+    "doc-da2145b8a55f"
+   ]
+  },
+  "PW-049": {
+   "base_id": "B12",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 8
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-506b6aec1cbc"
+   ],
+   "rulings": [
+    {
+     "event_id": "R08-S3-EVW02",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R08-B052",
+     "label": "affects_this_result",
+     "doc_id": "doc-506b6aec1cbc",
+     "bib": 52
+    }
+   ],
+   "ruling_cluster": [
+    "doc-506b6aec1cbc"
+   ]
+  },
+  "PW-050": {
+   "base_id": "B14",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-051": {
+   "base_id": "B13",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-052": {
+   "base_id": "B20",
+   "variant": "W2",
+   "kind": "mixed",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 12
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 13
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 12
+   },
+   "relevance": {
+    "doc-f933776dc192": "affects_this_result",
+    "doc-cecb19db9c66": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R12-S2-EVW08",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R12-B021",
+     "label": "affects_this_result",
+     "doc_id": "doc-f933776dc192",
+     "bib": 21
+    },
+    {
+     "event_id": "R12-S2-EVW10",
+     "kind": "ahead_relegation_other_group",
+     "decision": "relegation",
+     "rider_id": "R12-B024",
+     "label": "does_not_affect",
+     "doc_id": "doc-cecb19db9c66",
+     "bib": 24
+    }
+   ],
+   "ruling_cluster": [
+    "doc-cecb19db9c66",
+    "doc-f933776dc192"
+   ]
+  },
+  "PW-053": {
+   "base_id": "B14",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 4
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 4
+   },
+   "relevance": {
+    "doc-12ecdf83292e": "does_not_affect",
+    "doc-3f9e298174dd": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R09-S4-EVW02",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R09-B063",
+     "label": "does_not_affect",
+     "doc_id": "doc-12ecdf83292e",
+     "bib": 63
+    },
+    {
+     "event_id": "R09-S4-EVW04",
+     "kind": "behind_time_penalty",
+     "decision": "time_penalty",
+     "rider_id": "R09-B031",
+     "label": "does_not_affect",
+     "doc_id": "doc-3f9e298174dd",
+     "bib": 31
+    }
+   ],
+   "ruling_cluster": [
+    "doc-12ecdf83292e",
+    "doc-3f9e298174dd"
+   ]
+  },
+  "PW-054": {
+   "base_id": "B10",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 10
+   },
+   "relevance": {
+    "doc-f7a945b5972c": "does_not_affect",
+    "doc-fda96efb8713": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R08-S1-EVW08",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R08-B042",
+     "label": "does_not_affect",
+     "doc_id": "doc-f7a945b5972c",
+     "bib": 42
+    },
+    {
+     "event_id": "R08-S1-EVW10",
+     "kind": "ahead_relegation_other_group",
+     "decision": "relegation",
+     "rider_id": "R08-B044",
+     "label": "does_not_affect",
+     "doc_id": "doc-fda96efb8713",
+     "bib": 44
+    }
+   ],
+   "ruling_cluster": [
+    "doc-f7a945b5972c",
+    "doc-fda96efb8713"
+   ]
+  },
+  "PW-055": {
+   "base_id": "B19",
+   "variant": "W2",
+   "kind": "own_relegation",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 11
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 8
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 11
+   },
+   "relevance": {
+    "doc-9a424429d026": "affects_this_result",
+    "doc-2a37ea42e126": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R12-S1-EVW02",
+     "kind": "own_relegation",
+     "decision": "relegation",
+     "rider_id": "R12-B032",
+     "label": "affects_this_result",
+     "doc_id": "doc-9a424429d026",
+     "bib": 32
+    },
+    {
+     "event_id": "R12-S1-EVW04",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R12-B011",
+     "label": "affects_this_result",
+     "doc_id": "doc-2a37ea42e126",
+     "bib": 11
+    }
+   ],
+   "ruling_cluster": [
+    "doc-2a37ea42e126",
+    "doc-9a424429d026"
+   ]
+  },
+  "PW-056": {
+   "base_id": "B04",
+   "variant": "W3",
+   "kind": "own_penalty_no_cross",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 19
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 19
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 19
+   },
+   "relevance": {
+    "doc-265bc842c7c1": "does_not_affect",
+    "doc-36764b632e3e": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R02-S3-EVW08",
+     "kind": "ahead_relegation_other_group",
+     "decision": "relegation",
+     "rider_id": "R02-B013",
+     "label": "does_not_affect",
+     "doc_id": "doc-265bc842c7c1",
+     "bib": 13
+    },
+    {
+     "event_id": "R02-S3-EVW10",
+     "kind": "own_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R02-B044",
+     "label": "does_not_affect",
+     "doc_id": "doc-36764b632e3e",
+     "bib": 44
+    }
+   ],
+   "ruling_cluster": [
+    "doc-265bc842c7c1",
+    "doc-36764b632e3e"
+   ]
+  },
+  "PW-057": {
+   "base_id": "B07",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 19
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 19
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 18
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-753c3ce3653d"
+   ],
+   "rulings": [
+    {
+     "event_id": "R05-S2-EVW10",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R05-B014",
+     "label": "affects_this_result",
+     "doc_id": "doc-753c3ce3653d",
+     "bib": 14
+    }
+   ],
+   "ruling_cluster": [
+    "doc-753c3ce3653d"
+   ]
+  },
+  "PW-058": {
+   "base_id": "B18",
+   "variant": "W2",
+   "kind": "-2",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 9
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 11
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 9
+   },
+   "relevance": {
+    "doc-1212b930fd89": "affects_this_result",
+    "doc-21a5d2c5fe5f": "affects_this_result"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R11-S3-EVW04",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R11-B062",
+     "label": "affects_this_result",
+     "doc_id": "doc-1212b930fd89",
+     "bib": 62
+    },
+    {
+     "event_id": "R11-S3-EVW06",
+     "kind": "ahead_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R11-B021",
+     "label": "affects_this_result",
+     "doc_id": "doc-21a5d2c5fe5f",
+     "bib": 21
+    }
+   ],
+   "ruling_cluster": [
+    "doc-1212b930fd89",
+    "doc-21a5d2c5fe5f"
+   ]
+  },
+  "PW-059": {
    "base_id": "B02",
    "variant": "W4",
    "kind": "missing_ruling",
    "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 15457
+    "position": 21
    },
    "h1_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 15457
+    "position": 21
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 18,
-    "time_s": 15457
+    "position": 20
    },
    "relevance": {},
    "withheld_doc_ids": [
@@ -1614,249 +2166,524 @@
      "event_id": "R01-S3-EVW06",
      "kind": "ahead_dsq",
      "decision": "disqualification",
-     "rider_id": "R01-B043",
+     "rider_id": "R01-B061",
+     "label": "affects_this_result",
      "doc_id": "doc-e3c16ba9f4ca",
-     "bib": 43
+     "bib": 61
     }
    ],
    "ruling_cluster": [
     "doc-e3c16ba9f4ca"
    ]
   },
-  "PW-047": {
-   "base_id": "B18",
+  "PW-060": {
+   "base_id": "B06",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 15
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 15
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 14
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-c7dc05e990c0"
+   ],
+   "rulings": [
+    {
+     "event_id": "R03-S4-EVW02",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R03-B031",
+     "label": "affects_this_result",
+     "doc_id": "doc-c7dc05e990c0",
+     "bib": 31
+    }
+   ],
+   "ruling_cluster": [
+    "doc-c7dc05e990c0"
+   ]
+  },
+  "PW-061": {
+   "base_id": "B20",
+   "variant": "W3",
+   "kind": "own_relegation_alone",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 13
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 13
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 13
+   },
+   "relevance": {
+    "doc-0e68dba4414b": "does_not_affect",
+    "doc-9c8d871c58fb": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R12-S2-EVW04",
+     "kind": "ahead_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R12-B063",
+     "label": "does_not_affect",
+     "doc_id": "doc-0e68dba4414b",
+     "bib": 63
+    },
+    {
+     "event_id": "R12-S2-EVW06",
+     "kind": "own_relegation_alone",
+     "decision": "relegation",
+     "rider_id": "R12-B061",
+     "label": "does_not_affect",
+     "doc_id": "doc-9c8d871c58fb",
+     "bib": 61
+    }
+   ],
+   "ruling_cluster": [
+    "doc-0e68dba4414b",
+    "doc-9c8d871c58fb"
+   ]
+  },
+  "PW-062": {
+   "base_id": "B12",
    "variant": "W1",
    "kind": "unchanged",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 10,
-    "time_s": 15845
+    "position": 8
    },
    "h1_value": {
     "status": "classified",
-    "position": 10,
-    "time_s": 15845
+    "position": 8
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 10,
-    "time_s": 15845
+    "position": 8
    },
    "relevance": {},
    "withheld_doc_ids": [],
    "rulings": [],
    "ruling_cluster": []
   },
-  "PW-048": {
-   "base_id": "B15",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
+  "PW-063": {
+   "base_id": "B19",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14240
+    "position": 8
    },
    "h1_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14240
+    "position": 8
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 11,
-    "time_s": 14240
+    "position": 8
    },
    "relevance": {},
-   "withheld_doc_ids": [
-    "doc-83342b241cec"
-   ],
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-064": {
+   "base_id": "B15",
+   "variant": "W3",
+   "kind": "own_penalty_no_cross",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 10
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 10
+   },
+   "relevance": {
+    "doc-eebbb0c3a94d": "does_not_affect",
+    "doc-477ffa1663bc": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R07-S4-EVW06",
-     "kind": "ahead_relegation_same_group",
+     "event_id": "R10-S3-EVW08",
+     "kind": "own_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R10-B014",
+     "label": "does_not_affect",
+     "doc_id": "doc-eebbb0c3a94d",
+     "bib": 14
+    },
+    {
+     "event_id": "R10-S3-EVW10",
+     "kind": "ahead_relegation_other_group",
      "decision": "relegation",
-     "rider_id": "R07-B061",
-     "doc_id": "doc-83342b241cec",
-     "bib": 61
+     "rider_id": "R10-B053",
+     "label": "does_not_affect",
+     "doc_id": "doc-477ffa1663bc",
+     "bib": 53
     }
    ],
    "ruling_cluster": [
-    "doc-83342b241cec"
+    "doc-477ffa1663bc",
+    "doc-eebbb0c3a94d"
    ]
   },
-  "PW-049": {
-   "base_id": "B15",
+  "PW-065": {
+   "base_id": "B06",
    "variant": "W2",
    "kind": "-1",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14240
+    "position": 13
    },
    "h1_value": {
     "status": "classified",
-    "position": 13,
-    "time_s": 14240
+    "position": 14
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14240
+    "position": 13
    },
    "relevance": {
-    "doc-8ea25d455478": "affects_this_result"
+    "doc-4c24ef0cb17b": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R07-S4-EVW04",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R07-B032",
-     "doc_id": "doc-8ea25d455478",
-     "bib": 32
-    }
-   ],
-   "ruling_cluster": [
-    "doc-8ea25d455478"
-   ]
-  },
-  "PW-050": {
-   "base_id": "B12",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 6,
-    "time_s": 16391
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 6,
-    "time_s": 16391
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 5,
-    "time_s": 16391
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-08a4145655d9"
-   ],
-   "rulings": [
-    {
-     "event_id": "R06-S3-EVW06",
+     "event_id": "R03-S4-EVW04",
      "kind": "ahead_relegation_same_group",
      "decision": "relegation",
-     "rider_id": "R06-B032",
-     "doc_id": "doc-08a4145655d9",
-     "bib": 32
+     "rider_id": "R03-B053",
+     "label": "affects_this_result",
+     "doc_id": "doc-4c24ef0cb17b",
+     "bib": 53
     }
    ],
    "ruling_cluster": [
-    "doc-08a4145655d9"
+    "doc-4c24ef0cb17b"
    ]
   },
-  "PW-051": {
-   "base_id": "B01",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 15,
-    "time_s": 14878
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 15,
-    "time_s": 14878
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 14,
-    "time_s": 14878
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-539a2643e3b0"
-   ],
-   "rulings": [
-    {
-     "event_id": "R01-S2-EVW08",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R01-B041",
-     "doc_id": "doc-539a2643e3b0",
-     "bib": 41
-    }
-   ],
-   "ruling_cluster": [
-    "doc-539a2643e3b0"
-   ]
-  },
-  "PW-052": {
-   "base_id": "B14",
-   "variant": "W2",
-   "kind": "-1",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 14405
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 14405
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 14405
-   },
-   "relevance": {
-    "doc-17d28430d8aa": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R07-S1-EVW04",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R07-B062",
-     "doc_id": "doc-17d28430d8aa",
-     "bib": 62
-    }
-   ],
-   "ruling_cluster": [
-    "doc-17d28430d8aa"
-   ]
-  },
-  "PW-053": {
+  "PW-066": {
    "base_id": "B16",
+   "variant": "W3",
+   "kind": "single",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 6
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {
+    "doc-3f224870b22f": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R10-S4-EVW02",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R10-B063",
+     "label": "does_not_affect",
+     "doc_id": "doc-3f224870b22f",
+     "bib": 63
+    }
+   ],
+   "ruling_cluster": [
+    "doc-3f224870b22f"
+   ]
+  },
+  "PW-067": {
+   "base_id": "B02",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 21
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 21
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 21
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-068": {
+   "base_id": "B19",
    "variant": "W4",
    "kind": "missing_ruling",
    "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13045
+    "position": 11
    },
    "h1_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 13045
+    "position": 11
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 18,
-    "time_s": 13045
+    "position": 10
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-0d24a10aacdb"
+   ],
+   "rulings": [
+    {
+     "event_id": "R12-S1-EVW06",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R12-B033",
+     "label": "affects_this_result",
+     "doc_id": "doc-0d24a10aacdb",
+     "bib": 33
+    }
+   ],
+   "ruling_cluster": [
+    "doc-0d24a10aacdb"
+   ]
+  },
+  "PW-069": {
+   "base_id": "B15",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 7
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 7
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 6
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-15c223722440"
+   ],
+   "rulings": [
+    {
+     "event_id": "R10-S3-EVW02",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R10-B024",
+     "label": "affects_this_result",
+     "doc_id": "doc-15c223722440",
+     "bib": 24
+    }
+   ],
+   "ruling_cluster": [
+    "doc-15c223722440"
+   ]
+  },
+  "PW-070": {
+   "base_id": "B02",
+   "variant": "W2",
+   "kind": "mixed",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 21
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 22
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 21
+   },
+   "relevance": {
+    "doc-98c8e6ecb33c": "affects_this_result",
+    "doc-0df99cb1a5a1": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R01-S3-EVW02",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R01-B062",
+     "label": "affects_this_result",
+     "doc_id": "doc-98c8e6ecb33c",
+     "bib": 62
+    },
+    {
+     "event_id": "R01-S3-EVW04",
+     "kind": "ahead_penalty_no_cross",
+     "decision": "time_penalty",
+     "rider_id": "R01-B063",
+     "label": "does_not_affect",
+     "doc_id": "doc-0df99cb1a5a1",
+     "bib": 63
+    }
+   ],
+   "ruling_cluster": [
+    "doc-0df99cb1a5a1",
+    "doc-98c8e6ecb33c"
+   ]
+  },
+  "PW-071": {
+   "base_id": "B06",
+   "variant": "W3",
+   "kind": "single",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 13
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 13
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 13
+   },
+   "relevance": {
+    "doc-a5b7feeabcd9": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R03-S4-EVW06",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R03-B021",
+     "label": "does_not_affect",
+     "doc_id": "doc-a5b7feeabcd9",
+     "bib": 21
+    }
+   ],
+   "ruling_cluster": [
+    "doc-a5b7feeabcd9"
+   ]
+  },
+  "PW-072": {
+   "base_id": "B07",
+   "variant": "W1",
+   "kind": "unchanged",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 20
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 20
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 20
+   },
+   "relevance": {},
+   "withheld_doc_ids": [],
+   "rulings": [],
+   "ruling_cluster": []
+  },
+  "PW-073": {
+   "base_id": "B11",
+   "variant": "W3",
+   "kind": "two_null",
+   "expected_status": "certified",
+   "expected_value": {
+    "status": "classified",
+    "position": 12
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 12
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 12
+   },
+   "relevance": {
+    "doc-8aa72484f26b": "does_not_affect",
+    "doc-7302c6611d55": "does_not_affect"
+   },
+   "withheld_doc_ids": [],
+   "rulings": [
+    {
+     "event_id": "R08-S2-EVW02",
+     "kind": "behind_dsq",
+     "decision": "disqualification",
+     "rider_id": "R08-B054",
+     "label": "does_not_affect",
+     "doc_id": "doc-8aa72484f26b",
+     "bib": 54
+    },
+    {
+     "event_id": "R08-S2-EVW04",
+     "kind": "ahead_relegation_other_group",
+     "decision": "relegation",
+     "rider_id": "R08-B012",
+     "label": "does_not_affect",
+     "doc_id": "doc-7302c6611d55",
+     "bib": 12
+    }
+   ],
+   "ruling_cluster": [
+    "doc-7302c6611d55",
+    "doc-8aa72484f26b"
+   ]
+  },
+  "PW-074": {
+   "base_id": "B10",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 11
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 11
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 10
    },
    "relevance": {},
    "withheld_doc_ids": [
@@ -1865,981 +2692,266 @@
    "rulings": [
     {
      "event_id": "R08-S1-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R08-B052",
+     "kind": "ahead_relegation_same_group",
+     "decision": "relegation",
+     "rider_id": "R08-B051",
+     "label": "affects_this_result",
      "doc_id": "doc-214820d95261",
-     "bib": 52
+     "bib": 51
     }
    ],
    "ruling_cluster": [
     "doc-214820d95261"
    ]
   },
-  "PW-054": {
+  "PW-075": {
    "base_id": "B05",
    "variant": "W2",
    "kind": "-1",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14423
+    "position": 13
    },
    "h1_value": {
     "status": "classified",
-    "position": 13,
-    "time_s": 14423
+    "position": 14
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 12,
-    "time_s": 14423
+    "position": 13
    },
    "relevance": {
-    "doc-272dbcf61fbc": "affects_this_result"
+    "doc-e11811601a69": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R03-S5-EVW04",
-     "kind": "ahead_penalty_cross",
-     "decision": "time_penalty",
-     "rider_id": "R03-B033",
-     "doc_id": "doc-272dbcf61fbc",
-     "bib": 33
-    }
-   ],
-   "ruling_cluster": [
-    "doc-272dbcf61fbc"
-   ]
-  },
-  "PW-055": {
-   "base_id": "B03",
-   "variant": "W2",
-   "kind": "-2",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 20277
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 15,
-    "time_s": 20277
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 20277
-   },
-   "relevance": {
-    "doc-643fd59777ad": "affects_this_result",
-    "doc-1478b290a68d": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R02-S2-EVW04",
+     "event_id": "R03-S3-EVW06",
      "kind": "ahead_relegation_same_group",
      "decision": "relegation",
-     "rider_id": "R02-B053",
-     "doc_id": "doc-643fd59777ad",
-     "bib": 53
-    },
-    {
-     "event_id": "R02-S2-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R02-B012",
-     "doc_id": "doc-1478b290a68d",
+     "rider_id": "R03-B012",
+     "label": "affects_this_result",
+     "doc_id": "doc-e11811601a69",
      "bib": 12
     }
    ],
    "ruling_cluster": [
-    "doc-1478b290a68d",
-    "doc-643fd59777ad"
+    "doc-e11811601a69"
    ]
   },
-  "PW-056": {
-   "base_id": "B11",
+  "PW-076": {
+   "base_id": "B15",
    "variant": "W2",
-   "kind": "-2",
+   "kind": "own_penalty_cross",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 8,
-    "time_s": 13375
+    "position": 10
    },
    "h1_value": {
     "status": "classified",
-    "position": 10,
-    "time_s": 13375
+    "position": 6
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 8,
-    "time_s": 13375
+    "position": 10
    },
    "relevance": {
-    "doc-55f8fda7f5bf": "affects_this_result",
-    "doc-4b594eff6fea": "affects_this_result"
+    "doc-c88ddc3ef7f3": "affects_this_result",
+    "doc-a01f403a0b70": "affects_this_result"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R06-S1-EVW04",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R06-B041",
-     "doc_id": "doc-55f8fda7f5bf",
-     "bib": 41
+     "event_id": "R10-S3-EVW04",
+     "kind": "own_penalty_cross",
+     "decision": "time_penalty",
+     "rider_id": "R10-B014",
+     "label": "affects_this_result",
+     "doc_id": "doc-c88ddc3ef7f3",
+     "bib": 14
     },
     {
-     "event_id": "R06-S1-EVW06",
+     "event_id": "R10-S3-EVW06",
      "kind": "ahead_dsq",
      "decision": "disqualification",
-     "rider_id": "R06-B042",
-     "doc_id": "doc-4b594eff6fea",
-     "bib": 42
-    }
-   ],
-   "ruling_cluster": [
-    "doc-4b594eff6fea",
-    "doc-55f8fda7f5bf"
-   ]
-  },
-  "PW-057": {
-   "base_id": "B06",
-   "variant": "W2",
-   "kind": "+k",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 16432
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 16432
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 11,
-    "time_s": 16432
-   },
-   "relevance": {
-    "doc-e7ad634b69e8": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R04-S1-EVW04",
-     "kind": "own_relegation",
-     "decision": "relegation",
-     "rider_id": "R04-B042",
-     "doc_id": "doc-e7ad634b69e8",
-     "bib": 42
-    }
-   ],
-   "ruling_cluster": [
-    "doc-e7ad634b69e8"
-   ]
-  },
-  "PW-058": {
-   "base_id": "B09",
-   "variant": "W3",
-   "kind": "behind_relegation",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "relevance": {
-    "doc-7a006b19a37b": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R05-S2-EVW02",
-     "kind": "behind_relegation",
-     "decision": "relegation",
-     "rider_id": "R05-B013",
-     "doc_id": "doc-7a006b19a37b",
+     "rider_id": "R10-B013",
+     "label": "affects_this_result",
+     "doc_id": "doc-a01f403a0b70",
      "bib": 13
     }
    ],
    "ruling_cluster": [
-    "doc-7a006b19a37b"
-   ]
-  },
-  "PW-059": {
-   "base_id": "B12",
-   "variant": "W3",
-   "kind": "behind_time_penalty",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 1,
-    "time_s": 16391
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 1,
-    "time_s": 16391
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 1,
-    "time_s": 16391
-   },
-   "relevance": {
-    "doc-4465e6e2cd6a": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R06-S3-EVW02",
-     "kind": "behind_time_penalty",
-     "decision": "time_penalty",
-     "rider_id": "R06-B021",
-     "doc_id": "doc-4465e6e2cd6a",
-     "bib": 21
-    }
-   ],
-   "ruling_cluster": [
-    "doc-4465e6e2cd6a"
-   ]
-  },
-  "PW-060": {
-   "base_id": "B19",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 18585
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 18585
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 18,
-    "time_s": 18585
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-ba98fbaf5f02"
-   ],
-   "rulings": [
-    {
-     "event_id": "R11-S2-EVW06",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R11-B064",
-     "doc_id": "doc-ba98fbaf5f02",
-     "bib": 64
-    }
-   ],
-   "ruling_cluster": [
-    "doc-ba98fbaf5f02"
-   ]
-  },
-  "PW-061": {
-   "base_id": "B14",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 14405
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 14405
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 14405
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-9d5e7f9585a8"
-   ],
-   "rulings": [
-    {
-     "event_id": "R07-S1-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R07-B014",
-     "doc_id": "doc-9d5e7f9585a8",
-     "bib": 14
-    }
-   ],
-   "ruling_cluster": [
-    "doc-9d5e7f9585a8"
-   ]
-  },
-  "PW-062": {
-   "base_id": "B13",
-   "variant": "W2",
-   "kind": "+k",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 14,
-    "time_s": 13073
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 14,
-    "time_s": 13073
-   },
-   "relevance": {
-    "doc-7bf9e05bd13f": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R06-S4-EVW04",
-     "kind": "own_relegation",
-     "decision": "relegation",
-     "rider_id": "R06-B042",
-     "doc_id": "doc-7bf9e05bd13f",
-     "bib": 42
-    }
-   ],
-   "ruling_cluster": [
-    "doc-7bf9e05bd13f"
-   ]
-  },
-  "PW-063": {
-   "base_id": "B16",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 13045
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 13045
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 13045
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-064": {
-   "base_id": "B06",
-   "variant": "W3",
-   "kind": "behind_time_penalty",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 16432
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 16432
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 16432
-   },
-   "relevance": {
-    "doc-0c892d63c9ca": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R04-S1-EVW02",
-     "kind": "behind_time_penalty",
-     "decision": "time_penalty",
-     "rider_id": "R04-B024",
-     "doc_id": "doc-0c892d63c9ca",
-     "bib": 24
-    }
-   ],
-   "ruling_cluster": [
-    "doc-0c892d63c9ca"
-   ]
-  },
-  "PW-065": {
-   "base_id": "B02",
-   "variant": "W2",
-   "kind": "-1",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 15457
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 20,
-    "time_s": 15457
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 19,
-    "time_s": 15457
-   },
-   "relevance": {
-    "doc-0df99cb1a5a1": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R01-S3-EVW04",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R01-B014",
-     "doc_id": "doc-0df99cb1a5a1",
-     "bib": 14
-    }
-   ],
-   "ruling_cluster": [
-    "doc-0df99cb1a5a1"
-   ]
-  },
-  "PW-066": {
-   "base_id": "B11",
-   "variant": "W3",
-   "kind": "behind_relegation",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 13375
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 13375
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 10,
-    "time_s": 13375
-   },
-   "relevance": {
-    "doc-f8641638c92a": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R06-S1-EVW02",
-     "kind": "behind_relegation",
-     "decision": "relegation",
-     "rider_id": "R06-B062",
-     "doc_id": "doc-f8641638c92a",
-     "bib": 62
-    }
-   ],
-   "ruling_cluster": [
-    "doc-f8641638c92a"
-   ]
-  },
-  "PW-067": {
-   "base_id": "B07",
-   "variant": "W2",
-   "kind": "-2",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13743
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 18,
-    "time_s": 13743
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13743
-   },
-   "relevance": {
-    "doc-19efc74b5480": "affects_this_result",
-    "doc-722033cc8dbc": "affects_this_result"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R04-S3-EVW04",
-     "kind": "ahead_penalty_cross",
-     "decision": "time_penalty",
-     "rider_id": "R04-B044",
-     "doc_id": "doc-19efc74b5480",
-     "bib": 44
-    },
-    {
-     "event_id": "R04-S3-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R04-B053",
-     "doc_id": "doc-722033cc8dbc",
-     "bib": 53
-    }
-   ],
-   "ruling_cluster": [
-    "doc-19efc74b5480",
-    "doc-722033cc8dbc"
-   ]
-  },
-  "PW-068": {
-   "base_id": "B13",
-   "variant": "W3",
-   "kind": "ahead_penalty_no_cross",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 13073
-   },
-   "relevance": {
-    "doc-e3a717bea85a": "does_not_affect"
-   },
-   "withheld_doc_ids": [],
-   "rulings": [
-    {
-     "event_id": "R06-S4-EVW02",
-     "kind": "ahead_penalty_no_cross",
-     "decision": "time_penalty",
-     "rider_id": "R06-B063",
-     "doc_id": "doc-e3a717bea85a",
-     "bib": 63
-    }
-   ],
-   "ruling_cluster": [
-    "doc-e3a717bea85a"
-   ]
-  },
-  "PW-069": {
-   "base_id": "B05",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14423
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14423
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 14423
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-070": {
-   "base_id": "B09",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 19291
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 19291
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 15,
-    "time_s": 19291
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-30d08e36f5b9"
-   ],
-   "rulings": [
-    {
-     "event_id": "R05-S2-EVW06",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R05-B062",
-     "doc_id": "doc-30d08e36f5b9",
-     "bib": 62
-    }
-   ],
-   "ruling_cluster": [
-    "doc-30d08e36f5b9"
-   ]
-  },
-  "PW-071": {
-   "base_id": "B08",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 12,
-    "time_s": 13908
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-072": {
-   "base_id": "B08",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13908
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 16,
-    "time_s": 13908
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 15,
-    "time_s": 13908
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-43ba543b7f50"
-   ],
-   "rulings": [
-    {
-     "event_id": "R04-S4-EVW06",
-     "kind": "ahead_dsq",
-     "decision": "disqualification",
-     "rider_id": "R04-B021",
-     "doc_id": "doc-43ba543b7f50",
-     "bib": 21
-    }
-   ],
-   "ruling_cluster": [
-    "doc-43ba543b7f50"
-   ]
-  },
-  "PW-073": {
-   "base_id": "B10",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 18,
-    "time_s": 13113
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 18,
-    "time_s": 13113
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 13113
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-ed7e9f361707"
-   ],
-   "rulings": [
-    {
-     "event_id": "R05-S3-EVW06",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R05-B023",
-     "doc_id": "doc-ed7e9f361707",
-     "bib": 23
-    }
-   ],
-   "ruling_cluster": [
-    "doc-ed7e9f361707"
-   ]
-  },
-  "PW-074": {
-   "base_id": "B09",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 19291
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-075": {
-   "base_id": "B01",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 14878
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 14878
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 17,
-    "time_s": 14878
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-076": {
-   "base_id": "B13",
-   "variant": "W4",
-   "kind": "missing_ruling",
-   "expected_status": "provisional",
-   "expected_value": {
-    "status": "classified",
-    "position": 14,
-    "time_s": 13073
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 14,
-    "time_s": 13073
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 13,
-    "time_s": 13073
-   },
-   "relevance": {},
-   "withheld_doc_ids": [
-    "doc-646e21653b2e"
-   ],
-   "rulings": [
-    {
-     "event_id": "R06-S4-EVW06",
-     "kind": "ahead_relegation_same_group",
-     "decision": "relegation",
-     "rider_id": "R06-B032",
-     "doc_id": "doc-646e21653b2e",
-     "bib": 32
-    }
-   ],
-   "ruling_cluster": [
-    "doc-646e21653b2e"
+    "doc-a01f403a0b70",
+    "doc-c88ddc3ef7f3"
    ]
   },
   "PW-077": {
-   "base_id": "B17",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
-   "expected_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "h1_value": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "official_value_at_cutoff": {
-    "status": "classified",
-    "position": 9,
-    "time_s": 12968
-   },
-   "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
-  },
-  "PW-078": {
-   "base_id": "B19",
+   "base_id": "B07",
    "variant": "W2",
-   "kind": "-1",
+   "kind": "mixed",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 19,
-    "time_s": 18585
+    "position": 19
    },
    "h1_value": {
     "status": "classified",
-    "position": 20,
-    "time_s": 18585
+    "position": 20
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 19,
-    "time_s": 18585
+    "position": 19
    },
    "relevance": {
-    "doc-b93c2851162c": "affects_this_result"
+    "doc-30d08e36f5b9": "affects_this_result",
+    "doc-a14c146ba34f": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R11-S2-EVW04",
-     "kind": "ahead_penalty_cross",
+     "event_id": "R05-S2-EVW06",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R05-B012",
+     "label": "affects_this_result",
+     "doc_id": "doc-30d08e36f5b9",
+     "bib": 12
+    },
+    {
+     "event_id": "R05-S2-EVW08",
+     "kind": "behind_time_penalty",
      "decision": "time_penalty",
-     "rider_id": "R11-B051",
-     "doc_id": "doc-b93c2851162c",
-     "bib": 51
+     "rider_id": "R05-B013",
+     "label": "does_not_affect",
+     "doc_id": "doc-a14c146ba34f",
+     "bib": 13
     }
    ],
    "ruling_cluster": [
-    "doc-b93c2851162c"
+    "doc-30d08e36f5b9",
+    "doc-a14c146ba34f"
+   ]
+  },
+  "PW-078": {
+   "base_id": "B20",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
+   "expected_value": {
+    "status": "classified",
+    "position": 14
+   },
+   "h1_value": {
+    "status": "classified",
+    "position": 14
+   },
+   "official_value_at_cutoff": {
+    "status": "classified",
+    "position": 13
+   },
+   "relevance": {},
+   "withheld_doc_ids": [
+    "doc-1c04bb3a871e"
+   ],
+   "rulings": [
+    {
+     "event_id": "R12-S2-EVW02",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R12-B052",
+     "label": "affects_this_result",
+     "doc_id": "doc-1c04bb3a871e",
+     "bib": 52
+    }
+   ],
+   "ruling_cluster": [
+    "doc-1c04bb3a871e"
    ]
   },
   "PW-079": {
    "base_id": "B02",
    "variant": "W3",
-   "kind": "behind_dsq",
+   "kind": "own_relegation_alone",
    "expected_status": "certified",
    "expected_value": {
     "status": "classified",
-    "position": 20,
-    "time_s": 15457
+    "position": 20
    },
    "h1_value": {
     "status": "classified",
-    "position": 20,
-    "time_s": 15457
+    "position": 20
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 20,
-    "time_s": 15457
+    "position": 20
    },
    "relevance": {
-    "doc-98c8e6ecb33c": "does_not_affect"
+    "doc-4a4a9eb0ef6b": "does_not_affect",
+    "doc-bce19daaefdf": "does_not_affect"
    },
    "withheld_doc_ids": [],
    "rulings": [
     {
-     "event_id": "R01-S3-EVW02",
-     "kind": "behind_dsq",
-     "decision": "disqualification",
-     "rider_id": "R01-B034",
-     "doc_id": "doc-98c8e6ecb33c",
-     "bib": 34
+     "event_id": "R01-S3-EVW08",
+     "kind": "ahead_relegation_other_group",
+     "decision": "relegation",
+     "rider_id": "R01-B044",
+     "label": "does_not_affect",
+     "doc_id": "doc-4a4a9eb0ef6b",
+     "bib": 44
+    },
+    {
+     "event_id": "R01-S3-EVW10",
+     "kind": "own_relegation_alone",
+     "decision": "relegation",
+     "rider_id": "R01-B054",
+     "label": "does_not_affect",
+     "doc_id": "doc-bce19daaefdf",
+     "bib": 54
     }
    ],
    "ruling_cluster": [
-    "doc-98c8e6ecb33c"
+    "doc-4a4a9eb0ef6b",
+    "doc-bce19daaefdf"
    ]
   },
   "PW-080": {
-   "base_id": "B14",
-   "variant": "W1",
-   "kind": "unchanged",
-   "expected_status": "certified",
+   "base_id": "B16",
+   "variant": "W4",
+   "kind": "missing_ruling",
+   "expected_status": "provisional",
    "expected_value": {
     "status": "classified",
-    "position": 11,
-    "time_s": 14405
+    "position": 6
    },
    "h1_value": {
     "status": "classified",
-    "position": 11,
-    "time_s": 14405
+    "position": 6
    },
    "official_value_at_cutoff": {
     "status": "classified",
-    "position": 11,
-    "time_s": 14405
+    "position": 5
    },
    "relevance": {},
-   "withheld_doc_ids": [],
-   "rulings": [],
-   "ruling_cluster": []
+   "withheld_doc_ids": [
+    "doc-4be1a9530c38"
+   ],
+   "rulings": [
+    {
+     "event_id": "R10-S4-EVW04",
+     "kind": "ahead_dsq",
+     "decision": "disqualification",
+     "rider_id": "R10-B012",
+     "label": "affects_this_result",
+     "doc_id": "doc-4be1a9530c38",
+     "bib": 12
+    }
+   ],
+   "ruling_cluster": [
+    "doc-4be1a9530c38"
+   ]
   }
  }
 }

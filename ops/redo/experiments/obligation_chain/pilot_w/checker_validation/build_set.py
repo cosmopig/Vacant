@@ -112,6 +112,9 @@ def candidates_for(case: dict, cases: dict, expected: dict) -> list[dict]:
         if n:
             add("P-IDENTITY-BIB", None, doc, n, "does_not_support", "L-ID-4", "bib substring")
             break
+    else:
+        n = _line_no(src, lambda t: re.match(r"\d+\. ", t) and str(B) in t and name not in t)
+        add("P-IDENTITY-BIB", None, src, n, "does_not_support", "L-ID-4", "bib substring")
     add("P-IDENTITY-BIB", None, src, _line_no(src, lambda t: t.startswith(f"{pos}. {name} (")), "does_not_support",
         "L-ID-5", "wrong document kind")
     # a result line of the distractor press report (other race, same stage number); was L-FMT-3

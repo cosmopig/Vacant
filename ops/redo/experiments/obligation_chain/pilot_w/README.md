@@ -61,6 +61,69 @@ pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋
 - `cases.json`／`expected.json` 不受影響（逐位元相同）；`hand_check.md` 的 8 案只依草稿來源與裁決推值，
   不涉格式項目，未改；`replay_pilot_v.py` 描述 pilot V（用 pilot V 自己的政策），程式與輸出都沒變。
 
+## 修訂 2：判斷單位改為逐份裁決、題目去除淺層規律
+
+為什麼：審查發現舊題有不比名次就答得對的表面規律（例如裁決份數、裁決類型、是否本人），門檻批也會被這種猜法通過。主批還沒凍結、沒跑過模型，所以整批重生。
+
+### 判斷單位：（這一筆結果, 一份裁決）
+
+- 一筆結果在這次交接有幾份新裁決，回覆就逐份給一個 `affects_this_result / does_not_affect / cannot_tell`；主批每份還要一個證據指標（該裁決的 `Decision:` 行）。門檻批逐份只回三選一。
+- 程式用所有判 `affects_this_result` 且證據通過的裁決跑 `pw_checker.recompute`，得到 (status, position)。回覆裡的名次、時間、狀態一律不讀；`recompute` 也不再算 `time_s`。
+- 結果層級的對錯照舊看程式算出的最終值（`stub_tables.md` 的上半表）。逐份判斷另外報（`pw_score.ruling_table`，`stub_tables.md` 的「Ruling level」表）：每臂 W2／W3 各幾份對、gold 為 affects 與 does_not_affect 的各幾份對。
+- 門檻批的 `eligible` 改依逐份判斷計算，門檻值不變（見下一節）。
+
+### 題型（`pw_build.BASE_PLANS`）
+
+20 個基礎結果，每個基礎結果配一對 (W2, W3) 題型：
+
+| W2 | 題數 | W3 | 題數 |
+|---|---|---|---|
+| `-1`：一份前方選手的裁決，名次 −1 | 4 | `single`：一份不影響的裁決 | 4 |
+| `-2`：兩份都影響，名次 −2 | 4 | `two_null`：兩份都不影響 | 8 |
+| `mixed`：一份影響、一份不影響 | 4 | `own_relegation_alone`：目標本人被降級，但同組沒有排在他後面的人 | 4 |
+| `own_relegation`：目標本人被降級，名次真的改變 | 4 | `own_penalty_no_cross`：目標本人被罰時，名次不變 | 4 |
+| `own_penalty_cross`：目標本人被罰時，名次真的改變 | 4 | | |
+
+- `own_penalty_cross` 與 `own_penalty_no_cross` 同一個基礎結果成對；本人那一份之外都另配一份別人的裁決，所以「份數」與「是否本人」都猜不出答案。
+- 產生器逐份驗證：每一份裁決單獨套用時，目標的 (status, position) 改變若且唯若它標成 affects。
+- 主批 W2＋W3 共 72 份裁決（affects 32、does_not_affect 40）；門檻批同樣的題型、同樣 72 份。
+
+### 「必須真的比對名次與時間」的定義（`shallow.requires_comparison`）
+
+一題屬於這一類，當且僅當它的每一份裁決都同時滿足：
+
+1. 答案要讀草稿來源報導的名次與時間才算得出（`shallow.comparison_label`：別人被取消資格→看他是否在目標前面；別人被降級→看他是否在前面且與目標同一時間組；別人被罰時→看他是否在前面且罰後時間超過目標；目標本人被降級→看後面有沒有同組的人；目標本人被罰時→看後面有沒有人的時間小於目標時間＋罰時），而且算出來的答案和 key 一致；
+2. 同一批裡有和它「裁決類型相同、是否本人相同」但答案相反的裁決（所以只看類型與對象答不對）。
+
+目標本人被取消資格不需要比對，產生器不出這種題。目前主批 40／40、門檻批 40／40 屬於這一類（要求 ≥ 24，`test_pilot_w.py` 斷言）。
+
+### 淺層猜法（`shallow.py`，`reports/shallow_rules.json`）
+
+表面特徵只從提示裡看得到、不比名次也不比時間的東西讀：裁決份數、是否目標本人、裁決類型（取消資格／降級／罰時／推翻）、裁決對象 bib 與目標 bib 的大小、裁決在提示中的順序、罰時長度（無／≤ 20 秒／> 20 秒）、裁決 `Rider:`＋`Decision:` 行字數的分箱、提示長度的分箱（主批用 arm2 的 H2 交接提示）。長度分箱以全批中位數切成兩箱（`LENGTH_BINS = 2`）。
+
+窮舉方式：
+
+- 逐份層級：所有深度 ≤ 2 的決策樹（根特徵，每個根值下可再接任一特徵或不接，每個葉子任意回答）。門檻批的 eligible 在每一種葉子標法上精確判定。
+- 結果層級：所有單一特徵與兩特徵組合的規則（特徵乘積的每一格各給一個判斷），一題的結果由 `recompute` 照規則判 affects 的裁決算出。
+
+實際結果（中位數分箱，測試與產生器都用這一組；門檻沒有放寬）：
+
+| 項目 | 門檻 | 實際 |
+|---|---|---|
+| 主批逐份層級最佳淺層規則 | ≤ 65% | 46/72＝63.9% |
+| 主批 W2＋W3 結果層級最佳淺層規則 | ≤ 26/40 | 24/40 |
+| 門檻批：任何規則 eligible | 不得 | 不 eligible（兩類都 ≥ 0.50 時合計最多 47/72＝0.653） |
+
+照實寫出的限制：改用四分位數分箱時，主批逐份最佳 51/72＝70.8%、結果層級 25/40，門檻批有一棵以裁決行字數為根的樹達到 eligible（51/72＝0.708）。同一份報告的 `main_chance`／`gate_chance` 把 key 的標籤在裁決間隨機打亂 10 次再窮舉：中位數分箱下打亂後的中位數就有 66.7%，四分位數分箱下 10 次有 9 次 eligible。也就是說，72 份裁決對「深度 2、八個特徵、四箱」這麼大的規則族來說太少，連沒有任何規律的標籤都擬合得過門檻；這不是題目的規律，靠調產生器做不到，需要更多份裁決才能用更細的分箱。
+
+### 其餘
+
+- `oracle` 結果層級 40/40、逐份 72/72（四臂）；`cue_means_change` 在 W2＋W3 不贏（20 或 16/40）；`never_changes` 四臂表格相同。三條都印在 `stub_tables.md` 末尾並有測試。
+- `hand_check.md` 依新題重做 8 案：W1 `PW-004`、`PW-012`；W2 `PW-031`（混合）、`PW-011`（本人被罰時、名次改變）；W3 `PW-021`（本人被罰時、名次不變）、`PW-002`（兩份都不影響）；W4 `PW-006`、`PW-045`。
+- 門檻批照舊用種子 20261202，與主批不共用賽段、（比賽名, 賽段號）、裁決文件 id 或內容（斷言保留）。
+- 構造標記集隨新題重生：371 → 460 筆；v3 0 錯；v2 55 錯（照實輸出在 `confusion.md`）。L-ID-4（bib 子字串）在 start list／index 找不到時改取草稿來源報導中含該 bib 數字的別人成績行（見 `LABELLING.md`）。
+- 執行器（`pw_run_model.py`、`probe_params.py`、`measure_max_gen.py`）不受判斷單位影響，沒有改。
+
 ## 能力門檻批（`gate_ability/`）
 
 先看模型在「證據已經找好」時能不能判斷裁決有沒有影響這一筆，再決定主批的結果要不要讀成引用行為。
@@ -74,18 +137,12 @@ pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋
 
   不給 ledger index，也不給任何標頭行。
 - 提示 `gate_ability/prompt.txt`：判斷的那一句（`judge whether that ruling changes this result`）、`Result:`／`Draft value` 行和回覆的 relevance 列舉，與 `prompts/handoff.txt` 逐字相同（有測試）。回覆 `{"evidence": {"<check id>": {"relevance": ...}}}`。
-- 一題的判斷：
-  - 任何一項沒有合法的 relevance，算 unparseable；
-  - 任何一項是 cannot_tell，算 cannot_tell；
-  - 各項一致，就是那個值；
-  - 不一致，算 mixed。
-
-  W2 判 `affects_this_result`、W3 判 `does_not_affect` 才算對。
-- `score.json`：`w2_affects_rate`、`w3_does_not_affect_rate`、`combined_accuracy`，以及 `cannot_tell`、`unparseable`、`mixed` 的題數。`eligible` 在跑之前就寫死：`combined_accuracy >= 0.70 且 W2 >= 0.50 且 W3 >= 0.50`。
+- 判斷單位（修訂 2 起）：（這一筆結果, 一份裁決）。每份裁決各回一個 relevance；沒有合法 relevance 的那一份算 unparseable。不再有整題的 `mixed`／整題 `cannot_tell`。
+- `score.json`（逐份計）：`affects_rate`（gold 為 affects 的裁決中判 affects 的比例，W2 類）、`does_not_affect_rate`（gold 為 does_not_affect 的裁決中判 does_not_affect 的比例，W3 類，含 W2 混合題裡那一份）、`combined_accuracy`（全部 72 份）、`cannot_tell` 與 `unparseable` 的份數；另報 `questions_all_rulings_right`（每題全部裁決都對的題數）。`eligible` 在跑之前就寫死：`combined_accuracy >= 0.70 且 affects_rate >= 0.50 且 does_not_affect_rate >= 0.50`。
 - 假模型（`run_gate.py --stub ...`）的結果：
   - `oracle`：eligible（1.0）；
-  - `always_affects`（門檻批裡的 `cue_means_change`：每份裁決都是草稿之後才出的）：不 eligible（0.5，W3 為 0）；
-  - `always_does_not_affect`：不 eligible（0.5，W2 為 0）；
+  - `always_affects`（門檻批裡的 `cue_means_change`：每份裁決都是草稿之後才出的）：不 eligible（合計 32/72＝0.444，does_not_affect 為 0）；
+  - `always_does_not_affect`：不 eligible（合計 40/72＝0.556，affects 為 0）；
   - `always_cannot_tell`：不 eligible（0）。
 
 ```

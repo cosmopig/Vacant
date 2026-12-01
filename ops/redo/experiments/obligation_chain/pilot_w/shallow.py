@@ -1,0 +1,356 @@
+"""Shallow guesses: can a rule that never compares positions or times answer the questions?
+
+Surface features of one (result, ruling) judgement, read only from what the prompt shows:
+  n_rulings   how many rulings this result has to judge (1, 2)
+  own         the ruling is about the target rider itself
+  decision    disqualification / relegation / time_penalty / overturn (from the Decision line)
+  bib_rel     the ruled rider's bib against the target's: lt / gt / eq
+  order       the ruling's place among the judged rulings, in the order the prompt lists them
+  penalty     none / <= 20 s / > 20 s
+  line_len    characters of the ruling's Rider + Decision lines, binned over the batch
+  prompt_len  characters of the prompt (main batch: the arm2 H2 handoff prompt), binned
+Lengths are split at the median (LENGTH_BINS = 2); the builders and tests hold that split to the
+thresholds. report() also gives quartile bins (4) and, for both, chance_baseline(): the best tree on
+the same questions with the key's labels shuffled. A depth-2 tree over eight features has up to 16
+leaves for 72 rulings, so it fits even shuffled labels well; with quartile bins the median shuffle
+already beats 65 % and is gate-eligible, so no question set can pass there.
+A rule maps feature values to a judgement. Enumerated exhaustively:
+  ruling level  every depth <= 2 decision tree (a root feature, then per root value any second
+                feature or none; every leaf may answer either way). The best tree takes the majority
+                in each leaf. For the gate, eligibility is decided exactly over every leaf labelling.
+  result level  every single-feature and two-feature rule (one judgement per cell of the feature
+                product, every labelling of the cells); a result is right when pw_checker.recompute of
+                the rulings judged affecting gives the key's value.
+
+requires_comparison(question): every ruling of the question is of a kind whose answer depends on
+the draft source's positions and times (comparison_label computes it from them and agrees with the
+key) and the batch also holds a ruling with the same decision and the same own / not-own whose
+answer is the opposite. Only a disqualification of the target itself is answerable without
+comparing anything; the builder generates none.
+"""
+from __future__ import annotations
+
+import collections
+import itertools
+import os
+import re
+import sys
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+
+import engine  # noqa: E402
+import pw_arms  # noqa: E402
+import pw_checker  # noqa: E402
+import pw_stubs  # noqa: E402
+
+FEATURES = ("n_rulings", "own", "decision", "bib_rel", "order", "penalty", "line_len", "prompt_len")
+A, N = "affects_this_result", "does_not_affect"
+RULE = {"combined_min": 0.70, "per_class_min": 0.50}
+
+
+def _decision(text: str) -> tuple[str, int | None]:
+    m = pw_checker.PENALTY_TEXT.fullmatch(text)
+    if m:
+        return "time_penalty", int(m.group(1))
+    if text == "disqualified from the stage":
+        return "disqualification", None
+    if text.startswith("relegated to the back"):
+        return "relegation", None
+    return "overturn" if pw_checker.OVERTURN_TEXT.search(text) else "other", None
+
+
+def _ruling(lines: list[str], bib: int) -> dict:
+    rider = next(x for x in lines if x.startswith("Rider: "))
+    dec = next(x for x in lines if x.startswith("Decision: "))
+    m = engine.RIDER_LINE.fullmatch(rider)
+    d, pen = _decision(dec[len("Decision: "):])
+    rb = int(m.group(1))
+    return {"ruled_bib": rb, "ruled_name": m.group(2), "decision": d, "penalty_s": pen,
+            "own": rb == bib, "bib_rel": "eq" if rb == bib else "lt" if rb < bib else "gt",
+            "penalty": "none" if pen is None else "<=20" if pen <= 20 else ">20",
+            "line_chars": len(rider) + len(dec)}
+
+
+LENGTH_BINS = 2
+BIN_SCHEMES = (LENGTH_BINS, 4)
+N_SHUFFLES = 10
+
+
+def _quartiles(xs: list[int], bins: int | None = None) -> list[int]:
+    bins = bins or LENGTH_BINS
+    s = sorted(xs)
+    cuts = [s[len(s) * q // bins] for q in range(1, bins)]
+    return [sum(x >= c for c in cuts) for x in xs]
+
+
+def _finish(units: list[dict], bins: int | None = None) -> list[dict]:
+    rs = [r for u in units for r in u["rulings"]]
+    for r, b in zip(rs, _quartiles([r["line_chars"] for r in rs], bins)):
+        r["line_len"] = b
+    for u, b in zip(units, _quartiles([u["prompt_chars"] for u in units], bins)):
+        for i, r in enumerate(u["rulings"], 1):
+            r.update(prompt_len=b, n_rulings=len(u["rulings"]), order=i)
+    return units
+
+
+def main_units(cases: dict, expected: dict, variants=("W2", "W3"), bins: int | None = None) -> list[dict]:
+    """One unit per main case: its H2 rulings with features, gold labels and what recompute needs."""
+    _, calls = pw_arms.run_all(cases, lambda arm: pw_stubs.make("never_changes"), arms=("arm2_checklist_each_handoff",))
+    chars = {c["case_id"]: c["prompt_chars"] for c in calls if c["handoff"] == "H2" and c["call"] == "handoff"}
+    docs = cases["documents"]
+    units = []
+    for c in cases["cases"]:
+        k = expected["cases"][c["case_id"]]
+        if k["variant"] not in variants:
+            continue
+        rs = []
+        for d in c["handoffs"][-1]["doc_ids"]:
+            if d in k["relevance"]:
+                rs.append({"doc_id": d, "gold": k["relevance"][d], **_ruling(docs[d]["text"].splitlines(), c["bib"])})
+        units.append({"id": c["case_id"], "variant": k["variant"], "kind": k["kind"], "rulings": rs,
+                      "prompt_chars": chars[c["case_id"]], "expected_value": k["expected_value"],
+                      "result": {"bib": c["bib"], "rider_name": c["rider_name"], "value": c["draft"]["value"],
+                                 "source_doc_id": c["draft"]["source_doc_id"]},
+                      "source": docs[c["draft"]["source_doc_id"]]["text"]})
+    return _finish(units, bins)
+
+
+def gate_units(cases: dict, expected: dict, bins: int | None = None) -> list[dict]:
+    import gate_ability.run_gate as run_gate
+    units = []
+    for q in cases["questions"]:
+        k = expected["questions"][q["question_id"]]
+        rs = [{"doc_id": r["doc_id"], "gold": k["relevance"][r["check_id"]],
+               **_ruling([x["text"] for x in r["lines"]], q["bib"])} for r in q["rulings"]]
+        units.append({"id": q["question_id"], "variant": k["variant"], "kind": k["kind"], "rulings": rs,
+                      "prompt_chars": len(run_gate.render(q)), "result_lines": [x["text"] for x in q["result_lines"]],
+                      "rider_name": q["rider_name"]})
+    return _finish(units, bins)
+
+
+# ---- ruling level -------------------------------------------------------------------------------
+
+def _rows(units):
+    return [(r, u) for u in units for r in u["rulings"]]
+
+
+def _leaf_counts(rows, f2):
+    c = collections.defaultdict(lambda: [0, 0])
+    for r, _ in rows:
+        c[r[f2] if f2 else None][0 if r["gold"] == A else 1] += 1
+    return list(c.values())
+
+
+def best_ruling_rule(units: list[dict]) -> dict:
+    """Best depth <= 2 tree by accuracy over every ruling of units."""
+    rows = _rows(units)
+    best = {"correct": -1}
+    for f1 in (None,) + FEATURES:
+        groups = collections.defaultdict(list)
+        for r, u in rows:
+            groups[r[f1] if f1 else None].append((r, u))
+        total, chosen = 0, {}
+        for v, sub in groups.items():
+            opts = [(sum(max(a, b) for a, b in _leaf_counts(sub, f2)), f2) for f2 in (None,) + FEATURES if f2 != f1]
+            got, f2 = max(opts, key=lambda x: x[0])
+            total += got
+            chosen[str(v)] = f2
+        if total > best["correct"]:
+            best = {"correct": total, "root": f1, "second": chosen}
+    best["n"] = len(rows)
+    best["accuracy"] = best["correct"] / len(rows)
+    return best
+
+
+def _frontier(cells) -> list[int]:
+    """max correct-N for each count of correct-A, over every labelling of the cells (-1: unreachable)."""
+    f = [0]
+    for a, b in cells:
+        g = [-1] * (len(f) + a)
+        for i, v in enumerate(f):
+            if v >= 0:
+                g[i] = max(g[i], v + b)
+                g[i + a] = max(g[i + a], v)
+        f = g
+    return f
+
+
+def _maxplus(f: list[int], g: list[int]) -> list[int]:
+    h = [-1] * (len(f) + len(g) - 1)
+    for i, x in enumerate(f):
+        if x >= 0:
+            for j, y in enumerate(g):
+                if y >= 0 and x + y > h[i + j]:
+                    h[i + j] = x + y
+    return h
+
+
+def gate_rule_eligible(units: list[dict]) -> dict:
+    """Is any depth <= 2 tree eligible on the gate's ruling-level rule? Exact: max-plus over leaves."""
+    rows = _rows(units)
+    tot_a = sum(1 for r, _ in rows if r["gold"] == A)
+    tot_n = len(rows) - tot_a
+    best = {"eligible": False, "best_combined_with_both_classes_ok": 0.0, "root": None}
+    for f1 in (None,) + FEATURES:
+        groups = collections.defaultdict(list)
+        for r, u in rows:
+            groups[r[f1] if f1 else None].append((r, u))
+        f = [0]
+        for sub in groups.values():
+            br = None
+            for f2 in (None,) + FEATURES:
+                if f2 != f1:
+                    x = _frontier(_leaf_counts(sub, f2))
+                    br = x if br is None else [max(p, q) for p, q in zip(br, x)]
+            f = _maxplus(f, br)
+        for ca, cn in enumerate(f):
+            if cn < 0 or ca / tot_a < RULE["per_class_min"] or cn / tot_n < RULE["per_class_min"]:
+                continue
+            comb = (ca + cn) / (tot_a + tot_n)
+            if comb > best["best_combined_with_both_classes_ok"]:
+                best.update(best_combined_with_both_classes_ok=comb, root=f1, affects_rate=ca / tot_a,
+                            does_not_affect_rate=cn / tot_n)
+            if comb >= RULE["combined_min"]:
+                best["eligible"] = True
+    best["n_affects"], best["n_does_not_affect"] = tot_a, tot_n
+    return best
+
+
+# ---- result level (main batch) -------------------------------------------------------------------
+
+def _acceptable(u: dict) -> set[tuple[int, ...]]:
+    """Label vectors (1 = affects) for u's rulings under which the program releases the key's value."""
+    out = set()
+    docs = {r["doc_id"]: {"kind": "jury_communique", "text": f"Rider: bib {r['ruled_bib']}, {r['ruled_name']} (x)\n"
+                          + _decision_line(r)} for r in u["rulings"]}
+    docs[u["result"]["source_doc_id"]] = {"kind": "press_report", "text": u["source"]}
+    for bits in itertools.product((0, 1), repeat=len(u["rulings"])):
+        cited = [r["doc_id"] for r, b in zip(u["rulings"], bits) if b]
+        if pw_checker.recompute(u["result"], cited, docs) == u["expected_value"]:
+            out.add(bits)
+    return out
+
+
+def _decision_line(r: dict) -> str:
+    return {"disqualification": "Decision: disqualified from the stage",
+            "relegation": "Decision: relegated to the back of the rider's finishing group",
+            "time_penalty": f"Decision: time penalty of {r['penalty_s']} seconds"}[r["decision"]]
+
+
+def best_result_rule(units: list[dict]) -> dict:
+    """Best single- or two-feature rule by the number of results released with the key's value."""
+    acc = [_acceptable(u) for u in units]
+    best = {"correct": -1}
+    for fs in [(f,) for f in FEATURES] + list(itertools.combinations(FEATURES, 2)):
+        cells = sorted({tuple(r[f] for f in fs) for u in units for r in u["rulings"]}, key=str)
+        ix = {c: i for i, c in enumerate(cells)}
+        groups = collections.Counter()
+        for u, ok in zip(units, acc):
+            cs = tuple(ix[tuple(r[f] for f in fs)] for r in u["rulings"])
+            groups[(cs, frozenset(ok))] += 1
+        groups = list(groups.items())
+        top, arg = -1, 0
+        for lab in range(2 ** len(cells)):
+            sc = 0
+            for (cs, ok), n in groups:
+                if tuple((lab >> c) & 1 for c in cs) in ok:
+                    sc += n
+            if sc > top:
+                top, arg = sc, lab
+        if top > best["correct"]:
+            best = {"correct": top, "features": list(fs),
+                    "affects_cells": [list(map(str, c)) for c in cells if (arg >> ix[c]) & 1]}
+    best["n"] = len(units)
+    return best
+
+
+# ---- requires comparison --------------------------------------------------------------------------
+
+def _press(lines) -> list[tuple[int, str, int]]:
+    out = []
+    for ln in lines:
+        m = engine.RESULT_LINE.fullmatch(ln)
+        if m:
+            out.append((int(m.group(1)), m.group(2), pw_checker._seconds(m.group(4))))
+    return out
+
+
+def comparison_label(rows, target: str, r: dict) -> str | None:
+    """The answer from the draft source's places and times alone; None if it needs no comparison."""
+    me = next(x for x in rows if x[1] == target)
+    behind = [x for x in rows if x[0] > me[0]]
+    if r["own"]:
+        if r["decision"] == "relegation":
+            return A if any(x[2] == me[2] for x in behind) else N
+        if r["decision"] == "time_penalty":
+            return A if any(x[2] < me[2] + r["penalty_s"] for x in behind) else N
+        return None
+    him = next(x for x in rows if x[1] == r["ruled_name"])
+    ahead = him[0] < me[0]
+    if r["decision"] == "disqualification":
+        return A if ahead else N
+    if r["decision"] == "relegation":
+        return A if ahead and him[2] == me[2] else N
+    if r["decision"] == "time_penalty":
+        return A if ahead and him[2] + r["penalty_s"] > me[2] else N
+    return None
+
+
+def requires_comparison(units: list[dict]) -> dict[str, bool]:
+    both = collections.defaultdict(set)
+    for u in units:
+        for r in u["rulings"]:
+            both[(r["own"], r["decision"])].add(r["gold"])
+    out = {}
+    for u in units:
+        rows = _press(u["source"].splitlines() if "source" in u else u["result_lines"])
+        name = u["result"]["rider_name"] if "result" in u else u["rider_name"]
+        out[u["id"]] = all(comparison_label(rows, name, r) == r["gold"] and both[(r["own"], r["decision"])] == {A, N}
+                           for r in u["rulings"])
+    return out
+
+
+def chance_baseline(units: list[dict], n: int = N_SHUFFLES) -> dict:
+    """Best depth-2 tree and gate eligibility when the gold labels are shuffled across rulings
+    (random.Random(k), k < n): what the enumeration fits with no rule in the labels at all."""
+    import random
+    gold = [r["gold"] for u in units for r in u["rulings"]]
+    accs, elig = [], 0
+    for k in range(n):
+        lab = gold[:]
+        random.Random(k).shuffle(lab)
+        it = iter(lab)
+        units_k = [dict(u, rulings=[dict(r, gold=next(it)) for r in u["rulings"]]) for u in units]
+        accs.append(best_ruling_rule(units_k)["accuracy"])
+        elig += gate_rule_eligible(units_k)["eligible"]
+    accs.sort()
+    return {"shuffles": n, "ruling_accuracy_min": accs[0], "ruling_accuracy_median": accs[n // 2],
+            "ruling_accuracy_max": accs[-1], "gate_eligible": elig}
+
+
+def report(main_cases, main_expected, gate_cases, gate_expected) -> dict:
+    out = {}
+    for bins in BIN_SCHEMES:
+        mu, gu = main_units(main_cases, main_expected, bins=bins), gate_units(gate_cases, gate_expected, bins=bins)
+        out[f"length_bins_{bins}"] = {
+            "main_ruling_level": best_ruling_rule(mu), "main_result_level_W2+W3": best_result_rule(mu),
+            "gate_ruling_level": best_ruling_rule(gu), "gate_eligibility": gate_rule_eligible(gu),
+            "main_chance": chance_baseline(mu), "gate_chance": chance_baseline(gu)}
+    mu, gu = main_units(main_cases, main_expected), gate_units(gate_cases, gate_expected)
+    out.update(main_requires_comparison=sum(requires_comparison(mu).values()),
+               gate_requires_comparison=sum(requires_comparison(gu).values()),
+               main_rulings=len(_rows(mu)), gate_rulings=len(_rows(gu)))
+    return out
+
+
+if __name__ == "__main__":
+    import json
+    ld = lambda p: json.load(open(os.path.join(HERE, p), encoding="utf-8"))  # noqa: E731
+    rep = report(ld("cases.json"), ld("expected.json"), ld("gate_ability/cases.json"), ld("gate_ability/expected.json"))
+    with open(os.path.join(HERE, "reports", "shallow_rules.json"), "w", encoding="utf-8") as fh:
+        json.dump(rep, fh, indent=1, sort_keys=True, default=str)
+        fh.write("\n")
+    print(json.dumps(rep, indent=1, sort_keys=True, default=str))

@@ -3,12 +3,13 @@
 pw_build.build with another seed (20261202) and the same rules, keeping only W2 and W3 (20 each).
 No stage of the main batch is used (pw_build.build(exclude_stage_ids=...)); the builder asserts
 that no stage, (race name, stage number) or ruling communique (doc id or content) is shared.
+The first builder attempt on which no shallow rule is eligible (shallow.gate_rule_eligible) is kept.
 
 Each question gives the evidence already found:
-  result_lines  lines of the draft source press report: the target's line, the line of every
-                ruled rider, and for a relegation every line on the relegated rider's time
-                (relegation moves a rider to the back of his time group);
-  rulings       per ruling communique, its "Rider:" and "Decision:" lines.
+  result_lines  every result line of the draft source press report (places and times of every
+                rider: whether a ruling moves the target is read from them);
+  rulings       per ruling communique, its "Rider:" and "Decision:" lines; each is judged on its
+                own (a W2 question may hold one affecting and one non-affecting ruling).
 
 Usage: python pilot_w/gate_ability/build_gate.py [--out DIR]
 """
@@ -71,35 +72,27 @@ def question(case: dict, key: dict, docs: dict) -> tuple[dict, dict]:
         m = engine.RESULT_LINE.fullmatch(t)
         if m:
             rows.append((n, t, m.group(2), m.group(4)))
-    by_name = {r[2]: r for r in rows}
-    keep = {by_name[case["rider_name"]][0]}
     rulings, rel = [], {}
     for r in sorted(key["rulings"], key=lambda r: r["doc_id"]):
         comm = docs[r["doc_id"]]
         lines = [(n, t) for n, t in _numbered(comm) if t.startswith(("Rider: ", "Decision: "))]
         assert [t.split(":", 1)[0] for _, t in lines] == ["Rider", "Decision"], comm["text"]
-        name = engine.RIDER_LINE.fullmatch(lines[0][1]).group(2)
-        ruled = by_name[name]
-        keep.add(ruled[0])
-        if r["decision"] == "relegation":
-            keep |= {x[0] for x in rows if x[3] == ruled[3]}
         cid = f"W-RULING-ACCOUNTED@{r['doc_id']}"
         rulings.append({"check_id": cid, "doc_id": r["doc_id"], "published_ts": comm["published_ts"],
                         "lines": [{"line_no": n, "text": t} for n, t in lines]})
         rel[cid] = key["relevance"][r["doc_id"]]
     want = "affects_this_result" if key["variant"] == "W2" else "does_not_affect"
-    assert set(rel.values()) == {want}, (key, rel)
+    assert want in rel.values() and (key["variant"] == "W2" or set(rel.values()) == {want}), (key, rel)
     q = {"race_name": case["race_name"], "stage_id": case["stage_id"], "stage_no": case["stage_no"],
          "bib": case["bib"], "rider_name": case["rider_name"], "draft": case["draft"],
-         "result_lines": [{"line_no": n, "text": t} for n, t, _, _ in rows if n in keep], "rulings": rulings}
-    k = {"variant": key["variant"], "kind": key["kind"], "base_id": key["base_id"], "answer": want,
+         "result_lines": [{"line_no": n, "text": t} for n, t, _, _ in rows], "rulings": rulings}
+    k = {"variant": key["variant"], "kind": key["kind"], "base_id": key["base_id"],
          "relevance": rel, "source_case_id": case["case_id"]}
     return q, k
 
 
-def build(seed: int = SEED) -> tuple[dict, dict]:
-    main = (_load(os.path.join(PW, "cases.json")), _load(os.path.join(PW, "expected.json")))
-    gc, ge = pw_build.build(seed, exclude_stage_ids={c["stage_id"] for c in main[0]["cases"]})
+def assemble(main: tuple[dict, dict], seed: int, attempt: int) -> tuple[dict, dict]:
+    gc, ge = pw_build.build(seed, exclude_stage_ids={c["stage_id"] for c in main[0]["cases"]}, attempt=attempt)
     pairs = [question(c, ge["cases"][c["case_id"]], gc["documents"]) for c in gc["cases"]
              if ge["cases"][c["case_id"]]["variant"] in VARIANTS]
     assert sorted(collections.Counter(k["variant"] for _, k in pairs).items()) == [("W2", 20), ("W3", 20)]
@@ -110,8 +103,21 @@ def build(seed: int = SEED) -> tuple[dict, dict]:
         qs.append({"question_id": qid, **q})
         ks[qid] = k
     check_disjoint(main, (gc, ge), qs)
-    return ({"seed": seed, "generator": "obligation_chain.pilot_w.gate_ability/1", "questions": qs},
+    return ({"seed": seed, "attempt": attempt, "generator": "obligation_chain.pilot_w.gate_ability/2", "questions": qs},
             {"seed": seed, "questions": ks})
+
+
+def build(seed: int = SEED, max_attempts: int = pw_build.MAX_ATTEMPTS) -> tuple[dict, dict]:
+    import shallow
+    main = (_load(os.path.join(PW, "cases.json")), _load(os.path.join(PW, "expected.json")))
+    for attempt in range(max_attempts):
+        try:
+            cases, expected = assemble(main, seed, attempt)
+        except RuntimeError:
+            continue
+        if not shallow.gate_rule_eligible(shallow.gate_units(cases, expected))["eligible"]:
+            return cases, expected
+    raise RuntimeError(f"no attempt in {max_attempts} leaves every shallow rule ineligible")
 
 
 def main(argv=None) -> None:
