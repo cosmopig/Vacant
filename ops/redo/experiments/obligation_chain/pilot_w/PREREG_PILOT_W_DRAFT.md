@@ -45,14 +45,16 @@ pilot V 沒有方向（`decisions/conclusions/CONCLUSION_20261201_OBLIGATION_CHA
 - 候選模型（同 pilot V 的檔案）：
   - `Qwen3.5-9B-Q4_K_M.gguf`，sha256 `cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13`；
   - `Qwen3.8-27B-Q4_K_M.gguf`（lmstudio-community，revision `5a7da681f60570ab5b439a587e912d2e5eddb582`），sha256 `e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520`。
-- 硬體：本機 1003／1004（RTX 3090），等 confirm4 兩台都跑完、顯卡空出來才跑。不租機器、不用 Colab。【待填：伺服器軟體與版本（llama.cpp commit 或 LM Studio 版本）、上下文長度、並行數】
+- 硬體與伺服器（決策方 2026-12-01 定）：本機 **1003 的 LM Studio**，載入上列同一個 GGUF（9B，以及需要時的 27B），在機器上核對檔案 sha。不動機器、不在 Windows 上裝 llama.cpp。pilot W 不與 pilot V 合併，所以不需要與 V 的環境一致（pilot B 當初也是 LM Studio）。parallel 設 1。等 confirm4 兩台都跑完、紀錄收尾後才動 1003。不租機器、不用 Colab。【待填：LM Studio 版本、推論引擎版本、上下文長度】
+- 取樣參數一律在每通請求裡明寫，不依賴伺服器預設。凍結前用與題目無關的提示跑 `probe_params.py`，驗哪些參數真的生效：同 seed 兩通是否逐字相同、改 temperature 或 top_k 是否有變化、max_tokens 是否截斷、思考是否關閉。驗不到的參數在本節寫明「已送出、無法確認是否生效」。【待填：probe 結果】
+- 單通逾時：凍結前用與題目無關的長輸出提示跑 `measure_max_gen.py`，量最長生成時間，逾時至少取它的兩倍。每通記錄已生成 token 數與 `finish_reason`。【待填：量到的時間與逾時值】
 - 取樣（同 pilot V）：temperature 0.8、top_p 0.95、top_k 40、min_p 0.05、repeat penalty 1.1、seed 20261201、max_tokens 8192，關閉思考。固定 seed 時輸出近乎決定性，這一點寫在限制裡。
 - **基礎設施規則（pilot V 的教訓）**：
   - GPU 上同一時間只跑一個模型；
-  - 用 `-np 1`（若改用並行，要在凍結前以合成提示量過單通生成時間）；
-  - 執行器的單通逾時要大於「max_tokens 以該硬體單串流速度生成完」的時間，或在凍結前量過、寫死；
-  - 每通的 HTTP 狀態、重試、已生成 token 數都記錄。
-  【待填：pilot W 的真模型執行器（`pw_arms` 接 OpenAI 相容端點、`calls.jsonl` 欄位同 pilot V）與其測試】
+  - parallel 設 1；
+  - 單通逾時照上面的量測寫死；
+  - 每通的 HTTP 狀態、重試、已生成 token 數、`finish_reason` 都記錄。
+  執行器：`pw_run_model.py`（交辦 Devin 撰寫中；接 OpenAI 相容端點、可插拔，門檻批與四臂共用，附假端點測試）。【待填：合併後的 commit 與 sha256】
 
 ## 5. 主要比較與判勝（決策方定）
 
