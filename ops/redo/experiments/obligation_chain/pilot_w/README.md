@@ -93,6 +93,45 @@ python pilot_w/gate_ability/build_gate.py                         # gate_ability
 python pilot_w/gate_ability/run_gate.py --stub oracle --out-dir /tmp/gate   # calls.jsonl, score.json
 ```
 
+## 真模型執行器（`pw_run_model.py`、`probe_params.py`、`measure_max_gen.py`）
+
+這個 repo 裡沒有跑過任何真模型。三支腳本的測試都只連本地的假 OpenAI 端點（`tests/test_pilot_w_run_model.py`）。
+
+- `pw_run_model.Client` 接 OpenAI 相容的 `/v1/chat/completions`。`call_model_for(arm)` 給出 `call_model(prompt) -> str`，`pw_arms.run_all` 和 `gate_ability/run_gate.run` 共用同一個 client。呼叫一通接一通，不並行。
+- 每通請求都明寫全部取樣參數：`temperature`、`top_p`、`top_k`、`repeat_penalty`、`seed`、`max_tokens`、`chat_template_kwargs: {"enable_thinking": ...}`（`--disable-thinking` 時送 false）。取樣參數少一個，client 就不啟動。
+- 端點拒收某個鍵時（HTTP 400／422，回應內容提到我們送出的某個鍵），在 `rejected_keys`／`rejections` 記下來，拿掉那個鍵、其餘參數不變重送一次；重送的內容記在 `request_resent`。只有這種情況會改請求。
+- 傳輸錯誤包括連線錯誤、逾時（`--timeout-s`）和 HTTP 408／429／5xx。這類錯誤最多重試 4 次，每次嘗試都記在 `attempts`（HTTP 狀態或錯誤類別）。重試完仍失敗，或遇到其他 HTTP 錯誤，這一通記 `status: infra_void`、回空字串，整批照跑。空字串在計分裡算無法解析。
+- `calls.jsonl` 每通一行，欄位：
+  - `arm`（門檻批是 `gate_ability`）、`case_id`、`handoff`、`call`、`call_index`、`prompt_sha256`；
+  - `request`（不含金鑰；金鑰只從 `--api-key-env` 指定的環境變數讀，只放進 Authorization 標頭）、`response`（完整 JSON）、`text`；
+  - `usage`（含 `completion_tokens`）、`finish_reason`、`wall_s`、`started_at`／`ended_at`、`attempts`、`status`、`error`。
+- `run_manifest.json` 記錄：
+  - 全部參數和實際送出的請求樣板；
+  - 題目與提示檔的 sha256；
+  - `/v1/models` 回報的模型 id；
+  - 開始／結束時間、通數；
+  - 手動欄位 `--lmstudio-version`、`--engine-version`、`--context-length`、`--parallel`，沒填就是 null。
+
+```
+python pilot_w/pw_run_model.py --target gate --base-url URL --model ID --out-dir OUT --timeout-s S \
+  --temperature T --top-p P --top-k K --repeat-penalty R --seed N --max-tokens M --disable-thinking \
+  [--api-key-env NAME] [--lmstudio-version V --engine-version V --context-length N --parallel 1]
+python pilot_w/pw_run_model.py --target arms ...   # 同上；可加 --arms 只跑部分臂
+```
+
+凍結參數前先跑下面兩支（**現在不跑**），提示都和題目無關：
+
+- `probe_params.py` 輸出 `params_probe.json` 和 `probe_calls.jsonl`，每一項判成「生效／未生效／無法確認」：
+  - 同 seed 兩通，回應是否逐字相同；
+  - temperature 0 與 1.2 是否不同；
+  - 在 temperature 1.0 下，top_k 1 與 40 是否不同；
+  - max_tokens 16 時 `finish_reason` 是否為 `length`；
+  - 關思考時回應裡有沒有思考標記（`<think>` 等，或 `reasoning_content`）；
+  - `--model` 在不在 `/v1/models` 裡。
+
+  任何一通失敗，那一項就是無法確認。不同設定得到相同文字也可能只是巧合，所以「未生效」是強烈跡象，不是證明。
+- `measure_max_gen.py` 用 max_tokens 8192 跑長輸出提示（`--repeats` 可多跑幾通），輸出 `max_gen.json`：每通的牆鐘、completion_tokens、tok/s，以及 `recommended_timeout_s = ceil(最長牆鐘 × 2)`。
+
 ## Limitations
 
 - Documents and key still come from one generator (`timeline.py` / `documents.py` / `pw_build.py`);

@@ -1,5 +1,5 @@
 """Write / check pilot_w/SHA256SUMS (generated case files, prompts, policy, labelled pointers,
-ability-gate questions and prompt).
+ability-gate questions and prompt, and the scripts that talk to a real endpoint).
 
 Usage: python pilot_w/hashes.py [--check]
 """
@@ -12,7 +12,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ("cases.json", "expected.json", "policy_w.yaml", "prompts/handoff.txt", "prompts/return.txt",
          "checker_validation/labelled_pointers.json", "gate_ability/cases.json", "gate_ability/expected.json",
-         "gate_ability/prompt.txt")
+         "gate_ability/prompt.txt", "gate_ability/run_gate.py", "pw_run_model.py", "probe_params.py",
+         "measure_max_gen.py")
 
 
 def sums() -> str:
