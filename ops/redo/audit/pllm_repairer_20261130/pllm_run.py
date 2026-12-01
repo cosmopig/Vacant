@@ -49,7 +49,8 @@ FROZEN_PARAMS_PATH = AUDIT_DIR / "FROZEN_PARAMS.json"
 
 def prereg_status_is_frozen(text: str) -> bool:
     for line in text.splitlines():
-        if "文件狀態" not in line:
+        # 2026-12-01 fix: skip section headings such as "## 〇、文件狀態與效力"; only the status bullet counts
+        if "文件狀態" not in line or line.lstrip().startswith("#"):
             continue
         normalized = line.replace("*", "").replace(" ", "")
         return "文件狀態：凍結" in normalized

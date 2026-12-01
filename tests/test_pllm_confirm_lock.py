@@ -38,3 +38,12 @@ def test_group_subset_must_match_freeze() -> None:
     doc = dict(PARAMS, groups=["set_01"])
     assert confirm_lock_error(text, doc, groups=["set_01"], **PARAMS) is None
     assert confirm_lock_error(text, doc, groups=["set_02"], **PARAMS) == "frozen parameter mismatch: groups"
+
+
+def test_status_heading_line_is_skipped():
+    # 2026-12-01: the frozen prereg has a heading containing 文件狀態 before the status bullet.
+    import importlib, sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ops/redo/audit/pllm_repairer_20261130"))
+    R = importlib.import_module("pllm_run")
+    assert R.prereg_status_is_frozen("## 〇、文件狀態與效力\n- 文件狀態：凍結（x）")
+    assert not R.prereg_status_is_frozen("## 〇、文件狀態與效力\n- 文件狀態：**草稿，未凍結**")
