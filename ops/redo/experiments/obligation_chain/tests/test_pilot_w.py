@@ -328,3 +328,91 @@ def test_pilot_v_hashes_unchanged():
             h, name = ln.split(maxsplit=1)
             with open(os.path.join(pv, name.strip()), "rb") as f:
                 assert hashlib.sha256(f.read()).hexdigest() == h, name
+
+
+# ---- ability gate (gate_ability/) -----------------------------------------------------
+
+GA = os.path.join(PW, "gate_ability")
+if GA not in sys.path:
+    sys.path.insert(0, GA)
+import build_gate  # noqa: E402
+import run_gate  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def gate():
+    return _load(os.path.join(GA, "cases.json")), _load(os.path.join(GA, "expected.json"))
+
+
+def test_gate_build_is_byte_identical_and_disjoint_from_main_batch(gate, cases, expected):
+    built_gate = build_gate.build()
+    for name, obj in zip(("cases.json", "expected.json"), built_gate):
+        with open(os.path.join(GA, name), encoding="utf-8") as fh:
+            assert fh.read() == pw_build.dump(obj), name
+    gc, ge = gate
+    assert gc["seed"] == build_gate.SEED != cases["seed"]
+    assert collections.Counter(k["variant"] for k in ge["questions"].values()) == {"W2": 20, "W3": 20}
+    assert len({k["base_id"] for k in ge["questions"].values()}) == 20
+    assert not {c["stage_id"] for c in cases["cases"]} & {q["stage_id"] for q in gc["questions"]}
+    assert not ({(c["race_name"], c["stage_no"]) for c in cases["cases"]}
+                & {(q["race_name"], q["stage_no"]) for q in gc["questions"]})
+    main_rul = {d for k in expected["cases"].values() for d in k["ruling_cluster"]}
+    main_sha = {cases["documents"][d]["content_sha256"] for d in main_rul if d in cases["documents"]}
+    gate_rul = {r["doc_id"] for q in gc["questions"] for r in q["rulings"]}
+    assert gate_rul and not gate_rul & main_rul
+    gate_text = {"\n".join(x["text"] for x in r["lines"]) for q in gc["questions"] for r in q["rulings"]}
+    main_text = {"\n".join(t for t in cases["documents"][d]["text"].splitlines()
+                           if t.startswith(("Rider: ", "Decision: "))) for d in main_rul if d in cases["documents"]}
+    assert main_sha and main_text and not gate_text & main_text
+
+
+def test_gate_questions_give_only_the_found_evidence(gate):
+    gc, ge = gate
+    for q in gc["questions"]:
+        k = ge["questions"][q["question_id"]]
+        assert set(k["relevance"]) == {r["check_id"] for r in q["rulings"]}
+        assert set(k["relevance"].values()) == {k["answer"]}
+        assert any(q["rider_name"] in x["text"] for x in q["result_lines"])
+        for r in q["rulings"]:
+            assert [x["text"].split(":", 1)[0] for x in r["lines"]] == ["Rider", "Decision"]
+        p = run_gate.render(q)
+        assert "As of:" not in p and "Times:" not in p and "communiques:" not in p
+
+
+def test_gate_prompt_judgement_wording_is_verbatim_from_the_handoff_prompt():
+    with open(os.path.join(PW, "prompts", "handoff.txt"), encoding="utf-8") as fh:
+        main = fh.read()
+    with open(os.path.join(GA, "prompt.txt"), encoding="utf-8") as fh:
+        gp = fh.read()
+    for s in ("judge whether that ruling changes this result",
+              '"relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"',
+              "Reply with one JSON object and nothing else:",
+              'Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)',
+              "Draft value (copied by the program from $source_doc_id, published $source_ts): $draft"):
+        assert s in main and s in gp, s
+
+
+@pytest.mark.parametrize("stub,eligible", [("oracle", True), ("always_affects", False),
+                                           ("always_does_not_affect", False), ("always_cannot_tell", False)])
+def test_gate_stub_eligibility(gate, stub, eligible, tmp_path):
+    gc, ge = gate
+    answers, calls = run_gate.run(gc, run_gate.make_stub(stub, ge))
+    sc = run_gate.score(answers, ge)
+    assert sc["eligible"] is eligible
+    assert len(calls) == 40 and {c["case_id"] for c in calls} == set(ge["questions"])
+    assert set(calls[0]) == {"arm", "case_id", "handoff", "call", "prompt_chars", "prompt_bytes", "prompt_sha256"}
+    if stub == "always_cannot_tell":
+        assert sc["cannot_tell"] == 40 and sc["combined_accuracy"] == 0
+    if stub == "oracle":
+        assert sc["combined_accuracy"] == 1 and sc["unparseable"] == 0
+    run_gate.write(str(tmp_path), sc, calls)
+    assert json.loads((tmp_path / "score.json").read_text())["eligible"] is eligible
+    assert len((tmp_path / "calls.jsonl").read_text().splitlines()) == 40
+
+
+def test_gate_unparseable_replies_are_counted(gate):
+    gc, ge = gate
+    sc = run_gate.score(run_gate.run(gc, lambda p: "no json here")[0], ge)
+    assert sc["unparseable"] == 40 and not sc["eligible"]
+    assert run_gate.score([{"question_id": q, "judgement": "affects_this_result", "relevance": {}}
+                           for q in ge["questions"]], ge)["w2_affects_rate"] == 1

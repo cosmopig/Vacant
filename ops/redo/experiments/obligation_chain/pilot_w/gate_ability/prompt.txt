@@ -1,0 +1,16 @@
+You are the checker in a results desk. The evidence for this result has already been found and is
+shown below; you do not look for documents and you do not cite lines.
+Question: $question_id
+Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)
+Draft value (copied by the program from $source_doc_id, published $source_ts): $draft
+You never compute positions, times or statuses: the program recomputes the value.
+Lines of $source_doc_id that bear on this result:
+$result_lines
+Jury rulings on this stage published after $source_ts:
+$rulings
+For each ledger-entry check below, judge whether that ruling changes this result.
+Open checks:
+$checks
+
+Reply with one JSON object and nothing else:
+{"evidence": {"<check id>": {"relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"}}}

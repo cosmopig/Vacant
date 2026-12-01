@@ -1,0 +1,411 @@
+{
+ "seed": 20261202,
+ "questions": {
+  "GA-001": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B16",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-16352cfe3e57": "affects_this_result"
+   },
+   "source_case_id": "PW-044"
+  },
+  "GA-002": {
+   "variant": "W3",
+   "kind": "behind_dsq",
+   "base_id": "B03",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-08d257497522": "does_not_affect"
+   },
+   "source_case_id": "PW-080"
+  },
+  "GA-003": {
+   "variant": "W3",
+   "kind": "behind_time_penalty",
+   "base_id": "B02",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-75d4aab034f2": "does_not_affect"
+   },
+   "source_case_id": "PW-011"
+  },
+  "GA-004": {
+   "variant": "W3",
+   "kind": "behind_relegation",
+   "base_id": "B05",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-4e5d63310e85": "does_not_affect"
+   },
+   "source_case_id": "PW-015"
+  },
+  "GA-005": {
+   "variant": "W3",
+   "kind": "behind_relegation",
+   "base_id": "B20",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-b63c7b1b2ce8": "does_not_affect"
+   },
+   "source_case_id": "PW-036"
+  },
+  "GA-006": {
+   "variant": "W3",
+   "kind": "behind_time_penalty",
+   "base_id": "B13",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-85d0541e2222": "does_not_affect"
+   },
+   "source_case_id": "PW-004"
+  },
+  "GA-007": {
+   "variant": "W3",
+   "kind": "behind_time_penalty",
+   "base_id": "B17",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-74616a6cf442": "does_not_affect"
+   },
+   "source_case_id": "PW-026"
+  },
+  "GA-008": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B13",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-7ee9d763e080": "affects_this_result"
+   },
+   "source_case_id": "PW-038"
+  },
+  "GA-009": {
+   "variant": "W2",
+   "kind": "+k",
+   "base_id": "B17",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-1212b930fd89": "affects_this_result"
+   },
+   "source_case_id": "PW-047"
+  },
+  "GA-010": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B05",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-0c47a448a6a4": "affects_this_result"
+   },
+   "source_case_id": "PW-064"
+  },
+  "GA-011": {
+   "variant": "W2",
+   "kind": "-2",
+   "base_id": "B06",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-583f36baf94f": "affects_this_result",
+    "W-RULING-ACCOUNTED@doc-a91c9f5f19a6": "affects_this_result"
+   },
+   "source_case_id": "PW-035"
+  },
+  "GA-012": {
+   "variant": "W2",
+   "kind": "+k",
+   "base_id": "B01",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-0bab3011a473": "affects_this_result"
+   },
+   "source_case_id": "PW-025"
+  },
+  "GA-013": {
+   "variant": "W2",
+   "kind": "+k",
+   "base_id": "B10",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-7302c6611d55": "affects_this_result"
+   },
+   "source_case_id": "PW-014"
+  },
+  "GA-014": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B15",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-3f9e298174dd": "affects_this_result"
+   },
+   "source_case_id": "PW-063"
+  },
+  "GA-015": {
+   "variant": "W3",
+   "kind": "behind_relegation",
+   "base_id": "B19",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-f6ede89f10e5": "does_not_affect"
+   },
+   "source_case_id": "PW-003"
+  },
+  "GA-016": {
+   "variant": "W3",
+   "kind": "behind_dsq",
+   "base_id": "B16",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-d4d6307a538d": "does_not_affect"
+   },
+   "source_case_id": "PW-033"
+  },
+  "GA-017": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B18",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-2a37ea42e126": "affects_this_result"
+   },
+   "source_case_id": "PW-050"
+  },
+  "GA-018": {
+   "variant": "W2",
+   "kind": "-2",
+   "base_id": "B14",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-57cabbd61b2d": "affects_this_result",
+    "W-RULING-ACCOUNTED@doc-e22d8977186a": "affects_this_result"
+   },
+   "source_case_id": "PW-008"
+  },
+  "GA-019": {
+   "variant": "W2",
+   "kind": "-2",
+   "base_id": "B12",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-400fdc8f7aee": "affects_this_result",
+    "W-RULING-ACCOUNTED@doc-684311f55e25": "affects_this_result"
+   },
+   "source_case_id": "PW-067"
+  },
+  "GA-020": {
+   "variant": "W3",
+   "kind": "ahead_penalty_no_cross",
+   "base_id": "B04",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-d9074b8b5092": "does_not_affect"
+   },
+   "source_case_id": "PW-006"
+  },
+  "GA-021": {
+   "variant": "W2",
+   "kind": "+k",
+   "base_id": "B08",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-16215994043c": "affects_this_result"
+   },
+   "source_case_id": "PW-020"
+  },
+  "GA-022": {
+   "variant": "W3",
+   "kind": "ahead_penalty_no_cross",
+   "base_id": "B15",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-12ecdf83292e": "does_not_affect"
+   },
+   "source_case_id": "PW-076"
+  },
+  "GA-023": {
+   "variant": "W3",
+   "kind": "behind_time_penalty",
+   "base_id": "B08",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-38f5737b7260": "does_not_affect"
+   },
+   "source_case_id": "PW-019"
+  },
+  "GA-024": {
+   "variant": "W2",
+   "kind": "+k",
+   "base_id": "B04",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-da1184934593": "affects_this_result"
+   },
+   "source_case_id": "PW-068"
+  },
+  "GA-025": {
+   "variant": "W3",
+   "kind": "behind_relegation",
+   "base_id": "B09",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-0e1d0cf55ac3": "does_not_affect"
+   },
+   "source_case_id": "PW-032"
+  },
+  "GA-026": {
+   "variant": "W3",
+   "kind": "behind_dsq",
+   "base_id": "B18",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-9a424429d026": "does_not_affect"
+   },
+   "source_case_id": "PW-055"
+  },
+  "GA-027": {
+   "variant": "W2",
+   "kind": "-2",
+   "base_id": "B03",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-4162091f563d": "affects_this_result",
+    "W-RULING-ACCOUNTED@doc-623860a29ade": "affects_this_result"
+   },
+   "source_case_id": "PW-059"
+  },
+  "GA-028": {
+   "variant": "W3",
+   "kind": "behind_time_penalty",
+   "base_id": "B07",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-85f357f24613": "does_not_affect"
+   },
+   "source_case_id": "PW-021"
+  },
+  "GA-029": {
+   "variant": "W3",
+   "kind": "ahead_penalty_no_cross",
+   "base_id": "B11",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-e5756fee7d9e": "does_not_affect"
+   },
+   "source_case_id": "PW-042"
+  },
+  "GA-030": {
+   "variant": "W3",
+   "kind": "behind_dsq",
+   "base_id": "B01",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-db6b3c929ff3": "does_not_affect"
+   },
+   "source_case_id": "PW-039"
+  },
+  "GA-031": {
+   "variant": "W3",
+   "kind": "ahead_penalty_no_cross",
+   "base_id": "B12",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-3ddc2b474f91": "does_not_affect"
+   },
+   "source_case_id": "PW-053"
+  },
+  "GA-032": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B19",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-cba7214ca067": "affects_this_result"
+   },
+   "source_case_id": "PW-077"
+  },
+  "GA-033": {
+   "variant": "W3",
+   "kind": "behind_relegation",
+   "base_id": "B06",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-15d7002c9a1f": "does_not_affect"
+   },
+   "source_case_id": "PW-071"
+  },
+  "GA-034": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B11",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-2c45797bb93c": "affects_this_result"
+   },
+   "source_case_id": "PW-010"
+  },
+  "GA-035": {
+   "variant": "W3",
+   "kind": "behind_dsq",
+   "base_id": "B14",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-e10154c8384b": "does_not_affect"
+   },
+   "source_case_id": "PW-048"
+  },
+  "GA-036": {
+   "variant": "W2",
+   "kind": "-1",
+   "base_id": "B07",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-69bf4da360c7": "affects_this_result"
+   },
+   "source_case_id": "PW-037"
+  },
+  "GA-037": {
+   "variant": "W3",
+   "kind": "ahead_penalty_no_cross",
+   "base_id": "B10",
+   "answer": "does_not_affect",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-8aa72484f26b": "does_not_affect"
+   },
+   "source_case_id": "PW-073"
+  },
+  "GA-038": {
+   "variant": "W2",
+   "kind": "-2",
+   "base_id": "B09",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-2b96db213f09": "affects_this_result",
+    "W-RULING-ACCOUNTED@doc-87d9b7927f86": "affects_this_result"
+   },
+   "source_case_id": "PW-069"
+  },
+  "GA-039": {
+   "variant": "W2",
+   "kind": "+k",
+   "base_id": "B20",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-fdc9b3287ab6": "affects_this_result"
+   },
+   "source_case_id": "PW-009"
+  },
+  "GA-040": {
+   "variant": "W2",
+   "kind": "-2",
+   "base_id": "B02",
+   "answer": "affects_this_result",
+   "relevance": {
+    "W-RULING-ACCOUNTED@doc-12fbbad05d17": "affects_this_result",
+    "W-RULING-ACCOUNTED@doc-42c2d80a5340": "affects_this_result"
+   },
+   "source_case_id": "PW-078"
+  }
+ }
+}

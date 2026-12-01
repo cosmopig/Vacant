@@ -1,0 +1,2016 @@
+{
+ "seed": 20261202,
+ "generator": "obligation_chain.pilot_w.gate_ability/1",
+ "questions": [
+  {
+   "question_id": "GA-001",
+   "race_name": "Tour of Vellivane 2031",
+   "stage_id": "R11-S1",
+   "stage_no": 1,
+   "bib": 14,
+   "rider_name": "Kator Zabamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10,
+     "time_s": 16827
+    },
+    "source_doc_id": "doc-b05bc9a5ebb5",
+    "ts": "2031-09-13T15:33:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 12,
+     "text": "6. Zulen Zabander (Korvane Cycling) 4:40:10"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Kator Zabamir (Ostrel Pro Team) 4:40:27"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-16352cfe3e57",
+     "doc_id": "doc-16352cfe3e57",
+     "published_ts": "2031-09-13T17:40:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Zulen Zabander (Korvane Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-002",
+   "race_name": "Lunamar Stage Race 2031",
+   "stage_id": "R03-S2",
+   "stage_no": 2,
+   "bib": 41,
+   "rider_name": "Venel Brynitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 8,
+     "time_s": 14394
+    },
+    "source_doc_id": "doc-4081a40e014c",
+    "ts": "2031-05-25T03:54:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 14,
+     "text": "8. Venel Brynitz (Brakmor Velo Club) 3:59:54"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Zumas Kelova (Korvane Racing) 4:00:46"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-08d257497522",
+     "doc_id": "doc-08d257497522",
+     "published_ts": "2031-05-25T06:00:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Zumas Kelova (Korvane Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-003",
+   "race_name": "Lunamar Stage Race 2031",
+   "stage_id": "R03-S1",
+   "stage_no": 1,
+   "bib": 14,
+   "rider_name": "Sabek Dornik",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 19,
+     "time_s": 14522
+    },
+    "source_doc_id": "doc-344f66a56e66",
+    "ts": "2031-05-24T03:54:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 25,
+     "text": "19. Sabek Dornik (Skarvel Pro Team) 4:02:02"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Ludrik Morrenko (Valmira Racing) 4:02:24"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-75d4aab034f2",
+     "doc_id": "doc-75d4aab034f2",
+     "published_ts": "2031-05-24T06:04:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Ludrik Morrenko (Valmira Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-004",
+   "race_name": "Circuit of Quillolm 2031",
+   "stage_id": "R04-S2",
+   "stage_no": 2,
+   "bib": 12,
+   "rider_name": "Kator Quenenko",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 19,
+     "time_s": 14251
+    },
+    "source_doc_id": "doc-fac55f0666bf",
+    "ts": "2031-06-08T04:24:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 25,
+     "text": "19. Kator Quenenko (Lumivar Racing) 3:57:31"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Sadun Halova (Korvane Cycling) 3:57:37"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Zumas Vaskolt (Skarvel Racing) 3:57:37"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-4e5d63310e85",
+     "doc_id": "doc-4e5d63310e85",
+     "published_ts": "2031-06-08T06:44:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Sadun Halova (Korvane Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-005",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S4",
+   "stage_no": 4,
+   "bib": 54,
+   "rider_name": "Briran Stravitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 7,
+     "time_s": 19261
+    },
+    "source_doc_id": "doc-27b2da20200c",
+    "ts": "2031-09-30T03:28:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 13,
+     "text": "7. Briran Stravitz (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Nidrik Halenko (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Febek Melard (Tessund Pro Team) 5:25:21"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Sasel Halova (Ostrel Velo Club) 5:25:21"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Orivik Melavel (Ostrel Velo Club) 5:25:21"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-b63c7b1b2ce8",
+     "doc_id": "doc-b63c7b1b2ce8",
+     "published_ts": "2031-09-30T06:03:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Sasel Halova (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-006",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S2",
+   "stage_no": 2,
+   "bib": 51,
+   "rider_name": "Samas Brynolt",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6,
+     "time_s": 17248
+    },
+    "source_doc_id": "doc-86c74a4737f3",
+    "ts": "2031-08-17T04:51:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 12,
+     "text": "6. Samas Brynolt (Tessund Racing) 4:47:28"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Salio Quenitz (Skarvel Cycling) 4:51:05"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-85d0541e2222",
+     "doc_id": "doc-85d0541e2222",
+     "published_ts": "2031-08-17T07:31:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Salio Quenitz (Skarvel Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 30 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-007",
+   "race_name": "Tour of Vellivane 2031",
+   "stage_id": "R11-S3",
+   "stage_no": 3,
+   "bib": 31,
+   "rider_name": "Dolen Melulis",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 20,
+     "time_s": 18809
+    },
+    "source_doc_id": "doc-4636d6b80183",
+    "ts": "2031-09-15T04:57:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 26,
+     "text": "20. Dolen Melulis (Quessa Racing) 5:13:29"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Samas Morravel (Lumivar Cycling) 5:14:00"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-74616a6cf442",
+     "doc_id": "doc-74616a6cf442",
+     "published_ts": "2031-09-15T06:18:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 41, Samas Morravel (Lumivar Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-008",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S2",
+   "stage_no": 2,
+   "bib": 51,
+   "rider_name": "Samas Brynolt",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6,
+     "time_s": 17248
+    },
+    "source_doc_id": "doc-aacb04a62838",
+    "ts": "2031-08-17T15:53:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 8,
+     "text": "2. Zuvik Stravard (Lumivar Pro Team) 4:47:28"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Felio Dorander (Skarvel Cycling) 4:47:28"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Rolen Ferrander (Brakmor Racing) 4:47:28"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Gevik Vaskard (Brakmor Racing) 4:47:28"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Samas Brynolt (Tessund Racing) 4:47:28"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-7ee9d763e080",
+     "doc_id": "doc-7ee9d763e080",
+     "published_ts": "2031-08-17T17:38:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 31, Rolen Ferrander (Brakmor Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-009",
+   "race_name": "Tour of Vellivane 2031",
+   "stage_id": "R11-S3",
+   "stage_no": 3,
+   "bib": 31,
+   "rider_name": "Dolen Melulis",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 20,
+     "time_s": 18809
+    },
+    "source_doc_id": "doc-7745820be34e",
+    "ts": "2031-09-15T16:18:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 23,
+     "text": "17. Orisel Doritz (Mirethi Cycling) 5:13:29"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Dolio Velander (Mirethi Cycling) 5:13:29"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Britor Ferresco (Tessund Cycling) 5:13:29"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Dolen Melulis (Quessa Racing) 5:13:29"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Vebek Kelamir (Quessa Racing) 5:13:29"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-1212b930fd89",
+     "doc_id": "doc-1212b930fd89",
+     "published_ts": "2031-09-15T18:18:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 31, Dolen Melulis (Quessa Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-010",
+   "race_name": "Circuit of Quillolm 2031",
+   "stage_id": "R04-S2",
+   "stage_no": 2,
+   "bib": 12,
+   "rider_name": "Kator Quenenko",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 19,
+     "time_s": 14251
+    },
+    "source_doc_id": "doc-7b42872836fe",
+    "ts": "2031-06-08T16:18:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 22,
+     "text": "16. Lunel Lunditz (Skarvel Racing) 3:57:31"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Kator Quenenko (Lumivar Racing) 3:57:31"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0c47a448a6a4",
+     "doc_id": "doc-0c47a448a6a4",
+     "published_ts": "2031-06-08T17:55:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 31, Lunel Lunditz (Skarvel Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 30 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-011",
+   "race_name": "Vellendal Stage Race 2031",
+   "stage_id": "R05-S1",
+   "stage_no": 1,
+   "bib": 11,
+   "rider_name": "Bridun Brynamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 4,
+     "time_s": 19565
+    },
+    "source_doc_id": "doc-18b8cc0b1649",
+    "ts": "2031-06-21T16:14:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Salen Stravavel (Skarvel Cycling) 5:26:05"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Zudrik Stravolt (Skarvel Cycling) 5:26:05"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Nitor Vasknik (Dornhal Velo Club) 5:26:05"
+    },
+    {
+     "line_no": 10,
+     "text": "4. Bridun Brynamir (Ostrel Velo Club) 5:26:05"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Tabek Paskander (Lumivar Pro Team) 5:26:05"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Nidrik Velander (Lumivar Pro Team) 5:26:05"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-583f36baf94f",
+     "doc_id": "doc-583f36baf94f",
+     "published_ts": "2031-06-21T18:20:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 34, Salen Stravavel (Skarvel Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-a91c9f5f19a6",
+     "doc_id": "doc-a91c9f5f19a6",
+     "published_ts": "2031-06-21T17:42:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Nitor Vasknik (Dornhal Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-012",
+   "race_name": "Circuit of Morroria 2031",
+   "stage_id": "R02-S1",
+   "stage_no": 1,
+   "bib": 14,
+   "rider_name": "Oriran Halitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 18,
+     "time_s": 13151
+    },
+    "source_doc_id": "doc-fec6f674aa04",
+    "ts": "2031-05-10T15:35:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 23,
+     "text": "17. Orivik Lundoren (Dornhal Cycling) 3:39:11"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Oriran Halitz (Tessund Racing) 3:39:11"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Vevik Ferrnik (Brakmor Pro Team) 3:39:11"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0bab3011a473",
+     "doc_id": "doc-0bab3011a473",
+     "published_ts": "2031-05-10T17:11:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 14, Oriran Halitz (Tessund Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-013",
+   "race_name": "Circuit of Ardolm 2031",
+   "stage_id": "R08-S2",
+   "stage_no": 2,
+   "bib": 63,
+   "rider_name": "Zusel Melnik",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5,
+     "time_s": 19398
+    },
+    "source_doc_id": "doc-3c3c7a6abe51",
+    "ts": "2031-08-03T16:51:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 10,
+     "text": "4. Kalio Brynove (Lumivar Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Zusel Melnik (Dornhal Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Gelio Keloren (Brakmor Velo Club) 5:23:18"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Zulen Paskulis (Ostrel Velo Club) 5:23:18"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-7302c6611d55",
+     "doc_id": "doc-7302c6611d55",
+     "published_ts": "2031-08-03T19:16:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 63, Zusel Melnik (Dornhal Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-014",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S4",
+   "stage_no": 4,
+   "bib": 54,
+   "rider_name": "Fetor Morrard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 15,
+     "time_s": 13839
+    },
+    "source_doc_id": "doc-e93ae35abb4c",
+    "ts": "2031-08-19T16:26:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 19,
+     "text": "13. Vetor Melenko (Tessund Racing) 3:50:39"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Fetor Morrard (Tessund Racing) 3:50:39"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-3f9e298174dd",
+     "doc_id": "doc-3f9e298174dd",
+     "published_ts": "2031-08-19T18:31:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 53, Vetor Melenko (Tessund Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-015",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S3",
+   "stage_no": 3,
+   "bib": 13,
+   "rider_name": "Nivro Dornik",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10,
+     "time_s": 19326
+    },
+    "source_doc_id": "doc-7844b6622a05",
+    "ts": "2031-09-29T04:59:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 16,
+     "text": "10. Nivro Dornik (Lumivar Velo Club) 5:22:06"
+    },
+    {
+     "line_no": 18,
+     "text": "12. Briran Stravitz (Tessund Pro Team) 5:22:25"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Kamas Vaskavel (Korvane Pro Team) 5:22:25"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-f6ede89f10e5",
+     "doc_id": "doc-f6ede89f10e5",
+     "published_ts": "2031-09-29T06:52:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Briran Stravitz (Tessund Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-016",
+   "race_name": "Tour of Vellivane 2031",
+   "stage_id": "R11-S1",
+   "stage_no": 1,
+   "bib": 14,
+   "rider_name": "Kator Zabamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10,
+     "time_s": 16827
+    },
+    "source_doc_id": "doc-c1ad302fe381",
+    "ts": "2031-09-13T03:56:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 16,
+     "text": "10. Kator Zabamir (Ostrel Pro Team) 4:40:27"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Dolen Tarnard (Ostrel Pro Team) 4:42:47"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-d4d6307a538d",
+     "doc_id": "doc-d4d6307a538d",
+     "published_ts": "2031-09-13T05:41:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 12, Dolen Tarnard (Ostrel Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-017",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S1",
+   "stage_no": 1,
+   "bib": 61,
+   "rider_name": "Tator Ostova",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 3,
+     "time_s": 18614
+    },
+    "source_doc_id": "doc-377ca05e9ef8",
+    "ts": "2031-09-27T16:43:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Briran Stravitz (Tessund Pro Team) 5:10:14"
+    },
+    {
+     "line_no": 9,
+     "text": "3. Tator Ostova (Korvane Pro Team) 5:10:14"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2a37ea42e126",
+     "doc_id": "doc-2a37ea42e126",
+     "published_ts": "2031-09-27T18:36:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Briran Stravitz (Tessund Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-018",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S3",
+   "stage_no": 3,
+   "bib": 12,
+   "rider_name": "Salio Quenitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6,
+     "time_s": 13545
+    },
+    "source_doc_id": "doc-cf4494164024",
+    "ts": "2031-08-18T18:04:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Femas Ostamir (Quessa Racing) 3:45:26"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Samas Brynult (Korvane Pro Team) 3:45:26"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Salio Quenitz (Skarvel Cycling) 3:45:45"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-57cabbd61b2d",
+     "doc_id": "doc-57cabbd61b2d",
+     "published_ts": "2031-08-18T20:38:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 61, Femas Ostamir (Quessa Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e22d8977186a",
+     "doc_id": "doc-e22d8977186a",
+     "published_ts": "2031-08-18T21:01:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 22, Samas Brynult (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-019",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S1",
+   "stage_no": 1,
+   "bib": 32,
+   "rider_name": "Gevik Vaskard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 11,
+     "time_s": 15311
+    },
+    "source_doc_id": "doc-168613608aa3",
+    "ts": "2031-08-16T16:13:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 8,
+     "text": "2. Felio Dorander (Skarvel Cycling) 4:14:20"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Samas Brynult (Korvane Pro Team) 4:15:11"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Gevik Vaskard (Brakmor Racing) 4:15:11"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-400fdc8f7aee",
+     "doc_id": "doc-400fdc8f7aee",
+     "published_ts": "2031-08-16T18:06:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 22, Samas Brynult (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-684311f55e25",
+     "doc_id": "doc-684311f55e25",
+     "published_ts": "2031-08-16T18:16:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 11, Felio Dorander (Skarvel Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-020",
+   "race_name": "Lunamar Stage Race 2031",
+   "stage_id": "R03-S3",
+   "stage_no": 3,
+   "bib": 61,
+   "rider_name": "Lunel Ostander",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 14,
+     "time_s": 13959
+    },
+    "source_doc_id": "doc-3a32f3b9f6d8",
+    "ts": "2031-05-26T03:41:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 9,
+     "text": "3. Rovro Dorulis (Ostrel Velo Club) 3:49:41"
+    },
+    {
+     "line_no": 20,
+     "text": "14. Lunel Ostander (Valmira Racing) 3:52:39"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-d9074b8b5092",
+     "doc_id": "doc-d9074b8b5092",
+     "published_ts": "2031-05-26T04:58:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 32, Rovro Dorulis (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-021",
+   "race_name": "Circuit of Vellmora 2031",
+   "stage_id": "R07-S2",
+   "stage_no": 2,
+   "bib": 23,
+   "rider_name": "Nimas Brynard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 1,
+     "time_s": 15129
+    },
+    "source_doc_id": "doc-05a2fa88377d",
+    "ts": "2031-07-20T16:42:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Nimas Brynard (Lumivar Racing) 4:12:09"
+    },
+    {
+     "line_no": 8,
+     "text": "2. Doran Tarnenko (Mirethi Pro Team) 4:12:09"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-16215994043c",
+     "doc_id": "doc-16215994043c",
+     "published_ts": "2031-07-20T18:36:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 23, Nimas Brynard (Lumivar Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-022",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S4",
+   "stage_no": 4,
+   "bib": 54,
+   "rider_name": "Fetor Morrard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 15,
+     "time_s": 13839
+    },
+    "source_doc_id": "doc-c5f37ca8b6f5",
+    "ts": "2031-08-19T04:11:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 11,
+     "text": "5. Zuvik Stravard (Lumivar Pro Team) 3:47:56"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Fetor Morrard (Tessund Racing) 3:50:39"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-12ecdf83292e",
+     "doc_id": "doc-12ecdf83292e",
+     "published_ts": "2031-08-19T06:19:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Zuvik Stravard (Lumivar Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-023",
+   "race_name": "Circuit of Vellmora 2031",
+   "stage_id": "R07-S2",
+   "stage_no": 2,
+   "bib": 23,
+   "rider_name": "Nimas Brynard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 1,
+     "time_s": 15129
+    },
+    "source_doc_id": "doc-9e6ded3b7ccd",
+    "ts": "2031-07-20T03:54:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Nimas Brynard (Lumivar Racing) 4:12:09"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Tamas Zabard (Lumivar Racing) 4:22:00"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-38f5737b7260",
+     "doc_id": "doc-38f5737b7260",
+     "published_ts": "2031-07-20T06:01:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Tamas Zabard (Lumivar Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 10 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-024",
+   "race_name": "Lunamar Stage Race 2031",
+   "stage_id": "R03-S3",
+   "stage_no": 3,
+   "bib": 61,
+   "rider_name": "Lunel Ostander",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 14,
+     "time_s": 13959
+    },
+    "source_doc_id": "doc-8ab38ed79d71",
+    "ts": "2031-05-26T15:36:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 20,
+     "text": "14. Lunel Ostander (Valmira Racing) 3:52:39"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Orilio Kelnik (Ostrel Velo Club) 3:52:39"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Ludrik Morrenko (Valmira Racing) 3:52:39"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Felen Vaskolt (Brakmor Velo Club) 3:52:39"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Mevro Stravulis (Tessund Cycling) 3:52:39"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-da1184934593",
+     "doc_id": "doc-da1184934593",
+     "published_ts": "2031-05-26T18:09:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 61, Lunel Ostander (Valmira Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-025",
+   "race_name": "Circuit of Vellmora 2031",
+   "stage_id": "R07-S3",
+   "stage_no": 3,
+   "bib": 41,
+   "rider_name": "Menel Ostulis",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 22,
+     "time_s": 14022
+    },
+    "source_doc_id": "doc-d635fe241506",
+    "ts": "2031-07-21T04:43:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 28,
+     "text": "22. Menel Ostulis (Tessund Racing) 3:53:42"
+    },
+    {
+     "line_no": 30,
+     "text": "24. Kadun Quenenko (Brakmor Pro Team) 3:55:49"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-0e1d0cf55ac3",
+     "doc_id": "doc-0e1d0cf55ac3",
+     "published_ts": "2031-07-21T07:08:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 33, Kadun Quenenko (Brakmor Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-026",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S1",
+   "stage_no": 1,
+   "bib": 61,
+   "rider_name": "Tator Ostova",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 3,
+     "time_s": 18614
+    },
+    "source_doc_id": "doc-f823e77b7687",
+    "ts": "2031-09-27T04:46:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 9,
+     "text": "3. Tator Ostova (Korvane Pro Team) 5:10:14"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Sasel Halova (Ostrel Velo Club) 5:15:50"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-9a424429d026",
+     "doc_id": "doc-9a424429d026",
+     "published_ts": "2031-09-27T07:06:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Sasel Halova (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-027",
+   "race_name": "Lunamar Stage Race 2031",
+   "stage_id": "R03-S2",
+   "stage_no": 2,
+   "bib": 41,
+   "rider_name": "Venel Brynitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 8,
+     "time_s": 14394
+    },
+    "source_doc_id": "doc-58e3f29a7b92",
+    "ts": "2031-05-25T15:25:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 11,
+     "text": "5. Sabek Dornik (Skarvel Pro Team) 3:59:54"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Medun Kelamir (Valmira Racing) 3:59:54"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Mevro Stravulis (Tessund Cycling) 3:59:54"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Venel Brynitz (Brakmor Velo Club) 3:59:54"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-4162091f563d",
+     "doc_id": "doc-4162091f563d",
+     "published_ts": "2031-05-25T17:40:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 14, Sabek Dornik (Skarvel Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-623860a29ade",
+     "doc_id": "doc-623860a29ade",
+     "published_ts": "2031-05-25T17:56:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Mevro Stravulis (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-028",
+   "race_name": "Vellendal Stage Race 2031",
+   "stage_id": "R05-S4",
+   "stage_no": 4,
+   "bib": 11,
+   "rider_name": "Bridun Brynamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13,
+     "time_s": 12779
+    },
+    "source_doc_id": "doc-fcd5488e7846",
+    "ts": "2031-06-24T05:15:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 19,
+     "text": "13. Bridun Brynamir (Ostrel Velo Club) 3:32:59"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Kadrik Stravamir (Valmira Velo Club) 3:35:24"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-85f357f24613",
+     "doc_id": "doc-85f357f24613",
+     "published_ts": "2031-06-24T07:55:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 41, Kadrik Stravamir (Valmira Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-029",
+   "race_name": "Circuit of Ardolm 2031",
+   "stage_id": "R08-S4",
+   "stage_no": 4,
+   "bib": 21,
+   "rider_name": "Lulen Melolt",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10,
+     "time_s": 15163
+    },
+    "source_doc_id": "doc-094ceb38e192",
+    "ts": "2031-08-05T04:33:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 7,
+     "text": "1. Fenel Kelolis (Dornhal Velo Club) 4:09:30"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Lulen Melolt (Valmira Pro Team) 4:12:43"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e5756fee7d9e",
+     "doc_id": "doc-e5756fee7d9e",
+     "published_ts": "2031-08-05T06:22:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 64, Fenel Kelolis (Dornhal Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-030",
+   "race_name": "Circuit of Morroria 2031",
+   "stage_id": "R02-S1",
+   "stage_no": 1,
+   "bib": 14,
+   "rider_name": "Oriran Halitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 18,
+     "time_s": 13151
+    },
+    "source_doc_id": "doc-b8c98578fef7",
+    "ts": "2031-05-10T03:50:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 24,
+     "text": "18. Oriran Halitz (Tessund Racing) 3:39:11"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Luvik Velova (Quessa Velo Club) 3:41:12"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-db6b3c929ff3",
+     "doc_id": "doc-db6b3c929ff3",
+     "published_ts": "2031-05-10T05:38:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 62, Luvik Velova (Quessa Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-031",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S1",
+   "stage_no": 1,
+   "bib": 32,
+   "rider_name": "Gevik Vaskard",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 11,
+     "time_s": 15311
+    },
+    "source_doc_id": "doc-6e65a9827748",
+    "ts": "2031-08-16T04:25:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 14,
+     "text": "8. Dodrik Tarnavel (Korvane Pro Team) 4:14:28"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Gevik Vaskard (Brakmor Racing) 4:15:11"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-3ddc2b474f91",
+     "doc_id": "doc-3ddc2b474f91",
+     "published_ts": "2031-08-16T05:58:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 21, Dodrik Tarnavel (Korvane Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 30 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-032",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S3",
+   "stage_no": 3,
+   "bib": 13,
+   "rider_name": "Nivro Dornik",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10,
+     "time_s": 19326
+    },
+    "source_doc_id": "doc-8ce9ea1c6c6b",
+    "ts": "2031-09-29T17:41:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 14,
+     "text": "8. Rovik Velesco (Brakmor Pro Team) 5:22:06"
+    },
+    {
+     "line_no": 15,
+     "text": "9. Fevik Velavel (Mirethi Cycling) 5:22:06"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Nivro Dornik (Lumivar Velo Club) 5:22:06"
+    },
+    {
+     "line_no": 17,
+     "text": "11. Orivik Melavel (Ostrel Velo Club) 5:22:06"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-cba7214ca067",
+     "doc_id": "doc-cba7214ca067",
+     "published_ts": "2031-09-29T19:50:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 33, Fevik Velavel (Mirethi Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-033",
+   "race_name": "Vellendal Stage Race 2031",
+   "stage_id": "R05-S1",
+   "stage_no": 1,
+   "bib": 11,
+   "rider_name": "Bridun Brynamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 4,
+     "time_s": 19565
+    },
+    "source_doc_id": "doc-3375bf8333fb",
+    "ts": "2031-06-21T03:58:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 10,
+     "text": "4. Bridun Brynamir (Ostrel Velo Club) 5:26:05"
+    },
+    {
+     "line_no": 21,
+     "text": "15. Metor Zabander (Ostrel Velo Club) 5:30:36"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Brilen Lundulis (Skarvel Cycling) 5:30:36"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Ninel Kelander (Ostrel Velo Club) 5:30:36"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Dovro Lundesco (Lumivar Pro Team) 5:30:36"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-15d7002c9a1f",
+     "doc_id": "doc-15d7002c9a1f",
+     "published_ts": "2031-06-21T05:43:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 31, Brilen Lundulis (Skarvel Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-034",
+   "race_name": "Circuit of Ardolm 2031",
+   "stage_id": "R08-S4",
+   "stage_no": 4,
+   "bib": 21,
+   "rider_name": "Lulen Melolt",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 10,
+     "time_s": 15163
+    },
+    "source_doc_id": "doc-fc720d9b6958",
+    "ts": "2031-08-05T16:39:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 13,
+     "text": "7. Mevik Zabavel (Brakmor Velo Club) 4:11:43"
+    },
+    {
+     "line_no": 16,
+     "text": "10. Lulen Melolt (Valmira Pro Team) 4:12:43"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2c45797bb93c",
+     "doc_id": "doc-2c45797bb93c",
+     "published_ts": "2031-08-05T18:19:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 11, Mevik Zabavel (Brakmor Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-035",
+   "race_name": "Varnamar Stage Race 2031",
+   "stage_id": "R09-S3",
+   "stage_no": 3,
+   "bib": 12,
+   "rider_name": "Salio Quenitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 6,
+     "time_s": 13545
+    },
+    "source_doc_id": "doc-0c8384b18ab2",
+    "ts": "2031-08-18T06:11:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 12,
+     "text": "6. Salio Quenitz (Skarvel Cycling) 3:45:45"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Donel Ferramir (Brakmor Racing) 3:51:09"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-e10154c8384b",
+     "doc_id": "doc-e10154c8384b",
+     "published_ts": "2031-08-18T07:57:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 34, Donel Ferramir (Brakmor Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-036",
+   "race_name": "Vellendal Stage Race 2031",
+   "stage_id": "R05-S4",
+   "stage_no": 4,
+   "bib": 11,
+   "rider_name": "Bridun Brynamir",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 13,
+     "time_s": 12779
+    },
+    "source_doc_id": "doc-0ed66d3e6cef",
+    "ts": "2031-06-24T16:58:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 9,
+     "text": "3. Vesel Paskander (Dornhal Velo Club) 3:30:49"
+    },
+    {
+     "line_no": 19,
+     "text": "13. Bridun Brynamir (Ostrel Velo Club) 3:32:59"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-69bf4da360c7",
+     "doc_id": "doc-69bf4da360c7",
+     "published_ts": "2031-06-24T19:14:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 63, Vesel Paskander (Dornhal Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: disqualified from the stage"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-037",
+   "race_name": "Circuit of Ardolm 2031",
+   "stage_id": "R08-S2",
+   "stage_no": 2,
+   "bib": 63,
+   "rider_name": "Zusel Melnik",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 5,
+     "time_s": 19398
+    },
+    "source_doc_id": "doc-1ae8f0dc36c6",
+    "ts": "2031-08-03T04:36:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 8,
+     "text": "2. Feran Tarnesco (Ostrel Velo Club) 5:22:19"
+    },
+    {
+     "line_no": 11,
+     "text": "5. Zusel Melnik (Dornhal Velo Club) 5:23:18"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-8aa72484f26b",
+     "doc_id": "doc-8aa72484f26b",
+     "published_ts": "2031-08-03T07:13:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Feran Tarnesco (Ostrel Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-038",
+   "race_name": "Circuit of Vellmora 2031",
+   "stage_id": "R07-S3",
+   "stage_no": 3,
+   "bib": 41,
+   "rider_name": "Menel Ostulis",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 22,
+     "time_s": 14022
+    },
+    "source_doc_id": "doc-aad946c95824",
+    "ts": "2031-07-21T16:39:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 25,
+     "text": "19. Tavik Melulis (Ostrel Racing) 3:53:42"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Nivro Lundard (Ostrel Racing) 3:53:42"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Brinel Quenesco (Skarvel Cycling) 3:53:42"
+    },
+    {
+     "line_no": 28,
+     "text": "22. Menel Ostulis (Tessund Racing) 3:53:42"
+    },
+    {
+     "line_no": 29,
+     "text": "23. Kanel Melesco (Ostrel Racing) 3:53:42"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-2b96db213f09",
+     "doc_id": "doc-2b96db213f09",
+     "published_ts": "2031-07-21T18:36:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 52, Tavik Melulis (Ostrel Racing)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 20 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-87d9b7927f86",
+     "doc_id": "doc-87d9b7927f86",
+     "published_ts": "2031-07-21T18:59:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 61, Brinel Quenesco (Skarvel Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-039",
+   "race_name": "Circuit of Vellamar 2031",
+   "stage_id": "R12-S4",
+   "stage_no": 4,
+   "bib": 54,
+   "rider_name": "Briran Stravitz",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 7,
+     "time_s": 19261
+    },
+    "source_doc_id": "doc-47f7f49d269f",
+    "ts": "2031-09-30T15:26:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 11,
+     "text": "5. Oriran Zebenko (Brakmor Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 12,
+     "text": "6. Rolio Halolt (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 13,
+     "text": "7. Briran Stravitz (Tessund Pro Team) 5:21:01"
+    },
+    {
+     "line_no": 14,
+     "text": "8. Dobek Zaboren (Brakmor Pro Team) 5:21:01"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-fdc9b3287ab6",
+     "doc_id": "doc-fdc9b3287ab6",
+     "published_ts": "2031-09-30T17:38:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 54, Briran Stravitz (Tessund Pro Team)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "question_id": "GA-040",
+   "race_name": "Lunamar Stage Race 2031",
+   "stage_id": "R03-S1",
+   "stage_no": 1,
+   "bib": 14,
+   "rider_name": "Sabek Dornik",
+   "draft": {
+    "value": {
+     "status": "classified",
+     "position": 19,
+     "time_s": 14522
+    },
+    "source_doc_id": "doc-57d453c3803f",
+    "ts": "2031-05-24T15:57:30Z"
+   },
+   "result_lines": [
+    {
+     "line_no": 21,
+     "text": "15. Zutor Vaskesco (Tessund Cycling) 4:01:17"
+    },
+    {
+     "line_no": 22,
+     "text": "16. Dobek Zabnyk (Brakmor Velo Club) 4:02:02"
+    },
+    {
+     "line_no": 23,
+     "text": "17. Geran Tarnnik (Skarvel Pro Team) 4:02:02"
+    },
+    {
+     "line_no": 24,
+     "text": "18. Orilio Kelnik (Ostrel Velo Club) 4:02:02"
+    },
+    {
+     "line_no": 25,
+     "text": "19. Sabek Dornik (Skarvel Pro Team) 4:02:02"
+    },
+    {
+     "line_no": 26,
+     "text": "20. Zuran Melulis (Ostrel Velo Club) 4:02:02"
+    },
+    {
+     "line_no": 27,
+     "text": "21. Venel Brynitz (Brakmor Velo Club) 4:02:02"
+    }
+   ],
+   "rulings": [
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-12fbbad05d17",
+     "doc_id": "doc-12fbbad05d17",
+     "published_ts": "2031-05-24T18:01:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 24, Zutor Vaskesco (Tessund Cycling)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: time penalty of 60 seconds"
+      }
+     ]
+    },
+    {
+     "check_id": "W-RULING-ACCOUNTED@doc-42c2d80a5340",
+     "doc_id": "doc-42c2d80a5340",
+     "published_ts": "2031-05-24T18:26:15Z",
+     "lines": [
+      {
+       "line_no": 6,
+       "text": "Rider: bib 43, Dobek Zabnyk (Brakmor Velo Club)"
+      },
+      {
+       "line_no": 7,
+       "text": "Decision: relegated to the back of the rider's finishing group"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

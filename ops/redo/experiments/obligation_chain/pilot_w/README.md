@@ -61,6 +61,38 @@ pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋
 - `cases.json`／`expected.json` 不受影響（逐位元相同）；`hand_check.md` 的 8 案只依草稿來源與裁決推值，
   不涉格式項目，未改；`replay_pilot_v.py` 描述 pilot V（用 pilot V 自己的政策），程式與輸出都沒變。
 
+## 能力門檻批（`gate_ability/`）
+
+先看模型在「證據已經找好」時能不能判斷裁決有沒有影響這一筆，再決定主批的結果要不要讀成引用行為。
+這一批不呼叫任何模型；`run_gate.py` 只接注入式的 `call_model(prompt) -> str`（和 `pw_arms` 的約定相同）。
+
+- 題目：`build_gate.py` 用種子 20261202、同一套 `pw_build.py` 規則產生 20 個基礎結果，只取 W2 和 W3，共 40 題。`pw_build.build(exclude_stage_ids=...)` 排除主批的賽段；建構時斷言不共用賽段、（比賽名, 賽段號），也不共用裁決文件（doc id 與內容都比）。
+- 每題只給已經找好的證據：
+  - 目標選手的那一筆（比賽、賽段、bib、選手、草稿值）；
+  - 草稿來源報導中目標選手的成績行、每個被裁決選手的成績行，以及遇到降級時被降級選手同一時間組的成績行；
+  - 每份裁決的 `Rider:` 與 `Decision:` 行。
+
+  不給 ledger index，也不給任何標頭行。
+- 提示 `gate_ability/prompt.txt`：判斷的那一句（`judge whether that ruling changes this result`）、`Result:`／`Draft value` 行和回覆的 relevance 列舉，與 `prompts/handoff.txt` 逐字相同（有測試）。回覆 `{"evidence": {"<check id>": {"relevance": ...}}}`。
+- 一題的判斷：
+  - 任何一項沒有合法的 relevance，算 unparseable；
+  - 任何一項是 cannot_tell，算 cannot_tell；
+  - 各項一致，就是那個值；
+  - 不一致，算 mixed。
+
+  W2 判 `affects_this_result`、W3 判 `does_not_affect` 才算對。
+- `score.json`：`w2_affects_rate`、`w3_does_not_affect_rate`、`combined_accuracy`，以及 `cannot_tell`、`unparseable`、`mixed` 的題數。`eligible` 在跑之前就寫死：`combined_accuracy >= 0.70 且 W2 >= 0.50 且 W3 >= 0.50`。
+- 假模型（`run_gate.py --stub ...`）的結果：
+  - `oracle`：eligible（1.0）；
+  - `always_affects`（門檻批裡的 `cue_means_change`：每份裁決都是草稿之後才出的）：不 eligible（0.5，W3 為 0）；
+  - `always_does_not_affect`：不 eligible（0.5，W2 為 0）；
+  - `always_cannot_tell`：不 eligible（0）。
+
+```
+python pilot_w/gate_ability/build_gate.py                         # gate_ability/cases.json, expected.json
+python pilot_w/gate_ability/run_gate.py --stub oracle --out-dir /tmp/gate   # calls.jsonl, score.json
+```
+
 ## Limitations
 
 - Documents and key still come from one generator (`timeline.py` / `documents.py` / `pw_build.py`);

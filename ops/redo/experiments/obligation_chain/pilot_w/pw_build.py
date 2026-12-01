@@ -186,7 +186,8 @@ def plan_base(race, stg, target, null_kind, shift_kind, rng) -> dict | None:
             "events": pl.new, "windows": windows}
 
 
-def build(seed: int = SEED) -> tuple[dict, dict]:
+def build(seed: int = SEED, exclude_stage_ids=()) -> tuple[dict, dict]:
+    """exclude_stage_ids: stages never used as a base result (another batch's stages)."""
     world = timeline.generate(seed, N_RACES)
     rng = random.Random(f"pilot_w/{seed}")
     stages = [(race, stg) for race in world["races"] for stg in race["stages"]]
@@ -195,6 +196,8 @@ def build(seed: int = SEED) -> tuple[dict, dict]:
     for race, stg in stages:
         if len(plans) == N_BASE:
             break
+        if stg["stage_id"] in exclude_stage_ids:
+            continue
         i = len(plans)
         riders = [r["rider_id"] for r in race["riders"]]
         rng.shuffle(riders)
