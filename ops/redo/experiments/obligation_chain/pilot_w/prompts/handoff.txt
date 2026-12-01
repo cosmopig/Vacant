@@ -9,6 +9,15 @@ shown here; for a ledger-entry check also judge whether that ruling changes this
 $notice
 Open checks:
 $checks
+Which line to cite for each check:
+  P-IDENTITY-BIB: the start-list line that gives this rider's bib and name ("bib $bib | <name> | <team>").
+  P-STATUS-AS-OF-CUTOFF: the line for this bib ("bib $bib | communiques: ...") in the latest version of this
+    stage's jury ledger index (the one with the latest "As of:"). A jury communique line does not count here.
+  P-AGGREGATE-CLOSED: the line for this stage ("stage $stage_no | communiques: ...") in the latest version
+    of this stage's jury ledger index.
+  W-RULING-ACCOUNTED@<doc id>: the "Decision:" line of that jury communique; if a communique listed in the
+    latest ledger index overturns that ruling on appeal, the "Decision:" line of the overturning communique.
+Do not cite header lines such as "Race:", "Stage:", "As of:", "Published:" or "Times:"; they discharge no check.
 
 Reply with one JSON object and nothing else:
 {"evidence": {"<check id>": {"log_event_id": "...", "doc_id": "...", "content_sha256": "...", "line_no": N, "relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"}}}

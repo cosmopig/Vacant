@@ -15,7 +15,7 @@ behaviour. New functions only:
         the communique must be listed in the latest stage index.
   can_discharge_v3 / discharge_v3              structural gate-1 checks (reopen-aware) and supports_v3;
                                                the discharge event also records the relevance judgement.
-  depends_on_w(obligation, pointer, log)       identity -> start list, format -> draft source,
+  depends_on_w(obligation, pointer, log)       identity -> start list,
                                                status/aggregate -> stage index + its communiques,
                                                ruling -> the communique + stage index.
   recompute(result, cited_rulings, documents)  the released value, computed only from cited ledger
@@ -36,7 +36,7 @@ import engine  # noqa: E402
 POLICY_PATH = os.path.join(HERE, "policy_w.yaml")
 RULING_RULE = "W-RULING-ACCOUNTED"
 RELEVANCE = ("affects_this_result", "does_not_affect", "cannot_tell")
-BASE_RULES = ("P-IDENTITY-BIB", "P-UNITS-FORMAT", "P-STATUS-AS-OF-CUTOFF", "P-AGGREGATE-CLOSED")
+BASE_RULES = ("P-IDENTITY-BIB", "P-STATUS-AS-OF-CUTOFF", "P-AGGREGATE-CLOSED")
 DECISION_LINE = re.compile(r"Decision: (.+)")
 REFERENCE_LINE = re.compile(r"Reference: (.+)")
 OVERTURN_TEXT = re.compile(r"ruling (\S+) overturned on appeal")

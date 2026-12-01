@@ -245,65 +245,65 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 10967,
-      "min": 8611,
-      "total": 1752092
+      "max": 14147,
+      "median": 11757,
+      "min": 9435,
+      "total": 1876652
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 11077,
-      "min": 9090,
-      "total": 1790412
+      "max": 14147,
+      "median": 11810,
+      "min": 9823,
+      "total": 1907692
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 13457,
-      "median": 11118,
-      "min": 9090,
-      "total": 1794440
+      "max": 14190,
+      "median": 11851,
+      "min": 9823,
+      "total": 1911720
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 13477,
-      "median": 11042,
-      "min": 8686,
-      "total": 1780448
+      "max": 14301,
+      "median": 11866,
+      "min": 9510,
+      "total": 1905008
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     }
    },
@@ -555,65 +555,65 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 10967,
-      "min": 8611,
-      "total": 1752092
+      "max": 14147,
+      "median": 11757,
+      "min": 9435,
+      "total": 1876652
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 11077,
-      "min": 9090,
-      "total": 1790412
+      "max": 14147,
+      "median": 11810,
+      "min": 9823,
+      "total": 1907692
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 13457,
-      "median": 11118,
-      "min": 9090,
-      "total": 1794440
+      "max": 14190,
+      "median": 11851,
+      "min": 9823,
+      "total": 1911720
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 13477,
-      "median": 11042,
-      "min": 8686,
-      "total": 1780448
+      "max": 14301,
+      "median": 11866,
+      "min": 9510,
+      "total": 1905008
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     }
    },
@@ -865,65 +865,65 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 10967,
-      "min": 8611,
-      "total": 1752092
+      "max": 14147,
+      "median": 11757,
+      "min": 9435,
+      "total": 1876652
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 11077,
-      "min": 9090,
-      "total": 1790412
+      "max": 14147,
+      "median": 11810,
+      "min": 9823,
+      "total": 1907692
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 13457,
-      "median": 11118,
-      "min": 9090,
-      "total": 1794440
+      "max": 14190,
+      "median": 11851,
+      "min": 9823,
+      "total": 1911720
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 13477,
-      "median": 11042,
-      "min": 8686,
-      "total": 1780448
+      "max": 14301,
+      "median": 11866,
+      "min": 9510,
+      "total": 1905008
      },
      "return": {
       "calls": 20,
-      "max": 12673,
-      "median": 11291,
-      "min": 9333,
-      "total": 220500
+      "max": 13497,
+      "median": 12115,
+      "min": 10157,
+      "total": 236980
      }
     }
    },
@@ -1175,65 +1175,65 @@
     "arm1_final_only": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 10967,
-      "min": 8611,
-      "total": 1752092
+      "max": 14147,
+      "median": 11757,
+      "min": 9435,
+      "total": 1876652
      },
      "return": {
       "calls": 80,
-      "max": 12731,
-      "median": 10705,
-      "min": 8373,
-      "total": 851113
+      "max": 13538,
+      "median": 11536,
+      "min": 9180,
+      "total": 915673
      }
     },
     "arm2_checklist_each_handoff": {
      "handoff": {
       "calls": 160,
-      "max": 13414,
-      "median": 11077,
-      "min": 9090,
-      "total": 1790412
+      "max": 14147,
+      "median": 11810,
+      "min": 9823,
+      "total": 1907692
      },
      "return": {
       "calls": 80,
-      "max": 12731,
-      "median": 10705,
-      "min": 8373,
-      "total": 851113
+      "max": 13538,
+      "median": 11536,
+      "min": 9180,
+      "total": 915673
      }
     },
     "arm2c": {
      "handoff": {
       "calls": 160,
-      "max": 13457,
-      "median": 11118,
-      "min": 9090,
-      "total": 1794440
+      "max": 14190,
+      "median": 11851,
+      "min": 9823,
+      "total": 1911720
      },
      "return": {
       "calls": 80,
-      "max": 12731,
-      "median": 10729,
-      "min": 8373,
-      "total": 850947
+      "max": 13538,
+      "median": 11536,
+      "min": 9180,
+      "total": 915697
      }
     },
     "arm3_obligations": {
      "handoff": {
       "calls": 160,
-      "max": 13530,
-      "median": 11144,
-      "min": 8989,
-      "total": 1790348
+      "max": 14263,
+      "median": 11877,
+      "min": 9722,
+      "total": 1907728
      },
      "return": {
       "calls": 80,
-      "max": 12731,
-      "median": 10729,
-      "min": 8373,
-      "total": 851065
+      "max": 13538,
+      "median": 11536,
+      "min": 9180,
+      "total": 915597
      }
     }
    },

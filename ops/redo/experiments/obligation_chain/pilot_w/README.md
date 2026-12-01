@@ -10,7 +10,7 @@
 |---|---|
 | `pw_build.py` | Seeded (20261201) generator. 20 base results, each on its own stage (no ruling document is shared by two base results) x W1 unchanged / W2 affects (8 x -1, 6 x -2 from two rulings, 6 x +k when the target is relegated) / W3 null (a ruling about a rider behind the target, or a time penalty that leaves a rider ahead) / W4 missing ruling (communique withheld, index lists it). Writes `cases.json` and `expected.json`; every case is asserted against the timeline key and against `recompute`. |
 | `pw_checker.py` | `recompute(result, cited_rulings, documents)` (the released value, from cited ledger lines only), `supports_v3` (v2 plus race/stage of the cited document, latest index version, `ruling_accounted` for communique Decision lines incl. appeals), `can_discharge_v3`, `discharge_v3` (records the relevance judgement), `depends_on_w`, per-entry `W-RULING-ACCOUNTED@<doc>` obligations. |
-| `policy_w.yaml` | The four pilot-V rules plus `W-RULING-ACCOUNTED`. |
+| `policy_w.yaml` | Three of the four pilot-V rules (no `P-UNITS-FORMAT` since revision 1) plus `W-RULING-ACCOUNTED`. |
 | `pw_arms.py`, `prompts/` | `arm1_final_only`, `arm2_checklist_each_handoff`, `arm2c` (arm2 + the line `new ledger entries since last handoff: <doc ids>`), `arm3_obligations` (persistent per-result obligations; reopened when a dependency version changes, with the same line as reason). One call per result per handoff, at most one return per result. The reply has only pointers and `affects_this_result / does_not_affect / cannot_tell`; any `value` in it is ignored. Every call's prompt size and sha256 is recorded. |
 | `pw_stubs.py` | `oracle`, `cue_means_change`, `never_changes`, `random_pointer`. |
 | `pw_score.py` | Pilot-V outcome classes plus `changed_when_should_not` (W3); primary table per arm x variant; paired helper by base result and by ruling cluster (exact McNemar); prompt-size summary. |
@@ -36,6 +36,30 @@ python -m pytest -q tests/test_pilot_w.py               # about 5 s
 The design is acceptable only if `cue_means_change` does not win on W2+W3 combined and
 `never_changes` gives the same table in every arm; both are asserted in `tests/test_pilot_w.py`
 and printed at the end of `reports/stub_tables.md`.
+
+## 修訂 1：拿掉格式項目、寫明每一項要引用哪一種行、標記集補標頭行
+
+為什麼：`checker_validation/human_labels/SUMMARY.md` 標了 60 筆「舊檢查收、v2 拒」的 pilot V 引用，
+49 筆是 P-UNITS-FORMAT 引用草稿來源報導的 `Times:` 標頭行，6 筆是 P-AGGREGATE-CLOSED 引用 index 的
+`As of:` 標頭；瓶頸大多在政策與提示的措辭（規則要的行和模型自然會選的行不一樣），不在模型或檢查器。
+pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋過要比的東西。
+
+改了什麼：
+
+- `policy_w.yaml`（`policy_version: 2`）刪掉 P-UNITS-FORMAT：名次與時間由 `recompute` 重算，格式不是模型的工作。
+  `pw_checker.BASE_RULES`、`pw_arms.GENERIC`、`pw_stubs.clerk_pointer` 一併拿掉；每個結果的固定義務剩三條。
+- `prompts/handoff.txt`、`prompts/return.txt` 加一段「Which line to cite for each check」：P-IDENTITY-BIB＝start list
+  中同時寫出 bib 與姓名的那一行；P-STATUS-AS-OF-CUTOFF＝最新版 ledger index 中該 bib 的那一行（裁決的行不算，
+  檢查器也不收）；P-AGGREGATE-CLOSED＝最新版 ledger index 中 `stage N | communiques: …` 那一行；
+  W-RULING-ACCOUNTED＝該裁決的 `Decision:` 行，若被最新 index 列出的上訴裁決推翻，則是推翻那一份的 `Decision:` 行；
+  並明寫不要引用 `Race:`／`Stage:`／`As of:`／`Published:`／`Times:` 標頭行。這段在模板裡，四臂逐字相同
+  （`test_line_guidance_is_verbatim_identical_in_every_arm`）。
+- 構造標記集：L-FMT-1..5 刪除（L-FMT-3 改為 identity 的 L-ID-6）；每個保留項目補標頭行（L-ID-7、L-ST-5..8、
+  L-AG-6..9、L-RU-7..11，gold 都是 does_not_support，見 `checker_validation/LABELLING.md`）。268 → 371 筆；
+  v3 0 錯；v2 的欄位照實輸出在 `confusion.md`。
+- `reports/stub_tables.md` 的驗收兩條移到檔案最末；`tests/test_pilot_w.py` 斷言兩條成立、md 與重算一致。
+- `cases.json`／`expected.json` 不受影響（逐位元相同）；`hand_check.md` 的 8 案只依草稿來源與裁決推值，
+  不涉格式項目，未改；`replay_pilot_v.py` 描述 pilot V（用 pilot V 自己的政策），程式與輸出都沒變。
 
 ## Limitations
 

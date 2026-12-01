@@ -1,6 +1,7 @@
-# Pilot-W obligation policy. Same four per-result rules as ../policy.yaml plus one rule per ledger entry.
+# Pilot-W obligation policy. Three of the four per-result rules of ../policy.yaml (P-UNITS-FORMAT removed in
+# revision 1: the program recomputes position and time) plus one rule per ledger entry.
 # Generic per operation type: no rider, stage or case identifiers. Parsed by engine.load_policy.
-policy_version: 1
+policy_version: 2
 roles: [extractor, checker, aggregator]
 milestones: [extraction_complete, check_complete, report_issued]
 return_limit: 1
@@ -11,13 +12,6 @@ rules:
     statement: "Entity identity must be confirmed by bib number against a document that pairs bib and name."
     required_predicate: identity_confirmed_by_bib
     acceptable_evidence: [start_list, jury_communique]
-    due_event: extraction_complete
-  - id: P-UNITS-FORMAT
-    operation: copy_value
-    owner_role: extractor
-    statement: "Units and time format of a copied value must be confirmed on the source line it was copied from."
-    required_predicate: time_format_confirmed
-    acceptable_evidence: [press_report]
     due_event: extraction_complete
   - id: P-STATUS-AS-OF-CUTOFF
     operation: copy_value
