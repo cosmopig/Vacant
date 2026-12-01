@@ -1,0 +1,2234 @@
+{
+ "adoption": {
+  "adopted_groups": 70,
+  "adoption_rate_all_groups": 0.8974358974358975,
+  "adoption_rate_nonvoid": 0.8974358974358975,
+  "non_infra_void_groups": 78,
+  "not_adopted_reason_counts": {
+   "denominator_zero": 3,
+   "no_executable_candidates": 5
+  }
+ },
+ "analysis_program_sha256": "771791295c5b499f3759ecab1bf3087919211483ddda2205373033b906476271",
+ "batch_invalid": false,
+ "comparison": {
+  "bootstrap_95": {
+   "lower": -0.5384615384615384,
+   "method": "group-level nonparametric percentile bootstrap; linear interpolation",
+   "replicates": 2000,
+   "seed": 20261129,
+   "upper": -0.28205128205128205
+  },
+  "diff_counts": {
+   "-1.0": 26,
+   "-2.0": 3,
+   "0.0": 49
+  },
+  "n_groups": 78,
+  "permutation": {
+   "method": "two-sided group-level sign-flip permutation; inclusive ties; Monte Carlo plus-one correction",
+   "observed_mean": -0.41025641025641024,
+   "p": 9.999000099990002e-05,
+   "replicates": 10000,
+   "seed": 20261130
+  },
+  "point_estimate": -0.41025641025641024
+ },
+ "correct_flagged_lines_changed_wrong": {
+  "den": 20,
+  "note": null,
+  "num": 0,
+  "rate": 0.0
+ },
+ "dataset": "dev",
+ "excluded_groups": 0,
+ "execution": {
+  "actual_generated_candidates": 234,
+  "cache_inclusive_input_total": "UNKNOWN",
+  "executable_candidates": 123,
+  "executable_rate": 0.5256410256410257,
+  "group_denominator": 78,
+  "groups_with_at_least_one_executable": 73,
+  "per_group_token_summary": {
+   "input": {
+    "groups_with_known_pair": 78,
+    "max": 186099.0,
+    "mean": 78543.84615384616,
+    "min": 45690.0
+   },
+   "output": {
+    "groups_with_known_pair": 78,
+    "max": 22359.0,
+    "mean": 14276.923076923076,
+    "min": 7205.0
+   }
+  },
+  "per_group_tokens": {
+   "set_01": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 50112,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17825,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_02": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 57834,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 11302,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_03": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 84963,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9667,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_04": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 57795,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 10928,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_05": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 115527,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 11466,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_06": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 98160,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9502,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_07": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 76026,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9790,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_08": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 65385,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9974,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_09": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 55653,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 22159,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_10": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 79455,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13960,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_11": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 53628,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17828,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_12": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 94995,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13661,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_13": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 58962,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16781,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_14": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 61464,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14692,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_15": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 73065,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17190,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_16": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 56889,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16762,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_17": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 60759,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14758,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_18": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 57231,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9216,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_19": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 97119,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 22149,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_20": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 186099,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17129,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_21": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 62700,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16203,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_22": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 67965,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17083,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_23": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 145935,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13346,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_24": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 86997,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 18828,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_25": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 66933,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 15442,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_26": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 51972,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 20335,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_27": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 110724,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17244,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_28": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 87696,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 22359,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_29": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 83358,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9897,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_30": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 103119,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17540,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_31": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 129438,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 12112,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_32": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 87255,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14197,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_33": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 56511,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16767,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_34": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 82359,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 8153,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_35": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 101544,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16409,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_36": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 72972,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 18470,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_37": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 83034,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 8602,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_38": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 53235,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 15331,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_39": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 45993,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 15353,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_40": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 57621,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 11421,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_41": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 67842,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9508,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_42": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 69297,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9828,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_43": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 73401,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 7205,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_44": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 109803,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17587,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_45": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 60882,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13995,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_46": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 127794,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9701,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_47": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 68424,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13661,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_48": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 89235,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16438,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_49": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 64116,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 12211,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_50": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 60174,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16108,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_51": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 109893,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 11475,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_52": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 118470,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14747,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_53": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 72195,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13081,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_54": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 91749,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14688,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_55": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 54357,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 18906,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_56": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 84420,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17914,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_57": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 53994,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13182,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_58": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 80319,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17957,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_59": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 93972,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9922,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_60": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 65817,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13276,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_61": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 65958,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 8116,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_62": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 62124,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9170,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_63": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 79959,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 7655,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_64": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 80211,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 15481,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_65": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 72132,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16120,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_66": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 61701,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16628,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_67": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 69774,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14473,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_68": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 53604,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 14405,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_69": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 97233,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 16325,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_70": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 114702,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 11351,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_71": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 88200,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 12574,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_72": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 64467,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17779,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_73": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 128895,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9389,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_74": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 58983,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 18571,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_75": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 56718,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 9974,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_76": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 70218,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 17162,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_77": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 45690,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 21365,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   },
+   "set_78": {
+    "cache_inclusive_input_total": "UNKNOWN",
+    "generated_candidate_count": 3,
+    "tokens": {
+     "cache_creation": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "cache_read": {
+      "known_count": 0,
+      "sum": "UNKNOWN",
+      "unknown_count": 3
+     },
+     "input": {
+      "known_count": 3,
+      "sum": 61215,
+      "unknown_count": 0
+     },
+     "output": {
+      "known_count": 3,
+      "sum": 13841,
+      "unknown_count": 0
+     }
+    },
+    "transport_failure_count": 0
+   }
+  },
+  "token_totals": {
+   "cache_creation": {
+    "known_count": 0,
+    "sum": "UNKNOWN",
+    "unknown_count": 234
+   },
+   "cache_read": {
+    "known_count": 0,
+    "sum": "UNKNOWN",
+    "unknown_count": 234
+   },
+   "input": {
+    "known_count": 234,
+    "sum": 6126420,
+    "unknown_count": 0
+   },
+   "output": {
+    "known_count": 234,
+    "sum": 1113600,
+    "unknown_count": 0
+   }
+  },
+  "transport_failure_candidates": 0
+ },
+ "fixed_sentence": {
+  "category": null,
+  "sentence": null,
+  "sentence_markdown": null
+ },
+ "generated_utc": "2026-12-01T00:22:07Z",
+ "groups_in_run": 78,
+ "harness_error_count": 0,
+ "harness_error_types": [],
+ "input_hash_manifest_sha256": "89987a2efdfbd705ea47a3d1d8c96a30583e82201ef31f5984a4d4cf41d9efef",
+ "p_human_upper_reference": {
+  "definition": "deterministic_rules_v1_E-b_fetched",
+  "full_correct_cells": 133,
+  "full_correct_denominator_cells": 156,
+  "full_correct_ratio": 0.8525641025641025,
+  "source_file_sha256": "51e7b7f7c24a7f5f0755d31d13f31700e905f5fbd8f25d1e930410841ae634b6"
+ },
+ "paired_groups": 78,
+ "repair_damage_account": {
+  "B_to_C": 10,
+  "B_to_W": 0,
+  "C_to_W_or_D": 0,
+  "W_to_C": 44
+ },
+ "row_lock": {
+  "failed_reports": 0,
+  "groups_with_failure": 0,
+  "reports_checked": 156
+ },
+ "schema": "vacant.pllm_repairer_analysis/1",
+ "scorer_version": "v2.1",
+ "time_difference_from_l": {
+  "hours": 29.73472222222222,
+  "l_reference": "max L cell timestamp in analyzed groups",
+  "p_reference": "P-LLM generation aggregate timestamp"
+ }
+}
