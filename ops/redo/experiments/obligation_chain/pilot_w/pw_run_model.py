@@ -139,7 +139,8 @@ class Client:
         if status not in (400, 422):
             return None
         """The one sent sampling key the error is about, or None when that is not unambiguous. Only the
-        error's own fields are read (pydantic-style "loc", and message strings), never an echoed request."""
+        error's own fields are read (pydantic-style "loc", OpenAI-style "param", and message strings), never an
+        echoed request."""
         cand = [k for k in sent if k not in ("model", "messages", "stream")]
         texts, locs = [], set()
 
@@ -147,6 +148,8 @@ class Client:
             if isinstance(o, dict):
                 if isinstance(o.get("loc"), list):
                     locs.update(x for x in o["loc"] if x in cand)
+                if o.get("param") in cand:  # OpenAI-style error.param
+                    locs.add(o["param"])
                 texts.extend(o[k] for k in ("message", "msg", "error", "detail") if isinstance(o.get(k), str))
                 for v in o.values():
                     if isinstance(v, list) or (isinstance(v, dict) and v is not o.get("input")):
