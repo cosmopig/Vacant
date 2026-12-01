@@ -1,0 +1,29 @@
+# 開發集 v1 離線重選衍生目錄的封存（2026-12-01，決策方 vacant-hope 核可）
+
+- 範圍：私有區 `pllm_repairer_20261130/dev/` 底下 21 個 `dev_reuse_*` 目錄（v1 提示詞的 k×τ 離線重選輸出）。這些都可以從已存的 v1 候選重算；每次的聚合數字已在同目錄 `dev_tuning_log.jsonl`。
+- **不在範圍內、未動**：v1／v2 的候選原始產物（`dev_k5_t07_v1_*`、`dev_k5_t07_v2_*`）與 v2 的重選目錄。
+- 封存檔（私有）：`pllm_repairer_20261130/archive/dev_v1_reuse_dirs.tar.gz`，104 MB，sha256 `691bf20d19975a48abf69fa284835cd0ff0b42e45fceb1cc5d77326745818422`；`gzip -t` 通過。
+- 檔案清單（私有）：`pllm_repairer_20261130/archive/dev_v1_reuse_dirs.list.txt`，50,115 筆（與刪除前磁碟上的項目數相同），sha256 `5ad22ca9382558b297d921d944928d57b319a2c248259809daaa601cb96dba94`。
+- 封存的目錄：
+  - `dev_reuse_k1_tau0.5`
+  - `dev_reuse_k1_tau0.8`
+  - `dev_reuse_k1_tau0.9`
+  - `dev_reuse_k1_tau0.95`
+  - `dev_reuse_k1_tau1.0`
+  - `dev_reuse_k2_tau0.5`
+  - `dev_reuse_k2_tau0.8`
+  - `dev_reuse_k2_tau0.9`
+  - `dev_reuse_k2_tau0.95`
+  - `dev_reuse_k2_tau1.0`
+  - `dev_reuse_k3_tau0.5`
+  - `dev_reuse_k3_tau0.8`
+  - `dev_reuse_k3_tau0.9`
+  - `dev_reuse_k3_tau0.95`
+  - `dev_reuse_k3_tau1.0`
+  - `dev_reuse_k5_tau0`
+  - `dev_reuse_k5_tau0.5`
+  - `dev_reuse_k5_tau0.8`
+  - `dev_reuse_k5_tau0.9`
+  - `dev_reuse_k5_tau0.95`
+  - `dev_reuse_k5_tau1.0`
+- 驗證後才刪原目錄；刪除只依上列名稱逐一進行。
