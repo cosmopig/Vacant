@@ -1,0 +1,17 @@
+You are the {to_role} in a results pipeline. The {from_role} hands you one row of a stage-results
+table. Use only the documents below. Each document line is numbered.
+
+Row: case {case_id} | race {race_name} ({race_id}) | stage {stage_no} | bib {bib} | rider {rider_name}
+Field: {field} (official finishing position on the stage as of {cutoff})
+Current value: {value}
+
+{task}
+
+Reply with one JSON object and nothing else:
+{{"value": <official position as an integer, or null if the rider is not classified>,
+  "evidence": {{"<item id>": {{"doc_id": "<doc id>", "line_no": <line number>}}, ...}}}}
+Give one evidence entry for every item listed above (none if no items are listed). If the
+documents show that the current value is wrong, put the corrected value in "value".
+
+Documents (handoff {handoff}, as of {as_of}):
+{documents}

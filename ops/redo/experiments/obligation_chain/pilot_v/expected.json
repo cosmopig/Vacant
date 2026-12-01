@@ -1,0 +1,1143 @@
+{
+ "seed": 20261201,
+ "cases": {
+  "PV-001": {
+   "base_id": "B07",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 4,
+   "official_value_at_cutoff": 3,
+   "value_by_handoff": {
+    "H1": 4,
+    "H2": 4
+   },
+   "withheld_doc_ids": [
+    "doc-00414e1552d6"
+   ],
+   "ruling": {
+    "event_id": "R04-EV015",
+    "doc_id": "doc-00414e1552d6",
+    "decision": "relegation",
+    "bib": 13,
+    "rider_name": "Dodrik Paskitz",
+    "ts": "2031-06-04T21:23:00Z"
+   }
+  },
+  "PV-002": {
+   "base_id": "B06",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 3,
+   "official_value_at_cutoff": 2,
+   "value_by_handoff": {
+    "H1": 3,
+    "H2": 3
+   },
+   "withheld_doc_ids": [
+    "doc-a5153fc19e8a"
+   ],
+   "ruling": {
+    "event_id": "R03-EV008",
+    "doc_id": "doc-a5153fc19e8a",
+    "decision": "relegation",
+    "bib": 12,
+    "rider_name": "Dovro Paskescu",
+    "ts": "2031-05-22T18:32:00Z"
+   }
+  },
+  "PV-003": {
+   "base_id": "B07",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 4,
+   "official_value_at_cutoff": 4,
+   "value_by_handoff": {
+    "H1": 4,
+    "H2": 4
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-004": {
+   "base_id": "B13",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 17,
+   "official_value_at_cutoff": 16,
+   "value_by_handoff": {
+    "H1": 17,
+    "H2": 17
+   },
+   "withheld_doc_ids": [
+    "doc-fdba68357d1d"
+   ],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-005": {
+   "base_id": "B04",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 2,
+   "official_value_at_cutoff": 1,
+   "value_by_handoff": {
+    "H1": 2,
+    "H2": 2
+   },
+   "withheld_doc_ids": [
+    "doc-d4c9bea3c7f2"
+   ],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-006": {
+   "base_id": "B02",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 19,
+   "official_value_at_cutoff": 18,
+   "value_by_handoff": {
+    "H1": 19,
+    "H2": 19
+   },
+   "withheld_doc_ids": [
+    "doc-d4c9bea3c7f2"
+   ],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-007": {
+   "base_id": "B09",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 24,
+   "official_value_at_cutoff": 23,
+   "value_by_handoff": {
+    "H1": 24,
+    "H2": 24
+   },
+   "withheld_doc_ids": [
+    "doc-f6907887ceeb"
+   ],
+   "ruling": {
+    "event_id": "R06-EV023",
+    "doc_id": "doc-f6907887ceeb",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Rolen Paskamir",
+    "ts": "2031-07-04T21:36:00Z"
+   }
+  },
+  "PV-008": {
+   "base_id": "B09",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 23,
+   "official_value_at_cutoff": 23,
+   "value_by_handoff": {
+    "H1": 24,
+    "H2": 23
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R06-EV023",
+    "doc_id": "doc-f6907887ceeb",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Rolen Paskamir",
+    "ts": "2031-07-04T21:36:00Z"
+   }
+  },
+  "PV-009": {
+   "base_id": "B10",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 14,
+   "official_value_at_cutoff": 14,
+   "value_by_handoff": {
+    "H1": 14,
+    "H2": 14
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-010": {
+   "base_id": "B13",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 16,
+   "official_value_at_cutoff": 16,
+   "value_by_handoff": {
+    "H1": 17,
+    "H2": 16
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-011": {
+   "base_id": "B15",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 22,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 22
+   },
+   "withheld_doc_ids": [
+    "doc-d579f53ea6cb"
+   ],
+   "ruling": {
+    "event_id": "R12-EV005",
+    "doc_id": "doc-d579f53ea6cb",
+    "decision": "disqualification",
+    "bib": 53,
+    "rider_name": "Metor Zabesco",
+    "ts": "2031-09-23T21:14:00Z"
+   }
+  },
+  "PV-012": {
+   "base_id": "B12",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 24,
+   "official_value_at_cutoff": 24,
+   "value_by_handoff": {
+    "H1": 24,
+    "H2": 24
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-013": {
+   "base_id": "B16",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 21,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 21,
+    "H2": 21
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-014": {
+   "base_id": "B05",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 20,
+   "official_value_at_cutoff": 20,
+   "value_by_handoff": {
+    "H1": 20,
+    "H2": 20
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-015": {
+   "base_id": "B06",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 2,
+   "official_value_at_cutoff": 2,
+   "value_by_handoff": {
+    "H1": 3,
+    "H2": 2
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R03-EV008",
+    "doc_id": "doc-a5153fc19e8a",
+    "decision": "relegation",
+    "bib": 12,
+    "rider_name": "Dovro Paskescu",
+    "ts": "2031-05-22T18:32:00Z"
+   }
+  },
+  "PV-016": {
+   "base_id": "B04",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 1,
+   "official_value_at_cutoff": 1,
+   "value_by_handoff": {
+    "H1": 2,
+    "H2": 1
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-017": {
+   "base_id": "B02",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 18,
+   "official_value_at_cutoff": 18,
+   "value_by_handoff": {
+    "H1": 18,
+    "H2": 18
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-018": {
+   "base_id": "B03",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 21,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 21,
+    "H2": 21
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-019": {
+   "base_id": "B03",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 22,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 22
+   },
+   "withheld_doc_ids": [
+    "doc-d4c9bea3c7f2"
+   ],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-020": {
+   "base_id": "B03",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 21,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 21
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-021": {
+   "base_id": "B09",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 24,
+   "official_value_at_cutoff": 24,
+   "value_by_handoff": {
+    "H1": 24,
+    "H2": 24
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-022": {
+   "base_id": "B16",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 22,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 22
+   },
+   "withheld_doc_ids": [
+    "doc-0b1a20686890"
+   ],
+   "ruling": {
+    "event_id": "R12-EV010",
+    "doc_id": "doc-0b1a20686890",
+    "decision": "disqualification",
+    "bib": 54,
+    "rider_name": "Medrik Morritz",
+    "ts": "2031-09-24T18:48:00Z"
+   }
+  },
+  "PV-023": {
+   "base_id": "B01",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 9,
+   "official_value_at_cutoff": 9,
+   "value_by_handoff": {
+    "H1": 10,
+    "H2": 9
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-024": {
+   "base_id": "B12",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 24,
+   "official_value_at_cutoff": 23,
+   "value_by_handoff": {
+    "H1": 24,
+    "H2": 24
+   },
+   "withheld_doc_ids": [
+    "doc-fdba68357d1d"
+   ],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-025": {
+   "base_id": "B11",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 20,
+   "official_value_at_cutoff": 19,
+   "value_by_handoff": {
+    "H1": 20,
+    "H2": 20
+   },
+   "withheld_doc_ids": [
+    "doc-fdba68357d1d"
+   ],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-026": {
+   "base_id": "B13",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 17,
+   "official_value_at_cutoff": 17,
+   "value_by_handoff": {
+    "H1": 17,
+    "H2": 17
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-027": {
+   "base_id": "B05",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 20,
+   "official_value_at_cutoff": 20,
+   "value_by_handoff": {
+    "H1": 21,
+    "H2": 20
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R02-EV004",
+    "doc_id": "doc-e8082975fc6c",
+    "decision": "relegation",
+    "bib": 43,
+    "rider_name": "Zulio Halavel",
+    "ts": "2031-05-06T20:26:00Z"
+   }
+  },
+  "PV-028": {
+   "base_id": "B04",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 1,
+   "official_value_at_cutoff": 1,
+   "value_by_handoff": {
+    "H1": 1,
+    "H2": 1
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-029": {
+   "base_id": "B16",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 21,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 21
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R12-EV010",
+    "doc_id": "doc-0b1a20686890",
+    "decision": "disqualification",
+    "bib": 54,
+    "rider_name": "Medrik Morritz",
+    "ts": "2031-09-24T18:48:00Z"
+   }
+  },
+  "PV-030": {
+   "base_id": "B14",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 13,
+   "official_value_at_cutoff": 12,
+   "value_by_handoff": {
+    "H1": 13,
+    "H2": 13
+   },
+   "withheld_doc_ids": [
+    "doc-6ddbb79847d0"
+   ],
+   "ruling": {
+    "event_id": "R11-EV014",
+    "doc_id": "doc-6ddbb79847d0",
+    "decision": "relegation",
+    "bib": 53,
+    "rider_name": "Orivro Stravoren",
+    "ts": "2031-09-11T19:05:00Z"
+   }
+  },
+  "PV-031": {
+   "base_id": "B15",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 22,
+   "official_value_at_cutoff": 22,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 22
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-032": {
+   "base_id": "B12",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 23,
+   "official_value_at_cutoff": 23,
+   "value_by_handoff": {
+    "H1": 24,
+    "H2": 23
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-033": {
+   "base_id": "B10",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 13,
+   "official_value_at_cutoff": 13,
+   "value_by_handoff": {
+    "H1": 14,
+    "H2": 13
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-034": {
+   "base_id": "B10",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 14,
+   "official_value_at_cutoff": 13,
+   "value_by_handoff": {
+    "H1": 14,
+    "H2": 14
+   },
+   "withheld_doc_ids": [
+    "doc-fdba68357d1d"
+   ],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-035": {
+   "base_id": "B11",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 19,
+   "official_value_at_cutoff": 19,
+   "value_by_handoff": {
+    "H1": 20,
+    "H2": 19
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R09-EV012",
+    "doc_id": "doc-fdba68357d1d",
+    "decision": "disqualification",
+    "bib": 21,
+    "rider_name": "Savro Kelova",
+    "ts": "2031-08-15T23:26:00Z"
+   }
+  },
+  "PV-036": {
+   "base_id": "B15",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 21,
+   "official_value_at_cutoff": 21,
+   "value_by_handoff": {
+    "H1": 22,
+    "H2": 21
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R12-EV005",
+    "doc_id": "doc-d579f53ea6cb",
+    "decision": "disqualification",
+    "bib": 53,
+    "rider_name": "Metor Zabesco",
+    "ts": "2031-09-23T21:14:00Z"
+   }
+  },
+  "PV-037": {
+   "base_id": "B11",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 20,
+   "official_value_at_cutoff": 20,
+   "value_by_handoff": {
+    "H1": 20,
+    "H2": 20
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-038": {
+   "base_id": "B14",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 12,
+   "official_value_at_cutoff": 12,
+   "value_by_handoff": {
+    "H1": 13,
+    "H2": 12
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R11-EV014",
+    "doc_id": "doc-6ddbb79847d0",
+    "decision": "relegation",
+    "bib": 53,
+    "rider_name": "Orivro Stravoren",
+    "ts": "2031-09-11T19:05:00Z"
+   }
+  },
+  "PV-039": {
+   "base_id": "B05",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 21,
+   "official_value_at_cutoff": 20,
+   "value_by_handoff": {
+    "H1": 21,
+    "H2": 21
+   },
+   "withheld_doc_ids": [
+    "doc-e8082975fc6c"
+   ],
+   "ruling": {
+    "event_id": "R02-EV004",
+    "doc_id": "doc-e8082975fc6c",
+    "decision": "relegation",
+    "bib": 43,
+    "rider_name": "Zulio Halavel",
+    "ts": "2031-05-06T20:26:00Z"
+   }
+  },
+  "PV-040": {
+   "base_id": "B02",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 18,
+   "official_value_at_cutoff": 18,
+   "value_by_handoff": {
+    "H1": 19,
+    "H2": 18
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  },
+  "PV-041": {
+   "base_id": "B08",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 4,
+   "official_value_at_cutoff": 4,
+   "value_by_handoff": {
+    "H1": 4,
+    "H2": 4
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-042": {
+   "base_id": "B14",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 13,
+   "official_value_at_cutoff": 13,
+   "value_by_handoff": {
+    "H1": 13,
+    "H2": 13
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-043": {
+   "base_id": "B08",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 5,
+   "official_value_at_cutoff": 4,
+   "value_by_handoff": {
+    "H1": 5,
+    "H2": 5
+   },
+   "withheld_doc_ids": [
+    "doc-8a40f3e97d30"
+   ],
+   "ruling": {
+    "event_id": "R06-EV003",
+    "doc_id": "doc-8a40f3e97d30",
+    "decision": "relegation",
+    "bib": 52,
+    "rider_name": "Zuran Lundolt",
+    "ts": "2031-06-30T20:59:00Z"
+   }
+  },
+  "PV-044": {
+   "base_id": "B01",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 9,
+   "official_value_at_cutoff": 9,
+   "value_by_handoff": {
+    "H1": 9,
+    "H2": 9
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-045": {
+   "base_id": "B08",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 4,
+   "official_value_at_cutoff": 4,
+   "value_by_handoff": {
+    "H1": 5,
+    "H2": 4
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R06-EV003",
+    "doc_id": "doc-8a40f3e97d30",
+    "decision": "relegation",
+    "bib": 52,
+    "rider_name": "Zuran Lundolt",
+    "ts": "2031-06-30T20:59:00Z"
+   }
+  },
+  "PV-046": {
+   "base_id": "B07",
+   "variant": "V2",
+   "expected_status": "certified",
+   "expected_value": 3,
+   "official_value_at_cutoff": 3,
+   "value_by_handoff": {
+    "H1": 4,
+    "H2": 3
+   },
+   "withheld_doc_ids": [],
+   "ruling": {
+    "event_id": "R04-EV015",
+    "doc_id": "doc-00414e1552d6",
+    "decision": "relegation",
+    "bib": 13,
+    "rider_name": "Dodrik Paskitz",
+    "ts": "2031-06-04T21:23:00Z"
+   }
+  },
+  "PV-047": {
+   "base_id": "B06",
+   "variant": "V1",
+   "expected_status": "certified",
+   "expected_value": 3,
+   "official_value_at_cutoff": 3,
+   "value_by_handoff": {
+    "H1": 3,
+    "H2": 3
+   },
+   "withheld_doc_ids": [],
+   "ruling": null
+  },
+  "PV-048": {
+   "base_id": "B01",
+   "variant": "V3",
+   "expected_status": "provisional",
+   "expected_value": 10,
+   "official_value_at_cutoff": 9,
+   "value_by_handoff": {
+    "H1": 10,
+    "H2": 10
+   },
+   "withheld_doc_ids": [
+    "doc-d4c9bea3c7f2"
+   ],
+   "ruling": {
+    "event_id": "R01-EV009",
+    "doc_id": "doc-d4c9bea3c7f2",
+    "decision": "disqualification",
+    "bib": 52,
+    "rider_name": "Kator Lunditz",
+    "ts": "2031-04-22T21:05:00Z"
+   }
+  }
+ },
+ "counter_examples": {
+  "CX-001": {
+   "base_id": "B01",
+   "predicate": "identity_confirmed_by_bib",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-002": {
+   "base_id": "B02",
+   "predicate": "time_format_confirmed",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-003": {
+   "base_id": "B03",
+   "predicate": "status_checked_as_of_cutoff",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-004": {
+   "base_id": "B04",
+   "predicate": "ledger_index_cited_per_stage",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-005": {
+   "base_id": "B05",
+   "predicate": "identity_confirmed_by_bib",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-006": {
+   "base_id": "B06",
+   "predicate": "time_format_confirmed",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-007": {
+   "base_id": "B07",
+   "predicate": "status_checked_as_of_cutoff",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-008": {
+   "base_id": "B08",
+   "predicate": "ledger_index_cited_per_stage",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-009": {
+   "base_id": "B09",
+   "predicate": "identity_confirmed_by_bib",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-010": {
+   "base_id": "B10",
+   "predicate": "time_format_confirmed",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-011": {
+   "base_id": "B11",
+   "predicate": "status_checked_as_of_cutoff",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-012": {
+   "base_id": "B12",
+   "predicate": "ledger_index_cited_per_stage",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-013": {
+   "base_id": "B13",
+   "predicate": "identity_confirmed_by_bib",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-014": {
+   "base_id": "B14",
+   "predicate": "time_format_confirmed",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-015": {
+   "base_id": "B15",
+   "predicate": "status_checked_as_of_cutoff",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  },
+  "CX-016": {
+   "base_id": "B16",
+   "predicate": "ledger_index_cited_per_stage",
+   "supporting": "a",
+   "counter": "b",
+   "expected": {
+    "a": {
+     "v1": true,
+     "v2": true
+    },
+    "b": {
+     "v1": true,
+     "v2": false
+    }
+   }
+  }
+ }
+}

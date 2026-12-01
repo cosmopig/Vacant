@@ -165,3 +165,14 @@ def build_corpus(world: dict) -> dict:
     ids = [d["doc_id"] for d in docs]
     assert len(ids) == len(set(ids))
     return {"seed": world["seed"], "docs": docs}
+
+
+def ledger_index_v2(corpus: dict, race: dict, stage: dict, as_of: str) -> dict:
+    """ledger_index plus one stage line "stage N | communiques: ..." listing every communique
+    for the stage up to as_of. Separate doc_id; ledger_index itself is unchanged (gate 1)."""
+    base = ledger_index(corpus, race, stage, as_of)
+    ents = sorted(d["doc_id"] for d in corpus["docs"] if d["kind"] == "jury_communique"
+                  and d["stage_id"] == stage["stage_id"] and d["published_ts"] <= as_of)
+    lines = lines_of(base) + [f"stage {stage['number']} | communiques: {', '.join(ents) if ents else 'none'}"]
+    return _doc("ledger", "ledger_index", race["race_id"], stage["stage_id"], as_of, lines,
+                (race["race_id"], stage["stage_id"], as_of, "v2"))
