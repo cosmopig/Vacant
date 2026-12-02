@@ -359,7 +359,7 @@ def recompute(case: dict, docs: dict, affecting: list[str]) -> tuple[dict | None
     known = [r for r in affecting if r in docs]
     if len(known) != len(affecting):
         notes.append("ruling_not_in_documents")
-        return None, notes                                   # 仍不明 V3
+        return None, notes                                   # 仍不明 V4
     fields = {r: communique_fields(docs[r]) for r in known}
     for r in known:
         dec = fields[r]["decision"] or ""
@@ -368,7 +368,7 @@ def recompute(case: dict, docs: dict, affecting: list[str]) -> tuple[dict | None
             return None, notes                               # U1 第 4 點
     others = [r for r in known if fields[r]["rider_bib"] != case["bib"]]
     own = sorted((r for r in known if fields[r]["rider_bib"] == case["bib"]),
-                 key=lambda r: (docs[r]["published_ts"], r))    # 仍不明 V2
+                 key=lambda r: (docs[r]["published_ts"], r))    # 仍不明 V3
     for _ in others:
         if val["status"] == "classified":
             val["position"] -= 1
@@ -383,7 +383,7 @@ def recompute(case: dict, docs: dict, affecting: list[str]) -> tuple[dict | None
         k = own_k(case, docs, dec)
         if k is None:
             notes.append(f"{r}:k_unavailable")
-            return None, notes                               # 仍不明 V3
+            return None, notes                               # 仍不明 V4
         val["position"] += k                                 # U1（12/2 更正）：往後 k 名，k 可為 0
         if k == 0:
             notes.append(f"{r}:own_affects_k0_unchanged")

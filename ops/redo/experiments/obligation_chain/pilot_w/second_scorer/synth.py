@@ -106,6 +106,8 @@ def reply_for(stub: str, arm: str, checks: list[str], ctx: S.Context, exp: dict,
                 rel = "does_not_affect"
             elif stub == "cue_means_change":
                 rel = "affects_this_result" if rid in notice else "does_not_affect"
+            elif stub == "always_affects":
+                rel = "affects_this_result"
             elif stub == "flip_on_return":
                 rel = "does_not_affect" if call == "return" else "affects_this_result"
             elif stub == "random_pointer":

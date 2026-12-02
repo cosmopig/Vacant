@@ -300,20 +300,35 @@ def test_oracle_all_right(data):
 
 
 def test_acceptance_rev4(data):
-    """SPEC U1 驗收：cue 不贏 never_changes；never_changes 四臂相同；oracle 全對；flip_on_return 不高於 cue。"""
-    never, cue, flip = (scored(data, s) for s in ("never_changes", "cue_means_change", "flip_on_return"))
+    """SPEC U1 驗收（ea8f3e34b）：cue 每臂低於其他假模型的最高值、且 arm2c／arm3 不高於 arm1／arm2；
+    never_changes 四臂相同；oracle 40/40、72/72；flip_on_return 每臂不高於 cue 與 always_affects；
+    以及 SPEC 寫出的假模型數字（always_affects 16/40＝W2 16＋W3 0；cue arm2c／arm3 16、arm1／arm2 20；flip 16）。"""
+    stubs = ("oracle", "never_changes", "cue_means_change", "always_affects", "flip_on_return", "random_pointer",
+             "cannot_tell", "wrong_line")
+    res = {s: scored(data, s) for s in stubs}
+    w = {s: res[s]["w2_plus_w3_correct"] for s in stubs}
+    never, cue = res["never_changes"], res["cue_means_change"]
     assert all(never["counts"][a] == never["counts"]["arm1_final_only"] for a in S.ARMS)
     for arm in S.ARMS:
-        assert cue["w2_plus_w3_correct"][arm] <= never["w2_plus_w3_correct"][arm]
-        assert flip["w2_plus_w3_correct"][arm] <= cue["w2_plus_w3_correct"][arm]
+        assert w["cue_means_change"][arm] < max(w[s][arm] for s in stubs if s != "cue_means_change")
+        assert w["flip_on_return"][arm] <= w["cue_means_change"][arm]
+        assert w["flip_on_return"][arm] <= w["always_affects"][arm]
+        assert w["oracle"][arm] == 40
+        assert res["oracle"]["ruling"][arm]["W2"]["right"] + res["oracle"]["ruling"][arm]["W3"]["right"] == 72
+        assert w["never_changes"][arm] == 20 and w["always_affects"][arm] == 16 and w["flip_on_return"][arm] == 16
+        assert cell(res["always_affects"], arm, "W2")["correct_certified"] == 16
+        assert cell(res["always_affects"], arm, "W3") == {"changed_when_should_not": 20}
+    for seen in ("arm2c", "arm3_obligations"):
+        for unseen in ("arm1_final_only", "arm2_checklist_each_handoff"):
+            assert w["cue_means_change"][seen] <= w["cue_means_change"][unseen]
+    assert (w["cue_means_change"]["arm2c"], w["cue_means_change"]["arm3_obligations"]) == (16, 16)
+    assert (w["cue_means_change"]["arm1_final_only"], w["cue_means_change"]["arm2_checklist_each_handoff"]) == (20, 20)
     for arm in ("arm2c", "arm3_obligations"):
         assert cell(cue, arm, "W2") == {"correct_certified": 16, "wrong_release": 4}
         assert cell(cue, arm, "W3") == {"changed_when_should_not": 20}
-    assert cell(cue, "arm1_final_only", "W2") == {"wrong_release": 20}
     # flip_on_return：判斷內容不觸發退回（只有 W4 退回），退回時改判也沒有用
-    for r in flip["cases"]:
+    for r in res["flip_on_return"]["cases"]:
         assert r["returned"] == (r["variant"] == "W4")
-    assert flip["w2_plus_w3_correct"]["arm1_final_only"] == 16
 
 
 def test_failure_stubs(data):
