@@ -522,19 +522,16 @@ def test_compare_cases_roundtrip(data, tmp_path):
     assert total == 960 - 4      # U14：該（種子, 案）在所有臂排除
 
 
-def test_compare_aggregate_with_committed_pre_rev4_stub_tables(data):
-    """reports/stub_tables.json 是修訂 4 之前的主實作輸出。oracle、never_changes、random_pointer（只比結果表）
-    仍一致；cue_means_change 的 W3 差異是修訂前主實作的「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。"""
+def test_compare_aggregate_with_committed_stub_tables(data):
+    """reports/stub_tables.json（合併後為修訂 4 版的主實作輸出）與 score2 在自己合成的同名假模型上，彙總表逐格無差異。
+    random_pointer 只比結果表：兩邊的隨機指標出自不同的亂數產生器，逐份表的偶然命中不必相同。"""
     st = S.load_json(os.path.join(PW, "reports", "stub_tables.json"))["stubs"]
-    for stub in ("oracle", "never_changes", "random_pointer"):
+    assert set(st) == {"oracle", "never_changes", "cue_means_change", "always_affects", "flip_on_return", "random_pointer"}
+    for stub in st:
         d = CMP.compare_aggregate(st[stub], scored(data, stub))["differences"]
         if stub == "random_pointer":
             d = [x for x in d if x["table"] != "ruling"]
-        assert d == [], stub
-    d = CMP.compare_aggregate(st["cue_means_change"], scored(data, "cue_means_change"))["differences"]
-    assert sorted((x["arm"], x["class"], x["main"], x["score2"]) for x in d) == sorted([
-        ("arm2c", "changed_when_should_not", 12, 20), ("arm2c", "unwarranted_hold", 8, 0),
-        ("arm3_obligations", "changed_when_should_not", 12, 20), ("arm3_obligations", "unwarranted_hold", 8, 0)])
+        assert d == [], (stub, d)
 
 
 def test_cli_end_to_end(data, tmp_path, gate):
@@ -566,9 +563,23 @@ def test_cli_end_to_end(data, tmp_path, gate):
     with pytest.raises(S.SeedError):
         S.seed_of_batch(str(d), bad)
     g, ge = gate
-    synth.write_jsonl(str(tmp_path / "g.jsonl"), synth.run_gate(g, ge, "oracle"))
-    assert S.main(["--calls", str(tmp_path / "g.jsonl"), "--out", str(out)]) == 0
+    gd = tmp_path / "gate"
+    gd.mkdir()
+    synth.write_jsonl(str(gd / "calls.jsonl"), synth.run_gate(g, ge, "oracle"))
+    (gd / "run_manifest.json").write_text(json.dumps({"sampling": {"seed": 20261201}}))
+    assert S.main(["--calls", str(gd / "calls.jsonl"), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["eligible"] is True
+    assert S.main(["--batch-dir", str(gd), "--out", str(out)]) == 0
+    # X2：門檻批也以 run_manifest 的種子為準；request.seed 不符或缺 manifest → 報錯、不計分
+    gcalls = [json.loads(x) for x in (gd / "calls.jsonl").read_text().splitlines()]
+    gcalls[0]["request"]["seed"] = 1
+    synth.write_jsonl(str(gd / "calls.jsonl"), gcalls)
+    out3 = tmp_path / "g3.json"
+    assert S.main(["--calls", str(gd / "calls.jsonl"), "--out", str(out3)]) == 2 and not out3.exists()
+    (gd / "run_manifest.json").unlink()
+    gcalls[0]["request"]["seed"] = 20261201
+    synth.write_jsonl(str(gd / "calls.jsonl"), gcalls)
+    assert S.main(["--calls", str(gd / "calls.jsonl"), "--out", str(out3)]) == 2 and not out3.exists()
 
 
 # ---------------------------------------------------------------- 修訂 4 第二批

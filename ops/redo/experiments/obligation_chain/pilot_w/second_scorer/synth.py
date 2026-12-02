@@ -203,7 +203,7 @@ def run_batches(cases_doc: dict, expected_doc: dict, stub: str, seeds=(20261201,
     return out
 
 
-def run_gate(gcases: dict, gexp: dict, stub: str) -> list[dict]:
+def run_gate(gcases: dict, gexp: dict, stub: str, seed: int = 20261201) -> list[dict]:
     out = []
     for i, q in enumerate(gcases["questions"], start=1):
         ev = {}
@@ -217,7 +217,7 @@ def run_gate(gcases: dict, gexp: dict, stub: str) -> list[dict]:
         if stub == "fenced":
             text = "```JSON  \n" + text + "\n```"
         out.append({"arm": "gate_ability", "case_id": q["question_id"], "handoff": "gate", "call": "gate",
-                    "call_index": i, "status": "ok", "text": text})
+                    "call_index": i, "status": "ok", "text": text, "request": {"seed": seed}})
     return out
 
 

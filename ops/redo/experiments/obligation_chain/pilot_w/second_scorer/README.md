@@ -26,7 +26,7 @@ B 主批三個取樣種子與三種子合計的判勝五條、C 成本表）。�
 python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json --cases-out co.jsonl
         # 每個目錄一個取樣種子（calls.jsonl＋arm_calls.jsonl＋run_manifest.json）；W2：種子＝manifest 的 sampling.seed，
         # 任一通 request.seed 不符就報錯、不計分
-python score2.py --calls GATE_DIR/calls.jsonl --out score2_gate.json                  # 門檻批（一個種子）
+python score2.py --calls GATE_DIR/calls.jsonl --out score2_gate.json                  # 門檻批（一個種子；X2：同目錄要有 run_manifest.json）
 python compare.py --main-cases RUN_S1/cases_out.jsonl@20261201 --main-cases RUN_S2/cases_out.jsonl@20261202 \
                   --main-cases RUN_S3/cases_out.jsonl@20261203 --mine score2.json --out cmp.json --exclude-out excl.json
 python score2.py --batch-dir ... --exclude excl.json --out score2_agreed.json      # U14：排除（種子, 案）
@@ -103,7 +103,8 @@ python -m pytest -q tests/
     逐案一致率 100%，欄位差異、逐份判斷差異、重建單位、註記都是 0；三種子合計的五條判準兩邊逐條相同。另加一個混合情境
     （arm2c＝never_changes、arm3＝oracle，第三個種子的 arm3＝random_pointer），960 案一致、五條判準逐條相同。
   - 這些是審查者跑的，不是本 README 的測試。
-- 與已提交的 `reports/stub_tables.json`（**修訂 4 之前**的主實作輸出）比：oracle、never_changes、random_pointer（結果表）一致；cue 的 W3 差 8 案×2 臂，正是修訂前主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
+- 與已提交的 `reports/stub_tables.json`（合併後為修訂 4 版的主實作輸出，六個假模型）比彙總表：逐格無差異（random_pointer 只比結果表，兩邊的亂數產生器不同）。
+  合併前那一版（修訂 4 之前）在 cue 的 W3 差 8 案×2 臂，來源是當時主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
 
 ## 仍不明之處
 
@@ -113,10 +114,10 @@ W3 arm3 每一通交接區塊最後一行一律是「已保留 n 項」（H1 也
 W5 退回提示每項一行 `- <check id>`、照 `asked` 順序；W6 三種子全同比例＋三對兩兩比例；W7 成本每案平均分母 80／240、不扣排除，缺 usage 另列 `tokens_missing`；
 W8 infra_void 以（種子, 案）排除；W9 整群被排除的基礎結果不計入群數，另報 `excluded_bases`。
 
-剩下兩點很小，列給審查者：
+X1、X2 也已定案（SPEC c027a6486），目前沒有不明之處：
 
-- **X1**：W1 說「每個種子一個輸出目錄、一份檔」；score2 的 `--cases-out` 寫成一份含三個種子的檔（每行帶 `seed`）。compare 兩種都收，主實作每種子一份檔可直接傳三次 `--main-cases`。
-- **X2**：W2 只對主批寫；門檻批（一個種子、`--calls`）score2 不核對種子。
+- ~~X1~~：已由 SPEC X1 定案：一個種子一份或三個種子一份都可以，每行帶 `seed`，compare 兩種都收（程式不必改）。
+- ~~X2~~：已由 SPEC X2 定案：門檻批也以同目錄 `run_manifest.json` 的 `sampling.seed` 為準，任一通 `request.seed` 不符或缺 manifest 就報錯（exit 2）、不寫輸出。
 
 ## 規格或主實作可能的問題（供審查）
 

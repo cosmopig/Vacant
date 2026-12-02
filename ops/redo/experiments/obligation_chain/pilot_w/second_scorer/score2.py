@@ -11,7 +11,7 @@ arm_calls.jsonl 的每通紀錄（要求核銷的項目、可引用的抓取事�
   python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json [--cases-out co.jsonl]
         （每個目錄一個取樣種子：calls.jsonl＋arm_calls.jsonl＋run_manifest.json；W2：種子以 sampling.seed 為準，
          request.seed 不符就報錯、不計分）
-  python score2.py --calls GATE/calls.jsonl --out OUT.json          # 門檻批
+  python score2.py --calls GATE/calls.jsonl --out OUT.json          # 門檻批（X2：同目錄要有 run_manifest.json）
 """
 from __future__ import annotations
 
@@ -1086,8 +1086,15 @@ def main(argv=None) -> int:
                               else "arms")
     if target == "gate":
         gd = os.path.join(PW, "gate_ability")
+        run_dir = batches_in[0][0] or os.path.dirname(os.path.abspath(batches_in[0][3]))
+        try:
+            gseed = seed_of_batch(run_dir, batches_in[0][2])                # X2：門檻批也核對種子
+        except SeedError as exc:
+            print(f"score2: {exc}", file=sys.stderr)
+            return 2
         res = score_gate(load_json(a.cases or os.path.join(gd, "cases.json")),
                          load_json(a.expected or os.path.join(gd, "expected.json")), batches_in[0][2])
+        res["seed"] = gseed
     else:
         batches = []
         for d, _, calls, _ in batches_in:
