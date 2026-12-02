@@ -1,8 +1,8 @@
-# PREREG_PILOT_W — 義務鏈 pilot W（**草稿，未凍結**）
+# PREREG_PILOT_W — 義務鏈 pilot W（**凍結，2026-12-02**）
 
 pilot V 照停止規則停止。pilot W 是使用者 12/1 明確同意後另行重啟的新設計與新預註冊，不是 pilot V 的延續或重跑，兩者結果不合併。
 
-狀態：草稿，2026-12-01。決策方 vacant-hope 會整理成一頁設計摘要給使用者過目，之後才凍結。凍結前，提示詞、執行器與題目都可以改；凍結後、第一通模型呼叫之後，就不再修改，也不把修改後重跑當作原結果。`【待填】` 是凍結前要補的值。
+狀態：**凍結**（2026-12-02，修訂 4 收斂、1003 環境量測之後；這份檔的 commit 即凍結點，sha 見提交紀錄）。凍結後、第一通模型呼叫之後，不再修改提示、執行器、題目與判分；修改後重跑不當作原結果。凍結後的事件只以註記補記。
 
 ## 1. 目的與相對 pilot V 的改動
 
@@ -74,16 +74,41 @@ pilot V 沒有方向（`decisions/conclusions/CONCLUSION_20261201_OBLIGATION_CHA
 - 候選模型（同 pilot V 的檔案）：
   - `Qwen3.5-9B-Q4_K_M.gguf`，sha256 `cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13`；
   - `Qwen3.8-27B-Q4_K_M.gguf`（lmstudio-community，revision `5a7da681f60570ab5b439a587e912d2e5eddb582`），sha256 `e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520`。
-- 硬體與伺服器（決策方 2026-12-01 定）：本機 **1003 的 LM Studio**，載入上列同一個 GGUF（9B，以及需要時的 27B），在機器上核對檔案 sha。不動機器、不在 Windows 上裝 llama.cpp。pilot W 不與 pilot V 合併，所以不需要與 V 的環境一致（pilot B 當初也是 LM Studio）。parallel 設 1。等 confirm4 兩台都跑完、紀錄收尾後才動 1003。不租機器、不用 Colab。【待填：LM Studio 版本、推論引擎版本、上下文長度】
-- 取樣參數一律在每通請求裡明寫，不依賴伺服器預設。凍結前用與題目無關的提示跑 `probe_params.py`，驗哪些參數真的生效：同 seed 兩通是否逐字相同、改 temperature 或 top_k 是否有變化、max_tokens 是否截斷、思考是否關閉。驗不到的參數在本節寫明「已送出、無法確認是否生效」。【待填：probe 結果】
-- 單通逾時：凍結前用與題目無關的長輸出提示跑 `measure_max_gen.py`，量最長生成時間，逾時至少取它的兩倍。每通記錄已生成 token 數與 `finish_reason`。【待填：量到的時間與逾時值】
-- 取樣（同 pilot V）：temperature 0.8、top_p 0.95、top_k 40、min_p 0.05、repeat penalty 1.1、seed 20261201、max_tokens 8192，關閉思考。固定 seed 時輸出近乎決定性，這一點寫在限制裡。
+- 硬體與伺服器（決策方 2026-12-01 定）：本機 **1003 的 LM Studio**，載入上列同一個 GGUF（9B，以及需要時的 27B），在機器上核對檔案 sha。不動機器、不在 Windows 上裝 llama.cpp。pilot W 不與 pilot V 合併，所以不需要與 V 的環境一致（pilot B 當初也是 LM Studio）。parallel 設 1。等 confirm4 兩台都跑完、紀錄收尾後才動 1003。不租機器、不用 Colab。**實測（2026-12-02，1003，9B）**：LM Studio 0.4.24.0（`LM Studio.exe` 的 ProductVersion；`lms` CLI commit ff50809）；推論引擎 `llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.73.0`（選定）；載入 `qwen/qwen3.5-9b`，上下文長度 32768、parallel 1、GPU 全部卸載；機器上的 GGUF sha256 `cd76ec20…2a13` 與上列相同；GPU 上只有這一個模型。紀錄在本機 `~/dev/ops/redo_runs/pilot_w_20261202/env_qwen_qwen3_5-9b/`（不進 git，附 SHA256SUMS）。27B 若需要，換模型時照同一程序重量並補註記。
+- 取樣參數一律在每通請求裡明寫，不依賴伺服器預設。凍結前用與題目無關的提示跑 `probe_params.py`，驗哪些參數真的生效：同 seed 兩通是否逐字相同、改 temperature 或 top_k 是否有變化、max_tokens 是否截斷、思考是否關閉。驗不到的參數在本節寫明「已送出、無法確認是否生效」。**實測**：同 seed 兩通逐字相同、temperature 0 對 1.2 不同、top_k 1 對 40 不同、max_tokens 16 截斷（finish_reason＝length）、思考關閉、模型 id 相符——六項全部「生效」，沒有被拒的鍵。第一次量測時思考**未關閉**：LM Studio 對 Qwen3.5 不理 `chat_template_kwargs.enable_thinking=false`（每通仍產生 `reasoning_content`）；1003 上試出它認的是 `reasoning_effort: "none"`（中性短提示：reasoning_content 838 字元 → 0），執行器改為兩個鍵都送（修訂 4，`06e49d45c`），重量後思考關閉。第一次量測原樣保留於本機 `env_qwen_qwen3_5-9b.thinking_not_disabled_20261202T1926Z/`。min_p 未單獨驗證（已送出、無法確認是否生效）。
+- 單通逾時：凍結前用與題目無關的長輸出提示跑 `measure_max_gen.py`，量最長生成時間，逾時至少取它的兩倍。每通記錄已生成 token 數與 `finish_reason`。**實測**：關思考後長輸出 3 通各 5,599 token、finish_reason＝stop、最長 51.9 秒（建議值 ⌈2×51.9⌉＝104 秒）；思考未關時曾量到 8,192 token 截斷、76.2 秒。單通逾時寫死 **300 秒**（≥ 兩者的兩倍，涵蓋滿 8192 token 的生成）。
+- 取樣（同 pilot V）：temperature 0.8、top_p 0.95、top_k 40、min_p 0.05、repeat penalty 1.1、seed 20261201（主批另兩個種子 20261202、20261203，§5）、max_tokens 8192，關閉思考（`chat_template_kwargs.enable_thinking=false` 與 `reasoning_effort: "none"` 都送）。min_p 自修訂 4 起才由執行器送出（`91fc70f66`）。固定 seed 時輸出近乎決定性，這一點寫在限制裡。
 - **基礎設施規則（pilot V 的教訓）**：
   - GPU 上同一時間只跑一個模型；
   - parallel 設 1；
   - 單通逾時照上面的量測寫死；
   - 每通的 HTTP 狀態、重試、已生成 token 數、`finish_reason` 都記錄。
-  執行器：`pw_run_model.py`（接 OpenAI 相容端點，門檻批與四臂共用，附假端點測試；不跟隨轉址；PR #134 合併 `6b75c628e`，sha256 `e85a3ad040ce3d593324726531868060febc8b4b9632d395fa0ea56dd46679c9`）。`probe_params.py` `74fa2466ed41d3211b80f3617ddfd588cfee7ae8a416aac49686ac27f75295cd`、`measure_max_gen.py` `08a29af4c431b016350925d8efbb958d2e766a7d054e3eca143e0ce4db3e5c7f`。
+  執行器、判分與規格（凍結時的 sha256；修訂 4 後）：
+
+  | 檔 | sha256 |
+  |---|---|
+  | `pw_run_model.py` | `d2ad1225061f6407409f613fa181c6d7d33cc8ebd263038a28eef2f5297fecf9` |
+  | `probe_params.py` | `74fa2466ed41d3211b80f3617ddfd588cfee7ae8a416aac49686ac27f75295cd` |
+  | `measure_max_gen.py` | `08a29af4c431b016350925d8efbb958d2e766a7d054e3eca143e0ce4db3e5c7f` |
+  | `pw_arms.py` | `5b4cf222ac4a4b91f98bcd887d5baf73287fd73856347c375a3025f3796bfdcb` |
+  | `pw_checker.py` | `43c2bffabf7446f992d709188712ddc8a0481aa16d8ae6244cfb0682bba28853` |
+  | `pw_score.py` | `4058f029938cfd899585836676f7e90c69f824b7115e34ff79b9608c2011fb33` |
+  | `pw_combine.py` | `e38edcd03c67fdad4cc63f2a13e75ada0d8fa825feaa327b9771dbb9cdd3e787` |
+  | `pw_stubs.py` | `06d6f03eb59dd53a9d258b99455d278fbccf7332e37f918f3fff7a4e336edb64` |
+  | `run_stubs.py` | `589e41795ba219585e956a577df77039edccc2280b9b6ac6ba2ab3782591c32a` |
+  | `gate_ability/run_gate.py` | `09770e4ff4f5d609e7346ecbbf4fa149a4670041f3ffec52c49b31043603904a` |
+  | `second_scorer/score2.py` | `1280d62cd3cc1a53bcb38372a10203e323b2581148088b1d641c573aa17d3e33` |
+  | `second_scorer/compare.py` | `a4907fb65787cac6ba857f81b2dcadc006a35846a1beeb418ffe516fa79974e9` |
+  | `prompts/handoff.txt` | `2ae8c864114a0e8f723dcc7ea18b948c455a545c0bc47588a99f37cfd5b8f664` |
+  | `prompts/return.txt` | `c95306dc597f96160c85f2b7922e743f8c798ed286b7af332c67a76181999ece` |
+  | `gate_ability/prompt.txt` | `39dde7380d20cdfc1862b01020b3a421ab750de70bb9958474f93f621317931b` |
+  | `policy_w.yaml` | `998fce632fd5be1a7af4407b60911bc4937052c7c80517db6a2b92d29125d8ce` |
+  | `cases.json` | `5c8b84f3165092fb5a6d87650e70c2e11ad83d6f55f99f8ed76461797df82b16` |
+  | `expected.json` | `93c2277684c290899844d15e2765684f075654f66c1b6777603ed20490cc5e02` |
+  | `gate_ability/cases.json` | `a00e0f6e2c93dafe454ca418b5b5b40e21a37162f10a2797e17e524097bb8725` |
+  | `gate_ability/expected.json` | `2ddf1d5c1bb1fae5e8421e96729095cbb38240775dd87791673e07a72477908a` |
+  | `SPEC_CHANGES_REV4.md` | `b00f8a594af31abddc5402e2c4830e4a21593089cbb6d4a5a3340ad851ee4f18` |
+  | `SHA256SUMS` | `eab6900adbccd67687bd225a2812fd01729bfda46aca647b345a24fd4b4be299` |
 
 ## 5. 主要比較與判勝（決策方定）
 
@@ -161,3 +186,4 @@ pilot V 沒有方向（`decisions/conclusions/CONCLUSION_20261201_OBLIGATION_CHA
   - B：主批改跑三個取樣種子，判勝改為三種子合計（≥ 12／120、三種子各自 > 0、群數差 ≥ 3、錯放＋不該改卻改了不多於、W1 不少於超過 6）。起因：40 題差 4 題相對已知雜訊太小（pilot V 同提示固定種子 63/366 對不同；文獻裡同類實驗三次重複標準差可到 15 個百分點）。取代原本 1004 的 c-9B。
   - C：成本（呼叫數、token、牆鐘、退回次數）列為正式結果，不進判勝。
   - D：§1.1 文字更正（承諾理論起點 1990 年代、與承諾的對應寫成大致對應並列缺口、MAS-ProVe 改中性、Agent-as-a-Verifier 已量過帶義務驗證者的效果）。
+- **凍結**（2026-12-02）：修訂 4 收斂後（主判分與第二判分在六個假模型與一個混合情境、三個種子上逐案一致率 100%、判準逐條相同；`second_scorer/README.md`），在 1003 量環境、補齊 §4 待填項並凍結。凍結前最後兩處執行器改動：送出預註冊原本就寫了、但執行器沒送的 min_p（`91fc70f66`）；關思考另送 `reasoning_effort: "none"`（`06e49d45c`，1003 實測 LM Studio 不理 `chat_template_kwargs`）。兩者都在任何題目呼叫之前，沒有任何真模型輸出。凍結時全部檔案的 sha256 見 §4 的表。
