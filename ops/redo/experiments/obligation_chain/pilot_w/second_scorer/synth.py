@@ -173,10 +173,12 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
                 if arm in NOTICE_ARMS and hi > 0:
                     block += S.notice_line(S.notice_ids(case, docs, hi)) + "\n"
                 block += "Open checks:\n"
-                block += "\n".join(S.render_item(c, c in reopened) for c in asked) if asked else S.NONE_LINE
-                if arm == "arm3_obligations" and hi > 0:
-                    block += f"\n({kept} check(s) of this result stay discharged from earlier handoffs)"
-                block += "\n"
+                lines = [S.render_item(c, c in reopened) for c in asked]
+                if arm == "arm1_final_only" and hi == 0:
+                    lines = [S.NONE_LINE]
+                if arm == "arm3_obligations":                       # W3：每一通最後一行，H1 也印 n＝0
+                    lines.append(f"({kept} check(s) of this result stay discharged from earlier handoffs)")
+                block += "\n".join(lines) + "\n"
                 text = reply_for(stub, arm, asked, ctx, exp[cid], notice, rng, fx, "handoff")
                 void = cid in infra_void_cases and hi == len(case["handoffs"]) - 1
                 emit(arm, cid, h["handoff"], "handoff", asked, fx.events, text, void, block)

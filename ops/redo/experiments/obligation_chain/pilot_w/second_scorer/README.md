@@ -18,14 +18,14 @@ B 主批三個取樣種子與三種子合計的判勝五條、C 成本表）。�
 | `score2.py` | 判分本體（主批四臂、能力門檻批）；`--cases-out` 寫出 SPEC 格式的逐案輸出 |
 | `compare.py` | 主實作 `cases_out.jsonl` vs score2：逐案比對（U14）、欄位差異、彙總表比對、寫出不一致案清單 |
 | `synth.py` | 測試用：照 SPEC 產生 `calls.jsonl`（含 `prompt`）與 `arm_calls.jsonl`（`asked`、`valid_events`）與假模型回覆：oracle、never_changes、cue_means_change、always_affects、flip_on_return、random_pointer、broken、fenced、think、wrong_line、line_as_text、wrong_event、stale_event、cannot_tell、cannot_tell_then_oracle、w4_hard_affects；門檻批 oracle／fenced／always_*／broken／bad_enum |
-| `tests/test_pilot_w_second_scorer.py` | 54 個測試（含參數化），約 15 秒 |
+| `tests/test_pilot_w_second_scorer.py` | 56 個測試（含參數化），約 15 秒 |
 
 ## 用法（從 `pilot_w/second_scorer/`）
 
 ```
 python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json --cases-out co.jsonl
-        # 每個目錄一個取樣種子（calls.jsonl＋arm_calls.jsonl）；種子取自 run_manifest.json 的 sampling.seed、
-        # 否則 calls 的 request.seed，或寫成 DIR@SEED
+        # 每個目錄一個取樣種子（calls.jsonl＋arm_calls.jsonl＋run_manifest.json）；W2：種子＝manifest 的 sampling.seed，
+        # 任一通 request.seed 不符就報錯、不計分
 python score2.py --calls GATE_DIR/calls.jsonl --out score2_gate.json                  # 門檻批（一個種子）
 python compare.py --main-cases RUN_S1/cases_out.jsonl@20261201 --main-cases RUN_S2/cases_out.jsonl@20261202 \
                   --main-cases RUN_S3/cases_out.jsonl@20261203 --mine score2.json --out cmp.json --exclude-out excl.json
@@ -100,17 +100,18 @@ python -m pytest -q tests/
   逐案一致率 100%（outcome／status／value、returned／undischarged、逐份判斷都 0 差異）。這是審查者跑的，不是本 README 的測試。
 - 與已提交的 `reports/stub_tables.json`（**修訂 4 之前**的主實作輸出）比：oracle、never_changes、random_pointer（結果表）一致；cue 的 W3 差 8 案×2 臂，正是修訂前主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
 
-## 第二批之後仍不明之處（score2 的選擇）
+## 仍不明之處
 
-- **W1**：`cases_out.jsonl` 的種子欄位 SPEC 沒定義。score2 的逐案列帶 `seed`；compare 接受主實作的列帶 `seed`，或每個種子一份檔、用 `PATH@SEED` 標。
-- **W2**：一批紀錄的種子從哪裡讀。score2：`run_manifest.json` 的 `sampling.seed` → calls 的 `request.seed` → `DIR@SEED`。
-- **W3**：arm3 在一次交接沒有任何要問的項目時（W1 的 H2）區塊怎麼寫、H1 是否也印「已保留 0 項」。score2 只要求 arm1 H1 有 none 行；「已保留 n 項」只在 n > 0 時要求出現，出現時 n 要對。
-- ~~W4~~：已由 SPEC V9 定案（只列這次有提供、上次沒有的 communique，字典序、`, ` 分隔，沒有寫 `none`；W4 被扣住的那份不列）。score2 照此逐字核對該行。
-- **W5**：退回提示「照舊只列項目 id」的確切格式。score2 只核對每個 `asked` id 都出現在提示裡。
-- **W6**：「各臂三個種子間的逐案一致率」的定義。score2 報三種子結果類別全同的比例，另報兩兩一致率。
-- **W7**：成本的「每案平均」分母。score2 用該臂有呼叫的案數（每種子 80）；token 平均＝已知 token 總和／案數（缺 token 的通另計數）。
-- **W8**：infra_void 敏感度的排除單位。SPEC 只對 U14、U2 寫了（種子, 案）；score2 對 infra_void 也用（種子, 案）。
-- **W9**：判勝條件 3 在有案被排除時，群內差用剩下的案；整群都被排除的基礎結果算差 0（列在 `per_base`）。
+先前列的 W1–W9 已由 SPEC（0820b145f）定案，score2 照做：
+W1 逐案列帶整數 `seed`；W2 種子以 `run_manifest.json` 的 `sampling.seed` 為準，任一通 `request.seed` 不符或缺 manifest 就報錯（exit 2）、不寫輸出；
+W3 arm3 每一通交接區塊最後一行一律是「已保留 n 項」（H1 也是 0，沒有要問的項目時區塊只有這一行），其他臂沒有，none 行只在 arm1 H1；
+W5 退回提示每項一行 `- <check id>`、照 `asked` 順序；W6 三種子全同比例＋三對兩兩比例；W7 成本每案平均分母 80／240、不扣排除，缺 usage 另列 `tokens_missing`；
+W8 infra_void 以（種子, 案）排除；W9 整群被排除的基礎結果不計入群數，另報 `excluded_bases`。
+
+剩下兩點很小，列給審查者：
+
+- **X1**：W1 說「每個種子一個輸出目錄、一份檔」；score2 的 `--cases-out` 寫成一份含三個種子的檔（每行帶 `seed`）。compare 兩種都收，主實作每種子一份檔可直接傳三次 `--main-cases`。
+- **X2**：W2 只對主批寫；門檻批（一個種子、`--calls`）score2 不核對種子。
 
 ## 規格或主實作可能的問題（供審查）
 
@@ -119,6 +120,7 @@ python -m pytest -q tests/
 
 ## 獨立性聲明
 
+最後一輪讀過：`git show 0820b145f`（只有 `SPEC_CHANGES_REV4.md` 新增的 W1–W9 各節）。
 V9／V10 這一輪讀過：`git show 8ab6d8ef3`（只有 `SPEC_CHANGES_REV4.md` 新增的 V9、V10 兩節）。
 第二批這一輪讀過：`git show 8289417b3`（`SPEC_CHANGES_REV4.md` 後半與 `PREREG_PILOT_W_DRAFT.md` 的 diff）。沒有讀、沒有 checkout 或 merge
 分支 `oc/pw-rev4`，沒有打開 `~/dev/wt/oc-pw-rev4`，沒有讀主實作程式。

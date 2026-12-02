@@ -9,7 +9,8 @@ arm_calls.jsonl 的每通紀錄（要求核銷的項目、可引用的抓取事�
 
 用法：
   python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json [--cases-out co.jsonl]
-        （每個目錄一個取樣種子：calls.jsonl＋arm_calls.jsonl；種子取自 run_manifest.json，或寫 DIR@SEED）
+        （每個目錄一個取樣種子：calls.jsonl＋arm_calls.jsonl＋run_manifest.json；W2：種子以 sampling.seed 為準，
+         request.seed 不符就報錯、不計分）
   python score2.py --calls GATE/calls.jsonl --out OUT.json          # 門檻批
 """
 from __future__ import annotations
@@ -512,9 +513,9 @@ def check_prompt(prompt: str, arm: str, hi: int, call: str, asked: list[str], re
                  notice_ids: list[str] | None) -> list[str]:
     """核對提示全文的「Open checks」區塊是否照修訂 4 第二批 A 的範本（只產生 notes，不影響判分）。"""
     issues = []
-    if call == "return":
-        missing = [c for c in asked if c not in prompt]
-        return [f"return_prompt_missing_items:{missing}"] if missing else []
+    if call == "return":                                                 # W5：每項一行 `- <check id>`，照 asked 順序
+        ids = re.findall(r"^- (\S+)$", prompt, re.M)
+        return [f"prompt_format:return_items:prompt={ids}:asked={list(asked)}"] if ids != list(asked) else []
     lines = RE_ITEM_LINE.findall(prompt)
     ids = [x[0] for x in lines]
     if ids != list(asked):
@@ -525,12 +526,16 @@ def check_prompt(prompt: str, arm: str, hi: int, call: str, asked: list[str], re
             issues.append(f"item_text:{c}")
     if arm == "arm1_final_only" and hi == 0 and NONE_LINE not in prompt:
         issues.append("none_line_missing")
+    if NONE_LINE in prompt and not (arm == "arm1_final_only" and hi == 0):
+        issues.append("none_line_outside_arm1_h1")                       # W3
     m = RE_KEPT.search(prompt)
-    if arm == "arm3_obligations":
-        if m and int(m.group(1)) != kept:
-            issues.append(f"kept_count:prompt={m.group(1)}:spec={kept}")
-        if not m and kept > 0:
+    if arm == "arm3_obligations":                                        # W3：每一通一律有，H1 也印 n＝0
+        if not m:
             issues.append(f"kept_line_missing:spec={kept}")
+        elif int(m.group(1)) != kept:
+            issues.append(f"kept_count:prompt={m.group(1)}:spec={kept}")
+        elif lines and prompt.index(m.group(0)) < prompt.index("- " + lines[-1][0] + ": "):
+            issues.append("kept_line_not_last")
     elif m:
         issues.append("kept_line_in_non_arm3")
     has_notice = NOTICE_PREFIX in prompt
@@ -806,7 +811,7 @@ def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls
             "strict_sensitive_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("strict_sensitive")}),
             "parse_status_counts": {a: dict(Counter(p["parse"] for (arm, _), r in rows.items() if arm == a
                                                     for p in r.get("parse", []))) for a in arms_present},
-            "cost": cost_table(calls),
+            "cost": cost_table(calls, len(cases_doc["cases"])),
             "cases": [rows[k] for k in sorted(rows)]}
 
 
@@ -814,14 +819,14 @@ PAIRS = (("arm3_obligations", "arm2c"), ("arm2c", "arm2_checklist_each_handoff")
          ("arm2_checklist_each_handoff", "arm1_final_only"), ("arm3_obligations", "arm2_checklist_each_handoff"))
 
 
-def cost_table(calls: list[dict]) -> dict:
+def cost_table(calls: list[dict], n_cases_total: int) -> dict:
     """修訂 4 第二批 C：每臂呼叫數、輸入／輸出 token、牆鐘、退回次數、每案平均；infra_void 照實計入呼叫數與牆鐘，token 記缺。"""
     out = {}
     for arm in ARMS:
         rs = [r for r in calls if r.get("arm") == arm]
         if not rs:
             continue
-        n_cases = len({r.get("case_id") for r in rs})
+        n_cases = n_cases_total                       # W7：分母＝該臂該種子的全部案數，不扣排除
         pt = ct = 0
         missing = 0
         for r in rs:
@@ -833,7 +838,7 @@ def cost_table(calls: list[dict]) -> dict:
                 missing += 1
         wall = sum(float(r.get("wall_s") or 0.0) for r in rs)
         ret = sum(1 for r in rs if r.get("call") == "return")
-        tot = {"calls": len(rs), "prompt_tokens": pt, "completion_tokens": ct, "token_missing_calls": missing,
+        tot = {"calls": len(rs), "prompt_tokens": pt, "completion_tokens": ct, "tokens_missing": missing,
                "wall_s": round(wall, 3), "returns": ret, "cases": n_cases}
         tot["per_case"] = {k: (tot[k] / n_cases if n_cases else None)
                            for k in ("calls", "prompt_tokens", "completion_tokens", "wall_s", "returns")}
@@ -846,7 +851,7 @@ def _sum_costs(tables: list[dict]) -> dict:
     for t in tables:
         for arm, c in t.items():
             o = out.setdefault(arm, {k: 0 for k in ("calls", "prompt_tokens", "completion_tokens",
-                                                    "token_missing_calls", "wall_s", "returns", "cases")})
+                                                    "tokens_missing", "wall_s", "returns", "cases")})
             for k in o:
                 o[k] += c[k]
     for o in out.values():
@@ -909,6 +914,8 @@ def combine(rows: list[dict], excluded: set, seeds: list) -> dict:
             total2 += d2
         pos = sum(1 for v in clusters.values() if v > 0)
         neg = sum(1 for v in clusters.values() if v < 0)
+        all_bases = {r["base_id"] for r in rows if r.get("complete") and r["variant"] in ("W2", "W3")}
+        excluded_bases = sorted(all_bases - set(clusters))               # W9：整群被排除的不計入
         bad = {a: sum(counts[a][v][c] for v in ("W2", "W3") for c in ("wrong_release", "changed_when_should_not"))
                for a in (a3, a2)}
         w1 = {a: counts[a]["W1"]["correct_certified"] for a in (a3, a2)}
@@ -919,7 +926,8 @@ def combine(rows: list[dict], excluded: set, seeds: list) -> dict:
                 "5_w1_cc_not_less_by_more_than_6": w1[a3] >= w1[a2] - 6}
         out["primary"] = {"arm3_correct_w2w3": total3, "arm2c_correct_w2w3": total2, "difference": total3 - total2,
                           "difference_per_seed": seed_diff,
-                          "clusters": {"n": len(clusters), "positive": pos, "negative": neg,
+                          "clusters": {"n": len(clusters), "excluded_bases": excluded_bases,
+                                       "n_excluded_bases": len(excluded_bases), "positive": pos, "negative": neg,
                                        "zero": len(clusters) - pos - neg, "positive_minus_negative": pos - neg,
                                        "per_base": dict(sorted(clusters.items()))},
                           "wrong_release_plus_cwsn_w2w3": bad, "w1_correct_certified": w1,
@@ -955,20 +963,22 @@ def score_batches(cases_doc: dict, expected_doc: dict, batches: list[tuple], exc
     return out
 
 
-def seed_of_batch(batch_dir: str, calls: list[dict], given=None):
-    if given is not None:
-        return int(given) if str(given).isdigit() else given
-    mp = os.path.join(batch_dir, "run_manifest.json") if batch_dir else None
-    if mp and os.path.exists(mp):
-        m = load_json(mp)
-        sd = (m.get("sampling") or {}).get("seed")
-        if sd is not None:
-            return sd
-    for r in calls:
-        sd = (r.get("request") or {}).get("seed")
-        if sd is not None:
-            return sd
-    return None
+class SeedError(ValueError):
+    pass
+
+
+def seed_of_batch(batch_dir: str, calls: list[dict]) -> int:
+    """W2：種子以 run_manifest.json 的 sampling.seed 為準；每一通的 request.seed 都要等於它，否則報錯、不計分。"""
+    mp = os.path.join(batch_dir, "run_manifest.json")
+    if not os.path.exists(mp):
+        raise SeedError(f"{batch_dir}: run_manifest.json missing")
+    sd = (load_json(mp).get("sampling") or {}).get("seed")
+    if isinstance(sd, bool) or not isinstance(sd, int):
+        raise SeedError(f"{batch_dir}: run_manifest sampling.seed is not an integer: {sd!r}")
+    bad = [r.get("call_index") for r in calls if (r.get("request") or {}).get("seed") != sd]
+    if bad:
+        raise SeedError(f"{batch_dir}: request.seed != manifest seed {sd} in {len(bad)} call(s), e.g. call_index {bad[:5]}")
+    return sd
 
 
 # ---------------------------------------------------------------- gate
@@ -1052,7 +1062,7 @@ def _load_exclude(path: str) -> set:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--batch-dir", action="append", default=[],
-                    help="一個種子的紀錄目錄（calls.jsonl＋arm_calls.jsonl）；可重複；DIR@SEED 指定種子")
+                    help="一個種子的紀錄目錄（calls.jsonl＋arm_calls.jsonl＋run_manifest.json）；可重複")
     ap.add_argument("--calls", help="門檻批的 calls.jsonl（主批請用 --batch-dir）")
     ap.add_argument("--target", choices=("arms", "gate"))
     ap.add_argument("--cases")
@@ -1069,10 +1079,9 @@ def main(argv=None) -> int:
         if not a.batch_dir:
             ap.error("need --batch-dir (主批) or --calls (門檻批)")
         batches_in = []
-        for spec in a.batch_dir:
-            d, _, sd = spec.partition("@")
+        for d in a.batch_dir:
             calls = load_jsonl(os.path.join(d, "calls.jsonl"))
-            batches_in.append((d, sd or None, calls, os.path.join(d, "calls.jsonl")))
+            batches_in.append((d, None, calls, os.path.join(d, "calls.jsonl")))
         target = a.target or ("gate" if all(all(r.get("arm") == "gate_ability" for r in b[2]) for b in batches_in)
                               else "arms")
     if target == "gate":
@@ -1081,10 +1090,17 @@ def main(argv=None) -> int:
                          load_json(a.expected or os.path.join(gd, "expected.json")), batches_in[0][2])
     else:
         batches = []
-        for d, sd, calls, _ in batches_in:
-            ac_path = os.path.join(d, "arm_calls.jsonl") if d else None
-            ac = load_jsonl(ac_path) if ac_path and os.path.exists(ac_path) else None
-            batches.append((seed_of_batch(d, calls, sd), calls, ac))
+        for d, _, calls, _ in batches_in:
+            if d is None:
+                ap.error("主批請用 --batch-dir（需要 run_manifest.json 的種子，W2）")
+            ac_path = os.path.join(d, "arm_calls.jsonl")
+            ac = load_jsonl(ac_path) if os.path.exists(ac_path) else None
+            try:
+                sd = seed_of_batch(d, calls)
+            except SeedError as exc:                                      # W2：報錯、不計分
+                print(f"score2: {exc}", file=sys.stderr)
+                return 2
+            batches.append((sd, calls, ac))
         if len({b[0] for b in batches}) != len(batches):
             ap.error(f"seeds must be distinct: {[b[0] for b in batches]}")
         res = score_batches(load_json(a.cases or os.path.join(PW, "cases.json")),

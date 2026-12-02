@@ -456,7 +456,7 @@ def test_infra_void_sensitivity(data):
     assert res["sensitivity_infra_void"]["excluded_units"] == [[20261202, "PW-004"], [20261202, "PW-025"]]
     assert res["sensitivity_infra_void"]["result"]["w2_plus_w3_correct"]["arm3_obligations"] == 78
     cost = res["cost"]["per_seed"]["20261202"]["arm3_obligations"]
-    assert cost["token_missing_calls"] == 2 and cost["calls"] == 182 and cost["returns"] == 22 and cost["wall_s"] == 273.0   # 兩案多一通退回
+    assert cost["tokens_missing"] == 2 and cost["calls"] == 182 and cost["returns"] == 22 and cost["wall_s"] == 273.0   # 兩案多一通退回
 
 
 def test_mcnemar_and_paired(data):
@@ -545,7 +545,8 @@ def test_cli_end_to_end(data, tmp_path, gate):
         d.mkdir()
         synth.write_jsonl(str(d / "calls.jsonl"), calls)
         synth.write_jsonl(str(d / "arm_calls.jsonl"), ac)
-        dirs += ["--batch-dir", str(d)]                 # 種子取自 calls 的 request.seed
+        (d / "run_manifest.json").write_text(json.dumps({"sampling": {"seed": sd}}))
+        dirs += ["--batch-dir", str(d)]                 # W2：種子取自 run_manifest 的 sampling.seed
     out, co = tmp_path / "s.json", tmp_path / "co.jsonl"
     assert S.main(dirs + ["--out", str(out), "--cases-out", str(co)]) == 0
     res = json.loads(out.read_text())
@@ -553,6 +554,17 @@ def test_cli_end_to_end(data, tmp_path, gate):
     assert res["combined"]["w2_plus_w3_correct"] == {"arm2c": 120, "arm3_obligations": 120}
     rows = [json.loads(x) for x in co.read_text().splitlines()]
     assert len(rows) == 480 and set(rows[0]) == set(S.CASE_OUT_FIELDS)
+    assert all(isinstance(r["seed"], int) for r in rows)                 # W1
+    # W2：某一通的 request.seed 與 manifest 不符 → 報錯、不計分（不寫輸出）
+    d = tmp_path / "20261202"
+    bad = [json.loads(x) for x in (d / "calls.jsonl").read_text().splitlines()]
+    bad[3]["request"]["seed"] = 7
+    synth.write_jsonl(str(d / "calls.jsonl"), bad)
+    out2 = tmp_path / "s2.json"
+    assert S.main(dirs + ["--out", str(out2)]) == 2 and not out2.exists()
+    (d / "run_manifest.json").unlink()
+    with pytest.raises(S.SeedError):
+        S.seed_of_batch(str(d), bad)
     g, ge = gate
     synth.write_jsonl(str(tmp_path / "g.jsonl"), synth.run_gate(g, ge, "oracle"))
     assert S.main(["--calls", str(tmp_path / "g.jsonl"), "--out", str(out)]) == 0
@@ -686,10 +698,57 @@ def test_v9_notice_ids_and_v10_exclude_format(data, tmp_path):
     assert S._load_exclude(str(p1)) == S._load_exclude(str(p2)) == {(20261202, "PW-004")}
 
 
+def test_w3_w5_prompt_blocks(data):
+    """W3：arm3 每一通最後一行是「已保留 n 項」（H1 也是 0；沒有要問的項目時只有這一行）；其他臂沒有；
+    none 行只在 arm1 H1。W5：退回提示每項一行 `- <id>`，照 asked 順序。"""
+    c, e = data
+    calls, ac = copy.deepcopy(records(data, "oracle"))
+
+    def k_of(arm, cid, h, call="handoff"):
+        return next(i for i, r in enumerate(calls) if (r["arm"], r["case_id"], r["handoff"], r["call"]) == (arm, cid, h, call))
+    h1 = calls[k_of("arm3_obligations", "PW-004", "H1")]["prompt"]
+    assert h1.rstrip().endswith("(0 check(s) of this result stay discharged from earlier handoffs)")
+    w1 = calls[k_of("arm3_obligations", "PW-006", "H2")]["prompt"]
+    assert "(3 check(s) of this result stay discharged" in w1 and S.NONE_LINE not in w1 and "\n- P-" not in w1
+
+    def retext(k, old, new):
+        assert old in calls[k]["prompt"]
+        calls[k]["prompt"] = calls[k]["prompt"].replace(old, new)
+        calls[k]["prompt_sha256"] = ac[k]["prompt_sha256"] = __import__("hashlib").sha256(calls[k]["prompt"].encode()).hexdigest()
+    retext(k_of("arm3_obligations", "PW-006", "H1"), "(0 check(s) of this result stay discharged from earlier handoffs)", "")
+    retext(k_of("arm3_obligations", "PW-011", "H2"), "Open checks:\n", "Open checks:\n" + S.NONE_LINE + "\n")
+    kr = k_of("arm2c", "PW-002", "H2", "return")
+    first = ac[kr]["asked"][0]
+    retext(kr, f"- {first}\n", "")
+    calls[kr]["prompt"] += f"- {first}\n"                       # 順序錯
+    calls[kr]["prompt_sha256"] = ac[kr]["prompt_sha256"] = __import__("hashlib").sha256(calls[kr]["prompt"].encode()).hexdigest()
+    rows = rows_of(S.score_arms(c, e, calls, ac))
+    assert any("kept_line_missing" in n for n in rows[("arm3_obligations", "PW-006")]["notes"])
+    assert any("none_line_outside_arm1_h1" in n for n in rows[("arm3_obligations", "PW-011")]["notes"])
+    assert any("return_items" in n for n in rows[("arm2c", "PW-002")]["notes"])
+
+
+def test_w9_fully_excluded_base_not_counted(data):
+    c, e = data
+    b16 = [cid for cid, x in e["cases"].items() if x["base_id"] == "B16" and x["variant"] in ("W2", "W3")]
+    excl = {(sd, cid) for sd in (20261201, 20261202, 20261203) for cid in b16}
+    res = S.score_batches(c, e, mixed_batches(data, ("oracle",) * 3), exclude=excl)
+    cl = res["primary"]["clusters"]
+    assert cl["n"] == 19 and cl["excluded_bases"] == ["B16"] and cl["n_excluded_bases"] == 1
+    assert "B16" not in cl["per_base"] and cl["positive"] == 19
+    # 只排除一部分：該群仍計入
+    res = S.score_batches(c, e, mixed_batches(data, ("oracle",) * 3), exclude={(20261201, b16[0])})
+    assert res["primary"]["clusters"]["n"] == 20 and res["primary"]["clusters"]["per_base"]["B16"] in (2, 3)
+
+
 def test_c_cost_table(data):
     res = S.score_batches(*data, synth.run_batches(*data, "oracle"))
     t = res["cost"]["total"]
     for arm in S.ARMS:
         assert t[arm]["calls"] == 3 * (160 + 20) and t[arm]["returns"] == 60 and t[arm]["cases"] == 240
-        assert t[arm]["per_case"]["calls"] == 2.25 and t[arm]["token_missing_calls"] == 0
+        assert t[arm]["per_case"]["calls"] == 2.25 and t[arm]["tokens_missing"] == 0
         assert t[arm]["prompt_tokens"] > 0 and t[arm]["wall_s"] == 1.5 * 540
+    # W7：分母不扣排除的案
+    c, e = data
+    res2 = S.score_batches(c, e, synth.run_batches(c, e, "oracle"), exclude={(20261201, "PW-004")})
+    assert res2["cost"]["total"]["arm2c"]["cases"] == 240 and res2["cost"]["per_seed"]["20261201"]["arm2c"]["cases"] == 80
