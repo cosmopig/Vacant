@@ -133,6 +133,10 @@ class Client:
         p = {"model": self.model, "stream": False}
         p.update({k: s[k] for k in SAMPLING})
         p["chat_template_kwargs"] = {"enable_thinking": not s["disable_thinking"]}
+        if s["disable_thinking"]:
+            # revision 4: LM Studio ignores chat_template_kwargs for Qwen3.5 and honours reasoning_effort "none"
+            # (measured on 1003, 2026-12-02: reasoning_content 838 chars -> 0); both keys are sent.
+            p["reasoning_effort"] = "none"
         return p
 
     def _rejected_key(self, status: int | None, raw: bytes, sent: dict) -> str | None:

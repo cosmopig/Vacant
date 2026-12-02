@@ -126,6 +126,7 @@ def test_every_request_states_every_sampling_key(fake, tmp_path):
             assert body[k] == SAMPLING[k], k
         assert body["repeat_penalty"] == 1.1
         assert body["chat_template_kwargs"] == {"enable_thinking": False}
+        assert body["reasoning_effort"] == "none"  # revision 4: what LM Studio honours
         assert body["model"] == "fake-model" and body["messages"][0]["content"] == "hello"
     r = records(tmp_path)
     assert [x["call_index"] for x in r] == [1, 2, 3]
@@ -137,6 +138,7 @@ def test_every_request_states_every_sampling_key(fake, tmp_path):
         assert x["started_at"] <= x["ended_at"] and x["wall_s"] >= 0
         assert x["attempts"] == [{"attempt": 1, "http_status": 200, "error": None, "wall_s": x["attempts"][0]["wall_s"]}]
     assert client(fake, tmp_path, disable_thinking=False).params()["chat_template_kwargs"] == {"enable_thinking": True}
+    assert "reasoning_effort" not in client(fake, tmp_path, disable_thinking=False).params()
     with pytest.raises(ValueError):
         client(fake, tmp_path, top_k=None)
 
