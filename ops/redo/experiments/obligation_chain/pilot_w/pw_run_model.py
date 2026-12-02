@@ -5,7 +5,7 @@ Not run in this repository: tests use a local fake endpoint only.
 
 Rules (fixed before any run):
   - one call after another, never in parallel;
-  - every request states every sampling key: temperature, top_p, top_k, repeat_penalty, seed,
+  - every request states every sampling key: temperature, top_p, top_k, min_p, repeat_penalty, seed,
     max_tokens, and chat_template_kwargs {"enable_thinking": not --disable-thinking};
   - if the endpoint rejects a key (HTTP 400/422 whose body names a sent key), that is logged and
     the request is sent once more with the same remaining parameters; nothing else is dropped;
@@ -19,7 +19,7 @@ Rules (fixed before any run):
 
 Usage (from ops/redo/experiments/obligation_chain/):
   python pilot_w/pw_run_model.py --target gate|arms --base-url URL --model ID --out-dir DIR
-         --timeout-s S --temperature T --top-p P --top-k K --repeat-penalty R --seed N
+         --timeout-s S --temperature T --top-p P --top-k K --min-p M --repeat-penalty R --seed N
          --max-tokens M [--disable-thinking] [--api-key-env NAME] [--arms ...]
          [--lmstudio-version V --engine-version V --context-length N --parallel N]
 """
@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "gate_ability"))
 
-SAMPLING = ("temperature", "top_p", "top_k", "repeat_penalty", "seed", "max_tokens")
+SAMPLING = ("temperature", "top_p", "top_k", "min_p", "repeat_penalty", "seed", "max_tokens")
 MAX_RETRIES = 4
 RETRY_STATUS = {408, 429}  # and every 5xx
 CASE = re.compile(r"^(?:Case|Question): (\S+)$", re.M)
@@ -247,7 +247,8 @@ def fresh_log(path: str) -> str:
 
 
 def sampling_from(a) -> dict:
-    return {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k, "repeat_penalty": a.repeat_penalty,
+    return {"temperature": a.temperature, "top_p": a.top_p, "top_k": a.top_k, "min_p": a.min_p,
+            "repeat_penalty": a.repeat_penalty,
             "seed": a.seed, "max_tokens": a.max_tokens, "disable_thinking": bool(a.disable_thinking)}
 
 
@@ -260,6 +261,7 @@ def add_endpoint_args(ap: argparse.ArgumentParser, max_tokens_default=None) -> N
     ap.add_argument("--temperature", type=float, required=True)
     ap.add_argument("--top-p", type=float, required=True)
     ap.add_argument("--top-k", type=int, required=True)
+    ap.add_argument("--min-p", type=float, required=True)  # revision 4: the prereg's min_p is sent too
     ap.add_argument("--repeat-penalty", type=float, required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--max-tokens", type=int, required=max_tokens_default is None, default=max_tokens_default)

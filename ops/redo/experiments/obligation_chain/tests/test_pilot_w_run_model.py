@@ -23,9 +23,9 @@ import pw_run_model  # noqa: E402
 import pw_stubs  # noqa: E402
 import run_gate  # noqa: E402
 
-SAMPLING = {"temperature": 0.0, "top_p": 0.9, "top_k": 20, "repeat_penalty": 1.1, "seed": 7, "max_tokens": 512,
+SAMPLING = {"temperature": 0.0, "top_p": 0.9, "top_k": 20, "min_p": 0.05, "repeat_penalty": 1.1, "seed": 7, "max_tokens": 512,
             "disable_thinking": True}
-CLI = ["--model", "fake-model", "--temperature", "0", "--top-p", "0.9", "--top-k", "20",
+CLI = ["--model", "fake-model", "--temperature", "0", "--top-p", "0.9", "--top-k", "20", "--min-p", "0.05",
        "--repeat-penalty", "1.1", "--seed", "7", "--max-tokens", "512", "--disable-thinking"]
 
 

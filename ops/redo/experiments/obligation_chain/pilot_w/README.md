@@ -209,7 +209,7 @@ python pilot_w/gate_ability/run_gate.py --stub oracle --out-dir /tmp/gate   # ca
 這個 repo 裡沒有跑過任何真模型。三支腳本的測試都只連本地的假 OpenAI 端點（`tests/test_pilot_w_run_model.py`）。
 
 - `pw_run_model.Client` 接 OpenAI 相容的 `/v1/chat/completions`。`call_model_for(arm)` 給出 `call_model(prompt) -> str`，`pw_arms.run_all` 和 `gate_ability/run_gate.run` 共用同一個 client。呼叫一通接一通，不並行。
-- 每通請求都明寫全部取樣參數：`temperature`、`top_p`、`top_k`、`repeat_penalty`、`seed`、`max_tokens`、`chat_template_kwargs: {"enable_thinking": ...}`（`--disable-thinking` 時送 false）。取樣參數少一個，client 就不啟動。
+- 每通請求都明寫全部取樣參數：`temperature`、`top_p`、`top_k`、`min_p`、`repeat_penalty`、`seed`、`max_tokens`、`chat_template_kwargs: {"enable_thinking": ...}`（`--disable-thinking` 時送 false）。取樣參數少一個，client 就不啟動。
 - 端點拒收某個鍵時（HTTP 400／422，回應內容提到我們送出的某個鍵），在 `rejected_keys`／`rejections` 記下來，拿掉那個鍵、其餘參數不變重送一次；重送的內容記在 `request_resent`。只有這種情況會改請求。
 - 傳輸錯誤包括連線錯誤、逾時（`--timeout-s`）和 HTTP 408／429／5xx。這類錯誤最多重試 4 次，每次嘗試都記在 `attempts`（HTTP 狀態或錯誤類別）。重試完仍失敗，或遇到其他 HTTP 錯誤，這一通記 `status: infra_void`、回空字串，整批照跑。空字串在計分裡算無法解析。
 - `calls.jsonl` 每通一行，欄位：
@@ -226,7 +226,7 @@ python pilot_w/gate_ability/run_gate.py --stub oracle --out-dir /tmp/gate   # ca
 
 ```
 python pilot_w/pw_run_model.py --target gate --base-url URL --model ID --out-dir OUT --timeout-s S \
-  --temperature T --top-p P --top-k K --repeat-penalty R --seed N --max-tokens M --disable-thinking \
+  --temperature T --top-p P --top-k K --min-p M --repeat-penalty R --seed N --max-tokens M --disable-thinking \
   [--api-key-env NAME] [--lmstudio-version V --engine-version V --context-length N --parallel 1]
 python pilot_w/pw_run_model.py --target arms ...   # 同上；可加 --arms 只跑部分臂
 ```
