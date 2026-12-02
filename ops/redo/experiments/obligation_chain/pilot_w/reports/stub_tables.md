@@ -72,7 +72,7 @@ Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label
 | arm1_final_only | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
 | arm2_checklist_each_handoff | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
 | arm2c | 0/36 | 0/36 | 0/72 | 0/32 | 0/40 |
-| arm3_obligations | 1/36 | 0/36 | 1/72 | 1/32 | 0/40 |
+| arm3_obligations | 2/36 | 0/36 | 2/72 | 2/32 | 0/40 |
 
 ## always_affects
 
@@ -114,13 +114,13 @@ Ruling level, W2+W3 (one judgement per (result, ruling); right = the key's label
 
 | arm | call | calls | min | median | max |
 |---|---|---|---|---|---|
-| arm1_final_only | handoff | 160 | 9780 | 12581 | 15844 |
+| arm1_final_only | handoff | 160 | 9780 | 12581 | 15935 |
 | arm1_final_only | return | 20 | 9386 | 11838 | 13737 |
-| arm2_checklist_each_handoff | handoff | 160 | 10185 | 12688 | 15844 |
+| arm2_checklist_each_handoff | handoff | 160 | 9996 | 12639 | 15935 |
 | arm2_checklist_each_handoff | return | 20 | 9386 | 11838 | 13737 |
-| arm2c | handoff | 160 | 10185 | 12727 | 15917 |
+| arm2c | handoff | 160 | 9996 | 12682 | 16008 |
 | arm2c | return | 20 | 9386 | 11838 | 13737 |
-| arm3_obligations | handoff | 160 | 9913 | 12801 | 16321 |
+| arm3_obligations | handoff | 160 | 9908 | 12789 | 16162 |
 | arm3_obligations | return | 20 | 9386 | 11838 | 13737 |
 
 ## Acceptance

@@ -165,6 +165,19 @@ pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋
 - U7：arm3 只重開「核銷時記下的依賴有新版本」的項目；P-IDENTITY-BIB 不因 index 變動重開。
 - U13：主要配對檢定以 20 個基礎結果為單位（W2、W3 兩案都對才算對），另報 40 案層級。
 
+第二批（`SPEC_CHANGES_REV4.md` 後半）：
+
+- V1–V8：第二判分實作改完後仍不明的八條。
+- A：四臂用同一種項目列法（`pw_arms._checks_text`）：每一項一行，列出項目代號、doc id 與回覆鍵名；arm3 只問未核銷或被重開的項目、逐項註明重開原因、列出已保留的項目數。
+- B：主批跑三個取樣種子（20261201、20261202、20261203），判勝改為三種子合計；`pw_combine.py` 讀三個輸出目錄算五條判準、雜訊量級（極差、逐案一致率）與成本。
+- C：成本（呼叫數、輸入／輸出 token、牆鐘、退回次數）列為正式結果，不進判勝。
+
+```
+python pilot_w/pw_combine.py OUT_S1 OUT_S2 OUT_S3 --out combined.json                       # 主分析
+python pilot_w/pw_combine.py OUT_S1 OUT_S2 OUT_S3 --exclude disagreements.json --out c.json  # U14：兩邊不一致的案
+python pilot_w/pw_combine.py OUT_S1 OUT_S2 OUT_S3 --strict-sensitivity --out strict.json     # U2 嚴格版敏感度
+```
+
 ## 能力門檻批（`gate_ability/`）
 
 先看模型在「證據已經找好」時能不能判斷裁決有沒有影響這一筆，再決定主批的結果要不要讀成引用行為。

@@ -623,3 +623,56 @@ def test_identity_is_not_confirmed_by_a_communique_rider_line(cases):
         with open(os.path.join(PW, "checker_validation", "labelled_pointers.json"), encoding="utf-8") as fh:
             items = [x for x in json.load(fh) if x["construction_rule"] == "L-ID-8"]
     assert items and all(x["gold"] == "does_not_support" for x in items)
+
+
+def _seed_dir(tmp_path, seed, cases, expected, stub_for_arm, fence_first_read=False):
+    import pw_run_model
+    out = tmp_path / f"s{seed}"
+    out.mkdir()
+    texts = []
+
+    def maker(arm):
+        f = pw_stubs.make(stub_for_arm(arm), expected)
+
+        def call(prompt):
+            t = f(prompt)
+            texts.append((arm, t))
+            return t
+        return call
+
+    res, calls = pw_arms.run_all(cases, maker)
+    pw_run_model.write_arm_outputs(str(out), res, calls, expected)
+    recs = []
+    for i, (c, (_, t)) in enumerate(zip(calls, texts)):
+        if fence_first_read and c["asked"] and not any(r.get("fenced") for r in recs):
+            t, fenced = "```json\n" + t + "\n```", True
+        else:
+            fenced = False
+        recs.append({"arm": c["arm"], "case_id": c["case_id"], "call": c["call"], "text": t, "wall_s": 1.0,
+                     "usage": {"prompt_tokens": 10, "completion_tokens": 2}, "fenced": fenced})
+    (out / "calls.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
+    (out / "run_manifest.json").write_text(json.dumps({"sampling": {"seed": seed}}))
+    return str(out)
+
+
+def test_three_seed_decision_rule_noise_and_cost(cases, expected, tmp_path):
+    import pw_combine
+    stub = lambda arm: "never_changes" if arm == "arm2c" else "oracle"  # noqa: E731
+    dirs = [_seed_dir(tmp_path, s, cases, expected, stub, fence_first_read=(s == 20261202))
+            for s in (20261201, 20261202, 20261203)]
+    runs = [pw_combine.load_seed(d) for d in dirs]
+    out = pw_combine.combine(runs, expected)
+    assert out["total"]["w2_plus_w3"]["arm3_obligations"] == 120 and out["total"]["w2_plus_w3"]["arm2c"] == 60
+    assert out["total"]["arm3_minus_arm2c_per_seed"] == [20, 20, 20] and out["direction"] is True
+    assert out["total"]["groups_better"] == 20 and out["noise"]["arm2c"]["range"] == 0
+    assert out["noise"]["arm2c"]["case_agreement_all_seeds"] == "80/80"
+    assert out["cost"]["arm3_obligations"]["calls"] == sum(1 for r in runs[0]["calls"] if r["arm"] == "arm3_obligations") * 3
+    # U2 / V6: only the seed with a fenced read call loses that case, in every arm
+    strict = {r["seed"]: pw_combine.strict_only_cases(r) for r in runs}
+    assert [len(v) for v in strict.values()] == [0, 1, 0]
+    out2 = pw_combine.combine(runs, expected, strict)
+    assert out2["per_seed"][1]["excluded_cases"] == sorted(strict["20261202"])
+    # same scores for every arm: no direction
+    same = [pw_combine.load_seed(_seed_dir(tmp_path / "b", s, cases, expected, lambda arm: "oracle"))
+            for s in (1, 2, 3)] if (tmp_path / "b").mkdir() is None else None
+    assert pw_combine.combine(same, expected)["direction"] is False

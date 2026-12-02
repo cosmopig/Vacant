@@ -5,18 +5,19 @@ result per handoff and at most one return call per result (after the last handof
 program cannot certify). The model only cites pointers and judges relevance; the released value is
 pw_checker.recompute(...) of what it cited, or the draft as provisional.
 
-  arm1_final_only              H1: no checks asked. H2: the generic checklist.
-  arm2_checklist_each_handoff  generic checklist at each handoff; a fresh log each handoff (no memory).
+  Every arm lists each check it asks in one form: id, doc id, reply key (revision 4, SPEC A).
+  arm1_final_only              H1: no checks asked. H2: every check.
+  arm2_checklist_each_handoff  every check at each handoff; a fresh log each handoff (no memory).
   arm2c                        arm2 plus, at H2, the attention notice
                                "new ledger entries since last handoff: <doc ids>". No per-result state.
-  arm3_obligations             one log for the result across handoffs. Obligations discharged at H1 stay
-                               discharged unless a dependency version changed (deps.change_reason); a
-                               reopened or new obligation carries the same notice line as its reason.
-                               Ledger-entry obligations are listed by doc id.
+  arm3_obligations             the same notice; one log for the result across handoffs. Obligations
+                               discharged at H1 stay discharged (not asked again) unless a dependency
+                               version changed (deps.change_reason); a reopened one is marked with the
+                               dependency that changed, and the number kept discharged is stated.
 
 Program-side certification rule (same for every arm, applied to the log the release is read from):
-every required obligation discharged by supports_v3, no ledger entry judged cannot_tell, and
-recompute() defined. Required = the three per-result rules + W-RULING-ACCOUNTED for each communique
+every required obligation discharged by supports_v3 (a ledger entry only with affects_this_result or
+does_not_affect, revision 4 U5) and recompute() defined. Required = the three per-result rules + W-RULING-ACCOUNTED for each communique
 the latest stage index lists that is not older than the draft source (a listed communique that is
 not provided can never be discharged, so the result stays provisional).
 """
@@ -45,9 +46,6 @@ GENERIC = {
     "P-STATUS-AS-OF-CUTOFF": "cite the ledger index line for this bib as of this handoff",
     "P-AGGREGATE-CLOSED": "cite the ledger index line for this stage as of this handoff",
 }
-RULING_GENERIC = ("W-RULING-ACCOUNTED@<doc id>: for each jury communique of this stage published after "
-                  "{ts}, cite its Decision line and judge whether it changes this rider's place or status")
-
 
 def _template(name: str) -> string.Template:
     with open(os.path.join(PROMPTS, name), encoding="utf-8") as fh:
@@ -176,26 +174,30 @@ class Driver:
                 "source_ts": d["ts"], "draft": fmt_value(d["value"]), "documents": render_documents(log, start)}
 
     def _checks_text(self, case: dict, obs: list[dict], log: list[dict], hi: int, notice: str | None) -> str:
+        """The "Open checks" block. Revision 4 (SPEC_CHANGES_REV4.md A): every arm lists each check it asks,
+        one per line, with its id, doc id and reply key; arm3 alone asks only open or reopened checks, marks
+        a reopened one with the dependency that changed, and states how many stay discharged."""
         if self.arm == "arm1_final_only" and hi < len(case["handoffs"]) - 1:
             return "(none at this handoff; pass the result on)"
-        if self.arm != "arm3_obligations":
-            return "\n".join([f"- {k}: {v}" for k, v in GENERIC.items()]
-                             + ["- " + RULING_GENERIC.format(ts=case["draft"]["ts"])])
         lines = []
         for ob in obs:
-            st = engine.state_of_v2(ob, log)["state"]
-            if st not in ("open", "returned"):
+            if engine.state_of_v2(ob, log)["state"] not in ("open", "returned"):
                 continue
             d = checker.ruling_doc(ob)
             what = (f"cite the Decision line of {d} and judge whether it changes this rider's place or status" if d
                     else GENERIC[ob["policy_rule_id"]])
-            reopened = [e for e in log if e.get("type") == "obligation" and e["obligation_id"] == ob["obligation_id"]
-                        and e["op"] == "reopened"]
-            why = " (reopened: " + notice + ")" if reopened and notice else (
-                " (new: " + notice + ")" if d and notice else "")
+            why = ""
+            if self.arm == "arm3_obligations":
+                ro = [e for e in log if e.get("type") == "obligation" and e["obligation_id"] == ob["obligation_id"]
+                      and e["op"] == "reopened"]
+                if ro:
+                    dep = "the start list" if "start_list/" in (ro[-1].get("reason") or "") else \
+                        "the latest ledger index of this stage"
+                    why = f" (reopened: {dep} changed since this check was discharged)"
             lines.append(f"- {ob['policy_rule_id']}: {what}{why}")
-        kept = sum(1 for ob in obs if engine.state_of_v2(ob, log)["state"] == "discharged")
-        lines.append(f"({kept} obligation(s) of this result stay discharged from earlier handoffs)")
+        if self.arm == "arm3_obligations":
+            kept = sum(1 for ob in obs if engine.state_of_v2(ob, log)["state"] == "discharged")
+            lines.append(f"({kept} check(s) of this result stay discharged from earlier handoffs)")
         return "\n".join(lines)
 
     # -- one result ------------------------------------------------------------------
@@ -214,8 +216,9 @@ class Driver:
             notice = NOTICE.format(ids=", ".join(new) if new else "none") if hi > 0 else None
             if self.arm == "arm3_obligations" and hi > 0:
                 for ob in obs:
-                    if deps.change_reason(ob, log):
-                        engine.reopen(log, h["ts"], ob, notice)
+                    reason = deps.change_reason(ob, log)
+                    if reason:
+                        engine.reopen(log, h["ts"], ob, reason)
             shown = notice if self.arm in ("arm2c", "arm3_obligations") else None
             f = self._fields(case, h, h["to_role"], log, start)
             f["notice"] = shown or ""
