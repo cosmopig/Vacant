@@ -286,7 +286,7 @@ def _dump(path: str, obj) -> None:
         fh.write("\n")
 
 
-def write_arm_outputs(out_dir: str, res: dict, calls: list[dict], expected: dict) -> None:
+def write_arm_outputs(out_dir: str, res: dict, calls: list[dict], expected: dict, seed: int) -> None:
     """arm_calls.jsonl (one line per main-batch call, same order as calls.jsonl) and cases_out.jsonl
     (one line per arm x case); formats in SPEC_CHANGES_REV4.md (U3, per-case output)."""
     import pw_score
@@ -298,7 +298,7 @@ def write_arm_outputs(out_dir: str, res: dict, calls: list[dict], expected: dict
         for arm, rows in res.items():
             for r in rows:
                 k = expected["cases"][r["case_id"]]
-                fh.write(json.dumps({"arm": arm, "case_id": r["case_id"], "variant": k["variant"],
+                fh.write(json.dumps({"arm": arm, "case_id": r["case_id"], "variant": k["variant"], "seed": seed,
                                      "status": r["status"], "value": r["value"],
                                      "outcome": pw_score.outcome(r, k), "returned": r["returned"],
                                      "undischarged": r["undischarged"], "rulings": r["rulings"]},
@@ -329,7 +329,7 @@ def run_target(a, sleep=time.sleep) -> dict:
             expected = json.load(fh)
         res, calls = pw_arms.run_all(cases, client.call_model_for, arms=tuple(a.arms))
         sc = {"results": res, **pw_score.score(res, expected, calls)}
-        write_arm_outputs(a.out_dir, res, calls, expected)
+        write_arm_outputs(a.out_dir, res, calls, expected, a.seed)
     _dump(os.path.join(a.out_dir, "score.json"), sc)
     _dump(os.path.join(a.out_dir, "run_manifest.json"), manifest(a, client, a.target, files, started, now(), model_ids))
     return sc

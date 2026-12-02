@@ -641,7 +641,7 @@ def _seed_dir(tmp_path, seed, cases, expected, stub_for_arm, fence_first_read=Fa
         return call
 
     res, calls = pw_arms.run_all(cases, maker)
-    pw_run_model.write_arm_outputs(str(out), res, calls, expected)
+    pw_run_model.write_arm_outputs(str(out), res, calls, expected, seed)
     recs = []
     for i, (c, (_, t)) in enumerate(zip(calls, texts)):
         if fence_first_read and c["asked"] and not any(r.get("fenced") for r in recs):
@@ -649,7 +649,8 @@ def _seed_dir(tmp_path, seed, cases, expected, stub_for_arm, fence_first_read=Fa
         else:
             fenced = False
         recs.append({"arm": c["arm"], "case_id": c["case_id"], "call": c["call"], "text": t, "wall_s": 1.0,
-                     "usage": {"prompt_tokens": 10, "completion_tokens": 2}, "fenced": fenced})
+                     "usage": {"prompt_tokens": 10, "completion_tokens": 2}, "fenced": fenced,
+                     "request": {"seed": seed}, "status": "ok"})
     (out / "calls.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
     (out / "run_manifest.json").write_text(json.dumps({"sampling": {"seed": seed}}))
     return str(out)
@@ -666,6 +667,8 @@ def test_three_seed_decision_rule_noise_and_cost(cases, expected, tmp_path):
     assert out["total"]["arm3_minus_arm2c_per_seed"] == [20, 20, 20] and out["direction"] is True
     assert out["total"]["groups_better"] == 20 and out["noise"]["arm2c"]["range"] == 0
     assert out["noise"]["arm2c"]["case_agreement_all_seeds"] == "80/80"
+    assert set(out["noise"]["arm2c"]["case_agreement_pairs"].values()) == {"80/80"} and out["total"]["groups_excluded"] == []
+    assert out["cost"]["arm3_obligations"]["per_case"]["calls"] == round(out["cost"]["arm3_obligations"]["calls"] / 240, 3)
     assert out["cost"]["arm3_obligations"]["calls"] == sum(1 for r in runs[0]["calls"] if r["arm"] == "arm3_obligations") * 3
     # U2 / V6: only the seed with a fenced read call loses that case, in every arm
     strict = {r["seed"]: pw_combine.strict_only_cases(r) for r in runs}

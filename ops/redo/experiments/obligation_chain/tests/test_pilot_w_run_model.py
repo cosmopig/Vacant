@@ -266,7 +266,8 @@ def test_four_arms_run_through_the_executor_and_write_score(fake, tmp_path):
     assert any(a["asked"] == [] for a in ac if a["arm"] == "arm1_final_only")
     co = [json.loads(x) for x in (out / "cases_out.jsonl").read_text().splitlines()]
     assert len(co) == 4 * 80 and {o["outcome"] for o in co} <= {"correct_certified", "correct_provisional_hold"}
-    assert all(set(o) == {"arm", "case_id", "variant", "status", "value", "outcome", "returned", "undischarged",
+    assert all(o["seed"] == 7 for o in co)
+    assert all(set(o) == {"arm", "case_id", "variant", "seed", "status", "value", "outcome", "returned", "undischarged",
                           "rulings"} for o in co)
 
 
