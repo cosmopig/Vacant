@@ -218,6 +218,17 @@ arm1 的 H1 等 `asked` 為空的通不觸發排除。
 
 U7 的重開只在第二次及之後的交接做；退回那一通不重開。
 
+## V9　全域新文件提示列哪些 doc id
+
+`new ledger entries since last handoff: <doc ids>` 的 `<doc ids>`＝這次交接**有提供**、上一次交接沒有提供的 jury communique，
+依 doc id 字典序、逗號加空格分隔；沒有就寫 `none`。最新 index 列出但沒有提供的裁決（W4）不出現在這一句（它仍是 W-RULING
+項目，見 V7）。只在第二次及之後的交接、只在 arm2c 與 arm3 出現。
+
+## V10　不一致案清單的檔案格式
+
+`compare.py --exclude-out` 寫出、`score2.py --exclude` 與主實作 `pw_combine.py --exclude` 讀入的格式：
+`[[seed, case_id], ...]`（seed 是整數）。主實作也接受 `{"<seed>": [case_id, ...]}`。
+
 ## A　四臂用同一種項目列法（決策方定）
 
 修訂前 arm3 逐項列出 doc id、回覆鍵名，並在每項旁再附一次新文件提示；arm2／arm2c 只給通用文字，要模型自己從文件推出
