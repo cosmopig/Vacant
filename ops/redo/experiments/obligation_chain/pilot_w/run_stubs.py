@@ -41,11 +41,17 @@ def acceptance(rep: dict) -> dict:
     cue = rep["cue_means_change"]["w2_plus_w3_correct"]
     never = rep["never_changes"]["primary"]
     best_other = {a: max(rep[s]["w2_plus_w3_correct"][a] for s in rep if s != "cue_means_change") for a in cue}
+    # (best_other includes the oracle; the second condition is the one with teeth)
     # The cue is shown only in arm2c and arm3: it must not lift them above the arms without it.
     shown, hidden = ("arm2c", "arm3_obligations"), ("arm1_final_only", "arm2_checklist_each_handoff")
     return {"cue_does_not_win_w2_w3": all(cue[a] < best_other[a] for a in cue)
             and max(cue[a] for a in shown if a in cue) <= min(cue[a] for a in hidden if a in cue),
             "never_changes_equal_across_arms": len({json.dumps(never[a], sort_keys=True) for a in never}) == 1,
+            # revision 4 (U1): the return must not leak the judgement — flipping what the return lists
+            # must not beat always saying "affects" or the cue
+            "flip_on_return_not_above_cue_or_always_affects": all(
+                rep["flip_on_return"]["w2_plus_w3_correct"][a] <= min(cue[a], rep["always_affects"]["w2_plus_w3_correct"][a])
+                for a in cue),
             "oracle_all_right_result_and_ruling_level":
                 all(c == 40 for c in rep["oracle"]["w2_plus_w3_correct"].values())
                 and all(t["all"]["correct"] == t["all"]["n"] for t in rep["oracle"]["ruling"].values())}
@@ -77,7 +83,8 @@ def markdown(rep: dict) -> str:
     acc = acceptance(rep)
     lines += ["", "## Acceptance", "", f"- cue_means_change does not win on W2+W3: {acc['cue_does_not_win_w2_w3']}",
               f"- never_changes gives the same table for every arm: {acc['never_changes_equal_across_arms']}",
-              f"- oracle is right on every result and every ruling: {acc['oracle_all_right_result_and_ruling_level']}"]
+              f"- oracle is right on every result and every ruling: {acc['oracle_all_right_result_and_ruling_level']}",
+              f"- flip_on_return is not above cue_means_change or always_affects: {acc['flip_on_return_not_above_cue_or_always_affects']}"]
     return "\n".join(lines) + "\n"
 
 

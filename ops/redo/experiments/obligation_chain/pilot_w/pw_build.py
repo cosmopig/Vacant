@@ -335,7 +335,7 @@ def build(seed: int = SEED, exclude_stage_ids=(), attempt: int = 0) -> tuple[dic
                 for n in range(len(rel) + 1):
                     for sub in itertools.combinations(sorted(rel), n):
                         if var == "W3" or set(sub) < set(gold):
-                            assert (sorted(sub) == gold) == (checker.recompute(result, list(sub), docs)
+                            assert (sorted(sub) == gold) == (checker.recompute(result, list(sub), docs, True)
                                                              == expected_value), (var, sub, p["plan"])
             row = {"base_id": f"B{bi:02d}", "variant": var, "race_id": race["race_id"], "race_name": race["name"],
                    "stage_id": stg["stage_id"], "stage_no": stg["number"], "bib": rd["bib"], "rider_name": rd["name"],

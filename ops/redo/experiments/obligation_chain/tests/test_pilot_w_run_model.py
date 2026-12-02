@@ -23,9 +23,9 @@ import pw_run_model  # noqa: E402
 import pw_stubs  # noqa: E402
 import run_gate  # noqa: E402
 
-SAMPLING = {"temperature": 0.0, "top_p": 0.9, "top_k": 20, "repeat_penalty": 1.1, "seed": 7, "max_tokens": 512,
+SAMPLING = {"temperature": 0.0, "top_p": 0.9, "top_k": 20, "min_p": 0.05, "repeat_penalty": 1.1, "seed": 7, "max_tokens": 512,
             "disable_thinking": True}
-CLI = ["--model", "fake-model", "--temperature", "0", "--top-p", "0.9", "--top-k", "20",
+CLI = ["--model", "fake-model", "--temperature", "0", "--top-p", "0.9", "--top-k", "20", "--min-p", "0.05",
        "--repeat-penalty", "1.1", "--seed", "7", "--max-tokens", "512", "--disable-thinking"]
 
 
@@ -256,6 +256,19 @@ def test_four_arms_run_through_the_executor_and_write_score(fake, tmp_path):
     man = json.loads((out / "run_manifest.json").read_text())
     assert {"cases.json", "expected.json", "policy_w.yaml", "prompts/handoff.txt", "prompts/return.txt"} == set(
         man["files_sha256"])
+    # revision 4 (U3 and per-case output): prompt text, asked checks, citable events, one line per arm x case
+    import hashlib
+    assert all(hashlib.sha256(c["prompt"].encode("utf-8")).hexdigest() == c["prompt_sha256"] for c in calls)
+    ac = [json.loads(x) for x in (out / "arm_calls.jsonl").read_text().splitlines()]
+    assert [(a["arm"], a["case_id"], a["call"], a["prompt_sha256"]) for a in ac] == [
+        (c["arm"], c["case_id"], c["call"], c["prompt_sha256"]) for c in calls]
+    assert all(set(a) == {"arm", "case_id", "handoff", "call", "prompt_sha256", "asked", "valid_events"} for a in ac)
+    assert any(a["asked"] == [] for a in ac if a["arm"] == "arm1_final_only")
+    co = [json.loads(x) for x in (out / "cases_out.jsonl").read_text().splitlines()]
+    assert len(co) == 4 * 80 and {o["outcome"] for o in co} <= {"correct_certified", "correct_provisional_hold"}
+    assert all(o["seed"] == 7 for o in co)
+    assert all(set(o) == {"arm", "case_id", "variant", "seed", "status", "value", "outcome", "returned", "undischarged",
+                          "rulings"} for o in co)
 
 
 def test_probe_structure_on_fake_endpoint(fake, tmp_path):

@@ -5,18 +5,19 @@ result per handoff and at most one return call per result (after the last handof
 program cannot certify). The model only cites pointers and judges relevance; the released value is
 pw_checker.recompute(...) of what it cited, or the draft as provisional.
 
-  arm1_final_only              H1: no checks asked. H2: the generic checklist.
-  arm2_checklist_each_handoff  generic checklist at each handoff; a fresh log each handoff (no memory).
+  Every arm lists each check it asks in one form: id, doc id, reply key (revision 4, SPEC A).
+  arm1_final_only              H1: no checks asked. H2: every check.
+  arm2_checklist_each_handoff  every check at each handoff; a fresh log each handoff (no memory).
   arm2c                        arm2 plus, at H2, the attention notice
                                "new ledger entries since last handoff: <doc ids>". No per-result state.
-  arm3_obligations             one log for the result across handoffs. Obligations discharged at H1 stay
-                               discharged unless a dependency version changed (deps.change_reason); a
-                               reopened or new obligation carries the same notice line as its reason.
-                               Ledger-entry obligations are listed by doc id.
+  arm3_obligations             the same notice; one log for the result across handoffs. Obligations
+                               discharged at H1 stay discharged (not asked again) unless a dependency
+                               version changed (deps.change_reason); a reopened one is marked with the
+                               dependency that changed, and the number kept discharged is stated.
 
 Program-side certification rule (same for every arm, applied to the log the release is read from):
-every required obligation discharged by supports_v3, no ledger entry judged cannot_tell, and
-recompute() defined. Required = the three per-result rules + W-RULING-ACCOUNTED for each communique
+every required obligation discharged by supports_v3 (a ledger entry only with affects_this_result or
+does_not_affect, revision 4 U5) and recompute() defined. Required = the three per-result rules + W-RULING-ACCOUNTED for each communique
 the latest stage index lists that is not older than the draft source (a listed communique that is
 not provided can never be discharged, so the result stays provisional).
 """
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import string
 import sys
@@ -44,9 +46,6 @@ GENERIC = {
     "P-STATUS-AS-OF-CUTOFF": "cite the ledger index line for this bib as of this handoff",
     "P-AGGREGATE-CLOSED": "cite the ledger index line for this stage as of this handoff",
 }
-RULING_GENERIC = ("W-RULING-ACCOUNTED@<doc id>: for each jury communique of this stage published after "
-                  "{ts}, cite its Decision line and judge whether it changes this rider's place or status")
-
 
 def _template(name: str) -> string.Template:
     with open(os.path.join(PROMPTS, name), encoding="utf-8") as fh:
@@ -71,10 +70,26 @@ def render_documents(log: list[dict], start: int = 0) -> str:
     return "\n".join(out)
 
 
-def parse_reply(text: str) -> dict | None:
-    """The first JSON object's "evidence" mapping; None if there is none."""
+THINK = re.compile(r"<think>.*?</think>", re.I | re.S)
+FENCE_OPEN = re.compile(r"```(?:json)?[ \t]*", re.I)
+
+
+def parse_reply(text: str, strict: bool = False) -> dict | None:
+    """The reply's "evidence" mapping, or None if the reply is unparseable (SPEC_CHANGES_REV4.md U2).
+
+    Lenient (main analysis): drop every <think>...</think> block, strip, peel one ``` / ```json
+    fence; what is left must be exactly one JSON object with an "evidence" object. Strict
+    (sensitivity analysis): the raw text itself must be that object."""
+    if not isinstance(text, str):
+        return None
+    if not strict:
+        text = THINK.sub("", text).strip()
+        if text.startswith("```"):
+            first, _, rest = text.partition("\n")
+            if FENCE_OPEN.fullmatch(first.rstrip()) and rest.rstrip().endswith("```"):
+                text = rest.rstrip()[:-3].strip()
     try:
-        obj, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
+        obj = json.loads(text)
     except ValueError:
         return None
     ev = obj.get("evidence") if isinstance(obj, dict) else None
@@ -90,10 +105,10 @@ def as_pointer(item) -> tuple[dict | None, str | None]:
 
 
 class Driver:
-    def __init__(self, arm: str, cases: dict, call_model, policy: dict | None = None):
+    def __init__(self, arm: str, cases: dict, call_model, policy: dict | None = None, strict: bool = False):
         if arm not in ARMS:
             raise ValueError(arm)
-        self.arm, self.cases, self.call_model = arm, cases, call_model
+        self.arm, self.cases, self.call_model, self.strict = arm, cases, call_model, strict
         self.policy = policy or checker.load_policy()
         self.docs = cases["documents"]
         self.calls: list[dict] = []
@@ -136,16 +151,20 @@ class Driver:
             p, rel = as_pointer(reply.get(ob["policy_rule_id"]))
             if p is None or engine.state_of_v2(ob, log)["state"] not in ("open", "returned"):
                 continue
-            if checker.ruling_doc(ob) is not None and rel is None:
-                continue
+            if checker.ruling_doc(ob) is not None and rel not in checker.DISCHARGING:
+                continue  # revision 4 (U5): cannot_tell / missing relevance leaves the check open
             if checker.can_discharge_v3(ob, p, log):
                 checker.discharge_v3(log, ts, ob, p, role, rel, checker.depends_on_w(ob, p, log))
 
-    def _call(self, case: dict, kind: str, handoff: str, prompt: str) -> str:
+    def _call(self, case: dict, kind: str, handoff: str, prompt: str, asked: list[str], log: list[dict]) -> dict | None:
+        """One model call; returns the parsed evidence mapping. The record carries the asked check ids
+        and the fetch events a pointer may cite (SPEC_CHANGES_REV4.md U3)."""
         self.calls.append({"arm": self.arm, "case_id": case["case_id"], "handoff": handoff, "call": kind,
                            "prompt_chars": len(prompt), "prompt_bytes": len(prompt.encode("utf-8")),
-                           "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest()})
-        return self.call_model(prompt)
+                           "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+                           "asked": list(asked),
+                           "valid_events": [[e["log_event_id"], e["doc_id"]] for e in log if e.get("type") == "fetch"]})
+        return parse_reply(self.call_model(prompt), self.strict)
 
     def _fields(self, case: dict, h: dict, role: str, log: list[dict], start: int) -> dict:
         d = case["draft"]
@@ -155,26 +174,30 @@ class Driver:
                 "source_ts": d["ts"], "draft": fmt_value(d["value"]), "documents": render_documents(log, start)}
 
     def _checks_text(self, case: dict, obs: list[dict], log: list[dict], hi: int, notice: str | None) -> str:
+        """The "Open checks" block. Revision 4 (SPEC_CHANGES_REV4.md A): every arm lists each check it asks,
+        one per line, with its id, doc id and reply key; arm3 alone asks only open or reopened checks, marks
+        a reopened one with the dependency that changed, and states how many stay discharged."""
         if self.arm == "arm1_final_only" and hi < len(case["handoffs"]) - 1:
             return "(none at this handoff; pass the result on)"
-        if self.arm != "arm3_obligations":
-            return "\n".join([f"- {k}: {v}" for k, v in GENERIC.items()]
-                             + ["- " + RULING_GENERIC.format(ts=case["draft"]["ts"])])
         lines = []
         for ob in obs:
-            st = engine.state_of_v2(ob, log)["state"]
-            if st not in ("open", "returned"):
+            if engine.state_of_v2(ob, log)["state"] not in ("open", "returned"):
                 continue
             d = checker.ruling_doc(ob)
             what = (f"cite the Decision line of {d} and judge whether it changes this rider's place or status" if d
                     else GENERIC[ob["policy_rule_id"]])
-            reopened = [e for e in log if e.get("type") == "obligation" and e["obligation_id"] == ob["obligation_id"]
-                        and e["op"] == "reopened"]
-            why = " (reopened: " + notice + ")" if reopened and notice else (
-                " (new: " + notice + ")" if d and notice else "")
+            why = ""
+            if self.arm == "arm3_obligations":
+                ro = [e for e in log if e.get("type") == "obligation" and e["obligation_id"] == ob["obligation_id"]
+                      and e["op"] == "reopened"]
+                if ro:
+                    dep = "the start list" if "start_list/" in (ro[-1].get("reason") or "") else \
+                        "the latest ledger index of this stage"
+                    why = f" (reopened: {dep} changed since this check was discharged)"
             lines.append(f"- {ob['policy_rule_id']}: {what}{why}")
-        kept = sum(1 for ob in obs if engine.state_of_v2(ob, log)["state"] == "discharged")
-        lines.append(f"({kept} obligation(s) of this result stay discharged from earlier handoffs)")
+        if self.arm == "arm3_obligations":
+            kept = sum(1 for ob in obs if engine.state_of_v2(ob, log)["state"] == "discharged")
+            lines.append(f"({kept} check(s) of this result stay discharged from earlier handoffs)")
         return "\n".join(lines)
 
     # -- one result ------------------------------------------------------------------
@@ -193,14 +216,18 @@ class Driver:
             notice = NOTICE.format(ids=", ".join(new) if new else "none") if hi > 0 else None
             if self.arm == "arm3_obligations" and hi > 0:
                 for ob in obs:
-                    if deps.change_reason(ob, log):
-                        engine.reopen(log, h["ts"], ob, notice)
+                    reason = deps.change_reason(ob, log)
+                    if reason:
+                        engine.reopen(log, h["ts"], ob, reason)
             shown = notice if self.arm in ("arm2c", "arm3_obligations") else None
             f = self._fields(case, h, h["to_role"], log, start)
             f["notice"] = shown or ""
             f["checks"] = self._checks_text(case, obs, log, hi, shown)
-            reply = parse_reply(self._call(case, "handoff", h["handoff"], self.t_handoff.substitute(f)))
-            if not (self.arm == "arm1_final_only" and hi < len(hs) - 1):
+            silent = self.arm == "arm1_final_only" and hi < len(hs) - 1
+            asked = [] if silent else [ob["policy_rule_id"] for ob in obs
+                                       if engine.state_of_v2(ob, log)["state"] in ("open", "returned")]
+            reply = self._call(case, "handoff", h["handoff"], self.t_handoff.substitute(f), asked, log)
+            if not silent:
                 self._apply(reply, obs, log, h["ts"], h["to_role"])
         h = hs[-1]
         returned = False
@@ -215,7 +242,8 @@ class Driver:
                                   reason="no valid pointer")
             f = self._fields(case, h, h["from_role"], log, start)
             f["checks"] = "\n".join(f"- {ob['policy_rule_id']}" for ob in unmet)
-            reply = parse_reply(self._call(case, "return", h["handoff"], self.t_return.substitute(f)))
+            reply = self._call(case, "return", h["handoff"], self.t_return.substitute(f),
+                               [ob["policy_rule_id"] for ob in unmet], log)
             self._apply(reply, obs, log, h["ts"], h["from_role"])
         return {"case_id": case["case_id"], "arm": self.arm, "returned": returned, **self.release(case, obs, log)}
 
@@ -224,22 +252,24 @@ class Driver:
         undischarged = [ob["policy_rule_id"] for ob in obs if engine.state_of_v2(ob, log)["state"] != "discharged"]
         rel = {checker.ruling_doc(ob): checker.last_relevance(ob, log) for ob in obs
                if checker.ruling_doc(ob) and engine.state_of_v2(ob, log)["state"] == "discharged"}
+        rulings = {checker.ruling_doc(ob): rel.get(checker.ruling_doc(ob)) for ob in obs if checker.ruling_doc(ob)}
         result = {"bib": case["bib"], "rider_name": case["rider_name"], "value": d["value"],
                   "source_doc_id": d["source_doc_id"]}
         value = None
-        if not undischarged and "cannot_tell" not in rel.values():
+        if not undischarged:
             value = checker.recompute(result, sorted(x for x, r in rel.items() if r == "affects_this_result"),
                                       self.docs)
         if value is None:
-            return {"status": "provisional", "value": d["value"], "undischarged": undischarged, "relevance": rel}
-        return {"status": "certified", "value": value, "undischarged": [], "relevance": rel}
+            return {"status": "provisional", "value": d["value"], "undischarged": undischarged, "relevance": rel,
+                    "rulings": rulings}
+        return {"status": "certified", "value": value, "undischarged": [], "relevance": rel, "rulings": rulings}
 
 
-def run_all(cases: dict, call_model_for, arms=ARMS) -> tuple[dict, list[dict]]:
+def run_all(cases: dict, call_model_for, arms=ARMS, strict: bool = False) -> tuple[dict, list[dict]]:
     """call_model_for(arm) -> call_model. Returns ({arm: [result...]}, call records)."""
     out, calls = {}, []
     for arm in arms:
-        drv = Driver(arm, cases, call_model_for(arm))
+        drv = Driver(arm, cases, call_model_for(arm), strict=strict)
         out[arm] = [drv.run_case(c) for c in cases["cases"]]
         calls += drv.calls
     return out, calls

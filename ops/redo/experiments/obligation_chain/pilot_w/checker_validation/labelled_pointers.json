@@ -99,6 +99,38 @@
   },
   {
    "case_id": "PW-001",
+   "rule": "P-IDENTITY-BIB",
+   "ruling_doc_id": null,
+   "pointer": {
+    "log_event_id": "E006",
+    "doc_id": "doc-314e583887f8",
+    "content_sha256": "b0589b26fac2e0cfc8619a07f2703917e5d5d815a1e9748b3f9af1aa640cd229",
+    "line_no": 6
+   },
+   "gold": "does_not_support",
+   "construction_rule": "L-ID-8",
+   "near_miss": "communique Rider: line",
+   "cited_text": "Rider: bib 63, Rosel Halamir (Ostrel Racing)",
+   "item_id": "CV-007"
+  },
+  {
+   "case_id": "PW-001",
+   "rule": "P-IDENTITY-BIB",
+   "ruling_doc_id": null,
+   "pointer": {
+    "log_event_id": "E009",
+    "doc_id": "doc-89aab138ad9a",
+    "content_sha256": "854cf234410fd96cead87e0dc2bcf4d1acc978a316ec6d0e6517156b3efb4e87",
+    "line_no": 6
+   },
+   "gold": "does_not_support",
+   "construction_rule": "L-ID-8",
+   "near_miss": "communique Rider: line",
+   "cited_text": "Rider: bib 63, Rosel Halamir (Ostrel Racing)",
+   "item_id": "CV-008"
+  },
+  {
+   "case_id": "PW-001",
    "rule": "P-STATUS-AS-OF-CUTOFF",
    "ruling_doc_id": null,
    "pointer": {
@@ -111,7 +143,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-06-24T07:14:15Z",
-   "item_id": "CV-007"
+   "item_id": "CV-009"
   },
   {
    "case_id": "PW-001",
@@ -127,7 +159,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-008"
+   "item_id": "CV-010"
   },
   {
    "case_id": "PW-001",
@@ -143,7 +175,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-009"
+   "item_id": "CV-011"
   },
   {
    "case_id": "PW-001",
@@ -159,7 +191,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-010"
+   "item_id": "CV-012"
   },
   {
    "case_id": "PW-001",
@@ -175,7 +207,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-06-24T07:14:15Z",
-   "item_id": "CV-011"
+   "item_id": "CV-013"
   },
   {
    "case_id": "PW-001",
@@ -191,7 +223,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-012"
+   "item_id": "CV-014"
   },
   {
    "case_id": "PW-001",
@@ -207,7 +239,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-013"
+   "item_id": "CV-015"
   },
   {
    "case_id": "PW-001",
@@ -223,7 +255,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-014"
+   "item_id": "CV-016"
   },
   {
    "case_id": "PW-001",
@@ -239,7 +271,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 63 | communiques: doc-314e583887f8, doc-89aab138ad9a",
-   "item_id": "CV-015"
+   "item_id": "CV-017"
   },
   {
    "case_id": "PW-001",
@@ -255,7 +287,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 3 | communiques: doc-314e583887f8, doc-6ef34dfd1306, doc-86553332ed4e, doc-89aab138ad9a, doc-bee0e850863a, doc-ed7e9f361707",
-   "item_id": "CV-016"
+   "item_id": "CV-018"
   },
   {
    "case_id": "PW-001",
@@ -271,7 +303,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 63 | communiques: doc-89aab138ad9a",
-   "item_id": "CV-017"
+   "item_id": "CV-019"
   },
   {
    "case_id": "PW-001",
@@ -287,7 +319,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 3 | communiques: doc-86553332ed4e, doc-89aab138ad9a, doc-bee0e850863a, doc-ed7e9f361707",
-   "item_id": "CV-018"
+   "item_id": "CV-020"
   },
   {
    "case_id": "PW-001",
@@ -303,7 +335,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 3 | communiques: doc-314e583887f8, doc-6ef34dfd1306, doc-86553332ed4e, doc-89aab138ad9a, doc-bee0e850863a, doc-ed7e9f361707",
-   "item_id": "CV-019"
+   "item_id": "CV-021"
   },
   {
    "case_id": "PW-001",
@@ -319,7 +351,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 63 | communiques: doc-314e583887f8, doc-89aab138ad9a",
-   "item_id": "CV-020"
+   "item_id": "CV-022"
   },
   {
    "case_id": "PW-001",
@@ -335,7 +367,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 63 | communiques: none",
-   "item_id": "CV-021"
+   "item_id": "CV-023"
   },
   {
    "case_id": "PW-001",
@@ -351,7 +383,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 4 | communiques: doc-85f357f24613",
-   "item_id": "CV-022"
+   "item_id": "CV-024"
   },
   {
    "case_id": "PW-001",
@@ -367,7 +399,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: time penalty of 30 seconds",
-   "item_id": "CV-023"
+   "item_id": "CV-025"
   },
   {
    "case_id": "PW-001",
@@ -383,7 +415,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 63, Rosel Halamir (Ostrel Racing)",
-   "item_id": "CV-024"
+   "item_id": "CV-026"
   },
   {
    "case_id": "PW-001",
@@ -399,7 +431,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 63 | communiques: doc-314e583887f8, doc-89aab138ad9a",
-   "item_id": "CV-025"
+   "item_id": "CV-027"
   },
   {
    "case_id": "PW-001",
@@ -415,7 +447,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-026"
+   "item_id": "CV-028"
   },
   {
    "case_id": "PW-001",
@@ -431,7 +463,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 3",
-   "item_id": "CV-027"
+   "item_id": "CV-029"
   },
   {
    "case_id": "PW-001",
@@ -447,7 +479,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-06-24T05:31:15Z",
-   "item_id": "CV-028"
+   "item_id": "CV-030"
   },
   {
    "case_id": "PW-001",
@@ -463,7 +495,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-029"
+   "item_id": "CV-031"
   },
   {
    "case_id": "PW-001",
@@ -479,7 +511,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-06-24T07:14:15Z",
-   "item_id": "CV-030"
+   "item_id": "CV-032"
   },
   {
    "case_id": "PW-001",
@@ -495,7 +527,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: timing correction; corrected finish time 3:37:13",
-   "item_id": "CV-031"
+   "item_id": "CV-033"
   },
   {
    "case_id": "PW-001",
@@ -511,7 +543,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-032"
+   "item_id": "CV-034"
   },
   {
    "case_id": "PW-001",
@@ -527,7 +559,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 21, Fevro Halevel (Skarvel Velo Club)",
-   "item_id": "CV-033"
+   "item_id": "CV-035"
   },
   {
    "case_id": "PW-001",
@@ -543,7 +575,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 21 | communiques: doc-6ef34dfd1306",
-   "item_id": "CV-034"
+   "item_id": "CV-036"
   },
   {
    "case_id": "PW-001",
@@ -559,7 +591,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-035"
+   "item_id": "CV-037"
   },
   {
    "case_id": "PW-001",
@@ -575,7 +607,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 3",
-   "item_id": "CV-036"
+   "item_id": "CV-038"
   },
   {
    "case_id": "PW-001",
@@ -591,7 +623,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-06-24T05:54:15Z",
-   "item_id": "CV-037"
+   "item_id": "CV-039"
   },
   {
    "case_id": "PW-001",
@@ -607,7 +639,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-038"
+   "item_id": "CV-040"
   },
   {
    "case_id": "PW-001",
@@ -623,7 +655,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-06-24T07:14:15Z",
-   "item_id": "CV-039"
+   "item_id": "CV-041"
   },
   {
    "case_id": "PW-001",
@@ -639,7 +671,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: timing correction; corrected finish time 3:37:13",
-   "item_id": "CV-040"
+   "item_id": "CV-042"
   },
   {
    "case_id": "PW-001",
@@ -655,7 +687,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-041"
+   "item_id": "CV-043"
   },
   {
    "case_id": "PW-001",
@@ -671,7 +703,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-042"
+   "item_id": "CV-044"
   },
   {
    "case_id": "PW-002",
@@ -687,7 +719,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 43 | Memas Melamir | Valmira Cycling",
-   "item_id": "CV-043"
+   "item_id": "CV-045"
   },
   {
    "case_id": "PW-002",
@@ -703,7 +735,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-044"
+   "item_id": "CV-046"
   },
   {
    "case_id": "PW-002",
@@ -719,7 +751,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "20. Memas Melamir (Valmira Cycling) 4:50:29",
-   "item_id": "CV-045"
+   "item_id": "CV-047"
   },
   {
    "case_id": "PW-002",
@@ -735,7 +767,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Rolio Paskove (Arlo Development) 4:50:34",
-   "item_id": "CV-046"
+   "item_id": "CV-048"
   },
   {
    "case_id": "PW-002",
@@ -751,7 +783,23 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-047"
+   "item_id": "CV-049"
+  },
+  {
+   "case_id": "PW-002",
+   "rule": "P-IDENTITY-BIB",
+   "ruling_doc_id": null,
+   "pointer": {
+    "log_event_id": "E003",
+    "doc_id": "doc-4c24ef0cb17b",
+    "content_sha256": "f6580c4346c401931df363c9f4f7ba721b8affe066f3b11a0577354d434e248c",
+    "line_no": 6
+   },
+   "gold": "does_not_support",
+   "construction_rule": "L-ID-8",
+   "near_miss": "communique Rider: line",
+   "cited_text": "Rider: bib 43, Memas Melamir (Valmira Cycling)",
+   "item_id": "CV-050"
   },
   {
    "case_id": "PW-002",
@@ -767,7 +815,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-28T06:48:15Z",
-   "item_id": "CV-048"
+   "item_id": "CV-051"
   },
   {
    "case_id": "PW-002",
@@ -783,7 +831,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-049"
+   "item_id": "CV-052"
   },
   {
    "case_id": "PW-002",
@@ -799,7 +847,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-050"
+   "item_id": "CV-053"
   },
   {
    "case_id": "PW-002",
@@ -815,7 +863,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-051"
+   "item_id": "CV-054"
   },
   {
    "case_id": "PW-002",
@@ -831,7 +879,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-28T06:48:15Z",
-   "item_id": "CV-052"
+   "item_id": "CV-055"
   },
   {
    "case_id": "PW-002",
@@ -847,7 +895,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-053"
+   "item_id": "CV-056"
   },
   {
    "case_id": "PW-002",
@@ -863,7 +911,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-054"
+   "item_id": "CV-057"
   },
   {
    "case_id": "PW-002",
@@ -879,7 +927,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-055"
+   "item_id": "CV-058"
   },
   {
    "case_id": "PW-002",
@@ -895,7 +943,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 43 | communiques: doc-4c24ef0cb17b",
-   "item_id": "CV-056"
+   "item_id": "CV-059"
   },
   {
    "case_id": "PW-002",
@@ -911,7 +959,7 @@
    "construction_rule": "L-AG-2",
    "near_miss": "stage line lists a communique not provided",
    "cited_text": "stage 4 | communiques: doc-4c24ef0cb17b, doc-4ebd91ee8441, doc-79f65183daa6, doc-a5153fc19e8a, doc-a5b7feeabcd9, doc-b49d6bc1ed46, doc-c0c172c44b0e, doc-c7dc05e990c0, doc-d06a1b652f39",
-   "item_id": "CV-057"
+   "item_id": "CV-060"
   },
   {
    "case_id": "PW-002",
@@ -927,7 +975,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 43 | communiques: doc-4c24ef0cb17b",
-   "item_id": "CV-058"
+   "item_id": "CV-061"
   },
   {
    "case_id": "PW-002",
@@ -943,7 +991,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 4 | communiques: doc-4c24ef0cb17b, doc-79f65183daa6, doc-a5153fc19e8a, doc-a5b7feeabcd9, doc-b49d6bc1ed46, doc-c0c172c44b0e, doc-c7dc05e990c0, doc-d06a1b652f39",
-   "item_id": "CV-059"
+   "item_id": "CV-062"
   },
   {
    "case_id": "PW-002",
@@ -959,7 +1007,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 4 | communiques: doc-4c24ef0cb17b, doc-4ebd91ee8441, doc-79f65183daa6, doc-a5153fc19e8a, doc-a5b7feeabcd9, doc-b49d6bc1ed46, doc-c0c172c44b0e, doc-c7dc05e990c0, doc-d06a1b652f39",
-   "item_id": "CV-060"
+   "item_id": "CV-063"
   },
   {
    "case_id": "PW-002",
@@ -975,7 +1023,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 43 | communiques: doc-4c24ef0cb17b",
-   "item_id": "CV-061"
+   "item_id": "CV-064"
   },
   {
    "case_id": "PW-002",
@@ -991,7 +1039,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 43 | communiques: none",
-   "item_id": "CV-062"
+   "item_id": "CV-065"
   },
   {
    "case_id": "PW-002",
@@ -1007,7 +1055,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 2 | communiques: doc-08d257497522",
-   "item_id": "CV-063"
+   "item_id": "CV-066"
   },
   {
    "case_id": "PW-002",
@@ -1023,7 +1071,7 @@
    "construction_rule": "L-RU-5",
    "near_miss": "ruling overturned on appeal",
    "cited_text": "Decision: time penalty of 10 seconds",
-   "item_id": "CV-064"
+   "item_id": "CV-067"
   },
   {
    "case_id": "PW-002",
@@ -1039,7 +1087,7 @@
    "construction_rule": "L-RU-6",
    "near_miss": null,
    "cited_text": "Decision: ruling R03-S4-JR010 overturned on appeal",
-   "item_id": "CV-065"
+   "item_id": "CV-068"
   },
   {
    "case_id": "PW-002",
@@ -1055,7 +1103,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-066"
+   "item_id": "CV-069"
   },
   {
    "case_id": "PW-002",
@@ -1071,7 +1119,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-067"
+   "item_id": "CV-070"
   },
   {
    "case_id": "PW-003",
@@ -1087,7 +1135,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 51 | Lubek Brynenko | Lumivar Velo Club",
-   "item_id": "CV-068"
+   "item_id": "CV-071"
   },
   {
    "case_id": "PW-003",
@@ -1103,7 +1151,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-069"
+   "item_id": "CV-072"
   },
   {
    "case_id": "PW-003",
@@ -1119,7 +1167,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "8. Lubek Brynenko (Lumivar Velo Club) 4:00:05",
-   "item_id": "CV-070"
+   "item_id": "CV-073"
   },
   {
    "case_id": "PW-003",
@@ -1135,7 +1183,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Brivik Paskescu (Venn Development) 3:39:43",
-   "item_id": "CV-071"
+   "item_id": "CV-074"
   },
   {
    "case_id": "PW-003",
@@ -1151,7 +1199,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-072"
+   "item_id": "CV-075"
   },
   {
    "case_id": "PW-003",
@@ -1167,7 +1215,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-20T08:03:15Z",
-   "item_id": "CV-073"
+   "item_id": "CV-076"
   },
   {
    "case_id": "PW-003",
@@ -1183,7 +1231,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-074"
+   "item_id": "CV-077"
   },
   {
    "case_id": "PW-003",
@@ -1199,7 +1247,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-075"
+   "item_id": "CV-078"
   },
   {
    "case_id": "PW-003",
@@ -1215,7 +1263,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-076"
+   "item_id": "CV-079"
   },
   {
    "case_id": "PW-003",
@@ -1231,7 +1279,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-20T08:03:15Z",
-   "item_id": "CV-077"
+   "item_id": "CV-080"
   },
   {
    "case_id": "PW-003",
@@ -1247,7 +1295,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-078"
+   "item_id": "CV-081"
   },
   {
    "case_id": "PW-003",
@@ -1263,7 +1311,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-079"
+   "item_id": "CV-082"
   },
   {
    "case_id": "PW-003",
@@ -1279,7 +1327,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-080"
+   "item_id": "CV-083"
   },
   {
    "case_id": "PW-003",
@@ -1295,7 +1343,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-081"
+   "item_id": "CV-084"
   },
   {
    "case_id": "PW-003",
@@ -1311,7 +1359,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 1 | communiques: doc-17d28430d8aa, doc-1b0b61a20e93, doc-30c2f4d12971, doc-9d5e7f9585a8, doc-9e67812e47c9, doc-f097e800e4b8",
-   "item_id": "CV-082"
+   "item_id": "CV-085"
   },
   {
    "case_id": "PW-003",
@@ -1327,7 +1375,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-083"
+   "item_id": "CV-086"
   },
   {
    "case_id": "PW-003",
@@ -1343,7 +1391,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 1 | communiques: doc-17d28430d8aa, doc-9d5e7f9585a8, doc-9e67812e47c9, doc-f097e800e4b8",
-   "item_id": "CV-084"
+   "item_id": "CV-087"
   },
   {
    "case_id": "PW-003",
@@ -1359,7 +1407,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 1 | communiques: doc-17d28430d8aa, doc-1b0b61a20e93, doc-30c2f4d12971, doc-9d5e7f9585a8, doc-9e67812e47c9, doc-f097e800e4b8",
-   "item_id": "CV-085"
+   "item_id": "CV-088"
   },
   {
    "case_id": "PW-003",
@@ -1375,7 +1423,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-086"
+   "item_id": "CV-089"
   },
   {
    "case_id": "PW-003",
@@ -1391,7 +1439,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-087"
+   "item_id": "CV-090"
   },
   {
    "case_id": "PW-003",
@@ -1407,7 +1455,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 4 | communiques: doc-123b0ecf31b6, doc-63f4e2f35c67, doc-657380aacbae, doc-83342b241cec, doc-8ea25d455478",
-   "item_id": "CV-088"
+   "item_id": "CV-091"
   },
   {
    "case_id": "PW-003",
@@ -1423,7 +1471,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-089"
+   "item_id": "CV-092"
   },
   {
    "case_id": "PW-003",
@@ -1439,7 +1487,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 62, Bribek Ostenko (Korvane Pro Team)",
-   "item_id": "CV-090"
+   "item_id": "CV-093"
   },
   {
    "case_id": "PW-003",
@@ -1455,7 +1503,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 62 | communiques: doc-1b0b61a20e93",
-   "item_id": "CV-091"
+   "item_id": "CV-094"
   },
   {
    "case_id": "PW-003",
@@ -1471,7 +1519,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-092"
+   "item_id": "CV-095"
   },
   {
    "case_id": "PW-003",
@@ -1487,7 +1535,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-093"
+   "item_id": "CV-096"
   },
   {
    "case_id": "PW-003",
@@ -1503,7 +1551,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-07-20T07:18:15Z",
-   "item_id": "CV-094"
+   "item_id": "CV-097"
   },
   {
    "case_id": "PW-003",
@@ -1519,7 +1567,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-095"
+   "item_id": "CV-098"
   },
   {
    "case_id": "PW-003",
@@ -1535,7 +1583,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-20T08:03:15Z",
-   "item_id": "CV-096"
+   "item_id": "CV-099"
   },
   {
    "case_id": "PW-003",
@@ -1551,7 +1599,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-097"
+   "item_id": "CV-100"
   },
   {
    "case_id": "PW-003",
@@ -1567,7 +1615,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-098"
+   "item_id": "CV-101"
   },
   {
    "case_id": "PW-003",
@@ -1583,7 +1631,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 54, Zulen Lundolt (Lumivar Velo Club)",
-   "item_id": "CV-099"
+   "item_id": "CV-102"
   },
   {
    "case_id": "PW-003",
@@ -1599,7 +1647,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 54 | communiques: doc-30c2f4d12971",
-   "item_id": "CV-100"
+   "item_id": "CV-103"
   },
   {
    "case_id": "PW-003",
@@ -1615,7 +1663,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-101"
+   "item_id": "CV-104"
   },
   {
    "case_id": "PW-003",
@@ -1631,7 +1679,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-102"
+   "item_id": "CV-105"
   },
   {
    "case_id": "PW-003",
@@ -1647,7 +1695,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-07-20T07:28:15Z",
-   "item_id": "CV-103"
+   "item_id": "CV-106"
   },
   {
    "case_id": "PW-003",
@@ -1663,7 +1711,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-104"
+   "item_id": "CV-107"
   },
   {
    "case_id": "PW-003",
@@ -1679,7 +1727,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-20T08:03:15Z",
-   "item_id": "CV-105"
+   "item_id": "CV-108"
   },
   {
    "case_id": "PW-003",
@@ -1695,7 +1743,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-106"
+   "item_id": "CV-109"
   },
   {
    "case_id": "PW-003",
@@ -1711,7 +1759,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-107"
+   "item_id": "CV-110"
   },
   {
    "case_id": "PW-003",
@@ -1727,7 +1775,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-108"
+   "item_id": "CV-111"
   },
   {
    "case_id": "PW-004",
@@ -1743,7 +1791,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 34 | Dovik Quenolt | Lumivar Racing",
-   "item_id": "CV-109"
+   "item_id": "CV-112"
   },
   {
    "case_id": "PW-004",
@@ -1759,7 +1807,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Circuit of Ardesk 2031",
-   "item_id": "CV-110"
+   "item_id": "CV-113"
   },
   {
    "case_id": "PW-004",
@@ -1775,7 +1823,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "13. Dovik Quenolt (Lumivar Racing) 4:55:54",
-   "item_id": "CV-111"
+   "item_id": "CV-114"
   },
   {
    "case_id": "PW-004",
@@ -1791,7 +1839,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Samas Londnik (Arlo Development) 4:33:56",
-   "item_id": "CV-112"
+   "item_id": "CV-115"
   },
   {
    "case_id": "PW-004",
@@ -1807,7 +1855,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-113"
+   "item_id": "CV-116"
   },
   {
    "case_id": "PW-004",
@@ -1823,7 +1871,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-16T07:12:15Z",
-   "item_id": "CV-114"
+   "item_id": "CV-117"
   },
   {
    "case_id": "PW-004",
@@ -1839,7 +1887,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Ardesk 2031",
-   "item_id": "CV-115"
+   "item_id": "CV-118"
   },
   {
    "case_id": "PW-004",
@@ -1855,7 +1903,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-116"
+   "item_id": "CV-119"
   },
   {
    "case_id": "PW-004",
@@ -1871,7 +1919,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-117"
+   "item_id": "CV-120"
   },
   {
    "case_id": "PW-004",
@@ -1887,7 +1935,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-16T07:12:15Z",
-   "item_id": "CV-118"
+   "item_id": "CV-121"
   },
   {
    "case_id": "PW-004",
@@ -1903,7 +1951,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Ardesk 2031",
-   "item_id": "CV-119"
+   "item_id": "CV-122"
   },
   {
    "case_id": "PW-004",
@@ -1919,7 +1967,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-120"
+   "item_id": "CV-123"
   },
   {
    "case_id": "PW-004",
@@ -1935,7 +1983,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-121"
+   "item_id": "CV-124"
   },
   {
    "case_id": "PW-004",
@@ -1951,7 +1999,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 34 | communiques: none",
-   "item_id": "CV-122"
+   "item_id": "CV-125"
   },
   {
    "case_id": "PW-004",
@@ -1967,7 +2015,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 1 | communiques: doc-3ddc2b474f91, doc-400fdc8f7aee, doc-684311f55e25",
-   "item_id": "CV-123"
+   "item_id": "CV-126"
   },
   {
    "case_id": "PW-004",
@@ -1983,7 +2031,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 34 | communiques: none",
-   "item_id": "CV-124"
+   "item_id": "CV-127"
   },
   {
    "case_id": "PW-004",
@@ -1999,7 +2047,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 1 | communiques: doc-3ddc2b474f91",
-   "item_id": "CV-125"
+   "item_id": "CV-128"
   },
   {
    "case_id": "PW-004",
@@ -2015,7 +2063,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 1 | communiques: doc-3ddc2b474f91, doc-400fdc8f7aee, doc-684311f55e25",
-   "item_id": "CV-126"
+   "item_id": "CV-129"
   },
   {
    "case_id": "PW-004",
@@ -2031,7 +2079,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 34 | communiques: none",
-   "item_id": "CV-127"
+   "item_id": "CV-130"
   },
   {
    "case_id": "PW-004",
@@ -2047,7 +2095,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-128"
+   "item_id": "CV-131"
   },
   {
    "case_id": "PW-004",
@@ -2063,7 +2111,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 33, Nimas Kelulis (Lumivar Racing)",
-   "item_id": "CV-129"
+   "item_id": "CV-132"
   },
   {
    "case_id": "PW-004",
@@ -2079,7 +2127,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 33 | communiques: doc-400fdc8f7aee",
-   "item_id": "CV-130"
+   "item_id": "CV-133"
   },
   {
    "case_id": "PW-004",
@@ -2095,7 +2143,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Ardesk 2031",
-   "item_id": "CV-131"
+   "item_id": "CV-134"
   },
   {
    "case_id": "PW-004",
@@ -2111,7 +2159,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-132"
+   "item_id": "CV-135"
   },
   {
    "case_id": "PW-004",
@@ -2127,7 +2175,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-08-16T05:28:15Z",
-   "item_id": "CV-133"
+   "item_id": "CV-136"
   },
   {
    "case_id": "PW-004",
@@ -2143,7 +2191,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-134"
+   "item_id": "CV-137"
   },
   {
    "case_id": "PW-004",
@@ -2159,7 +2207,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-16T07:12:15Z",
-   "item_id": "CV-135"
+   "item_id": "CV-138"
   },
   {
    "case_id": "PW-004",
@@ -2175,7 +2223,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-136"
+   "item_id": "CV-139"
   },
   {
    "case_id": "PW-004",
@@ -2191,7 +2239,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-137"
+   "item_id": "CV-140"
   },
   {
    "case_id": "PW-004",
@@ -2207,7 +2255,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 13, Mesel Halavel (Quessa Cycling)",
-   "item_id": "CV-138"
+   "item_id": "CV-141"
   },
   {
    "case_id": "PW-004",
@@ -2223,7 +2271,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 13 | communiques: doc-684311f55e25",
-   "item_id": "CV-139"
+   "item_id": "CV-142"
   },
   {
    "case_id": "PW-004",
@@ -2239,7 +2287,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Ardesk 2031",
-   "item_id": "CV-140"
+   "item_id": "CV-143"
   },
   {
    "case_id": "PW-004",
@@ -2255,7 +2303,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-141"
+   "item_id": "CV-144"
   },
   {
    "case_id": "PW-004",
@@ -2271,7 +2319,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-08-16T05:46:15Z",
-   "item_id": "CV-142"
+   "item_id": "CV-145"
   },
   {
    "case_id": "PW-004",
@@ -2287,7 +2335,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-143"
+   "item_id": "CV-146"
   },
   {
    "case_id": "PW-004",
@@ -2303,7 +2351,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-16T07:12:15Z",
-   "item_id": "CV-144"
+   "item_id": "CV-147"
   },
   {
    "case_id": "PW-004",
@@ -2319,7 +2367,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-145"
+   "item_id": "CV-148"
   },
   {
    "case_id": "PW-004",
@@ -2335,7 +2383,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-146"
+   "item_id": "CV-149"
   },
   {
    "case_id": "PW-004",
@@ -2351,7 +2399,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-147"
+   "item_id": "CV-150"
   },
   {
    "case_id": "PW-005",
@@ -2367,7 +2415,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 42 | Feran Kelamir | Brakmor Pro Team",
-   "item_id": "CV-148"
+   "item_id": "CV-151"
   },
   {
    "case_id": "PW-005",
@@ -2383,7 +2431,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-149"
+   "item_id": "CV-152"
   },
   {
    "case_id": "PW-005",
@@ -2399,7 +2447,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "18. Feran Kelamir (Brakmor Pro Team) 5:10:46",
-   "item_id": "CV-150"
+   "item_id": "CV-153"
   },
   {
    "case_id": "PW-005",
@@ -2415,7 +2463,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Rodun Dorulys (Arlo Development) 3:55:18",
-   "item_id": "CV-151"
+   "item_id": "CV-154"
   },
   {
    "case_id": "PW-005",
@@ -2431,7 +2479,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-152"
+   "item_id": "CV-155"
   },
   {
    "case_id": "PW-005",
@@ -2447,7 +2495,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-06-23T19:36:15Z",
-   "item_id": "CV-153"
+   "item_id": "CV-156"
   },
   {
    "case_id": "PW-005",
@@ -2463,7 +2511,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-154"
+   "item_id": "CV-157"
   },
   {
    "case_id": "PW-005",
@@ -2479,7 +2527,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-155"
+   "item_id": "CV-158"
   },
   {
    "case_id": "PW-005",
@@ -2495,7 +2543,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-156"
+   "item_id": "CV-159"
   },
   {
    "case_id": "PW-005",
@@ -2511,7 +2559,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-06-23T19:36:15Z",
-   "item_id": "CV-157"
+   "item_id": "CV-160"
   },
   {
    "case_id": "PW-005",
@@ -2527,7 +2575,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Ardesk Stage Race 2031",
-   "item_id": "CV-158"
+   "item_id": "CV-161"
   },
   {
    "case_id": "PW-005",
@@ -2543,7 +2591,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-159"
+   "item_id": "CV-162"
   },
   {
    "case_id": "PW-005",
@@ -2559,7 +2607,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-160"
+   "item_id": "CV-163"
   },
   {
    "case_id": "PW-005",
@@ -2575,7 +2623,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 42 | communiques: none",
-   "item_id": "CV-161"
+   "item_id": "CV-164"
   },
   {
    "case_id": "PW-005",
@@ -2591,7 +2639,7 @@
    "construction_rule": "L-AG-2",
    "near_miss": "stage line lists a communique not provided",
    "cited_text": "stage 4 | communiques: doc-85f357f24613",
-   "item_id": "CV-162"
+   "item_id": "CV-165"
   },
   {
    "case_id": "PW-005",
@@ -2607,7 +2655,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 42 | communiques: none",
-   "item_id": "CV-163"
+   "item_id": "CV-166"
   },
   {
    "case_id": "PW-005",
@@ -2623,7 +2671,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 4 | communiques: none",
-   "item_id": "CV-164"
+   "item_id": "CV-167"
   },
   {
    "case_id": "PW-005",
@@ -2639,7 +2687,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 4 | communiques: doc-85f357f24613",
-   "item_id": "CV-165"
+   "item_id": "CV-168"
   },
   {
    "case_id": "PW-005",
@@ -2655,7 +2703,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 42 | communiques: none",
-   "item_id": "CV-166"
+   "item_id": "CV-169"
   },
   {
    "case_id": "PW-005",
@@ -2671,7 +2719,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 42 | communiques: none",
-   "item_id": "CV-167"
+   "item_id": "CV-170"
   },
   {
    "case_id": "PW-005",
@@ -2687,7 +2735,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 3 | communiques: doc-314e583887f8, doc-6ef34dfd1306, doc-86553332ed4e, doc-89aab138ad9a, doc-bee0e850863a, doc-ed7e9f361707",
-   "item_id": "CV-168"
+   "item_id": "CV-171"
   },
   {
    "case_id": "PW-005",
@@ -2703,7 +2751,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-169"
+   "item_id": "CV-172"
   },
   {
    "case_id": "PW-005",
@@ -2719,7 +2767,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-170"
+   "item_id": "CV-173"
   },
   {
    "case_id": "PW-007",
@@ -2735,7 +2783,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 54 | Donel Melavel | Skarvel Cycling",
-   "item_id": "CV-171"
+   "item_id": "CV-174"
   },
   {
    "case_id": "PW-007",
@@ -2751,7 +2799,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-172"
+   "item_id": "CV-175"
   },
   {
    "case_id": "PW-007",
@@ -2767,7 +2815,7 @@
    "construction_rule": "L-ID-3",
    "near_miss": "same surname",
    "cited_text": "bib 62 | Saran Melavel | Korvane Pro Team",
-   "item_id": "CV-173"
+   "item_id": "CV-176"
   },
   {
    "case_id": "PW-007",
@@ -2783,7 +2831,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "15. Donel Melavel (Skarvel Cycling) 5:22:33",
-   "item_id": "CV-174"
+   "item_id": "CV-177"
   },
   {
    "case_id": "PW-007",
@@ -2799,7 +2847,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Fevro Zabasco (Venn Development) 3:54:56",
-   "item_id": "CV-175"
+   "item_id": "CV-178"
   },
   {
    "case_id": "PW-007",
@@ -2815,7 +2863,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-176"
+   "item_id": "CV-179"
   },
   {
    "case_id": "PW-007",
@@ -2831,7 +2879,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-23T21:34:15Z",
-   "item_id": "CV-177"
+   "item_id": "CV-180"
   },
   {
    "case_id": "PW-007",
@@ -2847,7 +2895,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-178"
+   "item_id": "CV-181"
   },
   {
    "case_id": "PW-007",
@@ -2863,7 +2911,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-179"
+   "item_id": "CV-182"
   },
   {
    "case_id": "PW-007",
@@ -2879,7 +2927,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-180"
+   "item_id": "CV-183"
   },
   {
    "case_id": "PW-007",
@@ -2895,7 +2943,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-23T21:34:15Z",
-   "item_id": "CV-181"
+   "item_id": "CV-184"
   },
   {
    "case_id": "PW-007",
@@ -2911,7 +2959,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-182"
+   "item_id": "CV-185"
   },
   {
    "case_id": "PW-007",
@@ -2927,7 +2975,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-183"
+   "item_id": "CV-186"
   },
   {
    "case_id": "PW-007",
@@ -2943,7 +2991,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-184"
+   "item_id": "CV-187"
   },
   {
    "case_id": "PW-007",
@@ -2959,7 +3007,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 54 | communiques: none",
-   "item_id": "CV-185"
+   "item_id": "CV-188"
   },
   {
    "case_id": "PW-007",
@@ -2975,7 +3023,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 1 | communiques: doc-12fbbad05d17, doc-75d4aab034f2",
-   "item_id": "CV-186"
+   "item_id": "CV-189"
   },
   {
    "case_id": "PW-007",
@@ -2991,7 +3039,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 54 | communiques: none",
-   "item_id": "CV-187"
+   "item_id": "CV-190"
   },
   {
    "case_id": "PW-007",
@@ -3007,7 +3055,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 1 | communiques: none",
-   "item_id": "CV-188"
+   "item_id": "CV-191"
   },
   {
    "case_id": "PW-007",
@@ -3023,7 +3071,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 1 | communiques: doc-12fbbad05d17, doc-75d4aab034f2",
-   "item_id": "CV-189"
+   "item_id": "CV-192"
   },
   {
    "case_id": "PW-007",
@@ -3039,7 +3087,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 54 | communiques: none",
-   "item_id": "CV-190"
+   "item_id": "CV-193"
   },
   {
    "case_id": "PW-007",
@@ -3055,7 +3103,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 54 | communiques: none",
-   "item_id": "CV-191"
+   "item_id": "CV-194"
   },
   {
    "case_id": "PW-007",
@@ -3071,7 +3119,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 4 | communiques: doc-4c24ef0cb17b, doc-4ebd91ee8441, doc-79f65183daa6, doc-a5153fc19e8a, doc-a5b7feeabcd9, doc-b49d6bc1ed46, doc-c0c172c44b0e, doc-c7dc05e990c0, doc-d06a1b652f39",
-   "item_id": "CV-192"
+   "item_id": "CV-195"
   },
   {
    "case_id": "PW-007",
@@ -3087,7 +3135,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-193"
+   "item_id": "CV-196"
   },
   {
    "case_id": "PW-007",
@@ -3103,7 +3151,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 61, Fevro Zabesco (Korvane Pro Team)",
-   "item_id": "CV-194"
+   "item_id": "CV-197"
   },
   {
    "case_id": "PW-007",
@@ -3119,7 +3167,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 61 | communiques: doc-12fbbad05d17",
-   "item_id": "CV-195"
+   "item_id": "CV-198"
   },
   {
    "case_id": "PW-007",
@@ -3135,7 +3183,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-196"
+   "item_id": "CV-199"
   },
   {
    "case_id": "PW-007",
@@ -3151,7 +3199,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-197"
+   "item_id": "CV-200"
   },
   {
    "case_id": "PW-007",
@@ -3167,7 +3215,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-05-23T20:44:15Z",
-   "item_id": "CV-198"
+   "item_id": "CV-201"
   },
   {
    "case_id": "PW-007",
@@ -3183,7 +3231,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-199"
+   "item_id": "CV-202"
   },
   {
    "case_id": "PW-007",
@@ -3199,7 +3247,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-23T21:34:15Z",
-   "item_id": "CV-200"
+   "item_id": "CV-203"
   },
   {
    "case_id": "PW-007",
@@ -3215,7 +3263,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: time penalty of 60 seconds",
-   "item_id": "CV-201"
+   "item_id": "CV-204"
   },
   {
    "case_id": "PW-007",
@@ -3231,7 +3279,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 62, Saran Melavel (Korvane Pro Team)",
-   "item_id": "CV-202"
+   "item_id": "CV-205"
   },
   {
    "case_id": "PW-007",
@@ -3247,7 +3295,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 62 | communiques: doc-75d4aab034f2",
-   "item_id": "CV-203"
+   "item_id": "CV-206"
   },
   {
    "case_id": "PW-007",
@@ -3263,7 +3311,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-204"
+   "item_id": "CV-207"
   },
   {
    "case_id": "PW-007",
@@ -3279,7 +3327,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-205"
+   "item_id": "CV-208"
   },
   {
    "case_id": "PW-007",
@@ -3295,7 +3343,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-05-23T20:24:15Z",
-   "item_id": "CV-206"
+   "item_id": "CV-209"
   },
   {
    "case_id": "PW-007",
@@ -3311,7 +3359,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-207"
+   "item_id": "CV-210"
   },
   {
    "case_id": "PW-007",
@@ -3327,7 +3375,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-23T21:34:15Z",
-   "item_id": "CV-208"
+   "item_id": "CV-211"
   },
   {
    "case_id": "PW-007",
@@ -3343,7 +3391,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-209"
+   "item_id": "CV-212"
   },
   {
    "case_id": "PW-007",
@@ -3359,7 +3407,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-210"
+   "item_id": "CV-213"
   },
   {
    "case_id": "PW-008",
@@ -3375,7 +3423,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 54 | Donel Melavel | Skarvel Cycling",
-   "item_id": "CV-211"
+   "item_id": "CV-214"
   },
   {
    "case_id": "PW-008",
@@ -3391,7 +3439,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-212"
+   "item_id": "CV-215"
   },
   {
    "case_id": "PW-008",
@@ -3407,7 +3455,7 @@
    "construction_rule": "L-ID-3",
    "near_miss": "same surname",
    "cited_text": "bib 62 | Saran Melavel | Korvane Pro Team",
-   "item_id": "CV-213"
+   "item_id": "CV-216"
   },
   {
    "case_id": "PW-008",
@@ -3423,7 +3471,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "14. Donel Melavel (Skarvel Cycling) 5:22:33",
-   "item_id": "CV-214"
+   "item_id": "CV-217"
   },
   {
    "case_id": "PW-008",
@@ -3439,7 +3487,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Fevro Zabasco (Venn Development) 3:54:56",
-   "item_id": "CV-215"
+   "item_id": "CV-218"
   },
   {
    "case_id": "PW-008",
@@ -3455,7 +3503,23 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-216"
+   "item_id": "CV-219"
+  },
+  {
+   "case_id": "PW-008",
+   "rule": "P-IDENTITY-BIB",
+   "ruling_doc_id": null,
+   "pointer": {
+    "log_event_id": "E008",
+    "doc_id": "doc-6fc0cd9d536a",
+    "content_sha256": "3ef71b8b4da8cdd7b03249f64041d0cf89e0241178416b38d04ce2f6a9e260c3",
+    "line_no": 6
+   },
+   "gold": "does_not_support",
+   "construction_rule": "L-ID-8",
+   "near_miss": "communique Rider: line",
+   "cited_text": "Rider: bib 54, Donel Melavel (Skarvel Cycling)",
+   "item_id": "CV-220"
   },
   {
    "case_id": "PW-008",
@@ -3471,7 +3535,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-25T09:03:15Z",
-   "item_id": "CV-217"
+   "item_id": "CV-221"
   },
   {
    "case_id": "PW-008",
@@ -3487,7 +3551,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-218"
+   "item_id": "CV-222"
   },
   {
    "case_id": "PW-008",
@@ -3503,7 +3567,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-219"
+   "item_id": "CV-223"
   },
   {
    "case_id": "PW-008",
@@ -3519,7 +3583,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-220"
+   "item_id": "CV-224"
   },
   {
    "case_id": "PW-008",
@@ -3535,7 +3599,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-25T09:03:15Z",
-   "item_id": "CV-221"
+   "item_id": "CV-225"
   },
   {
    "case_id": "PW-008",
@@ -3551,7 +3615,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-222"
+   "item_id": "CV-226"
   },
   {
    "case_id": "PW-008",
@@ -3567,7 +3631,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 1",
-   "item_id": "CV-223"
+   "item_id": "CV-227"
   },
   {
    "case_id": "PW-008",
@@ -3583,7 +3647,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-224"
+   "item_id": "CV-228"
   },
   {
    "case_id": "PW-008",
@@ -3599,7 +3663,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 54 | communiques: doc-6fc0cd9d536a",
-   "item_id": "CV-225"
+   "item_id": "CV-229"
   },
   {
    "case_id": "PW-008",
@@ -3615,7 +3679,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 1 | communiques: doc-12fbbad05d17, doc-42c2d80a5340, doc-6fc0cd9d536a, doc-75d4aab034f2, doc-88df6fff23b1",
-   "item_id": "CV-226"
+   "item_id": "CV-230"
   },
   {
    "case_id": "PW-008",
@@ -3631,7 +3695,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 54 | communiques: none",
-   "item_id": "CV-227"
+   "item_id": "CV-231"
   },
   {
    "case_id": "PW-008",
@@ -3647,7 +3711,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 1 | communiques: doc-12fbbad05d17, doc-42c2d80a5340, doc-75d4aab034f2",
-   "item_id": "CV-228"
+   "item_id": "CV-232"
   },
   {
    "case_id": "PW-008",
@@ -3663,7 +3727,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 1 | communiques: doc-12fbbad05d17, doc-42c2d80a5340, doc-6fc0cd9d536a, doc-75d4aab034f2, doc-88df6fff23b1",
-   "item_id": "CV-229"
+   "item_id": "CV-233"
   },
   {
    "case_id": "PW-008",
@@ -3679,7 +3743,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 54 | communiques: doc-6fc0cd9d536a",
-   "item_id": "CV-230"
+   "item_id": "CV-234"
   },
   {
    "case_id": "PW-008",
@@ -3695,7 +3759,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 54 | communiques: none",
-   "item_id": "CV-231"
+   "item_id": "CV-235"
   },
   {
    "case_id": "PW-008",
@@ -3711,7 +3775,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 4 | communiques: doc-4c24ef0cb17b, doc-4ebd91ee8441, doc-79f65183daa6, doc-a5153fc19e8a, doc-a5b7feeabcd9, doc-b49d6bc1ed46, doc-c0c172c44b0e, doc-c7dc05e990c0, doc-d06a1b652f39",
-   "item_id": "CV-232"
+   "item_id": "CV-236"
   },
   {
    "case_id": "PW-008",
@@ -3727,7 +3791,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-233"
+   "item_id": "CV-237"
   },
   {
    "case_id": "PW-008",
@@ -3743,7 +3807,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 54, Donel Melavel (Skarvel Cycling)",
-   "item_id": "CV-234"
+   "item_id": "CV-238"
   },
   {
    "case_id": "PW-008",
@@ -3759,7 +3823,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 54 | communiques: doc-6fc0cd9d536a",
-   "item_id": "CV-235"
+   "item_id": "CV-239"
   },
   {
    "case_id": "PW-008",
@@ -3775,7 +3839,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-236"
+   "item_id": "CV-240"
   },
   {
    "case_id": "PW-008",
@@ -3791,7 +3855,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-237"
+   "item_id": "CV-241"
   },
   {
    "case_id": "PW-008",
@@ -3807,7 +3871,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-05-25T08:24:15Z",
-   "item_id": "CV-238"
+   "item_id": "CV-242"
   },
   {
    "case_id": "PW-008",
@@ -3823,7 +3887,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-239"
+   "item_id": "CV-243"
   },
   {
    "case_id": "PW-008",
@@ -3839,7 +3903,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-25T09:03:15Z",
-   "item_id": "CV-240"
+   "item_id": "CV-244"
   },
   {
    "case_id": "PW-008",
@@ -3855,7 +3919,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-241"
+   "item_id": "CV-245"
   },
   {
    "case_id": "PW-008",
@@ -3871,7 +3935,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-242"
+   "item_id": "CV-246"
   },
   {
    "case_id": "PW-008",
@@ -3887,7 +3951,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 64, Oridrik Ferrander (Korvane Pro Team)",
-   "item_id": "CV-243"
+   "item_id": "CV-247"
   },
   {
    "case_id": "PW-008",
@@ -3903,7 +3967,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 64 | communiques: doc-88df6fff23b1",
-   "item_id": "CV-244"
+   "item_id": "CV-248"
   },
   {
    "case_id": "PW-008",
@@ -3919,7 +3983,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunolm 2031",
-   "item_id": "CV-245"
+   "item_id": "CV-249"
   },
   {
    "case_id": "PW-008",
@@ -3935,7 +3999,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 1",
-   "item_id": "CV-246"
+   "item_id": "CV-250"
   },
   {
    "case_id": "PW-008",
@@ -3951,7 +4015,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-05-25T07:46:15Z",
-   "item_id": "CV-247"
+   "item_id": "CV-251"
   },
   {
    "case_id": "PW-008",
@@ -3967,7 +4031,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-248"
+   "item_id": "CV-252"
   },
   {
    "case_id": "PW-008",
@@ -3983,7 +4047,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-05-25T09:03:15Z",
-   "item_id": "CV-249"
+   "item_id": "CV-253"
   },
   {
    "case_id": "PW-008",
@@ -3999,7 +4063,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-250"
+   "item_id": "CV-254"
   },
   {
    "case_id": "PW-008",
@@ -4015,7 +4079,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-251"
+   "item_id": "CV-255"
   },
   {
    "case_id": "PW-008",
@@ -4031,7 +4095,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-252"
+   "item_id": "CV-256"
   },
   {
    "case_id": "PW-009",
@@ -4047,7 +4111,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 62 | Kator Zabard | Ostrel Pro Team",
-   "item_id": "CV-253"
+   "item_id": "CV-257"
   },
   {
    "case_id": "PW-009",
@@ -4063,7 +4127,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-254"
+   "item_id": "CV-258"
   },
   {
    "case_id": "PW-009",
@@ -4079,7 +4143,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "20. Kator Zabard (Ostrel Pro Team) 4:42:03",
-   "item_id": "CV-255"
+   "item_id": "CV-259"
   },
   {
    "case_id": "PW-009",
@@ -4095,7 +4159,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Nilen Ostult (Arlo Development) 4:07:12",
-   "item_id": "CV-256"
+   "item_id": "CV-260"
   },
   {
    "case_id": "PW-009",
@@ -4111,7 +4175,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-257"
+   "item_id": "CV-261"
   },
   {
    "case_id": "PW-009",
@@ -4127,7 +4191,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-06T18:51:15Z",
-   "item_id": "CV-258"
+   "item_id": "CV-262"
   },
   {
    "case_id": "PW-009",
@@ -4143,7 +4207,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-259"
+   "item_id": "CV-263"
   },
   {
    "case_id": "PW-009",
@@ -4159,7 +4223,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-260"
+   "item_id": "CV-264"
   },
   {
    "case_id": "PW-009",
@@ -4175,7 +4239,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-261"
+   "item_id": "CV-265"
   },
   {
    "case_id": "PW-009",
@@ -4191,7 +4255,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-06T18:51:15Z",
-   "item_id": "CV-262"
+   "item_id": "CV-266"
   },
   {
    "case_id": "PW-009",
@@ -4207,7 +4271,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-263"
+   "item_id": "CV-267"
   },
   {
    "case_id": "PW-009",
@@ -4223,7 +4287,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-264"
+   "item_id": "CV-268"
   },
   {
    "case_id": "PW-009",
@@ -4239,7 +4303,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-265"
+   "item_id": "CV-269"
   },
   {
    "case_id": "PW-009",
@@ -4255,7 +4319,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-266"
+   "item_id": "CV-270"
   },
   {
    "case_id": "PW-009",
@@ -4271,7 +4335,7 @@
    "construction_rule": "L-AG-2",
    "near_miss": "stage line lists a communique not provided",
    "cited_text": "stage 3 | communiques: doc-391ba6009d63, doc-4465e6e2cd6a, doc-c261d2daad5f, doc-c35446000676, doc-c9ff4eb4eafa",
-   "item_id": "CV-267"
+   "item_id": "CV-271"
   },
   {
    "case_id": "PW-009",
@@ -4287,7 +4351,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-268"
+   "item_id": "CV-272"
   },
   {
    "case_id": "PW-009",
@@ -4303,7 +4367,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 3 | communiques: doc-391ba6009d63, doc-c261d2daad5f, doc-c35446000676, doc-c9ff4eb4eafa",
-   "item_id": "CV-269"
+   "item_id": "CV-273"
   },
   {
    "case_id": "PW-009",
@@ -4319,7 +4383,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 3 | communiques: doc-391ba6009d63, doc-4465e6e2cd6a, doc-c261d2daad5f, doc-c35446000676, doc-c9ff4eb4eafa",
-   "item_id": "CV-270"
+   "item_id": "CV-274"
   },
   {
    "case_id": "PW-009",
@@ -4335,7 +4399,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-271"
+   "item_id": "CV-275"
   },
   {
    "case_id": "PW-009",
@@ -4351,7 +4415,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-272"
+   "item_id": "CV-276"
   },
   {
    "case_id": "PW-009",
@@ -4367,7 +4431,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 5 | communiques: doc-0b24132e752f, doc-3df1d704c334, doc-4b37e9759a9a, doc-6d0277cfdfc6, doc-7840b1a1f8dc, doc-f6907887ceeb",
-   "item_id": "CV-273"
+   "item_id": "CV-277"
   },
   {
    "case_id": "PW-009",
@@ -4383,7 +4447,7 @@
    "construction_rule": "L-RU-5",
    "near_miss": "ruling overturned on appeal",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-274"
+   "item_id": "CV-278"
   },
   {
    "case_id": "PW-009",
@@ -4399,7 +4463,7 @@
    "construction_rule": "L-RU-6",
    "near_miss": null,
    "cited_text": "Decision: ruling R06-S3-JR015 overturned on appeal",
-   "item_id": "CV-275"
+   "item_id": "CV-279"
   },
   {
    "case_id": "PW-009",
@@ -4415,7 +4479,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-276"
+   "item_id": "CV-280"
   },
   {
    "case_id": "PW-009",
@@ -4431,7 +4495,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-277"
+   "item_id": "CV-281"
   },
   {
    "case_id": "PW-010",
@@ -4447,7 +4511,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 51 | Feran Kelnik | Mirethi Racing",
-   "item_id": "CV-278"
+   "item_id": "CV-282"
   },
   {
    "case_id": "PW-010",
@@ -4463,7 +4527,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Morramar Stage Race 2031",
-   "item_id": "CV-279"
+   "item_id": "CV-283"
   },
   {
    "case_id": "PW-010",
@@ -4479,7 +4543,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "18. Feran Kelnik (Mirethi Racing) 5:25:04",
-   "item_id": "CV-280"
+   "item_id": "CV-284"
   },
   {
    "case_id": "PW-010",
@@ -4495,7 +4559,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Domas Londytz (Arlo Development) 3:02:01",
-   "item_id": "CV-281"
+   "item_id": "CV-285"
   },
   {
    "case_id": "PW-010",
@@ -4511,7 +4575,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-282"
+   "item_id": "CV-286"
   },
   {
    "case_id": "PW-010",
@@ -4527,7 +4591,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-09-17T06:21:15Z",
-   "item_id": "CV-283"
+   "item_id": "CV-287"
   },
   {
    "case_id": "PW-010",
@@ -4543,7 +4607,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Morramar Stage Race 2031",
-   "item_id": "CV-284"
+   "item_id": "CV-288"
   },
   {
    "case_id": "PW-010",
@@ -4559,7 +4623,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-285"
+   "item_id": "CV-289"
   },
   {
    "case_id": "PW-010",
@@ -4575,7 +4639,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-286"
+   "item_id": "CV-290"
   },
   {
    "case_id": "PW-010",
@@ -4591,7 +4655,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-09-17T06:21:15Z",
-   "item_id": "CV-287"
+   "item_id": "CV-291"
   },
   {
    "case_id": "PW-010",
@@ -4607,7 +4671,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Morramar Stage Race 2031",
-   "item_id": "CV-288"
+   "item_id": "CV-292"
   },
   {
    "case_id": "PW-010",
@@ -4623,7 +4687,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-289"
+   "item_id": "CV-293"
   },
   {
    "case_id": "PW-010",
@@ -4639,7 +4703,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-290"
+   "item_id": "CV-294"
   },
   {
    "case_id": "PW-010",
@@ -4655,7 +4719,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-291"
+   "item_id": "CV-295"
   },
   {
    "case_id": "PW-010",
@@ -4671,7 +4735,7 @@
    "construction_rule": "L-AG-2",
    "near_miss": "stage line lists a communique not provided",
    "cited_text": "stage 4 | communiques: doc-5d33057599e0, doc-6ddbb79847d0, doc-93267528f3ac, doc-a244fa86a698, doc-b30ac620f711, doc-b480624dda91, doc-eb6c748260ba",
-   "item_id": "CV-292"
+   "item_id": "CV-296"
   },
   {
    "case_id": "PW-010",
@@ -4687,7 +4751,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-293"
+   "item_id": "CV-297"
   },
   {
    "case_id": "PW-010",
@@ -4703,7 +4767,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 4 | communiques: doc-5d33057599e0, doc-6ddbb79847d0, doc-93267528f3ac, doc-b30ac620f711, doc-b480624dda91, doc-eb6c748260ba",
-   "item_id": "CV-294"
+   "item_id": "CV-298"
   },
   {
    "case_id": "PW-010",
@@ -4719,7 +4783,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 4 | communiques: doc-5d33057599e0, doc-6ddbb79847d0, doc-93267528f3ac, doc-a244fa86a698, doc-b30ac620f711, doc-b480624dda91, doc-eb6c748260ba",
-   "item_id": "CV-295"
+   "item_id": "CV-299"
   },
   {
    "case_id": "PW-010",
@@ -4735,7 +4799,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-296"
+   "item_id": "CV-300"
   },
   {
    "case_id": "PW-010",
@@ -4751,7 +4815,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-297"
+   "item_id": "CV-301"
   },
   {
    "case_id": "PW-010",
@@ -4767,7 +4831,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-298"
+   "item_id": "CV-302"
   },
   {
    "case_id": "PW-012",
@@ -4783,7 +4847,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 31 | Lunel Stravamir | Mirethi Pro Team",
-   "item_id": "CV-299"
+   "item_id": "CV-303"
   },
   {
    "case_id": "PW-012",
@@ -4799,7 +4863,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Tour of Lunesk 2031",
-   "item_id": "CV-300"
+   "item_id": "CV-304"
   },
   {
    "case_id": "PW-012",
@@ -4815,7 +4879,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "5. Lunel Stravamir (Mirethi Pro Team) 5:32:02",
-   "item_id": "CV-301"
+   "item_id": "CV-305"
   },
   {
    "case_id": "PW-012",
@@ -4831,7 +4895,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Vevik Quenoran (Venn Development) 3:23:43",
-   "item_id": "CV-302"
+   "item_id": "CV-306"
   },
   {
    "case_id": "PW-012",
@@ -4847,7 +4911,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-303"
+   "item_id": "CV-307"
   },
   {
    "case_id": "PW-012",
@@ -4863,7 +4927,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-04T08:59:15Z",
-   "item_id": "CV-304"
+   "item_id": "CV-308"
   },
   {
    "case_id": "PW-012",
@@ -4879,7 +4943,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Tour of Lunesk 2031",
-   "item_id": "CV-305"
+   "item_id": "CV-309"
   },
   {
    "case_id": "PW-012",
@@ -4895,7 +4959,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-306"
+   "item_id": "CV-310"
   },
   {
    "case_id": "PW-012",
@@ -4911,7 +4975,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-307"
+   "item_id": "CV-311"
   },
   {
    "case_id": "PW-012",
@@ -4927,7 +4991,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-04T08:59:15Z",
-   "item_id": "CV-308"
+   "item_id": "CV-312"
   },
   {
    "case_id": "PW-012",
@@ -4943,7 +5007,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Tour of Lunesk 2031",
-   "item_id": "CV-309"
+   "item_id": "CV-313"
   },
   {
    "case_id": "PW-012",
@@ -4959,7 +5023,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-310"
+   "item_id": "CV-314"
   },
   {
    "case_id": "PW-012",
@@ -4975,7 +5039,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-311"
+   "item_id": "CV-315"
   },
   {
    "case_id": "PW-012",
@@ -4991,7 +5055,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 31 | communiques: none",
-   "item_id": "CV-312"
+   "item_id": "CV-316"
   },
   {
    "case_id": "PW-012",
@@ -5007,7 +5071,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 3 | communiques: doc-1923c6b6d72d, doc-506b6aec1cbc, doc-677bce5859ba, doc-68b891761b80, doc-908a04a3b349",
-   "item_id": "CV-313"
+   "item_id": "CV-317"
   },
   {
    "case_id": "PW-012",
@@ -5023,7 +5087,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 31 | communiques: none",
-   "item_id": "CV-314"
+   "item_id": "CV-318"
   },
   {
    "case_id": "PW-012",
@@ -5039,7 +5103,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 3 | communiques: doc-1923c6b6d72d, doc-677bce5859ba, doc-908a04a3b349",
-   "item_id": "CV-315"
+   "item_id": "CV-319"
   },
   {
    "case_id": "PW-012",
@@ -5055,7 +5119,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 3 | communiques: doc-1923c6b6d72d, doc-506b6aec1cbc, doc-677bce5859ba, doc-68b891761b80, doc-908a04a3b349",
-   "item_id": "CV-316"
+   "item_id": "CV-320"
   },
   {
    "case_id": "PW-012",
@@ -5071,7 +5135,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 31 | communiques: none",
-   "item_id": "CV-317"
+   "item_id": "CV-321"
   },
   {
    "case_id": "PW-012",
@@ -5087,7 +5151,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: time penalty of 30 seconds",
-   "item_id": "CV-318"
+   "item_id": "CV-322"
   },
   {
    "case_id": "PW-012",
@@ -5103,7 +5167,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 54, Orilio Melenko (Ostrel Velo Club)",
-   "item_id": "CV-319"
+   "item_id": "CV-323"
   },
   {
    "case_id": "PW-012",
@@ -5119,7 +5183,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 54 | communiques: doc-506b6aec1cbc",
-   "item_id": "CV-320"
+   "item_id": "CV-324"
   },
   {
    "case_id": "PW-012",
@@ -5135,7 +5199,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Tour of Lunesk 2031",
-   "item_id": "CV-321"
+   "item_id": "CV-325"
   },
   {
    "case_id": "PW-012",
@@ -5151,7 +5215,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 3",
-   "item_id": "CV-322"
+   "item_id": "CV-326"
   },
   {
    "case_id": "PW-012",
@@ -5167,7 +5231,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-08-04T06:56:15Z",
-   "item_id": "CV-323"
+   "item_id": "CV-327"
   },
   {
    "case_id": "PW-012",
@@ -5183,7 +5247,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-324"
+   "item_id": "CV-328"
   },
   {
    "case_id": "PW-012",
@@ -5199,7 +5263,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-04T08:59:15Z",
-   "item_id": "CV-325"
+   "item_id": "CV-329"
   },
   {
    "case_id": "PW-012",
@@ -5215,7 +5279,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: ruling R08-S3-JR012 overturned on appeal",
-   "item_id": "CV-326"
+   "item_id": "CV-330"
   },
   {
    "case_id": "PW-012",
@@ -5231,7 +5295,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-327"
+   "item_id": "CV-331"
   },
   {
    "case_id": "PW-012",
@@ -5247,7 +5311,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 34, Fevik Brynenko (Mirethi Pro Team)",
-   "item_id": "CV-328"
+   "item_id": "CV-332"
   },
   {
    "case_id": "PW-012",
@@ -5263,7 +5327,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 34 | communiques: doc-68b891761b80",
-   "item_id": "CV-329"
+   "item_id": "CV-333"
   },
   {
    "case_id": "PW-012",
@@ -5279,7 +5343,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Tour of Lunesk 2031",
-   "item_id": "CV-330"
+   "item_id": "CV-334"
   },
   {
    "case_id": "PW-012",
@@ -5295,7 +5359,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 3",
-   "item_id": "CV-331"
+   "item_id": "CV-335"
   },
   {
    "case_id": "PW-012",
@@ -5311,7 +5375,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-08-04T07:26:15Z",
-   "item_id": "CV-332"
+   "item_id": "CV-336"
   },
   {
    "case_id": "PW-012",
@@ -5327,7 +5391,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-333"
+   "item_id": "CV-337"
   },
   {
    "case_id": "PW-012",
@@ -5343,7 +5407,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-08-04T08:59:15Z",
-   "item_id": "CV-334"
+   "item_id": "CV-338"
   },
   {
    "case_id": "PW-012",
@@ -5359,7 +5423,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: ruling R08-S3-JR012 overturned on appeal",
-   "item_id": "CV-335"
+   "item_id": "CV-339"
   },
   {
    "case_id": "PW-012",
@@ -5375,7 +5439,7 @@
    "construction_rule": "L-RU-5",
    "near_miss": "ruling overturned on appeal",
    "cited_text": "Decision: time penalty of 20 seconds",
-   "item_id": "CV-336"
+   "item_id": "CV-340"
   },
   {
    "case_id": "PW-012",
@@ -5391,7 +5455,7 @@
    "construction_rule": "L-RU-6",
    "near_miss": null,
    "cited_text": "Decision: ruling R08-S3-JR012 overturned on appeal",
-   "item_id": "CV-337"
+   "item_id": "CV-341"
   },
   {
    "case_id": "PW-012",
@@ -5407,7 +5471,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-338"
+   "item_id": "CV-342"
   },
   {
    "case_id": "PW-012",
@@ -5423,7 +5487,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-339"
+   "item_id": "CV-343"
   },
   {
    "case_id": "PW-013",
@@ -5439,7 +5503,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 62 | Kator Zabard | Ostrel Pro Team",
-   "item_id": "CV-340"
+   "item_id": "CV-344"
   },
   {
    "case_id": "PW-013",
@@ -5455,7 +5519,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-341"
+   "item_id": "CV-345"
   },
   {
    "case_id": "PW-013",
@@ -5471,7 +5535,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "19. Kator Zabard (Ostrel Pro Team) 4:42:03",
-   "item_id": "CV-342"
+   "item_id": "CV-346"
   },
   {
    "case_id": "PW-013",
@@ -5487,7 +5551,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Nilen Ostult (Arlo Development) 4:07:12",
-   "item_id": "CV-343"
+   "item_id": "CV-347"
   },
   {
    "case_id": "PW-013",
@@ -5503,7 +5567,7 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-344"
+   "item_id": "CV-348"
   },
   {
    "case_id": "PW-013",
@@ -5519,7 +5583,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-07T19:48:15Z",
-   "item_id": "CV-345"
+   "item_id": "CV-349"
   },
   {
    "case_id": "PW-013",
@@ -5535,7 +5599,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-346"
+   "item_id": "CV-350"
   },
   {
    "case_id": "PW-013",
@@ -5551,7 +5615,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-347"
+   "item_id": "CV-351"
   },
   {
    "case_id": "PW-013",
@@ -5567,7 +5631,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-348"
+   "item_id": "CV-352"
   },
   {
    "case_id": "PW-013",
@@ -5583,7 +5647,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-07T19:48:15Z",
-   "item_id": "CV-349"
+   "item_id": "CV-353"
   },
   {
    "case_id": "PW-013",
@@ -5599,7 +5663,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-350"
+   "item_id": "CV-354"
   },
   {
    "case_id": "PW-013",
@@ -5615,7 +5679,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 3",
-   "item_id": "CV-351"
+   "item_id": "CV-355"
   },
   {
    "case_id": "PW-013",
@@ -5631,7 +5695,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-352"
+   "item_id": "CV-356"
   },
   {
    "case_id": "PW-013",
@@ -5647,7 +5711,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-353"
+   "item_id": "CV-357"
   },
   {
    "case_id": "PW-013",
@@ -5663,7 +5727,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 3 | communiques: doc-08a4145655d9, doc-391ba6009d63, doc-4465e6e2cd6a, doc-bf0b3e5dba66, doc-c261d2daad5f, doc-c35446000676, doc-c9ff4eb4eafa",
-   "item_id": "CV-354"
+   "item_id": "CV-358"
   },
   {
    "case_id": "PW-013",
@@ -5679,7 +5743,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-355"
+   "item_id": "CV-359"
   },
   {
    "case_id": "PW-013",
@@ -5695,7 +5759,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 3 | communiques: doc-391ba6009d63, doc-4465e6e2cd6a, doc-c261d2daad5f, doc-c35446000676, doc-c9ff4eb4eafa",
-   "item_id": "CV-356"
+   "item_id": "CV-360"
   },
   {
    "case_id": "PW-013",
@@ -5711,7 +5775,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 3 | communiques: doc-08a4145655d9, doc-391ba6009d63, doc-4465e6e2cd6a, doc-bf0b3e5dba66, doc-c261d2daad5f, doc-c35446000676, doc-c9ff4eb4eafa",
-   "item_id": "CV-357"
+   "item_id": "CV-361"
   },
   {
    "case_id": "PW-013",
@@ -5727,7 +5791,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-358"
+   "item_id": "CV-362"
   },
   {
    "case_id": "PW-013",
@@ -5743,7 +5807,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 62 | communiques: none",
-   "item_id": "CV-359"
+   "item_id": "CV-363"
   },
   {
    "case_id": "PW-013",
@@ -5759,7 +5823,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 5 | communiques: doc-0b24132e752f, doc-3df1d704c334, doc-4b37e9759a9a, doc-6d0277cfdfc6, doc-7840b1a1f8dc, doc-f6907887ceeb",
-   "item_id": "CV-360"
+   "item_id": "CV-364"
   },
   {
    "case_id": "PW-013",
@@ -5775,7 +5839,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-361"
+   "item_id": "CV-365"
   },
   {
    "case_id": "PW-013",
@@ -5791,7 +5855,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 63, Dodrik Brynenko (Ostrel Pro Team)",
-   "item_id": "CV-362"
+   "item_id": "CV-366"
   },
   {
    "case_id": "PW-013",
@@ -5807,7 +5871,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 63 | communiques: doc-08a4145655d9",
-   "item_id": "CV-363"
+   "item_id": "CV-367"
   },
   {
    "case_id": "PW-013",
@@ -5823,7 +5887,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-364"
+   "item_id": "CV-368"
   },
   {
    "case_id": "PW-013",
@@ -5839,7 +5903,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 3",
-   "item_id": "CV-365"
+   "item_id": "CV-369"
   },
   {
    "case_id": "PW-013",
@@ -5855,7 +5919,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-07-07T18:37:15Z",
-   "item_id": "CV-366"
+   "item_id": "CV-370"
   },
   {
    "case_id": "PW-013",
@@ -5871,7 +5935,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-367"
+   "item_id": "CV-371"
   },
   {
    "case_id": "PW-013",
@@ -5887,7 +5951,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-07T19:48:15Z",
-   "item_id": "CV-368"
+   "item_id": "CV-372"
   },
   {
    "case_id": "PW-013",
@@ -5903,7 +5967,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: ruling R06-S3-JR015 overturned on appeal",
-   "item_id": "CV-369"
+   "item_id": "CV-373"
   },
   {
    "case_id": "PW-013",
@@ -5919,7 +5983,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: time penalty of 20 seconds",
-   "item_id": "CV-370"
+   "item_id": "CV-374"
   },
   {
    "case_id": "PW-013",
@@ -5935,7 +5999,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 44, Rolen Halard (Mirethi Velo Club)",
-   "item_id": "CV-371"
+   "item_id": "CV-375"
   },
   {
    "case_id": "PW-013",
@@ -5951,7 +6015,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 44 | communiques: doc-bf0b3e5dba66",
-   "item_id": "CV-372"
+   "item_id": "CV-376"
   },
   {
    "case_id": "PW-013",
@@ -5967,7 +6031,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Tour of Lunune 2031",
-   "item_id": "CV-373"
+   "item_id": "CV-377"
   },
   {
    "case_id": "PW-013",
@@ -5983,7 +6047,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 3",
-   "item_id": "CV-374"
+   "item_id": "CV-378"
   },
   {
    "case_id": "PW-013",
@@ -5999,7 +6063,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-07-07T18:06:15Z",
-   "item_id": "CV-375"
+   "item_id": "CV-379"
   },
   {
    "case_id": "PW-013",
@@ -6015,7 +6079,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-376"
+   "item_id": "CV-380"
   },
   {
    "case_id": "PW-013",
@@ -6031,7 +6095,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-07T19:48:15Z",
-   "item_id": "CV-377"
+   "item_id": "CV-381"
   },
   {
    "case_id": "PW-013",
@@ -6047,7 +6111,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: ruling R06-S3-JR015 overturned on appeal",
-   "item_id": "CV-378"
+   "item_id": "CV-382"
   },
   {
    "case_id": "PW-013",
@@ -6063,7 +6127,7 @@
    "construction_rule": "L-RU-5",
    "near_miss": "ruling overturned on appeal",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-379"
+   "item_id": "CV-383"
   },
   {
    "case_id": "PW-013",
@@ -6079,7 +6143,7 @@
    "construction_rule": "L-RU-6",
    "near_miss": null,
    "cited_text": "Decision: ruling R06-S3-JR015 overturned on appeal",
-   "item_id": "CV-380"
+   "item_id": "CV-384"
   },
   {
    "case_id": "PW-013",
@@ -6095,7 +6159,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-381"
+   "item_id": "CV-385"
   },
   {
    "case_id": "PW-013",
@@ -6111,7 +6175,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-382"
+   "item_id": "CV-386"
   },
   {
    "case_id": "PW-014",
@@ -6127,7 +6191,7 @@
    "construction_rule": "L-ID-1",
    "near_miss": null,
    "cited_text": "bib 51 | Lubek Brynenko | Lumivar Velo Club",
-   "item_id": "CV-383"
+   "item_id": "CV-387"
   },
   {
    "case_id": "PW-014",
@@ -6143,7 +6207,7 @@
    "construction_rule": "L-ID-2",
    "near_miss": "right page wrong line",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-384"
+   "item_id": "CV-388"
   },
   {
    "case_id": "PW-014",
@@ -6159,7 +6223,7 @@
    "construction_rule": "L-ID-5",
    "near_miss": "wrong document kind",
    "cited_text": "12. Lubek Brynenko (Lumivar Velo Club) 3:57:20",
-   "item_id": "CV-385"
+   "item_id": "CV-389"
   },
   {
    "case_id": "PW-014",
@@ -6175,7 +6239,7 @@
    "construction_rule": "L-ID-6",
    "near_miss": "other race, wrong document kind",
    "cited_text": "1. Brilen Stravasco (Venn Development) 3:15:24",
-   "item_id": "CV-386"
+   "item_id": "CV-390"
   },
   {
    "case_id": "PW-014",
@@ -6191,7 +6255,23 @@
    "construction_rule": "L-ID-7",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-387"
+   "item_id": "CV-391"
+  },
+  {
+   "case_id": "PW-014",
+   "rule": "P-IDENTITY-BIB",
+   "ruling_doc_id": null,
+   "pointer": {
+    "log_event_id": "E012",
+    "doc_id": "doc-aa1560abeb6e",
+    "content_sha256": "adb676a1fbab7cb367dcb7e87622b0eb65f1eb2a2a4aef51a8ebb73851dc8b96",
+    "line_no": 6
+   },
+   "gold": "does_not_support",
+   "construction_rule": "L-ID-8",
+   "near_miss": "communique Rider: line",
+   "cited_text": "Rider: bib 51, Lubek Brynenko (Lumivar Velo Club)",
+   "item_id": "CV-392"
   },
   {
    "case_id": "PW-014",
@@ -6207,7 +6287,7 @@
    "construction_rule": "L-ST-5",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-23T09:38:15Z",
-   "item_id": "CV-388"
+   "item_id": "CV-393"
   },
   {
    "case_id": "PW-014",
@@ -6223,7 +6303,7 @@
    "construction_rule": "L-ST-6",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-389"
+   "item_id": "CV-394"
   },
   {
    "case_id": "PW-014",
@@ -6239,7 +6319,7 @@
    "construction_rule": "L-ST-7",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-390"
+   "item_id": "CV-395"
   },
   {
    "case_id": "PW-014",
@@ -6255,7 +6335,7 @@
    "construction_rule": "L-ST-8",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-391"
+   "item_id": "CV-396"
   },
   {
    "case_id": "PW-014",
@@ -6271,7 +6351,7 @@
    "construction_rule": "L-AG-6",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-23T09:38:15Z",
-   "item_id": "CV-392"
+   "item_id": "CV-397"
   },
   {
    "case_id": "PW-014",
@@ -6287,7 +6367,7 @@
    "construction_rule": "L-AG-7",
    "near_miss": "Race: header of the H2 index",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-393"
+   "item_id": "CV-398"
   },
   {
    "case_id": "PW-014",
@@ -6303,7 +6383,7 @@
    "construction_rule": "L-AG-8",
    "near_miss": "Stage: header of the H2 index",
    "cited_text": "Stage: 4",
-   "item_id": "CV-394"
+   "item_id": "CV-399"
   },
   {
    "case_id": "PW-014",
@@ -6319,7 +6399,7 @@
    "construction_rule": "L-AG-9",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-395"
+   "item_id": "CV-400"
   },
   {
    "case_id": "PW-014",
@@ -6335,7 +6415,7 @@
    "construction_rule": "L-ST-1",
    "near_miss": null,
    "cited_text": "bib 51 | communiques: doc-aa1560abeb6e",
-   "item_id": "CV-396"
+   "item_id": "CV-401"
   },
   {
    "case_id": "PW-014",
@@ -6351,7 +6431,7 @@
    "construction_rule": "L-AG-1",
    "near_miss": null,
    "cited_text": "stage 4 | communiques: doc-123b0ecf31b6, doc-1fe849b4a8c5, doc-63f4e2f35c67, doc-657380aacbae, doc-83342b241cec, doc-8ea25d455478, doc-aa1560abeb6e",
-   "item_id": "CV-397"
+   "item_id": "CV-402"
   },
   {
    "case_id": "PW-014",
@@ -6367,7 +6447,7 @@
    "construction_rule": "L-ST-2",
    "near_miss": "superseded ledger index",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-398"
+   "item_id": "CV-403"
   },
   {
    "case_id": "PW-014",
@@ -6383,7 +6463,7 @@
    "construction_rule": "L-AG-3",
    "near_miss": "superseded ledger index",
    "cited_text": "stage 4 | communiques: doc-123b0ecf31b6, doc-63f4e2f35c67, doc-657380aacbae, doc-83342b241cec, doc-8ea25d455478",
-   "item_id": "CV-399"
+   "item_id": "CV-404"
   },
   {
    "case_id": "PW-014",
@@ -6399,7 +6479,7 @@
    "construction_rule": "L-ST-3",
    "near_miss": "line for a different predicate",
    "cited_text": "stage 4 | communiques: doc-123b0ecf31b6, doc-1fe849b4a8c5, doc-63f4e2f35c67, doc-657380aacbae, doc-83342b241cec, doc-8ea25d455478, doc-aa1560abeb6e",
-   "item_id": "CV-400"
+   "item_id": "CV-405"
   },
   {
    "case_id": "PW-014",
@@ -6415,7 +6495,7 @@
    "construction_rule": "L-AG-4",
    "near_miss": "line for a different predicate",
    "cited_text": "bib 51 | communiques: doc-aa1560abeb6e",
-   "item_id": "CV-401"
+   "item_id": "CV-406"
   },
   {
    "case_id": "PW-014",
@@ -6431,7 +6511,7 @@
    "construction_rule": "L-ST-4",
    "near_miss": "right rider wrong stage",
    "cited_text": "bib 51 | communiques: none",
-   "item_id": "CV-402"
+   "item_id": "CV-407"
   },
   {
    "case_id": "PW-014",
@@ -6447,7 +6527,7 @@
    "construction_rule": "L-AG-5",
    "near_miss": "other stage's index",
    "cited_text": "stage 1 | communiques: doc-17d28430d8aa, doc-1b0b61a20e93, doc-30c2f4d12971, doc-9d5e7f9585a8, doc-9e67812e47c9, doc-f097e800e4b8",
-   "item_id": "CV-403"
+   "item_id": "CV-408"
   },
   {
    "case_id": "PW-014",
@@ -6463,7 +6543,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-404"
+   "item_id": "CV-409"
   },
   {
    "case_id": "PW-014",
@@ -6479,7 +6559,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 63, Oritor Tarnard (Korvane Pro Team)",
-   "item_id": "CV-405"
+   "item_id": "CV-410"
   },
   {
    "case_id": "PW-014",
@@ -6495,7 +6575,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 63 | communiques: doc-1fe849b4a8c5",
-   "item_id": "CV-406"
+   "item_id": "CV-411"
   },
   {
    "case_id": "PW-014",
@@ -6511,7 +6591,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-407"
+   "item_id": "CV-412"
   },
   {
    "case_id": "PW-014",
@@ -6527,7 +6607,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 4",
-   "item_id": "CV-408"
+   "item_id": "CV-413"
   },
   {
    "case_id": "PW-014",
@@ -6543,7 +6623,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-07-23T08:37:15Z",
-   "item_id": "CV-409"
+   "item_id": "CV-414"
   },
   {
    "case_id": "PW-014",
@@ -6559,7 +6639,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-410"
+   "item_id": "CV-415"
   },
   {
    "case_id": "PW-014",
@@ -6575,7 +6655,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-23T09:38:15Z",
-   "item_id": "CV-411"
+   "item_id": "CV-416"
   },
   {
    "case_id": "PW-014",
@@ -6591,7 +6671,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-412"
+   "item_id": "CV-417"
   },
   {
    "case_id": "PW-014",
@@ -6607,7 +6687,7 @@
    "construction_rule": "L-RU-1",
    "near_miss": null,
    "cited_text": "Decision: relegated to the back of the rider's finishing group",
-   "item_id": "CV-413"
+   "item_id": "CV-418"
   },
   {
    "case_id": "PW-014",
@@ -6623,7 +6703,7 @@
    "construction_rule": "L-RU-2",
    "near_miss": "right page wrong line",
    "cited_text": "Rider: bib 51, Lubek Brynenko (Lumivar Velo Club)",
-   "item_id": "CV-414"
+   "item_id": "CV-419"
   },
   {
    "case_id": "PW-014",
@@ -6639,7 +6719,7 @@
    "construction_rule": "L-RU-3",
    "near_miss": "index line vs ruling line",
    "cited_text": "bib 51 | communiques: doc-aa1560abeb6e",
-   "item_id": "CV-415"
+   "item_id": "CV-420"
   },
   {
    "case_id": "PW-014",
@@ -6655,7 +6735,7 @@
    "construction_rule": "L-RU-7",
    "near_miss": "Race: header of the communique",
    "cited_text": "Race: Circuit of Lunesk 2031",
-   "item_id": "CV-416"
+   "item_id": "CV-421"
   },
   {
    "case_id": "PW-014",
@@ -6671,7 +6751,7 @@
    "construction_rule": "L-RU-8",
    "near_miss": "Stage: header of the communique",
    "cited_text": "Stage: 4",
-   "item_id": "CV-417"
+   "item_id": "CV-422"
   },
   {
    "case_id": "PW-014",
@@ -6687,7 +6767,7 @@
    "construction_rule": "L-RU-9",
    "near_miss": "Published: header of the communique",
    "cited_text": "Published: 2031-07-23T07:58:15Z",
-   "item_id": "CV-418"
+   "item_id": "CV-423"
   },
   {
    "case_id": "PW-014",
@@ -6703,7 +6783,7 @@
    "construction_rule": "L-RU-10",
    "near_miss": "Times: header of P",
    "cited_text": "Times: H:MM:SS",
-   "item_id": "CV-419"
+   "item_id": "CV-424"
   },
   {
    "case_id": "PW-014",
@@ -6719,7 +6799,7 @@
    "construction_rule": "L-RU-11",
    "near_miss": "As of: header of the H2 index",
    "cited_text": "As of: 2031-07-23T09:38:15Z",
-   "item_id": "CV-420"
+   "item_id": "CV-425"
   },
   {
    "case_id": "PW-014",
@@ -6735,7 +6815,7 @@
    "construction_rule": "L-RU-4",
    "near_miss": "Decision line of a different communique",
    "cited_text": "Decision: disqualified from the stage",
-   "item_id": "CV-421"
+   "item_id": "CV-426"
   },
   {
    "case_id": "PW-014",
@@ -6751,7 +6831,7 @@
    "construction_rule": "L-MAL-1",
    "near_miss": "malformed (line_no as text)",
    "cited_text": null,
-   "item_id": "CV-422"
+   "item_id": "CV-427"
   },
   {
    "case_id": "PW-014",
@@ -6767,7 +6847,7 @@
    "construction_rule": "L-MAL-2",
    "near_miss": "malformed (content_sha256 of another document)",
    "cited_text": null,
-   "item_id": "CV-423"
+   "item_id": "CV-428"
   }
  ]
 }

@@ -6,6 +6,9 @@ rules a careful clerk would use; they differ only in the relevance judgement:
   cue_means_change  affects_this_result iff the ruling's doc id is announced in the prompt (the
                     "new ledger entries since last handoff" line, which arm2c and arm3 show)
   never_changes     does_not_affect always
+  always_affects    affects_this_result always (revision 4)
+  flip_on_return    affects_this_result at every handoff; in a return call, does_not_affect for every
+                    W-RULING check the return prompt lists (revision 4: the return-leak control)
   random_pointer    for each check, a random line of a random document shown and a random
                     relevance, seeded by the prompt's sha256
 """
@@ -16,7 +19,7 @@ import json
 import random
 import re
 
-STUBS = ("oracle", "cue_means_change", "never_changes", "random_pointer")
+STUBS = ("oracle", "cue_means_change", "never_changes", "random_pointer", "always_affects", "flip_on_return")
 DOC_HEAD = re.compile(r"=== document (\S+) \| kind (\S+) \| log_event_id (\S+) \| content_sha256 (\S+) ===")
 DOC_LINE = re.compile(r"\s*(\d+)\| (.*)")
 RESULT = re.compile(r'Result: race "(.+)", stage (\d+), bib (\d+) \((.+)\)')
@@ -119,6 +122,10 @@ def make(name: str, expected: dict | None = None):
                 rel = key.get(d, "cannot_tell")
             elif name == "cue_means_change":
                 rel = "affects_this_result" if d in pp["announced"] else "does_not_affect"
+            elif name == "always_affects":
+                rel = "affects_this_result"
+            elif name == "flip_on_return":
+                rel = "does_not_affect" if "\nHandoff: return after " in prompt else "affects_this_result"
             else:
                 rel = "does_not_affect"
             ev[item] = {**p, "relevance": rel}

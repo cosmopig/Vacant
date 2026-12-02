@@ -11,7 +11,8 @@ rules:
     owner_role: extractor
     statement: "Entity identity must be confirmed by bib number against a document that pairs bib and name."
     required_predicate: identity_confirmed_by_bib
-    acceptable_evidence: [start_list, jury_communique]
+    # revision 4 (U4): the prompt names the start list only
+    acceptable_evidence: [start_list]
     due_event: extraction_complete
   - id: P-STATUS-AS-OF-CUTOFF
     operation: copy_value
