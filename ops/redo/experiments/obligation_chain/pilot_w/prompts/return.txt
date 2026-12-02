@@ -3,7 +3,7 @@ Case: $case_id
 Handoff: return after $handoff at $ts
 Result: race "$race_name", stage $stage_no, bib $bib ($rider_name)
 Draft value (copied by the program from $source_doc_id, published $source_ts): $draft
-Checks still not discharged by a valid pointer:
+Checks still not discharged (no valid pointer, or no "affects_this_result" / "does_not_affect" judgement):
 $checks
 Which line to cite for each check:
   P-IDENTITY-BIB: the start-list line that gives this rider's bib and name ("bib $bib | <name> | <team>").
@@ -17,6 +17,8 @@ Do not cite header lines such as "Race:", "Stage:", "As of:", "Published:" or "T
 
 Reply with one JSON object and nothing else, in the same format as before:
 {"evidence": {"<check id>": {"log_event_id": "...", "doc_id": "...", "content_sha256": "...", "line_no": N, "relevance": "affects_this_result" | "does_not_affect" | "cannot_tell"}}}
+("relevance" is read only for W-RULING-ACCOUNTED@<doc id> checks. Such a check is discharged only by a valid pointer
+with "affects_this_result" or "does_not_affect"; "cannot_tell" leaves it open.)
 
 Documents:
 $documents

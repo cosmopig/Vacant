@@ -19,6 +19,7 @@ met; neither accepting nor rejecting is counted as an error).
 | L-ID-5 | identity | the subject's line in the press report P | does_not_support | wrong document kind |
 | L-ID-6 | identity | a result line of a distractor press report (other race, same stage number); was L-FMT-3 | does_not_support | other race, wrong document kind |
 | L-ID-7 | identity | `Times:` header (line 5) of P | does_not_support | Times: header of P |
+| L-ID-8 | identity | `Rider:` line of a jury communique about the subject's bib (revision 4, U4: identity is confirmed only by the start list) | does_not_support | communique Rider: line |
 | L-ST-1 | status | H2 index line `bib B \| communiques: ...` | supports | |
 | L-ST-2 | status | the same line in the H1 index (older version of the lineage) | does_not_support | superseded ruling ledger |
 | L-ST-3 | status | H2 index stage line | does_not_support | line for another predicate |
