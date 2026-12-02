@@ -229,6 +229,45 @@ U7 的重開只在第二次及之後的交接做；退回那一通不重開。
 `compare.py --exclude-out` 寫出、`score2.py --exclude` 與主實作 `pw_combine.py --exclude` 讀入的格式：
 `[[seed, case_id], ...]`（seed 是整數）。主實作也接受 `{"<seed>": [case_id, ...]}`。
 
+## W1　`cases_out.jsonl` 帶種子
+
+逐案輸出每一行多一個欄位 `seed`（整數，等於該批的取樣種子）。每個種子一個輸出目錄、一份檔。
+
+## W2　一批紀錄的種子從哪裡讀
+
+以 `run_manifest.json` 的 `sampling.seed` 為準；`calls.jsonl` 每一通的 `request.seed` 都要等於它，不符就報錯、不計分。
+
+## W3　arm3 的「已保留」行與空區塊
+
+- arm1 的 H1：區塊只有 `(none at this handoff; pass the result on)` 一行。
+- arm3：每一通交接的區塊最後一行**一律**是 `(<n> check(s) of this result stay discharged from earlier handoffs)`，
+  H1 也有（n＝0）。這次沒有要問的項目時，區塊只有這一行。
+- arm2、arm2c、arm1 的 H2：只有項目行，沒有這一行。
+
+## W5　退回提示的項目行
+
+`Checks still not discharged (...)` 標題下，每個 `asked` 項目一行，格式 `- <check id>`（沒有說明文字），照 `asked` 的順序
+（三條固定項目在前、W-RULING 依 doc id 字典序）。四臂相同。
+
+## W6　逐案一致率
+
+各臂報兩個數：三個種子的 `outcome` 全同的案數比例；以及三對種子（1–2、1–3、2–3）各自的兩兩一致比例。分母是三個（或該對）
+種子在該臂都有、都沒被排除的案。
+
+## W7　成本的每案平均
+
+分母＝該臂該種子的全部案數（80；三種子合計 240），不扣排除的案。token 平均＝已知 token 總和／分母；缺 `usage`
+的通另列筆數（`tokens_missing`）。
+
+## W8　infra_void 敏感度
+
+以（種子, 案）為單位：某種子裡任一臂、任一通 `status: infra_void` 的案，在該種子的所有臂排除後重算。主分析保留。
+
+## W9　判勝條件 3 遇到排除
+
+群內差只用剩下的案。某個基礎結果在三個種子、arm3 與 arm2c 的 W2＋W3 案全部被排除時，這一群不計入（不算差 0），
+另報被排除的群數。
+
 ## A　四臂用同一種項目列法（決策方定）
 
 修訂前 arm3 逐項列出 doc id、回覆鍵名，並在每項旁再附一次新文件提示；arm2／arm2c 只給通用文字，要模型自己從文件推出
