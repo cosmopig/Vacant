@@ -138,14 +138,17 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
     calls, acs = [], []
     n = 0
 
-    def emit(arm, cid, h, call, asked, events, text, void=False):
+    def emit(arm, cid, h, call, asked, events, text, void=False, block=""):
         nonlocal n
         n += 1
-        prompt = f"SYNTH PROMPT\nCase: {cid}\nHandoff: {'return after ' if call == 'return' else ''}{h} at t\n" \
-                 f"asked={asked}\n"
+        prompt = f"SYNTH PROMPT\nCase: {cid}\nHandoff: {'return after ' if call == 'return' else ''}{h} at t\n{block}"
         sha = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
-        calls.append({"arm": arm, "case_id": cid, "handoff": h, "call": call, "call_index": n, "prompt": prompt,
-                      "prompt_sha256": sha, "status": "infra_void" if void else "ok", "text": "" if void else text})
+        rec = {"arm": arm, "case_id": cid, "handoff": h, "call": call, "call_index": n, "prompt": prompt,
+               "prompt_sha256": sha, "status": "infra_void" if void else "ok", "text": "" if void else text,
+               "wall_s": 1.5, "request": {"seed": seed}}
+        if not void:
+            rec["usage"] = {"prompt_tokens": len(prompt), "completion_tokens": len(text)}
+        calls.append(rec)
         acs.append({"arm": arm, "case_id": cid, "handoff": h, "call": call, "prompt_sha256": sha,
                     "asked": list(asked), "valid_events": [list(e) for e in events]})
 
@@ -155,6 +158,7 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
             fx = Fetches()
             state: dict = {}
             prev_new: list[str] = []
+            prev_listed: list[str] = []
             ctx = None
             for hi, h in enumerate(case["handoffs"]):
                 fx.fetch(h["handoff"], h["doc_ids"], keep=(arm == "arm3_obligations"))
@@ -162,19 +166,41 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
                 if arm != "arm3_obligations":
                     state = {}
                 asked = S.spec_asked(arm, hi, ctx, state)
+                reopened = {c for c in asked if state.get(c, {}).get("reopened")}
+                kept = sum(1 for c in ctx.items() if S.discharged(state, c) and c not in asked)
                 new = [c[len(S.W_RU):] for c in ctx.items() if c.startswith(S.W_RU)]
                 notice = [d for d in new if d not in prev_new] if arm in NOTICE_ARMS else []
+                listed = ctx.listed()
+                block = ""
+                if arm in NOTICE_ARMS and hi > 0:
+                    block += S.NOTICE_PREFIX + " " + ", ".join(d for d in listed if d not in prev_listed) + "\n"
+                block += "Open checks:\n"
+                block += "\n".join(S.render_item(c, c in reopened) for c in asked) if asked else S.NONE_LINE
+                if arm == "arm3_obligations" and hi > 0:
+                    block += f"\n({kept} check(s) of this result stay discharged from earlier handoffs)"
+                block += "\n"
                 text = reply_for(stub, arm, asked, ctx, exp[cid], notice, rng, fx, "handoff")
                 void = cid in infra_void_cases and hi == len(case["handoffs"]) - 1
-                emit(arm, cid, h["handoff"], "handoff", asked, fx.events, text, void)
+                emit(arm, cid, h["handoff"], "handoff", asked, fx.events, text, void, block)
                 reply, _ = S.parse_reply("" if void else text)
                 S.absorb(reply, asked, ctx, state, h["handoff"], [])
-                prev_new = new
+                prev_new, prev_listed = new, listed
             pend = [c for c in ctx.items() if not S.discharged(state, c)]
             if pend:
                 text = reply_for(stub, arm, pend, ctx, exp[cid], [], rng, fx, "return")
-                emit(arm, cid, case["handoffs"][-1]["handoff"], "return", pend, fx.events, text)
+                emit(arm, cid, case["handoffs"][-1]["handoff"], "return", pend, fx.events, text,
+                     block="Checks still not discharged:\n" + "\n".join(f"- {c}" for c in pend) + "\n")
     return calls, acs
+
+
+def run_batches(cases_doc: dict, expected_doc: dict, stub: str, seeds=(20261201, 20261202, 20261203),
+                arms=S.ARMS) -> list[tuple]:
+    """主批三種子（修訂 4 第二批 B）：[(seed, calls, arm_calls), ...]。"""
+    out = []
+    for sd in seeds:
+        calls, ac = run_arms(cases_doc, expected_doc, stub, arms=arms, seed=sd)
+        out.append((sd, calls, ac))
+    return out
 
 
 def run_gate(gcases: dict, gexp: dict, stub: str) -> list[dict]:

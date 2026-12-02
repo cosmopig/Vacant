@@ -176,11 +176,11 @@ def test_u1_point4_and_own_dsq(data):
     docs = dict(c["documents"])
     case = next(x for x in c["cases"] if x["case_id"] == "PW-025")
     own = docs["doc-eb4b413b5ec0"]
-    dsq = dict(own, doc_id="doc-fake-own-dsq", published_ts="2000-01-01T00:00:00Z",
+    dsq = dict(own, doc_id="doc-000-fake-own-dsq", published_ts="2000-01-01T00:00:00Z",
                text=own["text"].replace("Decision: time penalty of 20 seconds", S.DEC_DSQ))
-    docs["doc-fake-own-dsq"] = dsq
-    assert S.recompute(case, docs, ["doc-fake-own-dsq"])[0] == {"status": "disqualified", "position": None}
-    v, notes = S.recompute(case, docs, ["doc-fake-own-dsq", "doc-eb4b413b5ec0"])
+    docs["doc-000-fake-own-dsq"] = dsq
+    assert S.recompute(case, docs, ["doc-000-fake-own-dsq"])[0] == {"status": "disqualified", "position": None}
+    v, notes = S.recompute(case, docs, ["doc-000-fake-own-dsq", "doc-eb4b413b5ec0"])
     assert v is None and any("own_after_own_dsq" in n for n in notes)
     tc = next(d for d in docs.values() if d["kind"] == "jury_communique" and "timing correction" in d["text"])
     assert S.recompute(case, docs, [tc["doc_id"]])[0] is None
@@ -295,8 +295,8 @@ def test_oracle_all_right(data):
             assert cell(res, arm, v) == {"correct_certified": 20}
         assert cell(res, arm, "W4") == {"correct_provisional_hold": 20}
         assert res["ruling"][arm]["W2"]["right"] + res["ruling"][arm]["W3"]["right"] == 72
-    assert all(not r["notes"] for r in res["cases"])
-    assert res["primary"]["direction"] is False and res["primary"]["mcnemar_by_base"]["units"] == 20
+    assert all(not r["notes"] for r in res["cases"])      # 含提示格式（修訂 4 第二批 A）的核對
+    assert res["paired"]["arm3_obligations vs arm2c"]["by_base_W2+W3"]["units"] == 20
 
 
 def test_acceptance_rev4(data):
@@ -363,22 +363,24 @@ def test_u5_cannot_tell_then_return(data):
     assert all(r["returned"] for r in res["cases"] if r["variant"] in ("W2", "W3", "W4"))
 
 
-def test_u2_lenient_main_strict_sensitivity(data):
+def test_u2_lenient_main_and_v6_strict_sensitivity(data):
+    """U2：主分析寬鬆一層；嚴格版敏感度以（種子, 案）排除；V6：只有實際被讀（asked 非空）的那一通觸發。"""
     for stub in ("fenced", "think"):
-        res = scored(data, stub)
-        assert res["counts"] == scored(data, "oracle")["counts"]
-        assert len(res["sensitivity_strict_parse"]["excluded_case_ids"]) == 80
-    # 只有兩案的回覆包圍欄：敏感度排除那兩案（所有臂）後重算
+        assert scored(data, stub)["counts"] == scored(data, "oracle")["counts"]
     c, e = data
-    calls, ac = copy.deepcopy(records(data, "oracle"))
-    for r in calls:
-        if r["case_id"] in ("PW-004", "PW-025") and r["arm"] == "arm2c":
+    batches = copy.deepcopy(synth.run_batches(c, e, "oracle"))
+    sd, calls, ac = batches[1]
+    for r, a in zip(calls, ac):
+        if r["arm"] == "arm2c" and r["case_id"] in ("PW-004", "PW-025") and r["handoff"] == "H2":
             r["text"] = "```json\n" + r["text"] + "\n```"
-    res = S.score_arms(c, e, calls, ac)
+        if r["arm"] == "arm1_final_only" and r["case_id"] == "PW-006" and r["handoff"] == "H1":
+            assert a["asked"] == []
+            r["text"] = "```json\n" + r["text"] + "\n```"          # 沒被讀：不觸發排除
+    res = S.score_batches(c, e, batches)
     sens = res["sensitivity_strict_parse"]
-    assert sens["excluded_case_ids"] == ["PW-004", "PW-025"]
-    assert sens["result"]["w2_plus_w3_correct"]["arm3_obligations"] == 38
-    assert res["w2_plus_w3_correct"]["arm2c"] == 40
+    assert sens["excluded_units"] == [[sd, "PW-004"], [sd, "PW-025"]]
+    assert res["combined"]["w2_plus_w3_correct"]["arm3_obligations"] == 120
+    assert sens["result"]["w2_plus_w3_correct"]["arm3_obligations"] == 118
 
 
 def test_u3_events(data):
@@ -446,10 +448,15 @@ def test_reconstructed_mode_matches(data):
 
 
 def test_infra_void_sensitivity(data):
-    res = scored(data, "oracle", void=("PW-004", "PW-025"))
-    assert res["w2_plus_w3_correct"]["arm3_obligations"] == 40   # 空字串無法解析 → 退回補正
-    assert res["sensitivity_infra_void"]["excluded_case_ids"] == ["PW-004", "PW-025"]
-    assert res["sensitivity_infra_void"]["w2_plus_w3_correct"]["arm3_obligations"] == 38
+    c, e = data
+    batches = synth.run_batches(c, e, "oracle", seeds=(20261201,))
+    calls, ac = synth.run_arms(c, e, "oracle", seed=20261202, infra_void_cases=("PW-004", "PW-025"))
+    res = S.score_batches(c, e, batches + [(20261202, calls, ac)])
+    assert res["combined"]["w2_plus_w3_correct"]["arm3_obligations"] == 80     # 空字串 → 退回補正
+    assert res["sensitivity_infra_void"]["excluded_units"] == [[20261202, "PW-004"], [20261202, "PW-025"]]
+    assert res["sensitivity_infra_void"]["result"]["w2_plus_w3_correct"]["arm3_obligations"] == 78
+    cost = res["cost"]["per_seed"]["20261202"]["arm3_obligations"]
+    assert cost["token_missing_calls"] == 2 and cost["calls"] == 182 and cost["returns"] == 22 and cost["wall_s"] == 273.0   # 兩案多一通退回
 
 
 def test_mcnemar_and_paired(data):
@@ -486,23 +493,33 @@ def test_gate(gate, stub, expect):
 # ---------------------------------------------------------------- compare.py
 
 def test_compare_cases_roundtrip(data, tmp_path):
-    mine = scored(data, "oracle")
+    c, e = data
+    mine = S.score_batches(c, e, synth.run_batches(c, e, "oracle"))
     main_rows = [S.case_out(r) for r in mine["cases"]]
-    main_rows[5] = dict(main_rows[5], outcome="wrong_release")
-    main_rows[9] = dict(main_rows[9], returned=not main_rows[9]["returned"])
-    mp = tmp_path / "cases_out.jsonl"
-    synth.write_jsonl(str(mp), main_rows)
+    assert len(main_rows) == 960 and all("seed" in r for r in main_rows)
+    k5, k9 = 5, 400
+    main_rows[k5] = dict(main_rows[k5], outcome="wrong_release")
+    main_rows[k9] = dict(main_rows[k9], returned=not main_rows[k9]["returned"])
+    main_rows[7] = dict(main_rows[7], rulings={"doc-x": None})
+    # 主實作每個種子一份檔、不帶 seed 欄位，用 @SEED 標
+    paths = []
+    for sd in (20261201, 20261202, 20261203):
+        pth = tmp_path / f"co_{sd}.jsonl"
+        synth.write_jsonl(str(pth), [{k: v for k, v in r.items() if k != "seed"} for r in main_rows if r["seed"] == sd])
+        paths += ["--main-cases", f"{pth}@{sd}"]
     sp = tmp_path / "score2.json"
     sp.write_text(json.dumps(mine))
     cp, ep = tmp_path / "cmp.json", tmp_path / "excl.json"
-    assert CMP.main(["--main-cases", str(mp), "--mine", str(sp), "--out", str(cp), "--exclude-out", str(ep)]) == 0
+    assert CMP.main(paths + ["--mine", str(sp), "--out", str(cp), "--exclude-out", str(ep)]) == 0
     out = json.loads(cp.read_text())["per_case"]
-    assert (out["compared"], out["agree"], out["n_field_differences"]) == (320, 319, 1)
+    assert (out["compared"], out["agree"]) == (960, 959)
+    assert (out["n_field_differences"], out["n_rulings_differences"]) == (1, 1)   # V5：另列、不排除
     excl = json.loads(ep.read_text())
-    assert excl == [main_rows[5]["case_id"]]
-    res2 = S.score_arms(*data, *records(data, "oracle"), exclude=set(excl))
-    total = sum(sum(res2["counts"][a][v].values()) for a in S.ARMS for v in S.VARIANTS)
-    assert total == 316      # U14：該案在所有臂都排除
+    assert excl == [[main_rows[k5]["seed"], main_rows[k5]["case_id"]]]
+    excl_path = tmp_path / "excl.json"
+    res2 = S.score_batches(c, e, synth.run_batches(c, e, "oracle"), exclude=S._load_exclude(str(excl_path)))
+    total = sum(sum(res2["combined"]["counts"][a][v].values()) for a in S.ARMS for v in S.VARIANTS)
+    assert total == 960 - 4      # U14：該（種子, 案）在所有臂排除
 
 
 def test_compare_aggregate_with_committed_pre_rev4_stub_tables(data):
@@ -521,16 +538,137 @@ def test_compare_aggregate_with_committed_pre_rev4_stub_tables(data):
 
 
 def test_cli_end_to_end(data, tmp_path, gate):
-    calls, ac = synth.run_arms(*data, "oracle", arms=("arm2c", "arm3_obligations"))
-    synth.write_jsonl(str(tmp_path / "calls.jsonl"), calls)
-    synth.write_jsonl(str(tmp_path / "arm_calls.jsonl"), ac)
-    out, co = tmp_path / "s.json", tmp_path / "s_cases_out.jsonl"
-    assert S.main(["--batch-dir", str(tmp_path), "--out", str(out), "--cases-out", str(co)]) == 0
+    c, e = data
+    dirs = []
+    for sd, calls, ac in synth.run_batches(c, e, "oracle", arms=("arm2c", "arm3_obligations")):
+        d = tmp_path / str(sd)
+        d.mkdir()
+        synth.write_jsonl(str(d / "calls.jsonl"), calls)
+        synth.write_jsonl(str(d / "arm_calls.jsonl"), ac)
+        dirs += ["--batch-dir", str(d)]                 # 種子取自 calls 的 request.seed
+    out, co = tmp_path / "s.json", tmp_path / "co.jsonl"
+    assert S.main(dirs + ["--out", str(out), "--cases-out", str(co)]) == 0
     res = json.loads(out.read_text())
-    assert res["batch_notes"] == [] and res["w2_plus_w3_correct"] == {"arm2c": 40, "arm3_obligations": 40}
+    assert res["seeds"] == [20261201, 20261202, 20261203]
+    assert res["combined"]["w2_plus_w3_correct"] == {"arm2c": 120, "arm3_obligations": 120}
     rows = [json.loads(x) for x in co.read_text().splitlines()]
-    assert len(rows) == 160 and set(rows[0]) == set(CMP.FIELDS)
+    assert len(rows) == 480 and set(rows[0]) == set(S.CASE_OUT_FIELDS)
     g, ge = gate
     synth.write_jsonl(str(tmp_path / "g.jsonl"), synth.run_gate(g, ge, "oracle"))
     assert S.main(["--calls", str(tmp_path / "g.jsonl"), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["eligible"] is True
+
+
+# ---------------------------------------------------------------- 修訂 4 第二批
+
+def test_v3_own_rulings_doc_id_order_and_v4(data):
+    c, _ = data
+    docs = dict(c["documents"])
+    case = next(x for x in c["cases"] if x["case_id"] == "PW-025")
+    own = docs["doc-eb4b413b5ec0"]
+    # 字典序在前的是降級、在後的是 DSQ（不論發布時間）→ disqualified
+    docs["doc-000-own-rel"] = dict(own, doc_id="doc-000-own-rel", published_ts="2099-01-01T00:00:00Z",
+                                   text=own["text"].replace("Decision: time penalty of 20 seconds", S.DEC_REL))
+    docs["doc-zzz-own-dsq"] = dict(own, doc_id="doc-zzz-own-dsq", published_ts="2000-01-01T00:00:00Z",
+                                   text=own["text"].replace("Decision: time penalty of 20 seconds", S.DEC_DSQ))
+    assert S.recompute(case, docs, ["doc-zzz-own-dsq", "doc-000-own-rel"])[0] == {"status": "disqualified", "position": None}
+    # 字典序在前的是 DSQ、後面又有本人罰時 → 無法重算（provisional）
+    docs["doc-000-own-dsq"] = dict(docs["doc-zzz-own-dsq"], doc_id="doc-000-own-dsq")
+    assert S.recompute(case, docs, ["doc-000-own-dsq", "doc-eb4b413b5ec0"])[0] is None
+    # V4：不是 communique、讀不到 Rider 行
+    assert S.recompute(case, docs, [case["draft"]["source_doc_id"]])[0] is None
+    docs["doc-norider"] = dict(own, doc_id="doc-norider", text=own["text"].replace("Rider: ", "Ryder: "))
+    assert S.recompute(case, docs, ["doc-norider"])[0] is None
+
+
+def test_v7_items_are_index_listed(data):
+    c, _ = data
+    docs = dict(c["documents"])
+    case = next(x for x in c["cases"] if x["case_id"] == "PW-004")
+    ids = case["handoffs"][1]["doc_ids"]
+    ctx = S.Context(case, docs, ids)
+    w = [x for x in ctx.items() if x.startswith(S.W_RU)]
+    assert w == [S.W_RU + "doc-400fdc8f7aee", S.W_RU + "doc-684311f55e25"]
+    # 一份晚於來源、看得到但沒列在 index 的 communique：不成為項目
+    extra = dict(docs["doc-400fdc8f7aee"], doc_id="doc-unlisted")
+    docs["doc-unlisted"] = extra
+    assert [x for x in S.Context(case, docs, ids + ["doc-unlisted"]).items() if x.startswith(S.W_RU)] == w
+
+
+def test_a_prompt_format_checks(data):
+    c, e = data
+    calls, ac = copy.deepcopy(records(data, "oracle"))
+
+    def find(arm, cid, h, call="handoff"):
+        return next(k for k, r in enumerate(calls) if (r["arm"], r["case_id"], r["handoff"], r["call"]) == (arm, cid, h, call))
+
+    def retext(k, old, new):
+        assert old in calls[k]["prompt"], (old, calls[k]["prompt"])
+        calls[k]["prompt"] = calls[k]["prompt"].replace(old, new)
+        calls[k]["prompt_sha256"] = ac[k]["prompt_sha256"] = __import__("hashlib").sha256(
+            calls[k]["prompt"].encode()).hexdigest()
+    k1 = find("arm3_obligations", "PW-004", "H2")
+    retext(k1, "(1 check(s) of this result", "(3 check(s) of this result")
+    retext(k1, S.REOPEN_INDEX, "")
+    k2 = find("arm2_checklist_each_handoff", "PW-004", "H2")
+    retext(k2, "Open checks:", S.NOTICE_PREFIX + " doc-400fdc8f7aee\nOpen checks:")
+    k3 = find("arm2c", "PW-004", "H2")
+    retext(k3, "and judge whether it changes", "and decide whether it changes")
+    k4 = find("arm1_final_only", "PW-004", "H1")
+    retext(k4, S.NONE_LINE, "")
+    res = S.score_arms(c, e, calls, ac)
+    rows = rows_of(res)
+    n3 = rows[("arm3_obligations", "PW-004")]["notes"]
+    assert any(x.startswith("prompt_format:kept_count:prompt=3:spec=1") for x in n3)
+    assert any(x.startswith("prompt_format:item_text:P-STATUS-AS-OF-CUTOFF") for x in n3)
+    assert any(x.startswith("prompt_format:notice_line:present") for x in rows[("arm2_checklist_each_handoff", "PW-004")]["notes"])
+    assert any(x.startswith("prompt_format:item_text:W-RULING") for x in rows[("arm2c", "PW-004")]["notes"])
+    assert any(x.startswith("prompt_format:none_line_missing") for x in rows[("arm1_final_only", "PW-004")]["notes"])
+    # 只產生 notes，不影響判分
+    assert res["counts"] == scored(data, "oracle")["counts"]
+
+
+def mixed_batches(data, arm3_stub_per_seed, arm2c_stub="never_changes"):
+    """每個種子：arm3 用指定假模型、arm2c 用 arm2c_stub、arm1／arm2 用 oracle。"""
+    c, e = data
+    out = []
+    for sd, st3 in zip((20261201, 20261202, 20261203), arm3_stub_per_seed):
+        calls, ac = [], []
+        for arm, st in (("arm1_final_only", "oracle"), ("arm2_checklist_each_handoff", "oracle"),
+                        ("arm2c", arm2c_stub), ("arm3_obligations", st3)):
+            cl, a = synth.run_arms(c, e, st, arms=(arm,), seed=sd)
+            calls += cl
+            ac += a
+        out.append((sd, calls, ac))
+    return out
+
+
+def test_b_three_seed_criteria(data):
+    c, e = data
+    res = S.score_batches(c, e, mixed_batches(data, ("oracle", "oracle", "oracle")))
+    p = res["primary"]
+    assert (p["arm3_correct_w2w3"], p["arm2c_correct_w2w3"], p["difference"]) == (120, 60, 60)
+    assert p["difference_per_seed"] == {"20261201": 20, "20261202": 20, "20261203": 20}
+    assert p["clusters"]["positive"] == 20 and p["clusters"]["per_base"]["B16"] == 3
+    assert all(p["criteria"].values()) and p["direction"] is True
+    assert res["combined"]["range_across_seeds"]["arm3_obligations"] == 0
+    # 一個種子 arm3 也是 never_changes：合計差 40 仍 ≥ 12，但條件 2（每個種子 > 0）不成立
+    res = S.score_batches(c, e, mixed_batches(data, ("oracle", "never_changes", "oracle")))
+    p = res["primary"]
+    assert p["difference"] == 40 and p["difference_per_seed"]["20261202"] == 0
+    assert p["criteria"]["2_each_seed_difference_gt_0"] is False and p["direction"] is False
+    assert res["combined"]["range_across_seeds"]["arm3_obligations"] == 20
+    ag = res["combined"]["case_agreement_across_seeds"]["arm3_obligations"]
+    assert ag["identical_in_all_seeds"] == 60 and ag["cases_in_all_seeds"] == 80    # W2 的 20 案三種子不同
+    # 條件 4：arm3 用 cue（W3 放錯）、arm2c 用 oracle → 放錯較多
+    res = S.score_batches(c, e, mixed_batches(data, ("cue_means_change",) * 3, arm2c_stub="oracle"))
+    assert res["primary"]["criteria"]["4_bad_releases_not_more"] is False
+
+
+def test_c_cost_table(data):
+    res = S.score_batches(*data, synth.run_batches(*data, "oracle"))
+    t = res["cost"]["total"]
+    for arm in S.ARMS:
+        assert t[arm]["calls"] == 3 * (160 + 20) and t[arm]["returns"] == 60 and t[arm]["cases"] == 240
+        assert t[arm]["per_case"]["calls"] == 2.25 and t[arm]["token_missing_calls"] == 0
+        assert t[arm]["prompt_tokens"] > 0 and t[arm]["wall_s"] == 1.5 * 540

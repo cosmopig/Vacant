@@ -5,8 +5,9 @@ PREREG_PILOT_W_DRAFT.md §6 要的「第二判分實作」：從 `calls.jsonl` �
 開結果時用 `compare.py` 與主實作的 `cases_out.jsonl` 逐案比對，不一致的案不計分。只用標準函式庫，
 **不 import `pilot_w` 的任何程式**，也沒讀它們（見最後的獨立性聲明）。
 
-**規格＝`../SPEC_CHANGES_REV4.md`**（修訂 4 定案的 U1–U17，含 ea8f3e34b 的 U1＝S0 與 U2 敏感度定義）。
-修訂 4 之前這份 README 列的「規格不明之處 U1–U17」已全部由那份文字定案；這裡只列**修訂 4 之後仍不明之處**（V1–）。
+**規格＝`../SPEC_CHANGES_REV4.md`**（U1–U17，U1＝S0；後半「修訂 4 第二批」：V1–V8 定案、A 四臂同一種項目列法、
+B 主批三個取樣種子與三種子合計的判勝五條、C 成本表）。先前列的 U1–U17、V1–V8 都已由那份文字定案；
+這裡只列**第二批之後仍不明之處**（W1–）。
 
 **沒有跑過任何真模型。** 測試全部用 `synth.py` 合成的假模型紀錄。
 
@@ -17,16 +18,19 @@ PREREG_PILOT_W_DRAFT.md §6 要的「第二判分實作」：從 `calls.jsonl` �
 | `score2.py` | 判分本體（主批四臂、能力門檻批）；`--cases-out` 寫出 SPEC 格式的逐案輸出 |
 | `compare.py` | 主實作 `cases_out.jsonl` vs score2：逐案比對（U14）、欄位差異、彙總表比對、寫出不一致案清單 |
 | `synth.py` | 測試用：照 SPEC 產生 `calls.jsonl`（含 `prompt`）與 `arm_calls.jsonl`（`asked`、`valid_events`）與假模型回覆：oracle、never_changes、cue_means_change、always_affects、flip_on_return、random_pointer、broken、fenced、think、wrong_line、line_as_text、wrong_event、stale_event、cannot_tell、cannot_tell_then_oracle、w4_hard_affects；門檻批 oracle／fenced／always_*／broken／bad_enum |
-| `tests/test_pilot_w_second_scorer.py` | 48 個測試（含參數化），約 5 秒 |
+| `tests/test_pilot_w_second_scorer.py` | 53 個測試（含參數化），約 15 秒 |
 
 ## 用法（從 `pilot_w/second_scorer/`）
 
 ```
-python score2.py --batch-dir RUN_DIR --out score2.json --cases-out score2_cases_out.jsonl   # 讀 calls.jsonl＋arm_calls.jsonl
-python score2.py --target gate --calls GATE_DIR/calls.jsonl --out score2_gate.json
-python compare.py --main-cases RUN_DIR/cases_out.jsonl --mine score2.json --out cmp.json --exclude-out excl.json
-python score2.py --batch-dir RUN_DIR --exclude excl.json --out score2_agreed.json   # U14：只用一致案
-python compare.py --main-score RUN_DIR/score.json --mine score2.json --out agg.json  # 彙總表比對
+python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json --cases-out co.jsonl
+        # 每個目錄一個取樣種子（calls.jsonl＋arm_calls.jsonl）；種子取自 run_manifest.json 的 sampling.seed、
+        # 否則 calls 的 request.seed，或寫成 DIR@SEED
+python score2.py --calls GATE_DIR/calls.jsonl --out score2_gate.json                  # 門檻批（一個種子）
+python compare.py --main-cases RUN_S1/cases_out.jsonl@20261201 --main-cases RUN_S2/cases_out.jsonl@20261202 \
+                  --main-cases RUN_S3/cases_out.jsonl@20261203 --mine score2.json --out cmp.json --exclude-out excl.json
+python score2.py --batch-dir ... --exclude excl.json --out score2_agreed.json      # U14：排除（種子, 案）
+python compare.py --main-score RUN_S1/score.json --seed 20261201 --mine score2.json --out agg.json   # 單一種子的彙總表
 python -m pytest -q tests/
 ```
 
@@ -40,7 +44,12 @@ python -m pytest -q tests/
 
 ## 輸出
 
-主批 `score2.json`：`cases`（每臂每案：SPEC 逐案欄位 `arm, case_id, variant, status, value, outcome, returned, undischarged, rulings`，
+主批 `score2.json`（`score_batches`）：`seeds`；`combined`（三種子合計的六類計數、W2＋W3 正確數與逐種子值、
+各臂三種子間的極差、各臂三種子間的逐案一致率〔三種子全同的比例與兩兩比例〕）；`primary`（判勝五條 `criteria`、`direction`、
+合計差、逐種子差、20 群的群內差）；`sensitivity_strict_parse` 與 `sensitivity_infra_void`（排除的（種子, 案）與重算結果）；
+`reconstructed_units`；`cost`（逐種子與合計：呼叫數、輸入／輸出 token、缺 token 的通數、牆鐘、退回次數、每案平均）；
+`per_seed`（每個種子的單批表，含 U13 配對檢定）；`cases`（所有種子的逐案列）。單一種子的單批表欄位如下——
+`cases`（每臂每案：SPEC 逐案欄位 `arm, case_id, variant, status, value, outcome, returned, undischarged, rulings`，
 另有 `ruling_detail`、`affecting_rulings`、`recompute_notes`、`parse`、`notes`、`check_log`）；`counts`；`w2_plus_w3_correct`；`ruling`；
 `paired`（每組：`by_base_W2+W3` 20 單位、`by_case_W2+W3` 40 單位、群內差）；`primary`（§5 四條判準、`direction`、兩種 McNemar）；
 `sensitivity_infra_void`；`sensitivity_strict_parse`（U2：排除案後重算）；`parse_status_counts`；`batch_notes`；`incomplete`。
@@ -66,6 +75,14 @@ python -m pytest -q tests/
 | 配對：主要 20 個基礎結果（W2、W3 都 cc 才算對）的精確 McNemar；另報 40 案與群內差；§5 四條照原文 | U13 |
 | 不一致：outcome、status、value 任一不同 → 該 case_id 在所有臂排除 | U14 |
 | 門檻批：逐份三選一；非三選一或整通無法解析＝unparseable；eligible＝combined ≥ 0.70 且兩類 ≥ 0.50 | pilot_w/README、PREREG §3 |
+| 本人多份裁決照 doc id 字典序；DSQ 後又有本人降級／罰時 → provisional；先降級／罰時後 DSQ → disqualified | V3 |
+| 被納入的裁決不在文件集、不是 communique、讀不到 `Rider:`／`Decision:`、算不出 k → provisional、草稿值 | V4 |
+| W-RULING 項目＝最新 index 列出的裁決中「沒提供」或「晚於草稿來源」的 | V7 |
+| 嚴格版敏感度只由 `asked` 非空的那一通觸發；退回那一通不重開；缺 arm_calls 時重建並逐案標出、不排除；asked 與規格不同時讀鍵照紀錄、狀態照規格；returned／undischarged／rulings 的差異另列不排除 | V6、V8、V1、V2、V5 |
+| 提示「Open checks」區塊照 A 的範本核對（項目行與 `asked` 同序、範本文字、arm3 的重開註記與「已保留 n 項」、arm2c／arm3 第二次起的全域新文件提示、arm1 H1 的 none 行）；不符只寫進 notes，不影響判分 | A |
+| 判勝五條以三種子合計：合計差 ≥ 12；每個種子差 > 0；20 群（每群 6 案）正群數−負群數 ≥ 3；放錯＋不該改卻改了不多於 arm2c；W1 正確認證少不超過 6；另報極差與逐案一致率、每種子 U13 | B |
+| U14 與 U2 嚴格版的排除單位是（種子, 案），在該種子的所有臂排除 | B |
+| 成本：每臂、每種子與合計的呼叫數、`usage.prompt_tokens`、`usage.completion_tokens`、`wall_s` 加總、退回次數、每案平均；infra_void 計入呼叫數與牆鐘、token 記缺 | C |
 
 ## 驗證（`tests/`）
 
@@ -74,18 +91,22 @@ python -m pytest -q tests/
 - 證據檢查器對 `labelled_pointers.json`（423 筆）0 錯；L-ID-8（標記檔尚未重生）另以構造的指標斷言不收。
 - SPEC U1 驗收與假模型數字：oracle 40/40、72/72；never_changes 四臂相同（20）；always_affects 16（W2 16、W3 0）；cue arm2c／arm3 16、arm1／arm2 20；flip_on_return 16（不高於 cue 與 always_affects；只有 W4 退回）。
 - U2 解析邊界 16 例；U3 事件（舊事件在 arm3 有效、在其他臂無效；配錯文件的事件）；U5 cannot_tell 後退回補正；U7 arm3 不重開 P-ID、W1 不問；U11；U12；U1 第 4 點與本人 DSQ；紀錄不一致的標註；重建模式；infra_void 與嚴格解析兩種敏感度；compare 往返與 `--exclude`。
+- 第二批：V3 字典序與 DSQ 先後、V4 各情況、V7 未列入 index 的 communique 不成為項目、V6 沒被讀的那一通不觸發排除、
+  A 提示格式的五種偏離都被標出且不影響判分、B 三種子判勝（arm3＝oracle 對 arm2c＝never：五條皆成立；一個種子差 0 → 條件 2 不成立；
+  arm3 放錯較多 → 條件 4 不成立）、極差與逐案一致率、（種子, 案）排除、C 成本表（含 infra_void 的 token 記缺）、compare 的三種子往返。
 - 與已提交的 `reports/stub_tables.json`（**修訂 4 之前**的主實作輸出）比：oracle、never_changes、random_pointer（結果表）一致；cue 的 W3 差 8 案×2 臂，正是修訂前主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
 
-## 修訂 4 之後仍不明之處（score2 的選擇）
+## 第二批之後仍不明之處（score2 的選擇）
 
-- **V1**：沒有 `arm_calls.jsonl`（或某一通缺 `asked`／`valid_events`）時怎麼辦，SPEC 沒寫。score2：依規格重建該問的項目與看得到的文件、**不核對 `log_event_id`**，該案標 `reconstructed`、整批標 `arm_calls_missing:reconstructed`。缺 `valid_events` 的單通當成空清單（所有指標都 `event_not_valid`）。
-- **V2**：紀錄的 `asked` 與規格推出的不同時以誰為準。score2：讀哪些鍵照紀錄（U3），但狀態轉移（重開、核銷）照規格；所以主實作若漏問一個該重開的項目，score2 會判它未核銷（並標 `asked_differs_from_spec`），兩邊會不一致——這是刻意的，因為那是主實作偏離規格。紀錄裡出現規格以外的項目 id 時，score2 也把它列為釋出前必須核銷的項目並標 `logged_items_outside_spec`。
-- **V3**：本人有多份裁決時的套用順序。score2 依發布時間（同時再依 doc id）；「本人先被 DSQ 後又有本人降級／罰時」照這個順序判；本人先降級後 DSQ → disqualified。本批不出現。
-- **V4**：U1 第 4 點以外的重算失敗（被納入的裁決不在文件集、目標不在草稿來源而算不出 k）。score2 也改為 provisional、釋出草稿值。本批不出現（被納入的裁決必定已核銷，所以必定看得到）。
-- **V5**：U14 只以 outcome／status／value 判定不一致；`returned`、`undischarged`、`rulings` 不同時算不算。score2 另列 `field_differences`，不排除。
-- **V6**：U2 主批敏感度裡，「嚴格不可解析、寬鬆可解析」的那一通若根本沒被讀（arm1 的 H1、或 `asked` 為空），它的案是否也排除。score2 照字面一律排除。
-- **V7**：policy 說「該賽段晚於來源的每一份 communique」都要一項，U9 只講 index 列出的。score2 取兩者聯集；本批兩者相同（測試斷言）。
-- **V8**：U7 只說「第二次及之後的交接」重開；退回那一通不重開（score2 照此）。
+- **W1**：`cases_out.jsonl` 的種子欄位 SPEC 沒定義。score2 的逐案列帶 `seed`；compare 接受主實作的列帶 `seed`，或每個種子一份檔、用 `PATH@SEED` 標。
+- **W2**：一批紀錄的種子從哪裡讀。score2：`run_manifest.json` 的 `sampling.seed` → calls 的 `request.seed` → `DIR@SEED`。
+- **W3**：arm3 在一次交接沒有任何要問的項目時（W1 的 H2）區塊怎麼寫、H1 是否也印「已保留 0 項」。score2 只要求 arm1 H1 有 none 行；「已保留 n 項」只在 n > 0 時要求出現，出現時 n 要對。
+- **W4**：全域提示 `new ledger entries since last handoff:` 列哪些 doc id、沒有新項時寫什麼。score2 預期＝這次最新 index 列出、上次沒列的（含沒提供的那份）；只寫 notes。
+- **W5**：退回提示「照舊只列項目 id」的確切格式。score2 只核對每個 `asked` id 都出現在提示裡。
+- **W6**：「各臂三個種子間的逐案一致率」的定義。score2 報三種子結果類別全同的比例，另報兩兩一致率。
+- **W7**：成本的「每案平均」分母。score2 用該臂有呼叫的案數（每種子 80）；token 平均＝已知 token 總和／案數（缺 token 的通另計數）。
+- **W8**：infra_void 敏感度的排除單位。SPEC 只對 U14、U2 寫了（種子, 案）；score2 對 infra_void 也用（種子, 案）。
+- **W9**：判勝條件 3 在有案被排除時，群內差用剩下的案；整群都被排除的基礎結果算差 0（列在 `per_base`）。
 
 ## 規格或主實作可能的問題（供審查）
 
@@ -93,6 +114,9 @@ python -m pytest -q tests/
 - U1＝S0 的已知性質（SPEC 已寫）：本人 k＝0 時誤判「影響」不扣分；W3 本人題的鑑別力全靠同題那份後方別人的 DSQ。
 
 ## 獨立性聲明
+
+第二批這一輪讀過：`git show 8289417b3`（`SPEC_CHANGES_REV4.md` 後半與 `PREREG_PILOT_W_DRAFT.md` 的 diff）。沒有讀、沒有 checkout 或 merge
+分支 `oc/pw-rev4`，沒有打開 `~/dev/wt/oc-pw-rev4`，沒有讀主實作程式。
 
 修訂 4 這一輪讀過：`../SPEC_CHANGES_REV4.md`（全文）；cherry-pick 的兩個 commit 的 diff（`git show 5f25d8e76`、`git show ea8f3e34b`，
 範圍限於 `PREREG_PILOT_W_DRAFT.md`、`pilot_w/README.md`、`prompts/handoff.txt`、`prompts/return.txt`、`policy_w.yaml`、

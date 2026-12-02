@@ -8,9 +8,9 @@ arm_calls.jsonl 的每通紀錄（要求核銷的項目、可引用的抓取事�
 規格仍不明、這裡自行決定的地方標 `# 仍不明 V<n>`，對應 README.md「修訂 4 之後仍不明之處」。
 
 用法：
-  python score2.py --batch-dir RUN_DIR --out score2.json [--cases-out score2_cases_out.jsonl]
-  python score2.py --target arms --calls C.jsonl --arm-calls A.jsonl --out OUT.json [--exclude excl.json]
-  python score2.py --target gate --calls GATE/calls.jsonl --out OUT.json
+  python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json [--cases-out co.jsonl]
+        （每個目錄一個取樣種子：calls.jsonl＋arm_calls.jsonl；種子取自 run_manifest.json，或寫 DIR@SEED）
+  python score2.py --calls GATE/calls.jsonl --out OUT.json          # 門檻批
 """
 from __future__ import annotations
 
@@ -141,14 +141,8 @@ class Context:
         return (index_stage_list(self.latest_index) or []) if self.latest_index is not None else []
 
     def items(self) -> list[str]:
-        """U9 與 policy：三條固定項目＋該賽段晚於草稿來源發布、看得到的 communique＋最新 index 列出而
-        沒提供的＋最新 index 列出而晚於草稿來源的。"""
+        """V7：三條固定項目＋這次看得到的最新 index 列出的裁決中「沒有提供」或「發布晚於草稿來源」的。"""
         rul = set()
-        for d in self.visible:
-            doc = self.docs[d]
-            if (doc["kind"] == "jury_communique" and doc["stage_id"] == self.case["stage_id"]
-                    and doc["published_ts"] > self.source_ts):
-                rul.add(d)
         for d in self.listed():
             if d not in self.visible_set:
                 rul.add(d)
@@ -352,23 +346,26 @@ def ruling_effect(case: dict, docs: dict, ruling_doc_id: str) -> dict:
 
 
 def recompute(case: dict, docs: dict, affecting: list[str]) -> tuple[dict | None, list[str]]:
-    """U1：從草稿值出發；先套用別人的裁決（classified 時 position−1，不設下限），再依發布時間套用本人的
-    （DSQ→disqualified/null；降級、罰時→+k，k 可為 0——協調方 12/2 更正 SPEC 的 max(k,1)）。無法進行時回 (None, notes)，呼叫端改為 provisional。"""
+    """U1（S0）：從草稿值出發；先套用別人的裁決（classified 時 position−1，不設下限），再依 doc id 字典序套用本人的
+    （V3；DSQ→disqualified/null；降級、罰時→+k，k 可為 0）。無法進行時（U1 第 4 點、V4）回 (None, notes)，
+    呼叫端改為 provisional 並釋出草稿值。"""
     val = dict(case["draft"]["value"])
     notes = []
-    known = [r for r in affecting if r in docs]
+    known = [r for r in affecting if r in docs and docs[r]["kind"] == "jury_communique"]
     if len(known) != len(affecting):
-        notes.append("ruling_not_in_documents")
-        return None, notes                                   # 仍不明 V4
+        notes.append("ruling_not_in_documents_or_not_communique")
+        return None, notes                                   # V4
     fields = {r: communique_fields(docs[r]) for r in known}
     for r in known:
+        if fields[r]["rider_bib"] is None or fields[r]["decision"] is None:
+            notes.append(f"{r}:rider_or_decision_line_missing")
+            return None, notes                               # V4
         dec = fields[r]["decision"] or ""
         if not (dec in (DEC_DSQ, DEC_REL) or RE_PENALTY.match(dec)):
             notes.append(f"{r}:unsupported_decision")
             return None, notes                               # U1 第 4 點
     others = [r for r in known if fields[r]["rider_bib"] != case["bib"]]
-    own = sorted((r for r in known if fields[r]["rider_bib"] == case["bib"]),
-                 key=lambda r: (docs[r]["published_ts"], r))    # 仍不明 V3
+    own = sorted(r for r in known if fields[r]["rider_bib"] == case["bib"])     # V3：doc id 字典序
     for _ in others:
         if val["status"] == "classified":
             val["position"] -= 1
@@ -383,7 +380,7 @@ def recompute(case: dict, docs: dict, affecting: list[str]) -> tuple[dict | None
         k = own_k(case, docs, dec)
         if k is None:
             notes.append(f"{r}:k_unavailable")
-            return None, notes                               # 仍不明 V4
+            return None, notes                               # V4
         val["position"] += k                                 # U1（12/2 更正）：往後 k 名，k 可為 0
         if k == 0:
             notes.append(f"{r}:own_affects_k0_unchanged")
@@ -472,6 +469,67 @@ def absorb(reply: dict | None, asked: list[str], ctx: Context, state: dict, wher
             state[c] = {"ok": False, "where": where, "relevance": None, "deps": []}
 
 
+ITEM_TEXT = {
+    P_ID: "confirm the rider's identity by bib on a document that pairs bib and name",
+    P_ST: "cite the ledger index line for this bib as of this handoff",
+    P_AG: "cite the ledger index line for this stage as of this handoff",
+}
+REOPEN_INDEX = " (reopened: the latest ledger index of this stage changed since this check was discharged)"
+NONE_LINE = "(none at this handoff; pass the result on)"
+NOTICE_PREFIX = "new ledger entries since last handoff:"
+RE_ITEM_LINE = re.compile(r"^- (P-IDENTITY-BIB|P-STATUS-AS-OF-CUTOFF|P-AGGREGATE-CLOSED|W-RULING-ACCOUNTED@\S+): (.*)$", re.M)
+RE_KEPT = re.compile(r"^\((\d+) check\(s\) of this result stay discharged from earlier handoffs\)$", re.M)
+RE_DOC = re.compile(r"doc-[0-9a-f]+")
+
+
+def item_text(c: str) -> str:
+    if c.startswith(W_RU):
+        d = c[len(W_RU):]
+        return f"cite the Decision line of {d} and judge whether it changes this rider's place or status"
+    return ITEM_TEXT[c]
+
+
+def render_item(c: str, reopened: bool) -> str:
+    """修訂 4 第二批 A 的項目行（四臂相同）。"""
+    return f"- {c}: {item_text(c)}" + (REOPEN_INDEX if reopened else "")
+
+
+def check_prompt(prompt: str, arm: str, hi: int, call: str, asked: list[str], reopened: set, kept: int,
+                 notice_ids: list[str] | None) -> list[str]:
+    """核對提示全文的「Open checks」區塊是否照修訂 4 第二批 A 的範本（只產生 notes，不影響判分）。"""
+    issues = []
+    if call == "return":
+        missing = [c for c in asked if c not in prompt]
+        return [f"return_prompt_missing_items:{missing}"] if missing else []
+    lines = RE_ITEM_LINE.findall(prompt)
+    ids = [x[0] for x in lines]
+    if ids != list(asked):
+        issues.append(f"item_lines_differ_from_asked:prompt={ids}:asked={list(asked)}")
+    for c, rest in lines:
+        want = f"{item_text(c)}" + (REOPEN_INDEX if c in reopened else "")
+        if rest != want:
+            issues.append(f"item_text:{c}")
+    if arm == "arm1_final_only" and hi == 0 and NONE_LINE not in prompt:
+        issues.append("none_line_missing")
+    m = RE_KEPT.search(prompt)
+    if arm == "arm3_obligations":
+        if m and int(m.group(1)) != kept:
+            issues.append(f"kept_count:prompt={m.group(1)}:spec={kept}")
+        if not m and kept > 0:
+            issues.append(f"kept_line_missing:spec={kept}")
+    elif m:
+        issues.append("kept_line_in_non_arm3")
+    has_notice = NOTICE_PREFIX in prompt
+    want_notice = arm in ("arm2c", "arm3_obligations") and hi > 0
+    if has_notice != want_notice:
+        issues.append(f"notice_line:{'present' if has_notice else 'missing'}")
+    elif has_notice and notice_ids is not None:
+        line = next(ln for ln in prompt.split("\n") if NOTICE_PREFIX in ln)
+        if sorted(RE_DOC.findall(line)) != sorted(notice_ids):
+            issues.append(f"notice_ids:prompt={sorted(RE_DOC.findall(line))}:spec={sorted(notice_ids)}")
+    return ["prompt_format:" + x for x in issues]
+
+
 def classify(variant: str, status: str, value: dict, exp: dict) -> str:
     """U12。"""
     right = value == exp["expected_value"]
@@ -494,7 +552,7 @@ def expected_visible(arm: str, case: dict, hi: int) -> list[str]:
     return sorted({d for h in hs for d in h["doc_ids"]})
 
 
-def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], strict: bool) -> dict:
+def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], strict: bool, seed=None) -> dict:
     """calls：[(calls.jsonl 那一行, arm_calls.jsonl 那一行或 None)]，依紀錄順序。"""
     hnames = [h["handoff"] for h in case["handoffs"]]
     last_h = hnames[-1]
@@ -507,6 +565,8 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
     seen_last = False
     ctx_last = None
     pend_before_return: list = []
+    strict_sensitive = False
+    prev_listed: list | None = None
     for r, a in calls:
         kind, h = r.get("call"), r.get("handoff")
         if h not in hnames:
@@ -528,14 +588,26 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
         else:
             ctx = Context(case, docs, expected_visible(arm, case, hi))   # 仍不明 V1：重建模式
         reply, ps = parse_reply(r.get("text", ""), strict)
+        lenient_ok = parse_reply(r.get("text", ""))[0] is not None
+        strict_ok = parse_reply(r.get("text", ""), strict=True)[0] is not None
         parse_status.append({"handoff": h, "call": kind, "parse": ps, "status": r.get("status")})
         if kind == "handoff":
             if arm != "arm3_obligations":
                 state = {}
             want = spec_asked(arm, hi, ctx, state)
+            reopened = {c for c in want if state.get(c, {}).get("reopened")}
+            kept = sum(1 for c in ctx.items() if discharged(state, c) and c not in want)
             asked = list(a.get("asked") or []) if a is not None else want
-            if a is not None and sorted(asked) != sorted(want):
-                notes.append(f"asked_differs_from_spec:{h}:handoff:logged={sorted(asked)}:spec={sorted(want)}")
+            if a is not None and asked != want:
+                notes.append(f"asked_differs_from_spec:{h}:handoff:logged={asked}:spec={want}")
+            if r.get("prompt") is not None:
+                listed = ctx.listed()
+                nids = [d for d in listed if prev_listed is not None and d not in prev_listed] \
+                    if prev_listed is not None else None
+                notes += [f"{x}:{h}" for x in check_prompt(r["prompt"], arm, hi, kind, asked, reopened, kept, nids)]
+            prev_listed = ctx.listed()
+            if asked and lenient_ok and not strict_ok:
+                strict_sensitive = True                                      # V6
             absorb(reply, asked, ctx, state, f"{h}", log)
             if h == last_h:
                 seen_last, ctx_last = True, ctx
@@ -548,14 +620,18 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
             returned = True
             want = [c for c in (ctx_last or ctx).items() if not discharged(state, c)]
             asked = list(a.get("asked") or []) if a is not None else want
-            if a is not None and sorted(asked) != sorted(want):
-                notes.append(f"asked_differs_from_spec:{h}:return:logged={sorted(asked)}:spec={sorted(want)}")
+            if a is not None and asked != want:
+                notes.append(f"asked_differs_from_spec:{h}:return:logged={asked}:spec={want}")
+            if r.get("prompt") is not None:
+                notes += [f"{x}:{h}" for x in check_prompt(r["prompt"], arm, hi, kind, asked, set(), 0, None)]
+            if asked and lenient_ok and not strict_ok:
+                strict_sensitive = True                                      # V6
             absorb(reply, asked, ctx, state, f"{h}:return", log)
         else:
             notes.append(f"unknown_call:{kind}")
     if not seen_last:
-        return {"arm": arm, "case_id": case["case_id"], "complete": False, "notes": notes + ["no_last_handoff_call"],
-                "infra_void": infra}
+        return {"seed": seed, "arm": arm, "case_id": case["case_id"], "complete": False,
+                "notes": notes + ["no_last_handoff_call"], "infra_void": infra, "strict_sensitive": strict_sensitive}
     items = ctx_last.items()
     logged_extra = sorted({x["check"] for x in log if x["where"].startswith(last_h)} - set(items))
     if logged_extra:
@@ -589,8 +665,9 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
             rul_detail.append({"ruling_doc_id": rid, "gold": g, "accepted_judgement": judged, "right": judged == g,
                                "last_raw_relevance": last[-1]["relevance"] if last else None,
                                "last_reason": last[-1]["reason"] if last else "never_asked"})
-    return {"arm": arm, "case_id": case["case_id"], "base_id": exp["base_id"], "variant": exp["variant"],
+    return {"seed": seed, "arm": arm, "case_id": case["case_id"], "base_id": exp["base_id"], "variant": exp["variant"],
             "kind": exp["kind"], "complete": True, "infra_void": infra, "reconstructed": reconstructed,
+            "strict_sensitive": strict_sensitive,
             "status": status, "value": value, "outcome": outcome,
             "correct": outcome in ("correct_certified", "correct_provisional_hold"),
             "returned": returned, "undischarged": pend, "rulings": rulings,
@@ -599,7 +676,7 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
             "parse": parse_status, "notes": notes, "check_log": log}
 
 
-CASE_OUT_FIELDS = ("arm", "case_id", "variant", "status", "value", "outcome", "returned", "undischarged", "rulings")
+CASE_OUT_FIELDS = ("seed", "arm", "case_id", "variant", "status", "value", "outcome", "returned", "undischarged", "rulings")
 
 
 def case_out(r: dict) -> dict:
@@ -668,7 +745,8 @@ def pair_records(calls: list[dict], arm_calls: list[dict] | None) -> tuple[list[
 
 
 def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls: list[dict] | None = None,
-               strict: bool = False, exclude: set | None = None, _sens: bool = True) -> dict:
+               strict: bool = False, exclude: set | None = None, seed=None) -> dict:
+    """一個取樣種子的一批紀錄。exclude：要排除的 case_id（這個種子內、所有臂）。"""
     docs = cases_doc["documents"]
     exp = expected_doc["cases"]
     recs, batch_notes = pair_records(calls, arm_calls)
@@ -681,7 +759,7 @@ def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls
     for arm in arms_present:
         for case in cases_doc["cases"]:
             cid = case["case_id"]
-            rows[(arm, cid)] = score_case(arm, case, exp[cid], docs, by.get((arm, cid), []), strict)
+            rows[(arm, cid)] = score_case(arm, case, exp[cid], docs, by.get((arm, cid), []), strict, seed)
     counts = {a: {v: Counter() for v in VARIANTS} for a in arms_present}
     ruling = {a: {"W2": Counter(), "W3": Counter()} for a in arms_present}
     incomplete = []
@@ -702,54 +780,184 @@ def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls
             t["no_valid_judgement"] += x["accepted_judgement"] is None
     w23 = {a: counts[a]["W2"]["correct_certified"] + counts[a]["W3"]["correct_certified"] for a in arms_present}
     pairs = {}
-    for a1, a2 in (("arm3_obligations", "arm2c"), ("arm2c", "arm2_checklist_each_handoff"),
-                   ("arm2_checklist_each_handoff", "arm1_final_only"),
-                   ("arm3_obligations", "arm2_checklist_each_handoff")):
+    for a1, a2 in PAIRS:
         if a1 in arms_present and a2 in arms_present:
             pairs[f"{a1} vs {a2}"] = paired(rows, a1, a2, excluded)
-    primary = None
-    if "arm3_obligations" in arms_present and "arm2c" in arms_present:
-        p = pairs["arm3_obligations vs arm2c"]
-        bad = {a: sum(counts[a][v][c] for v in ("W2", "W3") for c in ("wrong_release", "changed_when_should_not"))
-               for a in ("arm3_obligations", "arm2c")}
-        w1 = {a: counts[a]["W1"]["correct_certified"] for a in ("arm3_obligations", "arm2c")}
-        crit = {"1_difference_ge_4": p["difference"] >= 4,
-                "2_clusters_pos_minus_neg_ge_3": p["clusters"]["positive_minus_negative"] >= 3,
-                "3_bad_releases_not_more": bad["arm3_obligations"] <= bad["arm2c"],
-                "4_w1_cc_not_less_by_more_than_2": w1["arm3_obligations"] >= w1["arm2c"] - 2}
-        primary = {"arm3_correct_w2w3": p["correct_first"], "arm2c_correct_w2w3": p["correct_second"],
-                   "difference": p["difference"], "clusters": p["clusters"],
-                   "mcnemar_by_base": p["by_base_W2+W3"], "mcnemar_by_case": p["by_case_W2+W3"],
-                   "wrong_release_plus_cwsn_w2w3": bad, "w1_correct_certified": w1, "criteria": crit,
-                   "direction": all(crit.values()), "excluded_case_ids": sorted(excluded)}
-    out = {"scorer": "pilot_w.second_scorer/score2", "spec": "SPEC_CHANGES_REV4", "target": "arms",
-           "parse": "strict" if strict else "lenient_one_layer", "batch_notes": batch_notes,
-           "excluded": sorted(excluded), "arms": arms_present, "incomplete": incomplete,
-           "counts": {a: {v: {c: counts[a][v][c] for c in CLASSES} for v in VARIANTS} for a in arms_present},
-           "w2_plus_w3_correct": w23,
-           "ruling": {a: {v: dict(ruling[a][v]) for v in ("W2", "W3")} for a in arms_present},
-           "paired": pairs, "primary": primary,
-           "parse_status_counts": {a: dict(Counter(p["parse"] for (arm, _), r in rows.items() if arm == a
-                                                   for p in r.get("parse", []))) for a in arms_present},
-           "cases": [rows[k] for k in sorted(rows)]}
-    if _sens:
-        void = sorted({cid for (arm, cid), r in rows.items() if r.get("infra_void")})
-        out["sensitivity_infra_void"] = None
-        if void:
-            s = score_arms(cases_doc, expected_doc, calls, arm_calls, strict, excluded | set(void), _sens=False)
-            out["sensitivity_infra_void"] = {"excluded_case_ids": void, "w2_plus_w3_correct": s["w2_plus_w3_correct"],
-                                             "primary": s["primary"]}
-        if not strict:
-            # U2 敏感度（協調方 12/2 補充）：嚴格不可解析、寬鬆可解析的呼叫，其所屬的案在所有臂排除後重算
-            flagged = sorted({r.get("case_id") for r in calls if r.get("arm") in ARMS
-                              and parse_reply(r.get("text", ""))[0] is not None
-                              and parse_reply(r.get("text", ""), strict=True)[0] is None})
-            sens = None
-            if flagged:
-                s = score_arms(cases_doc, expected_doc, calls, arm_calls, False, excluded | set(flagged), _sens=False)
-                sens = {"counts": s["counts"], "w2_plus_w3_correct": s["w2_plus_w3_correct"], "primary": s["primary"]}
-            out["sensitivity_strict_parse"] = {"excluded_case_ids": flagged, "result": sens}
+    return {"scorer": "pilot_w.second_scorer/score2", "spec": "SPEC_CHANGES_REV4", "target": "arms", "seed": seed,
+            "parse": "strict" if strict else "lenient_one_layer", "batch_notes": batch_notes,
+            "excluded": sorted(excluded), "arms": arms_present, "incomplete": incomplete,
+            "counts": {a: {v: {c: counts[a][v][c] for c in CLASSES} for v in VARIANTS} for a in arms_present},
+            "w2_plus_w3_correct": w23,
+            "ruling": {a: {v: dict(ruling[a][v]) for v in ("W2", "W3")} for a in arms_present},
+            "paired": pairs,
+            "reconstructed_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("reconstructed")}),
+            "infra_void_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("infra_void")}),
+            "strict_sensitive_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("strict_sensitive")}),
+            "parse_status_counts": {a: dict(Counter(p["parse"] for (arm, _), r in rows.items() if arm == a
+                                                    for p in r.get("parse", []))) for a in arms_present},
+            "cost": cost_table(calls),
+            "cases": [rows[k] for k in sorted(rows)]}
+
+
+PAIRS = (("arm3_obligations", "arm2c"), ("arm2c", "arm2_checklist_each_handoff"),
+         ("arm2_checklist_each_handoff", "arm1_final_only"), ("arm3_obligations", "arm2_checklist_each_handoff"))
+
+
+def cost_table(calls: list[dict]) -> dict:
+    """修訂 4 第二批 C：每臂呼叫數、輸入／輸出 token、牆鐘、退回次數、每案平均；infra_void 照實計入呼叫數與牆鐘，token 記缺。"""
+    out = {}
+    for arm in ARMS:
+        rs = [r for r in calls if r.get("arm") == arm]
+        if not rs:
+            continue
+        n_cases = len({r.get("case_id") for r in rs})
+        pt = ct = 0
+        missing = 0
+        for r in rs:
+            u = r.get("usage") if r.get("status") in (None, "ok") else None
+            if isinstance(u, dict) and isinstance(u.get("prompt_tokens"), int) and isinstance(u.get("completion_tokens"), int):
+                pt += u["prompt_tokens"]
+                ct += u["completion_tokens"]
+            else:
+                missing += 1
+        wall = sum(float(r.get("wall_s") or 0.0) for r in rs)
+        ret = sum(1 for r in rs if r.get("call") == "return")
+        tot = {"calls": len(rs), "prompt_tokens": pt, "completion_tokens": ct, "token_missing_calls": missing,
+               "wall_s": round(wall, 3), "returns": ret, "cases": n_cases}
+        tot["per_case"] = {k: (tot[k] / n_cases if n_cases else None)
+                           for k in ("calls", "prompt_tokens", "completion_tokens", "wall_s", "returns")}
+        out[arm] = tot
     return out
+
+
+def _sum_costs(tables: list[dict]) -> dict:
+    out = {}
+    for t in tables:
+        for arm, c in t.items():
+            o = out.setdefault(arm, {k: 0 for k in ("calls", "prompt_tokens", "completion_tokens",
+                                                    "token_missing_calls", "wall_s", "returns", "cases")})
+            for k in o:
+                o[k] += c[k]
+    for o in out.values():
+        o["wall_s"] = round(o["wall_s"], 3)
+        o["per_case"] = {k: (o[k] / o["cases"] if o["cases"] else None)
+                         for k in ("calls", "prompt_tokens", "completion_tokens", "wall_s", "returns")}
+    return out
+
+
+def combine(rows: list[dict], excluded: set, seeds: list) -> dict:
+    """修訂 4 第二批 B：三種子合計的判勝五條與另報項目。rows：所有種子的逐案列；excluded：{(seed, case_id)}。"""
+    keep = [r for r in rows if r.get("complete") and (r["seed"], r["case_id"]) not in excluded]
+    idx = {(r["seed"], r["arm"], r["case_id"]): r for r in keep}
+    arms = [a for a in ARMS if any(r["arm"] == a for r in keep)]
+    counts = {a: {v: Counter() for v in VARIANTS} for a in arms}
+    for r in keep:
+        counts[r["arm"]][r["variant"]][r["outcome"]] += 1
+    per_seed_w23 = {a: {str(sd): sum(1 for r in keep if r["arm"] == a and r["seed"] == sd
+                                     and r["variant"] in ("W2", "W3") and r["outcome"] == "correct_certified")
+                        for sd in seeds} for a in arms}
+    out = {"seeds": seeds, "excluded": sorted([list(x) for x in excluded], key=str),
+           "counts": {a: {v: {c: counts[a][v][c] for c in CLASSES} for v in VARIANTS} for a in arms},
+           "w2_plus_w3_correct": {a: sum(per_seed_w23[a].values()) for a in arms},
+           "w2_plus_w3_correct_per_seed": per_seed_w23,
+           "range_across_seeds": {a: (max(per_seed_w23[a].values()) - min(per_seed_w23[a].values()))
+                                  if per_seed_w23[a] else None for a in arms}}
+    # 各臂三種子之間的逐案一致率（雜訊量級）
+    agree = {}
+    for a in arms:
+        cids = sorted({r["case_id"] for r in keep if r["arm"] == a})
+        full = [c for c in cids if all((sd, a, c) in idx for sd in seeds)]
+        same = sum(1 for c in full if len({idx[(sd, a, c)]["outcome"] for sd in seeds}) == 1)
+        pw = [(s1, s2) for i, s1 in enumerate(seeds) for s2 in seeds[i + 1:]]
+        pair_rates = {}
+        for s1, s2 in pw:
+            both = [c for c in cids if (s1, a, c) in idx and (s2, a, c) in idx]
+            pair_rates[f"{s1}~{s2}"] = (sum(idx[(s1, a, c)]["outcome"] == idx[(s2, a, c)]["outcome"] for c in both)
+                                        / len(both)) if both else None
+        agree[a] = {"cases_in_all_seeds": len(full), "identical_in_all_seeds": same,
+                    "rate_all_seeds": same / len(full) if full else None, "pairwise": pair_rates}
+    out["case_agreement_across_seeds"] = agree
+    if "arm3_obligations" in arms and "arm2c" in arms:
+        a3, a2 = "arm3_obligations", "arm2c"
+        seed_diff, total3, total2 = {}, 0, 0
+        clusters = defaultdict(int)
+        for sd in seeds:
+            d3 = d2 = 0
+            for r in keep:
+                if r["seed"] != sd or r["arm"] != a3 or r["variant"] not in ("W2", "W3"):
+                    continue
+                r2 = idx.get((sd, a2, r["case_id"]))
+                if r2 is None:
+                    continue
+                c3, c2 = r["outcome"] == "correct_certified", r2["outcome"] == "correct_certified"
+                d3 += c3
+                d2 += c2
+                clusters[r["base_id"]] += c3 - c2
+            seed_diff[str(sd)] = d3 - d2
+            total3 += d3
+            total2 += d2
+        pos = sum(1 for v in clusters.values() if v > 0)
+        neg = sum(1 for v in clusters.values() if v < 0)
+        bad = {a: sum(counts[a][v][c] for v in ("W2", "W3") for c in ("wrong_release", "changed_when_should_not"))
+               for a in (a3, a2)}
+        w1 = {a: counts[a]["W1"]["correct_certified"] for a in (a3, a2)}
+        crit = {"1_total_difference_ge_12": total3 - total2 >= 12,
+                "2_each_seed_difference_gt_0": bool(seed_diff) and all(v > 0 for v in seed_diff.values()),
+                "3_clusters_pos_minus_neg_ge_3": pos - neg >= 3,
+                "4_bad_releases_not_more": bad[a3] <= bad[a2],
+                "5_w1_cc_not_less_by_more_than_6": w1[a3] >= w1[a2] - 6}
+        out["primary"] = {"arm3_correct_w2w3": total3, "arm2c_correct_w2w3": total2, "difference": total3 - total2,
+                          "difference_per_seed": seed_diff,
+                          "clusters": {"n": len(clusters), "positive": pos, "negative": neg,
+                                       "zero": len(clusters) - pos - neg, "positive_minus_negative": pos - neg,
+                                       "per_base": dict(sorted(clusters.items()))},
+                          "wrong_release_plus_cwsn_w2w3": bad, "w1_correct_certified": w1,
+                          "criteria": crit, "direction": all(crit.values())}
+    return out
+
+
+def score_batches(cases_doc: dict, expected_doc: dict, batches: list[tuple], exclude: set | None = None) -> dict:
+    """主批：batches＝[(seed, calls, arm_calls 或 None), ...]（修訂 4 第二批 B：三個取樣種子）。
+    exclude：{(seed, case_id)}（U14）。U2 嚴格版與 infra_void 敏感度也以（種子, 案）為單位。"""
+    excluded = set(exclude or ())
+    seeds = [b[0] for b in batches]
+    per_seed = {}
+    for sd, calls, ac in batches:
+        per_seed[str(sd)] = score_arms(cases_doc, expected_doc, calls, ac,
+                                       exclude={c for (s_, c) in excluded if s_ == sd}, seed=sd)
+    rows = [r for res in per_seed.values() for r in res["cases"]]
+    strict_units = {(r["seed"], r["case_id"]) for r in rows if r.get("strict_sensitive")}
+    void_units = {(r["seed"], r["case_id"]) for r in rows if r.get("infra_void")}
+    recon_units = {(r["seed"], r["case_id"]) for r in rows if r.get("reconstructed")}
+    main = combine(rows, excluded, seeds)
+    out = {"scorer": "pilot_w.second_scorer/score2", "spec": "SPEC_CHANGES_REV4 (+第二批)", "target": "arms",
+           "seeds": seeds, "combined": main, "primary": main.get("primary"),
+           "sensitivity_strict_parse": {"excluded_units": sorted([list(x) for x in strict_units], key=str),
+                                        "result": combine(rows, excluded | strict_units, seeds) if strict_units else None},
+           "sensitivity_infra_void": {"excluded_units": sorted([list(x) for x in void_units], key=str),
+                                      "result": combine(rows, excluded | void_units, seeds) if void_units else None},
+           "reconstructed_units": sorted([list(x) for x in recon_units], key=str),
+           "cost": {"per_seed": {k: v["cost"] for k, v in per_seed.items()},
+                    "total": _sum_costs([v["cost"] for v in per_seed.values()])},
+           "per_seed": {k: {kk: vv for kk, vv in v.items() if kk != "cases"} for k, v in per_seed.items()},
+           "cases": rows}
+    return out
+
+
+def seed_of_batch(batch_dir: str, calls: list[dict], given=None):
+    if given is not None:
+        return int(given) if str(given).isdigit() else given
+    mp = os.path.join(batch_dir, "run_manifest.json") if batch_dir else None
+    if mp and os.path.exists(mp):
+        m = load_json(mp)
+        sd = (m.get("sampling") or {}).get("seed")
+        if sd is not None:
+            return sd
+    for r in calls:
+        sd = (r.get("request") or {}).get("seed")
+        if sd is not None:
+            return sd
+    return None
 
 
 # ---------------------------------------------------------------- gate
@@ -812,45 +1020,72 @@ def load_jsonl(p: str) -> list[dict]:
         return [json.loads(ln) for ln in fh if ln.strip()]
 
 
+def _load_exclude(path: str) -> set:
+    """compare.py --exclude-out 的格式：[[seed, case_id], ...]。"""
+    out = set()
+    for x in load_json(path):
+        if isinstance(x, list) and len(x) == 2:
+            out.add((x[0], x[1]))
+        else:
+            raise ValueError(f"exclude entries must be [seed, case_id]: {x!r}")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--batch-dir")
-    ap.add_argument("--calls")
-    ap.add_argument("--arm-calls")
+    ap.add_argument("--batch-dir", action="append", default=[],
+                    help="一個種子的紀錄目錄（calls.jsonl＋arm_calls.jsonl）；可重複；DIR@SEED 指定種子")
+    ap.add_argument("--calls", help="門檻批的 calls.jsonl（主批請用 --batch-dir）")
     ap.add_argument("--target", choices=("arms", "gate"))
     ap.add_argument("--cases")
     ap.add_argument("--expected")
-    ap.add_argument("--strict", action="store_true", help="主分析也用嚴格解析（預設寬鬆一層，嚴格版一併當敏感度輸出）")
-    ap.add_argument("--exclude", help="JSON 檔：要排除的 case_id 清單（compare.py --exclude-out）")
-    ap.add_argument("--cases-out", help="另寫 SPEC 格式的逐案輸出 jsonl")
+    ap.add_argument("--exclude", help="JSON 檔：[[seed, case_id], ...]（compare.py --exclude-out）")
+    ap.add_argument("--cases-out", help="另寫 SPEC 格式的逐案輸出 jsonl（含 seed）")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    calls_path = a.calls or (os.path.join(a.batch_dir, "calls.jsonl") if a.batch_dir else None)
-    if not calls_path:
-        ap.error("need --calls or --batch-dir")
-    calls = load_jsonl(calls_path)
-    target = a.target or ("gate" if calls and all(r.get("arm") == "gate_ability" for r in calls) else "arms")
+    if a.calls and not a.batch_dir:
+        calls = load_jsonl(a.calls)
+        target = a.target or ("gate" if calls and all(r.get("arm") == "gate_ability" for r in calls) else "arms")
+        batches_in = [(None, None, calls, a.calls)]
+    else:
+        if not a.batch_dir:
+            ap.error("need --batch-dir (主批) or --calls (門檻批)")
+        batches_in = []
+        for spec in a.batch_dir:
+            d, _, sd = spec.partition("@")
+            calls = load_jsonl(os.path.join(d, "calls.jsonl"))
+            batches_in.append((d, sd or None, calls, os.path.join(d, "calls.jsonl")))
+        target = a.target or ("gate" if all(all(r.get("arm") == "gate_ability" for r in b[2]) for b in batches_in)
+                              else "arms")
     if target == "gate":
         gd = os.path.join(PW, "gate_ability")
         res = score_gate(load_json(a.cases or os.path.join(gd, "cases.json")),
-                         load_json(a.expected or os.path.join(gd, "expected.json")), calls, a.strict)
+                         load_json(a.expected or os.path.join(gd, "expected.json")), batches_in[0][2])
     else:
-        ac_path = a.arm_calls or (os.path.join(a.batch_dir, "arm_calls.jsonl") if a.batch_dir else None)
-        arm_calls = load_jsonl(ac_path) if ac_path and os.path.exists(ac_path) else None
-        res = score_arms(load_json(a.cases or os.path.join(PW, "cases.json")),
-                         load_json(a.expected or os.path.join(PW, "expected.json")), calls, arm_calls, a.strict,
-                         set(load_json(a.exclude)) if a.exclude else None)
+        batches = []
+        for d, sd, calls, _ in batches_in:
+            ac_path = os.path.join(d, "arm_calls.jsonl") if d else None
+            ac = load_jsonl(ac_path) if ac_path and os.path.exists(ac_path) else None
+            batches.append((seed_of_batch(d, calls, sd), calls, ac))
+        if len({b[0] for b in batches}) != len(batches):
+            ap.error(f"seeds must be distinct: {[b[0] for b in batches]}")
+        res = score_batches(load_json(a.cases or os.path.join(PW, "cases.json")),
+                            load_json(a.expected or os.path.join(PW, "expected.json")), batches,
+                            _load_exclude(a.exclude) if a.exclude else None)
         if a.cases_out:
             with open(a.cases_out, "w", encoding="utf-8") as fh:
                 for r in res["cases"]:
                     if r.get("complete"):
                         fh.write(json.dumps(case_out(r), ensure_ascii=False, sort_keys=True) + "\n")
-    res["inputs"] = {"calls": os.path.abspath(calls_path)}
+    res["inputs"] = {"calls": [os.path.abspath(b[3]) for b in batches_in]}
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=1, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
-    print(json.dumps({k: res[k] for k in ("w2_plus_w3_correct", "eligible", "combined_accuracy") if k in res},
-                     ensure_ascii=False, sort_keys=True))
+    brief = {k: res[k] for k in ("eligible", "combined_accuracy") if k in res}
+    if res.get("target") == "arms":
+        brief = {"w2_plus_w3_correct": res["combined"]["w2_plus_w3_correct"],
+                 "direction": (res.get("primary") or {}).get("direction")}
+    print(json.dumps(brief, ensure_ascii=False, sort_keys=True))
     return 0
 
 

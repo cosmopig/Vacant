@@ -1,4 +1,5 @@
-"""主實作判分輸出 vs score2 輸出：逐案比對（SPEC_CHANGES_REV4「逐案輸出檔」與 U14），不一致清單與一致率。
+"""主實作判分輸出 vs score2 輸出：逐案比對（SPEC_CHANGES_REV4「逐案輸出檔」、U14、V5；第二批 B 的三種子），
+不一致清單與一致率。比對單位是（種子, 臂, 案）；不一致的排除單位是（種子, 案）。
 
 只讀兩邊的輸出檔，不 import 主實作。
 - 主批：主實作的 `cases_out.jsonl`（每臂每案一行：arm、case_id、variant、status、value、outcome、returned、
@@ -10,7 +11,9 @@
 - 門檻批：主實作 `score.json` 的指標，以及若有的逐份紀錄。
 
 用法：
-  python compare.py --main-cases RUN/cases_out.jsonl --mine score2.json --out cmp.json --exclude-out excl.json
+  python compare.py --main-cases RUN_S1/cases_out.jsonl@20261201 --main-cases RUN_S2/cases_out.jsonl@20261202 ... \
+      --mine score2.json --out cmp.json --exclude-out excl.json
+  （主實作的列若已帶 seed 欄位，@SEED 可省；兩者都有時必須相同）
   python compare.py --main-score RUN/score.json [--stub NAME] --mine score2.json --out cmp.json
 """
 from __future__ import annotations
@@ -24,10 +27,15 @@ VARIANTS = ("W1", "W2", "W3", "W4")
 CLASSES = ("correct_certified", "correct_provisional_hold", "wrong_release", "changed_when_should_not",
            "unwarranted_hold", "warranted_hold_missing_provisional")
 FIELDS = ("arm", "case_id", "variant", "status", "value", "outcome", "returned", "undischarged", "rulings")
+OUT_FIELDS = ("status", "value", "outcome", "returned", "undischarged", "rulings")
 
 
-def load_rows(path_or_obj) -> dict:
-    """cases_out.jsonl、或 score2.json（取 cases）→ {(arm, case_id): row}。"""
+def _norm_seed(x):
+    return int(x) if isinstance(x, str) and x.isdigit() else x
+
+
+def load_rows(path_or_obj, seed=None) -> dict:
+    """cases_out.jsonl、或 score2.json（取 cases）→ {(seed, arm, case_id): row}。"""
     if isinstance(path_or_obj, dict):
         rows = [r for r in path_or_obj["cases"] if r.get("complete", True)]
     elif str(path_or_obj).endswith(".jsonl"):
@@ -42,38 +50,53 @@ def load_rows(path_or_obj) -> dict:
         missing = [k for k in FIELDS if k not in r]
         if missing:
             raise ValueError(f"row {r.get('arm')}/{r.get('case_id')} lacks fields {missing}")
-        out[(r["arm"], r["case_id"])] = r
+        sd = _norm_seed(r.get("seed"))
+        if seed is not None:
+            if sd is not None and sd != _norm_seed(seed):
+                raise ValueError(f"row seed {sd} != given seed {seed}")
+            sd = _norm_seed(seed)
+        key = (sd, r["arm"], r["case_id"])
+        if key in out:
+            raise ValueError(f"duplicate row {key}")
+        out[key] = r
     return out
 
 
 def compare_cases(main: dict, mine: dict) -> dict:
-    dis, fdiff = [], []
+    dis, fdiff, rdiff = [], [], []
     n = agree = 0
-    for key in sorted(set(main) | set(mine)):
+    for key in sorted(set(main) | set(mine), key=str):
         m, s = main.get(key), mine.get(key)
+        unit = {"seed": key[0], "arm": key[1], "case_id": key[2]}
         if m is None or s is None:
-            dis.append({"arm": key[0], "case_id": key[1], "why": "missing_in_main" if m is None else "missing_in_score2"})
+            dis.append(dict(unit, why="missing_in_main" if m is None else "missing_in_score2"))
             continue
         n += 1
         bad = [k for k in ("outcome", "status", "value") if m[k] != s[k]]
-        if bad:
-            dis.append({"arm": key[0], "case_id": key[1], "variant": s["variant"], "differs": bad,
-                        "main": {k: m[k] for k in FIELDS[3:]}, "score2": {k: s[k] for k in FIELDS[3:]},
-                        "score2_notes": s.get("notes"), "score2_recompute_notes": s.get("recompute_notes")})
+        if bad:                                                            # U14
+            dis.append(dict(unit, variant=s["variant"], differs=bad, main={k: m[k] for k in OUT_FIELDS},
+                            score2={k: s[k] for k in OUT_FIELDS}, score2_notes=s.get("notes"),
+                            score2_recompute_notes=s.get("recompute_notes"),
+                            score2_reconstructed=s.get("reconstructed")))
         else:
             agree += 1
-        other = [k for k in ("returned", "rulings") if m[k] != s[k]]
+        other = [k for k in ("returned",) if m[k] != s[k]]                  # V5：另列、不排除
         if sorted(m["undischarged"]) != sorted(s["undischarged"]):
             other.append("undischarged")
         if m["variant"] != s["variant"]:
             other.append("variant")
         if other:
-            fdiff.append({"arm": key[0], "case_id": key[1], "fields": other,
-                          "main": {k: m[k] for k in other}, "score2": {k: s[k] for k in other}})
-    ids = sorted({d["case_id"] for d in dis})
+            fdiff.append(dict(unit, fields=other, main={k: m[k] for k in other}, score2={k: s[k] for k in other}))
+        if m["rulings"] != s["rulings"]:
+            rdiff.append(dict(unit, main=m["rulings"], score2=s["rulings"]))
+    units = sorted({(d["seed"], d["case_id"]) for d in dis}, key=str)
+    recon = sorted({(k[0], k[2]) for k, r in mine.items() if r.get("reconstructed")}, key=str)
     return {"compared": n, "agree": agree, "agreement_rate": agree / n if n else None,
-            "disagreements": dis, "n_disagreements": len(dis), "disagreeing_case_ids": ids,
-            "field_differences": fdiff, "n_field_differences": len(fdiff)}
+            "disagreements": dis, "n_disagreements": len(dis),
+            "disagreeing_units": [list(u) for u in units],
+            "field_differences": fdiff, "n_field_differences": len(fdiff),
+            "rulings_differences": rdiff, "n_rulings_differences": len(rdiff),
+            "score2_reconstructed_units": [list(u) for u in recon]}
 
 
 def compare_aggregate(main: dict, mine: dict) -> dict:
@@ -139,9 +162,10 @@ def compare_gate(main: dict, mine: dict) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--main-cases", help="主實作的 cases_out.jsonl")
+    ap.add_argument("--main-cases", action="append", default=[], help="主實作的 cases_out.jsonl[@SEED]；可重複")
     ap.add_argument("--main-score", help="主實作的 score.json（或 reports/stub_tables.json 配 --stub）")
     ap.add_argument("--stub")
+    ap.add_argument("--seed", help="彙總表比對時取 score2 哪一個種子的表")
     ap.add_argument("--mine", required=True, help="score2.json 或 score2 的 cases_out jsonl")
     ap.add_argument("--out", required=True)
     ap.add_argument("--exclude-out", help="寫出不一致的 case_id 清單，給 score2.py --exclude")
@@ -158,17 +182,27 @@ def main(argv=None) -> int:
             res["gate"] = compare_gate(json.load(fh), mine_obj)
     else:
         if a.main_cases:
-            res["per_case"] = compare_cases(load_rows(a.main_cases), load_rows(mine_obj if mine_obj else a.mine))
+            main_rows = {}
+            for spec in a.main_cases:
+                path, _, sd = spec.partition("@")
+                main_rows.update(load_rows(path, sd or None))
+            res["per_case"] = compare_cases(main_rows, load_rows(mine_obj if mine_obj else a.mine))
         if a.main_score and mine_obj is not None:
             with open(a.main_score, encoding="utf-8") as fh:
                 ms = json.load(fh)
-            res["aggregate"] = compare_aggregate(ms["stubs"][a.stub] if a.stub else ms, mine_obj)
+            mine_tab = mine_obj
+            if "per_seed" in mine_obj:          # score_batches 的輸出：彙總表比對用指定種子（--seed）或唯一的種子
+                key = a.seed if a.seed else (list(mine_obj["per_seed"])[0] if len(mine_obj["per_seed"]) == 1 else None)
+                if key is None:
+                    ap.error("score2 output has several seeds; pass --seed for the aggregate comparison")
+                mine_tab = mine_obj["per_seed"][str(key)]
+            res["aggregate"] = compare_aggregate(ms["stubs"][a.stub] if a.stub else ms, mine_tab)
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=1, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
     if a.exclude_out:
         with open(a.exclude_out, "w", encoding="utf-8") as fh:
-            json.dump((res.get("per_case") or {}).get("disagreeing_case_ids", []), fh)
+            json.dump((res.get("per_case") or {}).get("disagreeing_units", []), fh)
     pc = res.get("per_case") or {}
     print(json.dumps({"agreement_rate": pc.get("agreement_rate"), "n_disagreements": pc.get("n_disagreements"),
                       "aggregate_differences": (res.get("aggregate") or {}).get("n_differences"),
