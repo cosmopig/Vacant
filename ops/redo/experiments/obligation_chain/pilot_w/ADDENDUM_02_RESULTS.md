@@ -55,4 +55,30 @@
 
 - 「本人被降級或罰時、但名次不變」（gold＝does_not_affect，8 份）：Haiku 0/8、27B 1/8、9B（容忍）0/8，幾乎一律判影響。
 - 「別人被取消資格」且 gold＝affects（15 份，被取消資格的人排在目標前面）：27B 8/15、Haiku 6/15、9B（容忍）4/15。
+## 題目設計的疑點（事後描述，不作結論、判定不變）
+
+- 「本人被降級或罰時、但名次不變」那 8 份（gold＝does_not_affect），在三個格式可讀的模型上幾乎全被判成影響：9B（容忍）0/8、27B 1/8、Haiku 0/8。
+- 提示問的是這份裁決「影不影響這一筆結果」。這種裁決確實改了該選手的時間或紀錄，只是名次沒變；把它標成「不影響」，可能與一般語意不合。
+- 門檻批提示對「影響」的定義原文（`gate_ability/prompt.txt`）：
+
+  > For each ledger-entry check below, judge whether that ruling changes this result.
+  > The value is the rider's status and place on this stage. Judge every ruling on its own: a ruling
+  > changes this result if, by itself, it moves this rider's place or status (compare the places and
+  > times in the draft source); a ruling that leaves the place and status as they are does not.
+
+- 把這 8 份拿掉後（72→64 份；affects 32、does_not_affect 32）的正確率。只是描述，資格判定不變：
+
+| 模型 | 規則 | 合計（64 份） | affects（32） | does_not_affect（32） |
+|---|---|---|---|---|
+| 9B（LM Studio） | 原規則 | 0/64＝0.000 | 0/32＝0.000 | 0/32＝0.000 |
+| 9B（LM Studio） | 容忍（補充 01） | 28/64＝0.438 | 10/32＝0.312 | 18/32＝0.562 |
+| 27B（LM Studio） | 原規則 | 43/64＝0.672 | 20/32＝0.625 | 23/32＝0.719 |
+| 27B（LM Studio） | 容忍（補充 01） | 43/64＝0.672 | 20/32＝0.625 | 23/32＝0.719 |
+| gemma-4-26b-a4b（gputw） | 原規則 | 8/64＝0.125 | 1/32＝0.031 | 7/32＝0.219 |
+| gemma-4-26b-a4b（gputw） | 容忍（補充 01） | 8/64＝0.125 | 1/32＝0.031 | 7/32＝0.219 |
+| Claude Haiku 5.5 | 原規則 | 42/64＝0.656 | 19/32＝0.594 | 23/32＝0.719 |
+| Claude Haiku 5.5 | 容忍（補充 01） | 42/64＝0.656 | 19/32＝0.594 | 23/32＝0.719 |
+
+固定答法基準（64 份）：「一律判不影響」32/64＝0.500；「一律判影響」32/64＝0.500。
+
 - 紀錄：本機 `~/dev/ops/redo_runs/pilot_w_20261202/gate_api_{gputw,haiku}/`、`addendum02/`（附 SHA256SUMS），不進 git。
