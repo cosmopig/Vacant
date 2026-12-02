@@ -1,0 +1,51 @@
+{
+ "plans": [
+  {
+   "actual_host": "1003",
+   "committed_plan_sha256": "dc03ff798f4a08bf772be2bda18c63a902e80f6b3624e4570c9cce4f7e60ff68",
+   "completion_sequences": [
+    31,
+    33,
+    35,
+    37,
+    39
+   ],
+   "generator_plan_sha256": "8e316c76dde7e3ff0f346f5588841b40c735395ceb380975ddb36021bcbe62eb",
+   "host_label": "1003",
+   "plan_path": "ops/d2/plans/second_model_27b/repairformal_w04_q9_1003.json",
+   "root_name": "repairformal_w04_q9_1003",
+   "sets": [
+    "set_31",
+    "set_33",
+    "set_35",
+    "set_37",
+    "set_39"
+   ]
+  },
+  {
+   "actual_host": "1004",
+   "committed_plan_sha256": "eb557b096e3274570a8880c7b596026add22443117110f6a5e13a8965104ed25",
+   "completion_sequences": [
+    32,
+    34,
+    36,
+    38,
+    40
+   ],
+   "generator_plan_sha256": "e55db88d51436f83ae3ddd76da9ab4f55fb47cf2c3c427d2401925404f053a5a",
+   "host_label": "1004",
+   "plan_path": "ops/d2/plans/second_model_27b/repairformal_w04_q9_1004.json",
+   "root_name": "repairformal_w04_q9_1004",
+   "sets": [
+    "set_32",
+    "set_34",
+    "set_36",
+    "set_38",
+    "set_40"
+   ]
+  }
+ ],
+ "schema": "vacant.repair.second_model_27b_wave_launch/1",
+ "variant": "normal",
+ "wave": 4
+}
