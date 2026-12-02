@@ -7,7 +7,7 @@ Reads one output directory per seed (written by `pw_run_model.py --target arms`)
   python pilot_w/pw_combine.py OUT_S1 OUT_S2 OUT_S3 [--exclude disagreements.json] [--strict-sensitivity]
       [--out combined.json]
 
---exclude: {"<seed>": [case_id, ...]} — (seed, case) pairs dropped from every arm (U14: the two scorers
+--exclude: [[seed, case_id], ...] (SPEC V10) or {"<seed>": [case_id, ...]} — (seed, case) pairs dropped from every arm (U14: the two scorers
 disagree). --strict-sensitivity: also drop every (seed, case) with a call that was read (asked not empty)
 and parses only under the lenient rule (U2, V6).
 """
@@ -172,7 +172,12 @@ def main(argv=None) -> int:
     excl: dict[str, set[str]] = {}
     if a.exclude:
         with open(a.exclude, encoding="utf-8") as fh:
-            excl = {str(k): set(v) for k, v in json.load(fh).items()}
+            raw = json.load(fh)
+        if isinstance(raw, list):  # SPEC V10: [[seed, case_id], ...] as compare.py --exclude-out writes it
+            for seed, cid in raw:
+                excl.setdefault(str(seed), set()).add(cid)
+        else:
+            excl = {str(k): set(v) for k, v in raw.items()}
     if a.strict_sensitivity:
         for r in runs:
             excl.setdefault(r["seed"], set()).update(strict_only_cases(r))
