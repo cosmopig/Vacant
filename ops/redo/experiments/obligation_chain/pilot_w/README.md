@@ -151,6 +151,20 @@ pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋
 - 構造標記集隨新題重生：371 → 423 筆；v3 0 錯；v2 53 錯（照實輸出在 `confusion.md`）。L-ID-4（bib 子字串）在 start list／index 找不到時改取草稿來源報導中含該 bib 數字的別人成績行（見 `LABELLING.md`）。
 - 執行器（`pw_run_model.py`、`probe_params.py`、`measure_max_gen.py`）不受判斷單位影響。另外修了一處：400／422 只在 OpenAI 式的 `error.param` 點名被拒的鍵時，也會拿掉那個鍵重送一次（有測試）。
 
+## 修訂 4：判分規格定案（U1–U17）
+
+第二判分實作（`second_scorer/`，只讀規格、不讀主實作的判分程式寫成）列出 17 條規格不明之處。逐條定案寫在
+**`SPEC_CHANGES_REV4.md`**，那份文字就是規格；主實作與第二判分實作各自照它改，不互相參考程式。重點：
+
+- U1：程式不檢查「判影響的裁決是否真的有影響」；別人的裁決往前 1 名，本人降級／罰時往後 max(k, 1) 名。
+  不因判斷內容退回或暫緩（否則退回提示會把判錯的那一份點名給模型）。
+- U2：解析「寬鬆一層」（刪 `<think>` 區塊、去空白、剝一層 ``` 圍欄後必須恰好是一個 JSON 物件）；嚴格版做敏感度。
+- U3：執行器寫出提示全文、每通的 `asked` 與 `valid_events`、逐案輸出 `cases_out.jsonl`。
+- U4：P-IDENTITY-BIB 只收 start list（`policy_w.yaml`、L-ID-8）。
+- U5：W-RULING 判 `cannot_tell` 不核銷、走退回；提示補一句這條規則（四臂相同）。
+- U7：arm3 只重開「核銷時記下的依賴有新版本」的項目；P-IDENTITY-BIB 不因 index 變動重開。
+- U13：主要配對檢定以 20 個基礎結果為單位（W2、W3 兩案都對才算對），另報 40 案層級。
+
 ## 能力門檻批（`gate_ability/`）
 
 先看模型在「證據已經找好」時能不能判斷裁決有沒有影響這一筆，再決定主批的結果要不要讀成引用行為。
@@ -189,6 +203,7 @@ python pilot_w/gate_ability/run_gate.py --stub oracle --out-dir /tmp/gate   # ca
   - `arm`（門檻批是 `gate_ability`）、`case_id`、`handoff`、`call`、`call_index`、`prompt_sha256`；
   - `request`（不含金鑰；金鑰只從 `--api-key-env` 指定的環境變數讀，只放進 Authorization 標頭）、`response`（完整 JSON）、`text`；
   - `usage`（含 `completion_tokens`）、`finish_reason`、`wall_s`、`started_at`／`ended_at`、`attempts`、`status`、`error`。
+- 修訂 4（U3）：`calls.jsonl` 每通多 `prompt`（提示全文）；主批另寫 `arm_calls.jsonl`（每通的 `asked` 項目與 `valid_events`）與 `cases_out.jsonl`（逐案輸出），格式見 `SPEC_CHANGES_REV4.md`。
 - `run_manifest.json` 記錄：
   - 全部參數和實際送出的請求樣板；
   - 題目與提示檔的 sha256；
@@ -221,9 +236,11 @@ python pilot_w/pw_run_model.py --target arms ...   # 同上；可加 --arms 只�
 - Documents and key still come from one generator (`timeline.py` / `documents.py` / `pw_build.py`);
   the checker's gold labels are derived from the same generator's layout. This tests a
   mechanism, not factual correctness.
-- `recompute` trusts the relevance judgement: a ruling cited as affecting the result moves the
-  target by the fixed rule in its docstring. A model that says "affects" for a null ruling gets a
-  wrong value, which is what W3 measures; it is not caught by the checker.
+- `recompute` trusts the relevance judgement (revision 4, U1): a ruling cited as affecting the result
+  moves the target in its direction (another rider's ruling: up one place; the rider's own relegation
+  or time penalty: down max(k, 1) places; own disqualification: disqualified). A model that says
+  "affects" for a null ruling gets a wrong value, which is what W3 measures; it is not caught by the
+  checker, and it never triggers a return or a hold.
 - W4 is decided by the program (an index entry whose communique is not provided cannot be
   discharged), so every arm and stub holds W4 provisionally; W4 measures nothing about the model.
 - Stubs read the prompt; they show what the scoring can discriminate, not how a model behaves.
