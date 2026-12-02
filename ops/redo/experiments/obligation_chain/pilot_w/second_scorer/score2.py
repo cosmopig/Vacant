@@ -755,7 +755,7 @@ def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls
 # ---------------------------------------------------------------- gate
 
 def score_gate(gcases: dict, gexp: dict, calls: list[dict], strict: bool = False, _sens: bool = True) -> dict:
-    """能力門檻批（README「能力門檻批」、PREREG §3）；解析照 U2（仍不明 V4）。"""
+    """能力門檻批（README「能力門檻批」、PREREG §3）；解析照 U2（兩批共用寬鬆一層；嚴格版直接重算）。"""
     ex = gexp["questions"]
     by = defaultdict(list)
     for r in calls:
