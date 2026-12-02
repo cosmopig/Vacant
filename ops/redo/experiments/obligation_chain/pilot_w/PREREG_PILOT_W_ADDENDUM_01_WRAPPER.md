@@ -61,4 +61,29 @@
 
 ## 7. 凍結後程式雜湊
 
-（實作完成、逐案一致後補上。）
+| 檔 | sha256 |
+|---|---|
+| `pw_wrapper.py`（主實作的容忍規則，新檔） | `8513b2a00e72f35ab09b8d2a2d9219a33aa7d9fc4d27c1dac90c8210653178b7` |
+| `pw_run_model.py`（加預設關閉的 `--tolerate-missing-wrapper`，並記入 manifest） | `7a4ae0fc86c2c37fa13a0674cc227b97fc738db0446a42b3f61a93b75b68e93f` |
+| `second_scorer/score2.py`（`--parse-rule original\|tolerant`，預設 original） | `e9493e9fe24e0538b824bef9eaca0f1c05358cffa657f7803df94d60651446e1` |
+| `second_scorer/compare.py`（未變） | `a4907fb65787cac6ba857f81b2dcadc006a35846a1beeb418ffe516fa79974e9` |
+| `SHA256SUMS`（因 `pw_run_model.py` 重產） | `3996992cba908982e8abcdc531d170d5622aa914f5420273286543203e1ee974` |
+
+預註冊 §4 的凍結雜湊表不動。27B 門檻批用凍結 commit 原樣匯出的程式執行（執行器 `d2ad1225…`，見凍結後註記 02），不受這些改動影響。
+
+## 8. 兩套判分在容忍規則上的一致性（套用到真模型回覆之前）
+
+- 主批：主實作產生 `no_wrapper`（oracle 拿掉外層）與 `mixed_wrapper`（案號 mod 3：0 有外層、1 漏外層、2 漏外層又多一個無關鍵）的紀錄，各在原規則與容忍規則下執行、三個種子；第二判分以對應的 `--parse-rule` 重判。四種組合各 960 案逐案一致 100%（outcome／status／value、欄位差異、逐份判斷都 0 差異）；「被讀的容忍通」所屬（種子, 案）兩邊相同（240、81、240、81）；排除後重算的結果與五條判準兩邊相同。
+- 門檻批：oracle／no_wrapper／mixed_wrapper × 兩套規則，6 種組合逐份 72/72 一致，資格、正確率、無法解析數、容忍題清單兩邊相同。
+- 原有七個情境以新版 score2（預設原規則）重跑，各 960 案仍 100% 一致。
+
+## 9. 附記（決策方定，2026-12-02）
+
+- Y1：「容忍通」用主分析的寬鬆一層判定，不另報嚴格版的容忍通。
+- Y2：主批「另一套規則」的結果只疊 U14 的排除，不再疊嚴格版或 infra_void 敏感度。
+- Y3：原規則執行時，退回那一通若也漏外層，同樣算被讀的容忍通。主實作 `tolerated_cases` 對 `asked` 非空的每一通（含退回）都計。
+
+## 10. 27B 門檻批（原規則）
+
+- 2026-12-02，1003，凍結程式原樣執行：**不符資格**。合計 0.611（44/72），affects 0.625（20/32），does_not_affect 0.600（24/40）；無法解析 0、cannot_tell 0；40 通 status ok、finish_reason stop，`reasoning_content` 長度全部 0。
+- 依第 3 點，接下來對 9B 與 27B 已收集的門檻批回覆套用容忍規則重判（不重跑模型），兩套判分各自計算。
