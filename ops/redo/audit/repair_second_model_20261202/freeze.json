@@ -1,0 +1,54 @@
+{
+ "N": 80,
+ "estimate": {
+  "deadline_utc": "2026-12-06T00:00Z",
+  "estimated_end_single_host_utc": "2026-12-03T00:06Z",
+  "estimated_end_two_hosts_utc": "2026-12-02T22:19Z",
+  "fits_single_host": true,
+  "fits_two_hosts": true,
+  "method": "smoke wall clock / groups attempted (each group = 2 shared drafts + 5 arms x 2) x groups per lane (addendum §五)",
+  "per_group_wall_s": 160.0,
+  "smoke_groups": 1,
+  "smoke_wall_s": 160.0
+ },
+ "files": {
+  "decisions/prereg/PREREG_20261130_LOCAL_REPAIR_SECOND_MODEL_DRAFT.md": "0f2704b2902e4de0cb20976b137eeb96ac9a2cd32256900ed78866b70e0b4784",
+  "decisions/prereg/PREREG_20261202_LOCAL_REPAIR_SECOND_MODEL_ADDENDUM_27B.md": "38862b7da73d6a813bf5674080365b2e9afea11485302deb5941092241719102",
+  "ops/d2/run_expT.py": "1737379e8eeccd01a3ff93c44cc0e442f26fcb8c025a9b835466b59c8641f9ab",
+  "ops/redo/analysis/formal_analysis.py": "a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3",
+  "ops/redo/analysis/prompt_answer_leak_check.py": "aafb7e039d52798c17b3d7ded51d07b6b6f09f7a1008225f31324b83d28ab7ab",
+  "ops/redo/analysis/prompt_answer_leak_check_resolve.py": "4955c88b4f1b6991f2e6aa3a725529b24c46ec745e03ef06cc3d24e7ee74c62c",
+  "ops/redo/analysis/smoke_timeout_audit.py": "a617da910d3ad0e36307ee89e37fd83b12c6d1d34796a69799360b587aed0650",
+  "ops/redo/repair_materials/formal_materials.py": "500c5ebe8d29f255e4a95a160ef7f0ac9c362af841d7759a37de244832e7071b",
+  "ops/redo/repair_materials/make_wave_plans.py": "0c0ffd222aa654f4ce7d4fcb67609c4caa1820897cb1148e258e12d79bc46e25",
+  "ops/redo/repair_materials/make_wave_plans_second_model.py": "6025866056a901af79de29ee3dc11cdfd7aef613ed139052a080fa934dc3812b"
+ },
+ "frozen_utc": "2026-12-02T20:33:04Z",
+ "hosts_plan": "frozen generator odd/even; 1003 lane first; 1004 lane on 1004 after it joins, otherwise on 1003 (addendum §四)",
+ "materials_manifest_sha256": "8f24bcf9915a5cc353c022df96b814f701ae2c8b499830a9c8b125a0b8dd80be",
+ "model": {
+  "ctx": 131072,
+  "engine": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.73.0",
+  "gguf_sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520",
+  "gguf_size": 16810714336,
+  "host_readback": {
+   "1003": {
+    "ctx": 131072,
+    "parallel": 2,
+    "vram_mib": [
+     21948,
+     24576
+    ]
+   }
+  },
+  "kv_cache": "q4_0",
+  "lmstudio_load_config_sha256": "ca62b43df9b330533999604c6c79aa12010e7030a0df8ca683827e69b97e1d9d",
+  "load_model": "qwen/qwen3.8-27b",
+  "parallel": 2
+ },
+ "prereg_addendum": "decisions/prereg/PREREG_20261202_LOCAL_REPAIR_SECOND_MODEL_ADDENDUM_27B.md",
+ "prereg_addendum_commit": "906dda907",
+ "repo_head_at_freeze": "651c86d42180c29a77041956c557f58b60e7677e",
+ "schema": "vacant.repair.second_model_27b_addendum_freeze/1",
+ "selected_slot": "c2"
+}

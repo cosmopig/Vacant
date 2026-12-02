@@ -1,0 +1,19 @@
+{
+ "context_overflow": {
+  "agent_runs_with_usage": 6,
+  "ctx": 131072,
+  "definition": "per pi session file: max over calls of input+cacheRead+cacheWrite tokens; >= loaded ctx counts as overflow",
+  "max_context_tokens": 41434,
+  "runs_reaching_ctx": 0
+ },
+ "slot": "c2",
+ "smoke_driver_rc": 0,
+ "smoke_wall_s": 160.0,
+ "timeout_audit_rc": 0,
+ "walls": {
+  "c0_wall_s": [],
+  "cell_wall_s_mean": 94.0,
+  "cell_wall_s_total": 940.4,
+  "cells": 10
+ }
+}

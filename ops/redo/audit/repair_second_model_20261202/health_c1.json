@@ -1,0 +1,54 @@
+{
+ "api_loaded_context_length": 65536,
+ "candidate": {
+  "cfg_rel": "qwen/qwen3.8-27b.json",
+  "ctx": 65536,
+  "gguf_path": "/d/model/lmstudio-community/Qwen3.8-27B-GGUF/Qwen3.8-27B-Q4_K_M.gguf",
+  "gguf_sha": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520",
+  "gguf_size": 16810714336,
+  "kv": "q8_0",
+  "load_model": "qwen/qwen3.8-27b",
+  "model_name": "qwen3.8-27b-q4_k_m-kvq8",
+  "suffix": "q27a"
+ },
+ "cfg_sha256": "81225ecdeaf81c82cfd8ebf024fbe925a65ae39743a064fb563171d1cec79bd6",
+ "control_f16_cfg_sha256": "ae9733514f2e5cc0601f092a06883d663309a871d7e96e2992c4df509a689073",
+ "control_f16_load_tail": "n/qwen3.8-27b 69% ⠧\u001b[?25l\nLoading qwen/qwen3.8-27b 69% ⠇\u001b[?25l\nLoading qwen/qwen3.8-27b 69% ⠇\u001b[?25l\nLoading qwen/qwen3.8-27b 69% ⠏\u001b[?25l\nLoading qwen/qwen3.8-27b 69% ⠏\u001b[?25l\nLoading qwen/qwen3.8-27b 69% ⠋\u001b[?25l\nLoading qwen/qwen3.8-27b 70% ⠋\u001b[?25l\nLoading qwen/qwen3.8-27b 70% ⠙\u001b[?25l\nLoading qwen/qwen3.8-27b 70% ⠹\u001b[?25l\nLoading qwen/qwen3.8-27b 70% ⠹\u001b[?25l\nLoading qwen/qwen3.8-27b 100% ⠹\n\u001b[K\u001b[?25hModel loaded successfully in 14.35s.\n(16.52 GiB)\nTo use the model in the API/SDK, use the identifier \"qwen/qwen3.8-27b\".\n",
+ "control_f16_loaded": true,
+ "control_f16_vram_mib": [
+  22880,
+  24576
+ ],
+ "engine": "llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.73.0",
+ "gen_tok_s": 36.2,
+ "gguf_sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520",
+ "gguf_size": 16810714336,
+ "load_output_tail": "n/qwen3.8-27b 66% ⠇\u001b[?25l\nLoading qwen/qwen3.8-27b 66% ⠏\u001b[?25l\nLoading qwen/qwen3.8-27b 66% ⠏\u001b[?25l\nLoading qwen/qwen3.8-27b 66% ⠋\u001b[?25l\nLoading qwen/qwen3.8-27b 66% ⠋\u001b[?25l\nLoading qwen/qwen3.8-27b 66% ⠙\u001b[?25l\nLoading qwen/qwen3.8-27b 66% ⠹\u001b[?25l\nLoading qwen/qwen3.8-27b 67% ⠹\u001b[?25l\nLoading qwen/qwen3.8-27b 67% ⠸\u001b[?25l\nLoading qwen/qwen3.8-27b 67% ⠸\u001b[?25l\nLoading qwen/qwen3.8-27b 100% ⠸\n\u001b[K\u001b[?25hModel loaded successfully in 12.58s.\n(16.52 GiB)\nTo use the model in the API/SDK, use the identifier \"qwen/qwen3.8-27b\".\n",
+ "long_prompt": {
+  "completion_tokens": 6,
+  "finish": "stop",
+  "prompt_tokens": 43913,
+  "reasoning_len": 0,
+  "wall_s": 44.92
+ },
+ "parallel": 2,
+ "prompt_tok_s": 977.6,
+ "short": {
+  "completion_tokens": 993,
+  "finish": "stop",
+  "prompt_tokens": 29,
+  "reasoning_len": 0,
+  "wall_s": 27.45
+ },
+ "slot": "c1",
+ "unusable_reasons": [],
+ "usable": true,
+ "vram_mib": [
+  21180,
+  24576
+ ],
+ "vram_mib_after": [
+  21242,
+  24576
+ ]
+}

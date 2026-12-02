@@ -1,0 +1,25 @@
+{
+ "hosts": {
+  "1003": {
+   "a": true,
+   "b_visibility_realcfg": true,
+   "c": true,
+   "d": true,
+   "d_note": "single host (addendum §三): the two-host mechanical release clause does not apply",
+   "d_qualifying_draft": true,
+   "e_all_blank_at_most_20pct": true,
+   "e_any_blank_fraction_recorded_only": 0.0,
+   "f": true,
+   "g": true,
+   "h": true,
+   "i_agent_timeout_at_most_35pct": true,
+   "integrity_fields_present": true,
+   "runner_rcs_zero": true,
+   "sets_attempted_count": 1
+  }
+ },
+ "model_slot": "c2",
+ "note": "verdict from value-free inputs; host 1003 only; any-blank fraction recorded, not a gate; timeout audit reads flags/wall clock only",
+ "pass": true,
+ "schema": "vacant.repair.second_model_27b_addendum_smoke_gate_verdict/1"
+}
