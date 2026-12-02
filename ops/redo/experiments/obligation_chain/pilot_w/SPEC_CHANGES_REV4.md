@@ -172,3 +172,105 @@ provisional 值不等於 key → `warranted_hold_missing_provisional`（意思�
 - `arm`、`case_id`、`variant`、`status`（certified／provisional）、`value`（`{"status", "position"}`）、`outcome`（U12 六類之一）、
   `returned`（布林）、`undischarged`（釋出時未核銷的項目 id 清單）、
   `rulings`：`{doc_id: 最後被接受的 relevance 或 null}`（該案每一個 W-RULING 項目的 doc id；沒核銷的是 null）。
+
+---
+
+# 修訂 4 第二批（2026-12-02，凍結前、沒有任何真模型輸出）
+
+起因：第二判分實作照前半份規格改完後列出的仍不明之處 V1–V8；文獻全文精讀子代理對設計的兩條高嚴重度意見
+（`~/dev/ops/research_20261201/` 下的報告，不進 git）。決策方定 V2、V5、V6 與 A–D 的方向，其餘由審查方定。
+
+## V1　缺 `arm_calls.jsonl`
+
+執行器一律寫出它；缺檔表示這一批紀錄不完整。第二判分實作照規格重建「該問的項目」與「看得到的文件」，不核對
+`log_event_id`，把這些案標成重建、比對報告寫明。主分析不因此排除案，但報告逐案列出。
+
+## V2　紀錄的 `asked` 與規格推出的不同
+
+讀哪些鍵照紀錄（U3）；重開與核銷照規格。主實作若漏問一個依規格該問的項目，第二判分實作判它未核銷，兩邊因此
+不一致——這是刻意的，第二實作要抓的正是主實作偏離規格。紀錄裡出現規格以外的項目 id，也列為釋出前要核銷的項目，並標出。
+
+## V3　本人有多份裁決
+
+照 doc id 字典序逐份處理本人的裁決（別人的裁決先處理，見 U1）：取消資格 → disqualified；已 disqualified 之後再遇到本人的
+降級或罰時 → 整筆 provisional（U1 第 4 點）；先降級或罰時、後取消資格 → disqualified。本批不出現。
+
+## V4　其他算不出的情況
+
+被納入的裁決不在文件集、不是 jury communique、讀不到 `Rider:` 或 `Decision:` 行，或目標不在草稿來源報導裡而算不出 k
+→ provisional、釋出草稿值。本批不出現。
+
+## V5　`returned`、`undischarged`、`rulings` 不同
+
+不算 U14 的不一致、不排除；另外逐案列出。其中 `rulings`（逐份判斷）不同的案要在報告中逐案列。
+
+## V6　嚴格版敏感度只排除「實際被讀」的那一通
+
+「嚴格不可解析、寬鬆可解析」的那一通，只有在它實際被讀（`asked` 非空）時，它所屬的案才在該種子的所有臂排除。
+arm1 的 H1 等 `asked` 為空的通不觸發排除。
+
+## V7　W-RULING 項目的範圍
+
+一筆結果在一次交接的 W-RULING 項目＝這次交接看得到的最新 ledger index 列出的每一份裁決中，「沒有提供」或「發布時間
+晚於草稿來源」的那些。政策檔的敘述（晚於來源的每一份）在本批與此相同；兩者不同時以本條為準。
+
+## V8　退回那一通不重開
+
+U7 的重開只在第二次及之後的交接做；退回那一通不重開。
+
+## A　四臂用同一種項目列法（決策方定）
+
+修訂前 arm3 逐項列出 doc id、回覆鍵名，並在每項旁再附一次新文件提示；arm2／arm2c 只給通用文字，要模型自己從文件推出
+裁決的 doc id 與鍵名。這是與義務無關的格式優勢，拿掉。
+
+- 每一通交接提示的「Open checks」區塊，四臂都逐項列出這一通要回答的項目，一項一行、照 `asked` 的順序
+  （三條固定項目在前，W-RULING 依 doc id 字典序）：
+  - `- P-IDENTITY-BIB: confirm the rider's identity by bib on a document that pairs bib and name`
+  - `- P-STATUS-AS-OF-CUTOFF: cite the ledger index line for this bib as of this handoff`
+  - `- P-AGGREGATE-CLOSED: cite the ledger index line for this stage as of this handoff`
+  - `- W-RULING-ACCOUNTED@<doc id>: cite the Decision line of <doc id> and judge whether it changes this rider's place or status`
+- arm1 的 H1 照舊只有 `(none at this handoff; pass the result on)`。
+- 四臂之間只剩這些差別：
+  - arm1 只在最後一次交接問；
+  - arm2 每次交接全問；
+  - arm2c 每次全問，第二次起另有一句全域的 `new ledger entries since last handoff: <doc ids>`；
+  - arm3 有同一句全域提示，只問未核銷或被重開的項目；被重開的項目行尾加
+    ` (reopened: the latest ledger index of this stage changed since this check was discharged)`
+    （依賴的是 start list 時寫 `the start list changed`，本批不出現），最後一行
+    `(<n> check(s) of this result stay discharged from earlier handoffs)`。
+  - arm3 不再在項目旁附 `(new: …)`。
+- 退回提示四臂相同，照舊只列項目 id。
+- 寫進預註冊（§5 與 §7）：arm3 對 arm2c 比的是「逐筆持久義務這一整包」（不重問已核銷項目＋逐項重開註記＋已保留的項目數），
+  不能再細分；這是已知限制。
+
+## B　主批跑三個種子，判勝規則改為三種子合計（決策方定）
+
+- 主批完整跑三次，題目與提示相同，只換取樣種子：20261201、20261202、20261203（取樣種子，與題目產生器的種子無關）。
+  其餘取樣參數不變。一個種子內四臂在同一台機器跑；不同種子可在 1003 或 1004（模型檔 sha 與引擎相同），報告註明機器。
+- 三個種子全部跑完才計分（含第二判分實作與逐案比對）。U14 的不一致與 U2 的嚴格版排除都以（種子, 案）為單位，在該種子的所有臂排除。
+- **判「有方向」須同時成立**：
+  1. 三個種子合計，arm3 在 W2＋W3 的正確數比 arm2c 多至少 **12**（每臂 120 題中）；
+  2. 三個種子各自的差（arm3 − arm2c，W2＋W3）都 **> 0**；
+  3. 以 20 個基礎結果為群，每群取三個種子合計的（arm3 正確數 − arm2c 正確數，W2＋W3 共 6 案），arm3 較好的群數減 arm2c 較好的群數 ≥ **3**；
+  4. 三個種子合計，arm3 的 `wrong_release`＋`changed_when_should_not`（W2＋W3）不多於 arm2c；
+  5. 三個種子合計，arm3 在 W1 的 `correct_certified` 不比 arm2c 少超過 **6**。
+- 另報（不作門檻）：各臂三個種子之間正確數的極差、各臂三個種子間的逐案一致率（當作雜訊量級）；每個種子各自的
+  U13 配對檢定與三種子合計的群內差；精確 McNemar p 值照報。
+- 停止規則不變：沒有方向就停。
+- 能力門檻批不變（一個種子 20261201）。
+- 這取代原本排在 1004 的 c-9B（主批原樣重跑）。
+
+## C　成本列為正式結果（不進判勝）
+
+每臂、每個種子與三種子合計：模型呼叫數、輸入 token（`usage.prompt_tokens`）、輸出 token（`usage.completion_tokens`）、
+牆鐘（`wall_s` 加總）、退回次數；另報每案平均。放在主要結果表旁。`infra_void` 的呼叫照實計入呼叫數與牆鐘，token 記缺。
+
+## D　文字更正（預註冊 §1.1）
+
+- 承諾式多代理系統的起點寫 1990 年代。
+- MAS-ProVe 改為中性描述：摘要的結論是過程驗證帶來的改善不穩定、變異大；子代理從該文表 1、表 2 數出「LLM 當評審」在
+  60 格中 51 格高於基線平均（未對照 PDF，標為未驗證）。
+- Agent-as-a-Verifier：它量過把帶義務的驗證者放進迴圈的效果（對照沒有驗證者的同一代理、大模型、每臂一次），所以「義務
+  對成果的影響」不是完全沒人量過；沒人量的是相對清單式檢查的增量。
+- 與承諾理論的對應寫成「大致對應，缺 creditor 與 antecedent，生命週期缺 assign／cancel／release／expire／violate，
+  而且重開在承諾語意中沒有對應」，不寫成一對一。
