@@ -16,7 +16,7 @@
 | `pw_score.py` | Pilot-V outcome classes plus `changed_when_should_not` (W3); primary table per arm x variant; paired helper by base result and by ruling cluster (exact McNemar); prompt-size summary. |
 | `run_stubs.py` | Writes `reports/stub_tables.{md,json}` and checks the acceptance conditions. |
 | `hand_check.md` | Eight worked cases (two per variant); a test compares them with the key. |
-| `checker_validation/` | `build_set.py` + `LABELLING.md` (gold labels by construction, never by calling a checker), `labelled_pointers.json`, `validate.py` -> `confusion.{md,json}` (supports_v3 and v2), `replay_pilot_v.py` -> `replay/` (pilot-V pointers accepted by gate 1 and rejected by v2, by reason and batch, plus a seeded 60-item sample for human labelling; does not read `pilot_v/expected.json`). |
+| `checker_validation/` | `build_set.py` + `LABELLING.md` (gold labels by construction, never by calling a checker), `labelled_pointers.json`, `validate.py` -> `confusion.{md,json}` (supports_v3 and v2), `replay_pilot_v.py` -> `replay/` (pilot-V pointers accepted by gate 1 and rejected by v2, by reason and batch, plus a seeded 60-item sample for labelling — done by one model, not a human, see `human_labels/README.md`; does not read `pilot_v/expected.json`). |
 | `hashes.py`, `SHA256SUMS` | sha256 of the generated case files, prompts, policy and labelled set. |
 
 ## Commands (from `ops/redo/experiments/obligation_chain/`)
@@ -39,7 +39,7 @@ and printed at the end of `reports/stub_tables.md`.
 
 ## 修訂 1：拿掉格式項目、寫明每一項要引用哪一種行、標記集補標頭行
 
-為什麼：`checker_validation/human_labels/SUMMARY.md` 標了 60 筆「舊檢查收、v2 拒」的 pilot V 引用，
+為什麼：`checker_validation/human_labels/SUMMARY.md`（單一模型逐筆判讀，非人工、未經複核；見該目錄 `README.md`）判讀了 60 筆「舊檢查收、v2 拒」的 pilot V 引用，
 49 筆是 P-UNITS-FORMAT 引用草稿來源報導的 `Times:` 標頭行，6 筆是 P-AGGREGATE-CLOSED 引用 index 的
 `As of:` 標頭；瓶頸大多在政策與提示的措辭（規則要的行和模型自然會選的行不一樣），不在模型或檢查器。
 pilot W 原樣沿用會在每一臂重現同樣的拒收、退回、暫緩，蓋過要比的東西。

@@ -63,7 +63,7 @@ already L-ID-5 for identity, so they were dropped. L-FMT-3 (a line of another ra
 as L-ID-6 for identity.
 
 Header lines (revision 1). The prompts now name the line each check needs and say not to cite
-`Race:` / `Stage:` / `As of:` / `Published:` / `Times:` header lines (`human_labels/SUMMARY.md`: 49 of
+`Race:` / `Stage:` / `As of:` / `Published:` / `Times:` header lines (`human_labels/SUMMARY.md`, mechanically reproducible, see `human_labels/README.md`: 49 of
 60 sampled pilot-V citations were P's `Times:` header, 6 were the index `As of:` header). So for every
 kept rule the set holds the relevant headers, all gold does_not_support: identity, P's `Times:`
 (the start list's `Race:` header is L-ID-2 already; a start list has no `Stage:` / `As of:`); status
