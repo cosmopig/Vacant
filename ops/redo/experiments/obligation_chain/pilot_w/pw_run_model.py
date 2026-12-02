@@ -274,6 +274,8 @@ def add_endpoint_args(ap: argparse.ArgumentParser, max_tokens_default=None) -> N
     ap.add_argument("--engine-version", default=None)
     ap.add_argument("--context-length", type=int, default=None)
     ap.add_argument("--parallel", type=int, default=None)
+    ap.add_argument("--tolerate-missing-wrapper", action="store_true",
+                    help="addendum 01 (post-freeze): accept a reply without the outer evidence key")
 
 
 def manifest(a, client: Client, target: str, files: dict, started: str, ended: str, model_ids) -> dict:
@@ -281,7 +283,8 @@ def manifest(a, client: Client, target: str, files: dict, started: str, ended: s
             "api_key_env": a.api_key_env, "sampling": sampling_from(a), "request_template": client.params(),
             "endpoint_model_ids": model_ids, "files_sha256": {k: sha256_file(v) for k, v in files.items()},
             "started_at": started, "ended_at": ended, "calls": client.n,
-            "manual": {k: getattr(a, k) for k in MANUAL}}
+            "manual": {k: getattr(a, k) for k in MANUAL},
+            "tolerate_missing_wrapper": bool(getattr(a, "tolerate_missing_wrapper", False))}
 
 
 def _dump(path: str, obj) -> None:
@@ -322,7 +325,13 @@ def run_target(a, sleep=time.sleep) -> dict:
         ga = os.path.join(HERE, "gate_ability")
         files = {n: os.path.join(ga, n) for n in ("cases.json", "expected.json", "prompt.txt")}
         cases, expected = run_gate.load("cases.json"), run_gate.load("expected.json")
-        answers, _ = run_gate.run(cases, client.call_model_for(run_gate.ARM))
+        if getattr(a, "tolerate_missing_wrapper", False):  # addendum 01 (post-freeze), opt-in
+            import pw_wrapper
+            cm = client.call_model_for(run_gate.ARM)
+            answers = [{"question_id": q["question_id"], "relevance": pw_wrapper.judge_tolerant(q, cm(run_gate.render(q)))}
+                       for q in cases["questions"]]
+        else:
+            answers, _ = run_gate.run(cases, client.call_model_for(run_gate.ARM))
         sc = run_gate.score(answers, expected)
     else:
         files = {n: os.path.join(HERE, n) for n in ("cases.json", "expected.json", "policy_w.yaml",
@@ -331,7 +340,11 @@ def run_target(a, sleep=time.sleep) -> dict:
             cases = json.load(fh)
         with open(files["expected.json"], encoding="utf-8") as fh:
             expected = json.load(fh)
-        res, calls = pw_arms.run_all(cases, client.call_model_for, arms=tuple(a.arms))
+        if getattr(a, "tolerate_missing_wrapper", False):  # addendum 01 (post-freeze), opt-in
+            import pw_wrapper
+            res, calls = pw_wrapper.run_all_tolerant(cases, client.call_model_for, arms=tuple(a.arms))
+        else:
+            res, calls = pw_arms.run_all(cases, client.call_model_for, arms=tuple(a.arms))
         sc = {"results": res, **pw_score.score(res, expected, calls)}
         write_arm_outputs(a.out_dir, res, calls, expected, a.seed)
     _dump(os.path.join(a.out_dir, "score.json"), sc)

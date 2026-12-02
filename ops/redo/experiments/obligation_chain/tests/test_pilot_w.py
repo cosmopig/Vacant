@@ -679,3 +679,73 @@ def test_three_seed_decision_rule_noise_and_cost(cases, expected, tmp_path):
     same = [pw_combine.load_seed(_seed_dir(tmp_path / "b", s, cases, expected, lambda arm: "oracle"))
             for s in (1, 2, 3)] if (tmp_path / "b").mkdir() is None else None
     assert pw_combine.combine(same, expected)["direction"] is False
+
+
+# -- addendum 01 (post-freeze): replies without the outer "evidence" ------------------------------
+
+def _nowrap(name, expected):
+    f = pw_stubs.make(name, expected)
+    return lambda prompt: json.dumps(json.loads(f(prompt))["evidence"])
+
+
+@pytest.mark.parametrize("text,asked,ok,tol", [
+    ('{"evidence": {"A": {}}}', ["A"], True, False),
+    ('{"A": {"relevance": "does_not_affect"}}', ["A", "B"], True, True),
+    ('```json\n{"A": {}}\n```', ["A"], True, True),
+    ('{"A": {}, "B": {}}', ["A", "B"], True, True),
+    ('{"A": {}, "C": {}}', ["A", "B"], False, False),
+    ('{}', ["A"], False, False),
+    ('{"evidence": []}', ["A"], False, False),
+    ('[{"A": {}}]', ["A"], False, False),
+    ('{"A": {}}', [], False, False),
+])
+def test_wrapper_tolerance_rule(text, asked, ok, tol):
+    import pw_wrapper
+    ev, t = pw_wrapper.parse(text, asked)
+    assert (ev is not None) == ok and t == tol
+
+
+def test_all_missing_wrapper_is_unparseable_originally_and_oracle_when_tolerated(cases, expected, tmp_path):
+    import pw_wrapper
+    res0, _ = pw_arms.run_all(cases, lambda arm: _nowrap("oracle", expected))
+    res1, calls1 = pw_wrapper.run_all_tolerant(cases, lambda arm: _nowrap("oracle", expected))
+    ref, _ = pw_arms.run_all(cases, lambda arm: pw_stubs.make("oracle", expected))
+    sc0, sc1, scr = (pw_score.score(r, expected) for r in (res0, res1, ref))
+    for arm in pw_arms.ARMS:
+        assert sc0["primary"][arm]["correct"]["W2"] + sc0["primary"][arm]["correct"]["W3"] == 0
+        assert sc1["per_case"][arm] == scr["per_case"][arm]
+    # tolerated-case listing: every case with a read call is listed for the no-wrapper run
+    import pw_run_model
+    out = tmp_path / "s"
+    out.mkdir()
+    texts = []
+
+    def maker(arm):
+        f = _nowrap("oracle", expected)
+
+        def call(p):
+            t = f(p)
+            texts.append(t)
+            return t
+        return call
+    res, calls = pw_wrapper.run_all_tolerant(cases, maker)
+    pw_run_model.write_arm_outputs(str(out), res, calls, expected, 5)
+    (out / "calls.jsonl").write_text("".join(json.dumps({"arm": c["arm"], "case_id": c["case_id"], "text": t,
+                                                         "request": {"seed": 5}}) + "\n" for c, t in zip(calls, texts)))
+    (out / "run_manifest.json").write_text(json.dumps({"sampling": {"seed": 5}}))
+    listed = pw_wrapper.tolerated_cases(str(out))
+    assert {c for _, c in listed} == {c["case_id"] for c in cases["cases"]}
+
+
+def test_gate_tolerance_judge(gate):
+    import pw_wrapper
+    import run_gate
+    cases, expected = gate
+    f = run_gate.make_stub("oracle", expected)
+    nowrap = lambda p: json.dumps(json.loads(f(p))["evidence"])  # noqa: E731
+    ans0 = [{"question_id": q["question_id"], "relevance": run_gate.judge(q, nowrap(run_gate.render(q)))}
+            for q in cases["questions"]]
+    ans1 = [{"question_id": q["question_id"], "relevance": pw_wrapper.judge_tolerant(q, nowrap(run_gate.render(q)))}
+            for q in cases["questions"]]
+    assert run_gate.score(ans0, expected)["unparseable"] == 72
+    assert run_gate.score(ans1, expected)["eligible"] is True
