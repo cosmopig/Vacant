@@ -18,7 +18,7 @@ B 主批三個取樣種子與三種子合計的判勝五條、C 成本表）。�
 | `score2.py` | 判分本體（主批四臂、能力門檻批）；`--cases-out` 寫出 SPEC 格式的逐案輸出 |
 | `compare.py` | 主實作 `cases_out.jsonl` vs score2：逐案比對（U14）、欄位差異、彙總表比對、寫出不一致案清單 |
 | `synth.py` | 測試用：照 SPEC 產生 `calls.jsonl`（含 `prompt`）與 `arm_calls.jsonl`（`asked`、`valid_events`）與假模型回覆：oracle、never_changes、cue_means_change、always_affects、flip_on_return、random_pointer、broken、fenced、think、wrong_line、line_as_text、wrong_event、stale_event、cannot_tell、cannot_tell_then_oracle、w4_hard_affects；門檻批 oracle／fenced／always_*／broken／bad_enum |
-| `tests/test_pilot_w_second_scorer.py` | 56 個測試（含參數化），約 15 秒 |
+| `tests/test_pilot_w_second_scorer.py` | 71 個測試（含參數化），約 15 秒 |
 
 ## 用法（從 `pilot_w/second_scorer/`）
 
@@ -119,12 +119,35 @@ X1、X2 也已定案（SPEC c027a6486），目前沒有不明之處：
 - ~~X1~~：已由 SPEC X1 定案：一個種子一份或三個種子一份都可以，每行帶 `seed`，compare 兩種都收（程式不必改）。
 - ~~X2~~：已由 SPEC X2 定案：門檻批也以同目錄 `run_manifest.json` 的 `sampling.seed` 為準，任一通 `request.seed` 不符或缺 manifest 就報錯（exit 2）、不寫輸出。
 
+## 補充 01：容忍缺外層 `evidence`（凍結後偏離，`../PREREG_PILOT_W_ADDENDUM_01_WRAPPER.md`）
+
+- `--parse-rule original|tolerant`（預設 `original`＝凍結版）。`parse_reply(text, strict, tolerant, asked)`：寬鬆一層（嚴格版不做）之後的 O
+  不是物件 → 無法解析；有頂層 `evidence` → 原規則；沒有 `evidence`、至少一個鍵、每個頂層鍵都在這一通被問到的項目裡 → 把 O 當 evidence（狀態 `tolerated`）；
+  其他 → 無法解析（補充第 1 點）。被問到的項目：門檻批＝該題各份裁決的項目代號；主批＝`arm_calls.jsonl` 的 `asked`。嚴格版敏感度同樣套用所選規則。
+- 容忍通＝原規則不可解析、容忍規則以第 3 點解析的通（以寬鬆一層判）。主批輸出 `tolerant_calls`（總數、被讀的數、逐臂、逐通〔種子、臂、案、交接、call、是否被讀〕）；
+  門檻批輸出 `tolerant_calls`（題號）。
+- 門檻批：`parse_rule` 標明主分析用哪一套，`other_rule` 是另一套對同一份回覆直接重判的指標（補充第 4 點）。
+- 主批：`parse_rule` 標明執行時宣告的主分析規則；`other_rule.result`＝把含「被讀的容忍通」（`asked` 非空）的（種子, 案）在該種子所有臂排除後重算（補充第 4 點），
+  `other_rule.excluded_units` 逐一列出。
+- 不給選項時判分結果與凍結版（4cb00f70f）逐位元相同：已在 7 種主批假模型（三種子）與 4 種門檻批假模型上比對，去掉新增的報告欄位
+  （`parse_rule`、`tolerant_calls`、`other_rule`、逐案的 `tolerant_read`）後輸出 JSON 完全相同；原有 56 個測試的預期值沒有改。`compare.py` 沒有改。
+- synth 新增 `no_wrapper`（oracle 拿掉外層）與 `mixed_wrapper`（案號／題號 %3：0 有外層、1 漏外層、2 漏外層且多一個無關鍵 `comment`）。
+  測試：原規則下全部無法解析；容忍規則下與 oracle 逐案相同；多了無關鍵的仍無法解析；容忍通計數；主批排除後重算。
+
+補充 01 文字的不明之處（score2 的選擇）：
+
+- **Y1**：「容忍通」以哪一層解析判定。score2 以主分析的寬鬆一層判；嚴格敏感度裡另外套用所選規則，但不另報「嚴格版的容忍通」。
+- **Y2**：主批的 `other_rule` 是否也要再疊 U2 嚴格敏感度或 infra_void 敏感度。score2 只疊 U14 的排除（`--exclude`），不疊其他敏感度。
+- **Y3**：主批以原規則執行時，容忍通所屬的案在執行中走了退回；退回那一通若也漏外層，也是容忍通（被讀）。score2 照字面計入，所以原規則下的容忍通數通常多於容忍規則下的。
+
 ## 規格或主實作可能的問題（供審查）
 
 - cherry-pick 5f25d8e76／ea8f3e34b 之後，主實作的 `tests/test_pilot_w.py` 在這個 worktree 有 6 個失敗（`test_sha256sums` 等；提示與政策改了但 `SHA256SUMS` 與主程式尚未更新）。只看了失敗的測試名稱，沒看內容。
 - U1＝S0 的已知性質（SPEC 已寫）：本人 k＝0 時誤判「影響」不扣分；W3 本人題的鑑別力全靠同題那份後方別人的 DSQ。
 
 ## 獨立性聲明
+
+補充 01 這一輪讀過：`../PREREG_PILOT_W_ADDENDUM_01_WRAPPER.md`（全文）。沒有讀 `~/dev/ops/redo_runs/` 下任何東西，沒有讀主實作程式。
 
 最後一輪讀過：`git show 0820b145f`（只有 `SPEC_CHANGES_REV4.md` 新增的 W1–W9 各節）。
 V9／V10 這一輪讀過：`git show 8ab6d8ef3`（只有 `SPEC_CHANGES_REV4.md` 新增的 V9、V10 兩節）。

@@ -763,3 +763,110 @@ def test_c_cost_table(data):
     c, e = data
     res2 = S.score_batches(c, e, synth.run_batches(c, e, "oracle"), exclude={(20261201, "PW-004")})
     assert res2["cost"]["total"]["arm2c"]["cases"] == 240 and res2["cost"]["per_seed"]["20261201"]["arm2c"]["cases"] == 80
+
+
+# ---------------------------------------------------------------- 補充 01：容忍缺外層 evidence
+
+@pytest.mark.parametrize("text,asked,status", [
+    ('{"P-IDENTITY-BIB": {"line_no": 3}}', ["P-IDENTITY-BIB", "P-AGGREGATE-CLOSED"], "tolerated"),   # 不必涵蓋全部
+    ('```json\n{"P-IDENTITY-BIB": {}}\n```', ["P-IDENTITY-BIB"], "tolerated"),                       # 先做寬鬆一層
+    ('{"evidence": {"P-IDENTITY-BIB": {}}}', ["P-IDENTITY-BIB"], "ok"),                                # 有 evidence → 原規則
+    ('{"evidence": 3}', ["P-IDENTITY-BIB"], "no_evidence_object"),
+    ('{"evidence": {}, "P-IDENTITY-BIB": {}}', ["P-IDENTITY-BIB"], "ok"),
+    ('{}', ["P-IDENTITY-BIB"], "no_evidence_object"),                                                  # 空物件
+    ('{"P-IDENTITY-BIB": {}, "comment": "x"}', ["P-IDENTITY-BIB"], "no_evidence_object"),              # 混有無關鍵
+    ('{"P-STATUS-AS-OF-CUTOFF": {}}', ["P-IDENTITY-BIB"], "no_evidence_object"),                       # 沒被問到
+    ('{"P-IDENTITY-BIB": {}}', [], "no_evidence_object"),
+    ('[{"P-IDENTITY-BIB": {}}]', ["P-IDENTITY-BIB"], "not_object"),
+    ('{"P-IDENTITY-BIB": {}} {"x": 1}', ["P-IDENTITY-BIB"], "invalid_json"),
+])
+def test_addendum01_tolerant_parse(text, asked, status):
+    assert S.parse_reply(text, tolerant=True, asked=asked)[1] == status
+    # 預設（原規則）：沒有 evidence 就無法解析
+    if status == "tolerated":
+        assert S.parse_reply(text)[1] == "no_evidence_object"
+        assert S.tolerant_only(text, asked)
+    # 嚴格版同樣套用容忍選項（不做寬鬆一層）
+    if text.startswith("```"):
+        assert S.parse_reply(text, strict=True, tolerant=True, asked=asked)[1] == "invalid_json"
+
+
+def test_addendum01_gate(gate):
+    g, ge = gate
+    nw = synth.run_gate(g, ge, "no_wrapper")
+    orig = S.score_gate(g, ge, nw)
+    assert orig["parse_rule"] == "original" and orig["unparseable"] == 72 and orig["eligible"] is False
+    assert orig["tolerant_calls"]["n"] == 40
+    assert orig["other_rule"]["rule"] == "tolerant" and orig["other_rule"]["combined_accuracy"] == 1.0
+    tol = S.score_gate(g, ge, nw, tolerant=True)
+    oracle = S.score_gate(g, ge, synth.run_gate(g, ge, "oracle"))
+    keys = ("affects_rate", "does_not_affect_rate", "combined_accuracy", "cannot_tell", "unparseable",
+            "questions_all_rulings_right", "eligible")
+    assert {k: tol[k] for k in keys} == {k: oracle[k] for k in keys}
+    assert tol["parse_rule"] == "tolerant" and tol["other_rule"]["rule"] == "original" and tol["other_rule"]["unparseable"] == 72
+    # 混合：題號 %3＝2 的那一通多了無關鍵 → 容忍規則下仍無法解析
+    mx = S.score_gate(g, ge, synth.run_gate(g, ge, "mixed_wrapper"), tolerant=True)
+    bad_q = {q["question_id"] for i, q in enumerate(g["questions"], start=1) if i % 3 == 2}
+    tol_q = {q["question_id"] for i, q in enumerate(g["questions"], start=1) if i % 3 == 1}
+    assert {x["question_id"] for x in mx["rulings"] if x["unparseable"]} == bad_q
+    assert set(mx["tolerant_calls"]["question_ids"]) == tol_q
+    assert all(x["right"] for x in mx["rulings"] if x["question_id"] not in bad_q)
+
+
+def test_addendum01_main_no_wrapper(data):
+    c, e = data
+    orig = S.score_batches(c, e, synth.run_batches(c, e, "no_wrapper"))
+    for arm in S.ARMS:
+        for v in ("W1", "W2", "W3"):
+            assert {k: n for k, n in orig["combined"]["counts"][arm][v].items() if n} == {"unwarranted_hold": 60}
+    assert orig["parse_rule"] == "original" and orig["other_rule"]["rule"] == "tolerant"
+    assert len(orig["other_rule"]["excluded_units"]) == 240        # 每案都有被讀的容忍通
+    tol = S.score_batches(c, e, synth.run_batches(c, e, "no_wrapper", tolerant=True), tolerant=True)
+    oracle = S.score_batches(c, e, synth.run_batches(c, e, "oracle"))
+    assert tol["combined"]["counts"] == oracle["combined"]["counts"]
+    assert [r["outcome"] for r in tol["cases"]] == [r["outcome"] for r in oracle["cases"]]
+    # 容忍通＝每一通被讀的回覆（arm1 的 H1 沒被讀、也不可能被容忍：asked 為空）
+    n_read_calls = sum(1 for _, calls, ac in synth.run_batches(c, e, "no_wrapper", tolerant=True) for a in ac if a["asked"])
+    assert tol["tolerant_calls"]["n"] == tol["tolerant_calls"]["n_read"] == n_read_calls
+
+
+def test_addendum01_main_mixed_and_other_rule(data):
+    c, e = data
+    seeds = (20261201, 20261202, 20261203)
+    res = S.score_batches(c, e, synth.run_batches(c, e, "mixed_wrapper", tolerant=True), tolerant=True)
+    mode = {cid: synth.wrap_mode(cid) for cid in e["cases"]}
+    for r in res["cases"]:
+        if mode[r["case_id"]] == 2:                                   # 多了無關鍵：仍無法解析
+            assert r["outcome"] == ("correct_provisional_hold" if r["variant"] == "W4" else "unwarranted_hold")
+        else:
+            assert r["correct"], (r["arm"], r["case_id"])
+    tol_units = sorted([sd, cid] for sd in seeds for cid in e["cases"] if mode[cid] == 1)
+    assert sorted(res["other_rule"]["excluded_units"]) == tol_units
+    # 另一套（原規則）＝排除那些（種子, 案）後重算：剩下 %3＝0（全對）與 %3＝2（無法解析）的案
+    other = res["other_rule"]["result"]
+    kept0 = [cid for cid in e["cases"] if mode[cid] == 0 and e["cases"][cid]["variant"] in ("W2", "W3")]
+    for arm in S.ARMS:
+        assert other["w2_plus_w3_correct"][arm] == 3 * len(kept0)
+        assert sum(sum(other["counts"][arm][v].values()) for v in S.VARIANTS) == 3 * sum(1 for m in mode.values() if m != 1)
+    # 原規則為主分析時：容忍通在執行中無法解析；另一套（容忍）＝同樣的排除後重算
+    res_o = S.score_batches(c, e, synth.run_batches(c, e, "mixed_wrapper"))
+    assert sorted(res_o["other_rule"]["excluded_units"]) == tol_units
+    assert res_o["tolerant_calls"]["n_read"] > 0
+    assert {mode[t["case_id"]] for t in res_o["tolerant_calls"]["calls"]} == {1}
+    # 原規則下那些案在執行中無法解析 → 走退回 → 暫緩；容忍通因此比容忍規則下多（退回那一通也漏外層）
+    assert res_o["tolerant_calls"]["n"] > res["tolerant_calls"]["n"]
+
+
+def test_addendum01_cli_parse_rule(data, tmp_path, gate):
+    g, ge = gate
+    gd = tmp_path / "gate"
+    gd.mkdir()
+    synth.write_jsonl(str(gd / "calls.jsonl"), synth.run_gate(g, ge, "no_wrapper"))
+    (gd / "run_manifest.json").write_text(json.dumps({"sampling": {"seed": 20261201}}))
+    out = tmp_path / "o.json"
+    assert S.main(["--calls", str(gd / "calls.jsonl"), "--out", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert r["parse_rule"] == "original" and r["eligible"] is False and r["other_rule"]["eligible"] is True
+    assert S.main(["--calls", str(gd / "calls.jsonl"), "--parse-rule", "tolerant", "--out", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert r["parse_rule"] == "tolerant" and r["eligible"] is True and r["tolerant_calls"]["n"] == 40
