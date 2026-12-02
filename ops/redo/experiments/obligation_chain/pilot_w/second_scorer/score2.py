@@ -405,8 +405,10 @@ def unwrap_lenient(text: str) -> str:
     return s
 
 
-def parse_reply(text, strict: bool = False) -> tuple[dict | None, str]:
-    """U2：主分析寬鬆一層；strict＝敏感度（只做第 4 點）。回傳 (evidence 物件或 None, 狀態)。"""
+def parse_reply(text, strict: bool = False, tolerant: bool = False, asked=None) -> tuple[dict | None, str]:
+    """U2：主分析寬鬆一層；strict＝敏感度（只做第 4 點）。回傳 (evidence 物件或 None, 狀態)。
+    tolerant＝補充 01 第 1 點的容忍規則：O 沒有頂層 evidence、至少一個鍵、每個頂層鍵都屬於這一通被問到的項目
+    （asked）→ 把 O 當成 evidence 物件，狀態 "tolerated"。tolerant=False（預設）與凍結版逐位元相同。"""
     if not isinstance(text, str) or not text.strip():
         return None, "empty"
     s = text if strict else unwrap_lenient(text)
@@ -415,11 +417,21 @@ def parse_reply(text, strict: bool = False) -> tuple[dict | None, str]:
     except ValueError:
         return None, "invalid_json"
     if not isinstance(obj, dict):
-        return None, "not_object"
+        return None, "not_object"                                    # 補充 01 第 1.1 點
+    if tolerant and "evidence" not in obj:
+        allowed = set(asked or ())
+        if obj and all(k in allowed for k in obj):                   # 補充 01 第 1.3 點
+            return obj, "tolerated"
+        return None, "no_evidence_object"                            # 補充 01 第 1.4 點
     ev = obj.get("evidence")
     if not isinstance(ev, dict):
-        return None, "no_evidence_object"
+        return None, "no_evidence_object"                            # 補充 01 第 1.2 點（照原規則）
     return ev, "ok"
+
+
+def tolerant_only(text, asked, strict: bool = False) -> bool:
+    """補充 01「容忍通」：只因第 3 點才可解析（原規則不可解析、容忍規則以第 3 點解析）。"""
+    return parse_reply(text, strict, True, asked)[1] == "tolerated"
 
 
 # ---------------------------------------------------------------- arms
@@ -572,7 +584,8 @@ def expected_visible(arm: str, case: dict, hi: int) -> list[str]:
     return sorted({d for h in hs for d in h["doc_ids"]})
 
 
-def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], strict: bool, seed=None) -> dict:
+def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], strict: bool, seed=None,
+               tolerant: bool = False) -> dict:
     """calls：[(calls.jsonl 那一行, arm_calls.jsonl 那一行或 None)]，依紀錄順序。"""
     hnames = [h["handoff"] for h in case["handoffs"]]
     last_h = hnames[-1]
@@ -586,6 +599,22 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
     ctx_last = None
     pend_before_return: list = []
     strict_sensitive = False
+    tol_calls: list = []
+
+    def do_parse(r, h, kind, asked):
+        """依這一通的 asked 解析（容忍規則要它）；同時記 V6 嚴格敏感度與容忍通。"""
+        nonlocal strict_sensitive
+        text = r.get("text", "")
+        reply, ps = parse_reply(text, strict, tolerant, asked)
+        lenient_ok = parse_reply(text, False, tolerant, asked)[0] is not None
+        strict_ok = parse_reply(text, True, tolerant, asked)[0] is not None
+        parse_status.append({"handoff": h, "call": kind, "parse": ps, "status": r.get("status")})
+        if asked and lenient_ok and not strict_ok:
+            strict_sensitive = True                                          # V6（容忍選項同樣套用）
+        if tolerant_only(text, asked):
+            tol_calls.append({"handoff": h, "call": kind, "read": bool(asked)})
+        return reply
+
     for r, a in calls:
         kind, h = r.get("call"), r.get("handoff")
         if h not in hnames:
@@ -606,10 +635,6 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
                 notes.append(f"valid_events_docs_differ:{h}:{kind}")
         else:
             ctx = Context(case, docs, expected_visible(arm, case, hi))   # 仍不明 V1：重建模式
-        reply, ps = parse_reply(r.get("text", ""), strict)
-        lenient_ok = parse_reply(r.get("text", ""))[0] is not None
-        strict_ok = parse_reply(r.get("text", ""), strict=True)[0] is not None
-        parse_status.append({"handoff": h, "call": kind, "parse": ps, "status": r.get("status")})
         if kind == "handoff":
             if arm != "arm3_obligations":
                 state = {}
@@ -622,8 +647,7 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
             if r.get("prompt") is not None:
                 nids = notice_ids(case, docs, hi)
                 notes += [f"{x}:{h}" for x in check_prompt(r["prompt"], arm, hi, kind, asked, reopened, kept, nids)]
-            if asked and lenient_ok and not strict_ok:
-                strict_sensitive = True                                      # V6
+            reply = do_parse(r, h, kind, asked)
             absorb(reply, asked, ctx, state, f"{h}", log)
             if h == last_h:
                 seen_last, ctx_last = True, ctx
@@ -640,14 +664,15 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
                 notes.append(f"asked_differs_from_spec:{h}:return:logged={asked}:spec={want}")
             if r.get("prompt") is not None:
                 notes += [f"{x}:{h}" for x in check_prompt(r["prompt"], arm, hi, kind, asked, set(), 0, None)]
-            if asked and lenient_ok and not strict_ok:
-                strict_sensitive = True                                      # V6
+            reply = do_parse(r, h, kind, asked)
             absorb(reply, asked, ctx, state, f"{h}:return", log)
         else:
+            do_parse(r, h, kind, [])
             notes.append(f"unknown_call:{kind}")
     if not seen_last:
         return {"seed": seed, "arm": arm, "case_id": case["case_id"], "complete": False,
-                "notes": notes + ["no_last_handoff_call"], "infra_void": infra, "strict_sensitive": strict_sensitive}
+                "notes": notes + ["no_last_handoff_call"], "infra_void": infra, "strict_sensitive": strict_sensitive,
+                "tolerant_calls": tol_calls, "tolerant_read": any(t["read"] for t in tol_calls)}
     items = ctx_last.items()
     logged_extra = sorted({x["check"] for x in log if x["where"].startswith(last_h)} - set(items))
     if logged_extra:
@@ -684,6 +709,7 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
     return {"seed": seed, "arm": arm, "case_id": case["case_id"], "base_id": exp["base_id"], "variant": exp["variant"],
             "kind": exp["kind"], "complete": True, "infra_void": infra, "reconstructed": reconstructed,
             "strict_sensitive": strict_sensitive,
+            "tolerant_calls": tol_calls, "tolerant_read": any(t["read"] for t in tol_calls),
             "status": status, "value": value, "outcome": outcome,
             "correct": outcome in ("correct_certified", "correct_provisional_hold"),
             "returned": returned, "undischarged": pend, "rulings": rulings,
@@ -761,7 +787,7 @@ def pair_records(calls: list[dict], arm_calls: list[dict] | None) -> tuple[list[
 
 
 def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls: list[dict] | None = None,
-               strict: bool = False, exclude: set | None = None, seed=None) -> dict:
+               strict: bool = False, exclude: set | None = None, seed=None, tolerant: bool = False) -> dict:
     """一個取樣種子的一批紀錄。exclude：要排除的 case_id（這個種子內、所有臂）。"""
     docs = cases_doc["documents"]
     exp = expected_doc["cases"]
@@ -775,7 +801,7 @@ def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls
     for arm in arms_present:
         for case in cases_doc["cases"]:
             cid = case["case_id"]
-            rows[(arm, cid)] = score_case(arm, case, exp[cid], docs, by.get((arm, cid), []), strict, seed)
+            rows[(arm, cid)] = score_case(arm, case, exp[cid], docs, by.get((arm, cid), []), strict, seed, tolerant)
     counts = {a: {v: Counter() for v in VARIANTS} for a in arms_present}
     ruling = {a: {"W2": Counter(), "W3": Counter()} for a in arms_present}
     incomplete = []
@@ -809,6 +835,9 @@ def score_arms(cases_doc: dict, expected_doc: dict, calls: list[dict], arm_calls
             "reconstructed_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("reconstructed")}),
             "infra_void_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("infra_void")}),
             "strict_sensitive_case_ids": sorted({cid for (arm, cid), r in rows.items() if r.get("strict_sensitive")}),
+            "parse_rule": "tolerant" if tolerant else "original",
+            "tolerant_calls": [dict(t, arm=arm, case_id=cid) for (arm, cid), r in sorted(rows.items())
+                               for t in r.get("tolerant_calls", [])],
             "parse_status_counts": {a: dict(Counter(p["parse"] for (arm, _), r in rows.items() if arm == a
                                                     for p in r.get("parse", []))) for a in arms_present},
             "cost": cost_table(calls, len(cases_doc["cases"])),
@@ -935,7 +964,8 @@ def combine(rows: list[dict], excluded: set, seeds: list) -> dict:
     return out
 
 
-def score_batches(cases_doc: dict, expected_doc: dict, batches: list[tuple], exclude: set | None = None) -> dict:
+def score_batches(cases_doc: dict, expected_doc: dict, batches: list[tuple], exclude: set | None = None,
+                  tolerant: bool = False) -> dict:
     """主批：batches＝[(seed, calls, arm_calls 或 None), ...]（修訂 4 第二批 B：三個取樣種子）。
     exclude：{(seed, case_id)}（U14）。U2 嚴格版與 infra_void 敏感度也以（種子, 案）為單位。"""
     excluded = set(exclude or ())
@@ -943,11 +973,13 @@ def score_batches(cases_doc: dict, expected_doc: dict, batches: list[tuple], exc
     per_seed = {}
     for sd, calls, ac in batches:
         per_seed[str(sd)] = score_arms(cases_doc, expected_doc, calls, ac,
-                                       exclude={c for (s_, c) in excluded if s_ == sd}, seed=sd)
+                                       exclude={c for (s_, c) in excluded if s_ == sd}, seed=sd, tolerant=tolerant)
     rows = [r for res in per_seed.values() for r in res["cases"]]
     strict_units = {(r["seed"], r["case_id"]) for r in rows if r.get("strict_sensitive")}
     void_units = {(r["seed"], r["case_id"]) for r in rows if r.get("infra_void")}
     recon_units = {(r["seed"], r["case_id"]) for r in rows if r.get("reconstructed")}
+    tol_units = {(r["seed"], r["case_id"]) for r in rows if r.get("tolerant_read")}     # 補充 01 第 4 點
+    tol_list = [dict(t, seed=r["seed"], arm=r["arm"], case_id=r["case_id"]) for r in rows for t in r.get("tolerant_calls", [])]
     main = combine(rows, excluded, seeds)
     out = {"scorer": "pilot_w.second_scorer/score2", "spec": "SPEC_CHANGES_REV4 (+第二批)", "target": "arms",
            "seeds": seeds, "combined": main, "primary": main.get("primary"),
@@ -956,6 +988,13 @@ def score_batches(cases_doc: dict, expected_doc: dict, batches: list[tuple], exc
            "sensitivity_infra_void": {"excluded_units": sorted([list(x) for x in void_units], key=str),
                                       "result": combine(rows, excluded | void_units, seeds) if void_units else None},
            "reconstructed_units": sorted([list(x) for x in recon_units], key=str),
+           "parse_rule": "tolerant" if tolerant else "original",
+           "tolerant_calls": {"n": len(tol_list), "n_read": sum(t["read"] for t in tol_list),
+                              "by_arm": dict(Counter(t["arm"] for t in tol_list)), "calls": tol_list},
+           "other_rule": {"rule": "original" if tolerant else "tolerant",
+                          "definition": "排除含有被讀的容忍通的（種子, 案）後重算（補充 01 第 4 點）",
+                          "excluded_units": sorted([list(x) for x in tol_units], key=str),
+                          "result": combine(rows, excluded | tol_units, seeds)},
            "cost": {"per_seed": {k: v["cost"] for k, v in per_seed.items()},
                     "total": _sum_costs([v["cost"] for v in per_seed.values()])},
            "per_seed": {k: {kk: vv for kk, vv in v.items() if kk != "cases"} for k, v in per_seed.items()},
@@ -983,20 +1022,25 @@ def seed_of_batch(batch_dir: str, calls: list[dict]) -> int:
 
 # ---------------------------------------------------------------- gate
 
-def score_gate(gcases: dict, gexp: dict, calls: list[dict], strict: bool = False, _sens: bool = True) -> dict:
+def score_gate(gcases: dict, gexp: dict, calls: list[dict], strict: bool = False, _sens: bool = True,
+               tolerant: bool = False) -> dict:
     """能力門檻批（README「能力門檻批」、PREREG §3）；解析照 U2（兩批共用寬鬆一層；嚴格版直接重算）。"""
     ex = gexp["questions"]
     by = defaultdict(list)
     for r in calls:
         if r.get("arm") == "gate_ability":
             by[r.get("case_id")].append(r)
-    per, per_q, notes = [], [], []
+    per, per_q, notes, tol = [], [], [], []
     for q in gcases["questions"]:
         qid = q["question_id"]
         recs = by.get(qid, [])
         if len(recs) != 1:
             notes.append(f"{qid}:calls={len(recs)}")
-        reply, ps = parse_reply(recs[-1].get("text", "") if recs else "", strict)
+        asked = [ru["check_id"] for ru in q["rulings"]]                  # 補充 01：該題各份裁決的項目代號
+        text = recs[-1].get("text", "") if recs else ""
+        reply, ps = parse_reply(text, strict, tolerant, asked)
+        if tolerant_only(text, asked, strict):
+            tol.append(qid)
         allright = True
         for ru in q["rulings"]:
             cid = ru["check_id"]
@@ -1021,11 +1065,16 @@ def score_gate(gcases: dict, gexp: dict, calls: list[dict], strict: bool = False
            "unparseable": sum(x["unparseable"] for x in per),
            "questions_all_rulings_right": sum(x["all_rulings_right"] for x in per_q),
            "eligible": comb >= 0.70 and aff >= 0.50 and dna >= 0.50, "notes": notes, "rulings": per,
-           "questions": per_q}
+           "questions": per_q, "parse_rule": "tolerant" if tolerant else "original",
+           "tolerant_calls": {"n": len(tol), "question_ids": tol}}
     if _sens and not strict:
-        s = score_gate(gcases, gexp, calls, True, _sens=False)
+        keys = ("affects_rate", "does_not_affect_rate", "combined_accuracy", "cannot_tell", "unparseable",
+                "questions_all_rulings_right", "eligible")
+        s = score_gate(gcases, gexp, calls, True, _sens=False, tolerant=tolerant)
         out["sensitivity_strict_parse"] = {k: s[k] for k in ("affects_rate", "does_not_affect_rate",
                                                               "combined_accuracy", "unparseable", "eligible")}
+        o = score_gate(gcases, gexp, calls, False, _sens=False, tolerant=not tolerant)    # 補充 01 第 4 點：直接重判
+        out["other_rule"] = dict({k: o[k] for k in keys}, rule=o["parse_rule"])
     return out
 
 
@@ -1069,8 +1118,11 @@ def main(argv=None) -> int:
     ap.add_argument("--expected")
     ap.add_argument("--exclude", help="JSON 檔：[[seed, case_id], ...]（compare.py --exclude-out）")
     ap.add_argument("--cases-out", help="另寫 SPEC 格式的逐案輸出 jsonl（含 seed）")
+    ap.add_argument("--parse-rule", choices=("original", "tolerant"), default="original",
+                    help="主分析的解析規則（補充 01）；預設 original＝凍結版")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    tol = a.parse_rule == "tolerant"
     if a.calls and not a.batch_dir:
         calls = load_jsonl(a.calls)
         target = a.target or ("gate" if calls and all(r.get("arm") == "gate_ability" for r in calls) else "arms")
@@ -1093,7 +1145,7 @@ def main(argv=None) -> int:
             print(f"score2: {exc}", file=sys.stderr)
             return 2
         res = score_gate(load_json(a.cases or os.path.join(gd, "cases.json")),
-                         load_json(a.expected or os.path.join(gd, "expected.json")), batches_in[0][2])
+                         load_json(a.expected or os.path.join(gd, "expected.json")), batches_in[0][2], tolerant=tol)
         res["seed"] = gseed
     else:
         batches = []
@@ -1112,7 +1164,7 @@ def main(argv=None) -> int:
             ap.error(f"seeds must be distinct: {[b[0] for b in batches]}")
         res = score_batches(load_json(a.cases or os.path.join(PW, "cases.json")),
                             load_json(a.expected or os.path.join(PW, "expected.json")), batches,
-                            _load_exclude(a.exclude) if a.exclude else None)
+                            _load_exclude(a.exclude) if a.exclude else None, tolerant=tol)
         if a.cases_out:
             with open(a.cases_out, "w", encoding="utf-8") as fh:
                 for r in res["cases"]:

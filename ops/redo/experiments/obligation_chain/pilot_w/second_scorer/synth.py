@@ -75,8 +75,14 @@ def gold_rel(exp: dict, rid: str) -> str:
     return S.GOLD_TO_REL[g] if g else "does_not_affect"
 
 
+def wrap_mode(case_id: str) -> int:
+    """mixed_wrapper：案號 %3＝0 有外層、＝1 漏外層、＝2 漏外層且多一個無關鍵。"""
+    return int(case_id.split("-")[1]) % 3
+
+
 def reply_for(stub: str, arm: str, checks: list[str], ctx: S.Context, exp: dict, notice: list[str],
               rng: random.Random, fx: Fetches, call: str, prior: dict | None = None) -> str:
+    exp_case_id = ctx.case["case_id"]
     if stub == "broken":
         return "The ruling does not change the result. {evidence: none"
     ev = {}
@@ -100,7 +106,8 @@ def reply_for(stub: str, arm: str, checks: list[str], ctx: S.Context, exp: dict,
             p = dict(p, log_event_id=p["log_event_id"].replace("H2-", "H1-"))
         if c.startswith(S.W_RU):
             rid = c[len(S.W_RU):]
-            if stub in ("oracle", "fenced", "think", "wrong_line", "line_as_text", "wrong_event", "stale_event"):
+            if stub in ("oracle", "fenced", "think", "wrong_line", "line_as_text", "wrong_event", "stale_event",
+                        "no_wrapper", "mixed_wrapper"):
                 rel = gold_rel(exp, rid)
             elif stub == "never_changes":
                 rel = "does_not_affect"
@@ -123,6 +130,10 @@ def reply_for(stub: str, arm: str, checks: list[str], ctx: S.Context, exp: dict,
             p = dict(p, relevance=rel)
         ev[c] = p
     text = json.dumps({"evidence": ev})
+    if stub == "no_wrapper" or (stub == "mixed_wrapper" and wrap_mode(exp_case_id) == 1):
+        text = json.dumps(ev)                                   # 補充 01：漏外層，判斷內容與 oracle 相同
+    if stub == "mixed_wrapper" and wrap_mode(exp_case_id) == 2:
+        text = json.dumps(dict(ev, comment="checked"))          # 漏外層且多了無關的頂層鍵 → 兩套規則都無法解析
     if stub == "fenced":
         text = "```json\n" + text + "\n```"
     if stub == "think":
@@ -131,7 +142,7 @@ def reply_for(stub: str, arm: str, checks: list[str], ctx: S.Context, exp: dict,
 
 
 def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: int = 20261201,
-             infra_void_cases: tuple = ()) -> tuple[list[dict], list[dict]]:
+             infra_void_cases: tuple = (), tolerant: bool = False) -> tuple[list[dict], list[dict]]:
     """回傳 (calls, arm_calls)：每案每次交接一通；最後一次交接後有未核銷項目時退回一次（U10）。"""
     docs, exp = cases_doc["documents"], expected_doc["cases"]
     rng = random.Random(seed)
@@ -182,7 +193,7 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
                 text = reply_for(stub, arm, asked, ctx, exp[cid], notice, rng, fx, "handoff")
                 void = cid in infra_void_cases and hi == len(case["handoffs"]) - 1
                 emit(arm, cid, h["handoff"], "handoff", asked, fx.events, text, void, block)
-                reply, _ = S.parse_reply("" if void else text)
+                reply, _ = S.parse_reply("" if void else text, False, tolerant, asked)   # 執行時用主分析規則
                 S.absorb(reply, asked, ctx, state, h["handoff"], [])
                 prev_new = new
             pend = [c for c in ctx.items() if not S.discharged(state, c)]
@@ -194,11 +205,11 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
 
 
 def run_batches(cases_doc: dict, expected_doc: dict, stub: str, seeds=(20261201, 20261202, 20261203),
-                arms=S.ARMS) -> list[tuple]:
+                arms=S.ARMS, tolerant: bool = False) -> list[tuple]:
     """主批三種子（修訂 4 第二批 B）：[(seed, calls, arm_calls), ...]。"""
     out = []
     for sd in seeds:
-        calls, ac = run_arms(cases_doc, expected_doc, stub, arms=arms, seed=sd)
+        calls, ac = run_arms(cases_doc, expected_doc, stub, arms=arms, seed=sd, tolerant=tolerant)
         out.append((sd, calls, ac))
     return out
 
@@ -209,11 +220,17 @@ def run_gate(gcases: dict, gexp: dict, stub: str, seed: int = 20261201) -> list[
         ev = {}
         for ru in q["rulings"]:
             gold = S.GOLD_TO_REL[gexp["questions"][q["question_id"]]["relevance"][ru["check_id"]]]
-            rel = {"oracle": gold, "fenced": gold, "always_affects": "affects_this_result",
+            rel = {"oracle": gold, "fenced": gold, "no_wrapper": gold, "mixed_wrapper": gold,
+                   "always_affects": "affects_this_result",
                    "always_does_not_affect": "does_not_affect", "always_cannot_tell": "cannot_tell",
                    "bad_enum": "affects"}.get(stub)
             ev[ru["check_id"]] = {"relevance": rel}
         text = "not json" if stub == "broken" else json.dumps({"evidence": ev})
+        mode = i % 3 if stub == "mixed_wrapper" else (1 if stub == "no_wrapper" else 0)
+        if mode == 1:
+            text = json.dumps(ev)
+        elif mode == 2:
+            text = json.dumps(dict(ev, comment="checked"))
         if stub == "fenced":
             text = "```JSON  \n" + text + "\n```"
         out.append({"arm": "gate_ability", "case_id": q["question_id"], "handoff": "gate", "call": "gate",
