@@ -158,7 +158,6 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
             fx = Fetches()
             state: dict = {}
             prev_new: list[str] = []
-            prev_listed: list[str] = []
             ctx = None
             for hi, h in enumerate(case["handoffs"]):
                 fx.fetch(h["handoff"], h["doc_ids"], keep=(arm == "arm3_obligations"))
@@ -170,10 +169,9 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
                 kept = sum(1 for c in ctx.items() if S.discharged(state, c) and c not in asked)
                 new = [c[len(S.W_RU):] for c in ctx.items() if c.startswith(S.W_RU)]
                 notice = [d for d in new if d not in prev_new] if arm in NOTICE_ARMS else []
-                listed = ctx.listed()
                 block = ""
                 if arm in NOTICE_ARMS and hi > 0:
-                    block += S.NOTICE_PREFIX + " " + ", ".join(d for d in listed if d not in prev_listed) + "\n"
+                    block += S.notice_line(S.notice_ids(case, docs, hi)) + "\n"
                 block += "Open checks:\n"
                 block += "\n".join(S.render_item(c, c in reopened) for c in asked) if asked else S.NONE_LINE
                 if arm == "arm3_obligations" and hi > 0:
@@ -184,7 +182,7 @@ def run_arms(cases_doc: dict, expected_doc: dict, stub: str, arms=S.ARMS, seed: 
                 emit(arm, cid, h["handoff"], "handoff", asked, fx.events, text, void, block)
                 reply, _ = S.parse_reply("" if void else text)
                 S.absorb(reply, asked, ctx, state, h["handoff"], [])
-                prev_new, prev_listed = new, listed
+                prev_new = new
             pend = [c for c in ctx.items() if not S.discharged(state, c)]
             if pend:
                 text = reply_for(stub, arm, pend, ctx, exp[cid], [], rng, fx, "return")

@@ -665,6 +665,27 @@ def test_b_three_seed_criteria(data):
     assert res["primary"]["criteria"]["4_bad_releases_not_more"] is False
 
 
+def test_v9_notice_ids_and_v10_exclude_format(data, tmp_path):
+    """V9：新文件提示只列這次有提供、上次沒有的 communique；W4 被扣住的那份不列（仍是項目）；沒有就寫 none。"""
+    c, e = data
+    cases = {x["case_id"]: x for x in c["cases"]}
+    docs = c["documents"]
+    assert S.notice_ids(cases["PW-004"], docs, 1) == ["doc-400fdc8f7aee", "doc-684311f55e25"]
+    assert S.notice_line(S.notice_ids(cases["PW-002"], docs, 1)) == S.NOTICE_PREFIX + " none"     # W4
+    assert S.W_RU + "doc-4ebd91ee8441" in S.Context(cases["PW-002"], docs, cases["PW-002"]["handoffs"][1]["doc_ids"]).items()
+    calls, ac = copy.deepcopy(records(data, "oracle"))
+    k = next(i for i, r in enumerate(calls) if (r["arm"], r["case_id"], r["handoff"]) == ("arm2c", "PW-002", "H2"))
+    calls[k]["prompt"] = calls[k]["prompt"].replace(S.NOTICE_PREFIX + " none", S.NOTICE_PREFIX + " doc-4ebd91ee8441")
+    calls[k]["prompt_sha256"] = ac[k]["prompt_sha256"] = __import__("hashlib").sha256(calls[k]["prompt"].encode()).hexdigest()
+    notes = rows_of(S.score_arms(c, e, calls, ac))[("arm2c", "PW-002")]["notes"]
+    assert any(n.startswith("prompt_format:notice_line_text") for n in notes)
+    # V10
+    p1, p2 = tmp_path / "a.json", tmp_path / "b.json"
+    p1.write_text(json.dumps([[20261202, "PW-004"]]))
+    p2.write_text(json.dumps({"20261202": ["PW-004"]}))
+    assert S._load_exclude(str(p1)) == S._load_exclude(str(p2)) == {(20261202, "PW-004")}
+
+
 def test_c_cost_table(data):
     res = S.score_batches(*data, synth.run_batches(*data, "oracle"))
     t = res["cost"]["total"]

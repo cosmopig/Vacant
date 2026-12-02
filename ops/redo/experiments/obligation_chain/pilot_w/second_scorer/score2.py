@@ -494,6 +494,20 @@ def render_item(c: str, reopened: bool) -> str:
     return f"- {c}: {item_text(c)}" + (REOPEN_INDEX if reopened else "")
 
 
+def notice_ids(case: dict, docs: dict, hi: int) -> list[str] | None:
+    """V9：這次交接有提供、上一次交接沒有提供的 jury communique（沒提供的 W4 裁決不在內），doc id 字典序。"""
+    if hi == 0:
+        return None
+    prev = set(case["handoffs"][hi - 1]["doc_ids"])
+    return sorted(d for d in case["handoffs"][hi]["doc_ids"]
+                  if d in docs and docs[d]["kind"] == "jury_communique" and d not in prev)
+
+
+def notice_line(ids: list[str]) -> str:
+    """V9：逗號加空格分隔；沒有就寫 none。"""
+    return f"{NOTICE_PREFIX} {', '.join(ids) if ids else 'none'}"
+
+
 def check_prompt(prompt: str, arm: str, hi: int, call: str, asked: list[str], reopened: set, kept: int,
                  notice_ids: list[str] | None) -> list[str]:
     """核對提示全文的「Open checks」區塊是否照修訂 4 第二批 A 的範本（只產生 notes，不影響判分）。"""
@@ -525,8 +539,9 @@ def check_prompt(prompt: str, arm: str, hi: int, call: str, asked: list[str], re
         issues.append(f"notice_line:{'present' if has_notice else 'missing'}")
     elif has_notice and notice_ids is not None:
         line = next(ln for ln in prompt.split("\n") if NOTICE_PREFIX in ln)
-        if sorted(RE_DOC.findall(line)) != sorted(notice_ids):
-            issues.append(f"notice_ids:prompt={sorted(RE_DOC.findall(line))}:spec={sorted(notice_ids)}")
+        want = notice_line(notice_ids)
+        if line.strip() != want:
+            issues.append(f"notice_line_text:prompt={line.strip()!r}:spec={want!r}")
     return ["prompt_format:" + x for x in issues]
 
 
@@ -566,7 +581,6 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
     ctx_last = None
     pend_before_return: list = []
     strict_sensitive = False
-    prev_listed: list | None = None
     for r, a in calls:
         kind, h = r.get("call"), r.get("handoff")
         if h not in hnames:
@@ -601,11 +615,8 @@ def score_case(arm: str, case: dict, exp: dict, docs: dict, calls: list[tuple], 
             if a is not None and asked != want:
                 notes.append(f"asked_differs_from_spec:{h}:handoff:logged={asked}:spec={want}")
             if r.get("prompt") is not None:
-                listed = ctx.listed()
-                nids = [d for d in listed if prev_listed is not None and d not in prev_listed] \
-                    if prev_listed is not None else None
+                nids = notice_ids(case, docs, hi)
                 notes += [f"{x}:{h}" for x in check_prompt(r["prompt"], arm, hi, kind, asked, reopened, kept, nids)]
-            prev_listed = ctx.listed()
             if asked and lenient_ok and not strict_ok:
                 strict_sensitive = True                                      # V6
             absorb(reply, asked, ctx, state, f"{h}", log)
@@ -1021,11 +1032,18 @@ def load_jsonl(p: str) -> list[dict]:
 
 
 def _load_exclude(path: str) -> set:
-    """compare.py --exclude-out 的格式：[[seed, case_id], ...]。"""
+    """V10：[[seed, case_id], ...]（seed 是整數）；也收主實作接受的 {"<seed>": [case_id, ...]}。"""
+    def norm(sd):
+        return int(sd) if isinstance(sd, str) and sd.isdigit() else sd
+    obj = load_json(path)
     out = set()
-    for x in load_json(path):
+    if isinstance(obj, dict):
+        for sd, cids in obj.items():
+            out |= {(norm(sd), c) for c in cids}
+        return out
+    for x in obj:
         if isinstance(x, list) and len(x) == 2:
-            out.add((x[0], x[1]))
+            out.add((norm(x[0]), x[1]))
         else:
             raise ValueError(f"exclude entries must be [seed, case_id]: {x!r}")
     return out

@@ -18,7 +18,7 @@ B 主批三個取樣種子與三種子合計的判勝五條、C 成本表）。�
 | `score2.py` | 判分本體（主批四臂、能力門檻批）；`--cases-out` 寫出 SPEC 格式的逐案輸出 |
 | `compare.py` | 主實作 `cases_out.jsonl` vs score2：逐案比對（U14）、欄位差異、彙總表比對、寫出不一致案清單 |
 | `synth.py` | 測試用：照 SPEC 產生 `calls.jsonl`（含 `prompt`）與 `arm_calls.jsonl`（`asked`、`valid_events`）與假模型回覆：oracle、never_changes、cue_means_change、always_affects、flip_on_return、random_pointer、broken、fenced、think、wrong_line、line_as_text、wrong_event、stale_event、cannot_tell、cannot_tell_then_oracle、w4_hard_affects；門檻批 oracle／fenced／always_*／broken／bad_enum |
-| `tests/test_pilot_w_second_scorer.py` | 53 個測試（含參數化），約 15 秒 |
+| `tests/test_pilot_w_second_scorer.py` | 54 個測試（含參數化），約 15 秒 |
 
 ## 用法（從 `pilot_w/second_scorer/`）
 
@@ -82,6 +82,8 @@ python -m pytest -q tests/
 | 提示「Open checks」區塊照 A 的範本核對（項目行與 `asked` 同序、範本文字、arm3 的重開註記與「已保留 n 項」、arm2c／arm3 第二次起的全域新文件提示、arm1 H1 的 none 行）；不符只寫進 notes，不影響判分 | A |
 | 判勝五條以三種子合計：合計差 ≥ 12；每個種子差 > 0；20 群（每群 6 案）正群數−負群數 ≥ 3；放錯＋不該改卻改了不多於 arm2c；W1 正確認證少不超過 6；另報極差與逐案一致率、每種子 U13 | B |
 | U14 與 U2 嚴格版的排除單位是（種子, 案），在該種子的所有臂排除 | B |
+| 全域新文件提示＝`new ledger entries since last handoff: ` 加這次有提供、上次沒有的 communique（字典序、`, ` 分隔，沒有寫 `none`），只在 arm2c／arm3 第二次起 | V9 |
+| 排除檔格式 `[[seed, case_id], ...]`（也收 `{"<seed>": [case_id, ...]}`） | V10 |
 | 成本：每臂、每種子與合計的呼叫數、`usage.prompt_tokens`、`usage.completion_tokens`、`wall_s` 加總、退回次數、每案平均；infra_void 計入呼叫數與牆鐘、token 記缺 | C |
 
 ## 驗證（`tests/`）
@@ -94,6 +96,8 @@ python -m pytest -q tests/
 - 第二批：V3 字典序與 DSQ 先後、V4 各情況、V7 未列入 index 的 communique 不成為項目、V6 沒被讀的那一通不觸發排除、
   A 提示格式的五種偏離都被標出且不影響判分、B 三種子判勝（arm3＝oracle 對 arm2c＝never：五條皆成立；一個種子差 0 → 條件 2 不成立；
   arm3 放錯較多 → 條件 4 不成立）、極差與逐案一致率、（種子, 案）排除、C 成本表（含 infra_void 的 token 記缺）、compare 的三種子往返。
+- 審查者回報（12/2）：主實作產出的六個假模型紀錄與逐案輸出（各 320 案），用 commit 42df7e553 的 score2／compare 比對，
+  逐案一致率 100%（outcome／status／value、returned／undischarged、逐份判斷都 0 差異）。這是審查者跑的，不是本 README 的測試。
 - 與已提交的 `reports/stub_tables.json`（**修訂 4 之前**的主實作輸出）比：oracle、never_changes、random_pointer（結果表）一致；cue 的 W3 差 8 案×2 臂，正是修訂前主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
 
 ## 第二批之後仍不明之處（score2 的選擇）
@@ -101,7 +105,7 @@ python -m pytest -q tests/
 - **W1**：`cases_out.jsonl` 的種子欄位 SPEC 沒定義。score2 的逐案列帶 `seed`；compare 接受主實作的列帶 `seed`，或每個種子一份檔、用 `PATH@SEED` 標。
 - **W2**：一批紀錄的種子從哪裡讀。score2：`run_manifest.json` 的 `sampling.seed` → calls 的 `request.seed` → `DIR@SEED`。
 - **W3**：arm3 在一次交接沒有任何要問的項目時（W1 的 H2）區塊怎麼寫、H1 是否也印「已保留 0 項」。score2 只要求 arm1 H1 有 none 行；「已保留 n 項」只在 n > 0 時要求出現，出現時 n 要對。
-- **W4**：全域提示 `new ledger entries since last handoff:` 列哪些 doc id、沒有新項時寫什麼。score2 預期＝這次最新 index 列出、上次沒列的（含沒提供的那份）；只寫 notes。
+- ~~W4~~：已由 SPEC V9 定案（只列這次有提供、上次沒有的 communique，字典序、`, ` 分隔，沒有寫 `none`；W4 被扣住的那份不列）。score2 照此逐字核對該行。
 - **W5**：退回提示「照舊只列項目 id」的確切格式。score2 只核對每個 `asked` id 都出現在提示裡。
 - **W6**：「各臂三個種子間的逐案一致率」的定義。score2 報三種子結果類別全同的比例，另報兩兩一致率。
 - **W7**：成本的「每案平均」分母。score2 用該臂有呼叫的案數（每種子 80）；token 平均＝已知 token 總和／案數（缺 token 的通另計數）。
@@ -115,6 +119,7 @@ python -m pytest -q tests/
 
 ## 獨立性聲明
 
+V9／V10 這一輪讀過：`git show 8ab6d8ef3`（只有 `SPEC_CHANGES_REV4.md` 新增的 V9、V10 兩節）。
 第二批這一輪讀過：`git show 8289417b3`（`SPEC_CHANGES_REV4.md` 後半與 `PREREG_PILOT_W_DRAFT.md` 的 diff）。沒有讀、沒有 checkout 或 merge
 分支 `oc/pw-rev4`，沒有打開 `~/dev/wt/oc-pw-rev4`，沒有讀主實作程式。
 
