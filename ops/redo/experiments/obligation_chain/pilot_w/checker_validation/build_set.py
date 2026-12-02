@@ -125,6 +125,10 @@ def candidates_for(case: dict, cases: dict, expected: dict) -> list[dict]:
                 "does_not_support", "L-ID-6", "other race, wrong document kind")
     add("P-IDENTITY-BIB", None, src, _header_no(src, "Times"), "does_not_support", "L-ID-7",
         "Times: header of P")
+    # revision 4 (U4): a jury communique's Rider: line about this bib does not confirm identity
+    for c in comms:
+        add("P-IDENTITY-BIB", None, c, _line_no(c, lambda t: t.startswith(f"Rider: bib {B}, ")), "does_not_support",
+            "L-ID-8", "communique Rider: line")
     # header lines of the stage index (and P's Times header) for status / aggregate
     for rule, base in (("P-STATUS-AS-OF-CUTOFF", ("L-ST", 5)), ("P-AGGREGATE-CLOSED", ("L-AG", 6))):
         for i, (doc, h) in enumerate(((idx2, "As of"), (idx2, "Race"), (idx2, "Stage"), (src, "Times"))):

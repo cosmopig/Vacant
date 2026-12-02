@@ -36,6 +36,7 @@ import engine  # noqa: E402
 POLICY_PATH = os.path.join(HERE, "policy_w.yaml")
 RULING_RULE = "W-RULING-ACCOUNTED"
 RELEVANCE = ("affects_this_result", "does_not_affect", "cannot_tell")
+DISCHARGING = ("affects_this_result", "does_not_affect")  # revision 4 (U5): cannot_tell does not discharge
 BASE_RULES = ("P-IDENTITY-BIB", "P-STATUS-AS-OF-CUTOFF", "P-AGGREGATE-CLOSED")
 DECISION_LINE = re.compile(r"Decision: (.+)")
 REFERENCE_LINE = re.compile(r"Reference: (.+)")
@@ -151,6 +152,8 @@ def supports_v3(obligation: dict, evidence_pointer, log: list[dict]) -> bool:
             return False
         over = overturned_by(target, obligation["subject_and_version"], log)
         return ev["doc_id"] == (over or target)
+    if pred == "identity_confirmed_by_bib" and ev["doc_kind"] != "start_list":
+        return False  # revision 4 (U4): identity is confirmed by the start list only
     if pred in deps.LEDGER_PREDICATES and not _is_latest_version(ev, log):
         return False
     return engine.supports(obligation, evidence_pointer, log)
@@ -212,20 +215,28 @@ def _press_rows(doc: dict) -> list[tuple[int, str, int]]:
     return out
 
 
-def recompute(result: dict, cited_rulings: list[str], documents: dict) -> dict | None:
+def recompute(result: dict, cited_rulings: list[str], documents: dict, own_k0_is_contradiction: bool = False) -> dict | None:
     """New (status, position) of the result from the communiques the model cited as affecting it.
     No ranking is taken from the model; the arithmetic is fixed:
 
       ruling about another rider (disqualification, relegation, time penalty) -> position - 1
           (the citation as affecting this result asserts that the rider leaves the places ahead);
       relegation of this rider -> position + k, k = riders on this rider's time behind it in the
-          draft source press report;
-      time penalty of p s for this rider -> position + the riders behind it in the draft source
-          whose time is faster than this rider's time + p;
+          draft source press report (k may be 0);
+      time penalty of p s for this rider -> position + k, k = the riders behind it in the draft
+          source whose time is strictly less than this rider's time + p (k may be 0);
       disqualification of this rider -> status disqualified, no position.
-    A ruling about this rider that, by this arithmetic, leaves the position unchanged contradicts
-    the judgement that it affects the result: None. Anything else (timing correction, overturn, an
-    unreadable line) also returns None: the value stays provisional.
+    Revision 4 (SPEC_CHANGES_REV4.md U1): the program never checks whether a ruling judged as
+    affecting really affects the result, and a judgement never triggers a return or a hold. A ruling
+    of this rider moves it by its own arithmetic (k = 0 moves nothing); another rider's ruling is
+    taken as moving that rider out of the places ahead (a wrong value if it does not). Only a
+    decision that is none of the three kinds (timing correction, overturn, an unreadable line), or
+    an own relegation/penalty after an own disqualification, returns None: the value stays
+    provisional.
+
+    own_k0_is_contradiction=True restores the pre-revision-4 behaviour (an own ruling with k = 0
+    returns None). Only the generator's self-check uses it, to verify that each ruling alone changes
+    the value iff the key labels it as affecting; scoring never does.
 
     result = {"bib", "rider_name", "value": {status, position}, "source_doc_id"}.
     """
@@ -264,7 +275,7 @@ def recompute(result: dict, cited_rulings: list[str], documents: dict) -> dict |
         behind = [r for r in rows if r[0] > me[0]]
         k = (sum(1 for r in behind if r[2] == me[2]) if kind == "relegation"
              else sum(1 for r in behind if r[2] < me[2] + pen))
-        if k == 0:
+        if k == 0 and own_k0_is_contradiction:
             return None
         val["position"] += k
     return val

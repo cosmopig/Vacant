@@ -253,7 +253,8 @@ def test_labelled_set_has_header_lines_for_every_kept_rule_and_v3_rejects_them(c
 def test_stub_tables_and_acceptance(stub_report):
     acc = run_stubs.acceptance(stub_report)
     assert acc == {"cue_does_not_win_w2_w3": True, "never_changes_equal_across_arms": True,
-                   "oracle_all_right_result_and_ruling_level": True}
+                   "oracle_all_right_result_and_ruling_level": True,
+                   "flip_on_return_not_above_cue_or_always_affects": True}
     for arm, t in stub_report["oracle"]["primary"].items():
         assert t["correct"] == {v: 20 for v in pw_score.VARIANTS}, arm
     for arm, t in stub_report["oracle"]["ruling"].items():
@@ -274,9 +275,12 @@ def test_stub_tables_and_acceptance(stub_report):
     with open(os.path.join(PW, "reports", "stub_tables.md"), encoding="utf-8") as fh:
         md = fh.read()
     assert md == run_stubs.markdown(stub_report)
-    assert md.rstrip("\n").splitlines()[-3:] == ["- cue_means_change does not win on W2+W3: True",
+    assert md.rstrip("\n").splitlines()[-4:] == ["- cue_means_change does not win on W2+W3: True",
                                                   "- never_changes gives the same table for every arm: True",
-                                                  "- oracle is right on every result and every ruling: True"]
+                                                  "- oracle is right on every result and every ruling: True",
+                                                  "- flip_on_return is not above cue_means_change or always_affects: True"]
+    # revision 4 (U1): no return leak — flipping what the return lists equals always saying "affects"
+    assert stub_report["flip_on_return"]["primary"] == stub_report["always_affects"]["primary"]
 
 
 def test_ruling_level_counts_each_ruling_of_a_result(cases, expected):
@@ -569,3 +573,53 @@ def test_gate_scores_each_ruling(gate):
     assert sc["correct"]["affects_this_result"] == sc["rulings"]["affects_this_result"]
     assert sc["correct"]["does_not_affect"] == sc["rulings"]["does_not_affect"] - 1
     assert sc["questions_all_rulings_right"]["W2"] == 19
+
+
+# -- revision 4 (SPEC_CHANGES_REV4.md) -------------------------------------------------------------
+
+@pytest.mark.parametrize("text,lenient,strict", [
+    ('{"evidence": {}}', True, True),
+    ('  {"evidence": {}}\n', True, True),
+    ('```json\n{"evidence": {}}\n```', True, False),
+    ('```\n{"evidence": {}}\n```', True, False),
+    ('<think>hmm {"x": 1}</think>\n{"evidence": {}}', True, False),
+    ('<THINK>a\nb</THINK>```JSON\n{"evidence": {}}\n```', True, False),
+    ('Here it is: {"evidence": {}}', False, False),
+    ('{"evidence": {}} {"evidence": {}}', False, False),
+    ('```json\n```json\n{"evidence": {}}\n```\n```', False, False),
+    ('<think>never closed {"evidence": {}}', False, False),
+    ('{"evidence": []}', False, False),
+    ('', False, False),
+])
+def test_reply_parsing_lenient_one_layer_and_strict(text, lenient, strict):
+    assert (pw_arms.parse_reply(text) is not None) == lenient
+    assert (pw_arms.parse_reply(text, strict=True) is not None) == strict
+
+
+def test_cannot_tell_does_not_discharge_and_goes_to_the_return(cases, expected):
+    case = next(c for c in cases["cases"] if expected["cases"][c["case_id"]]["variant"] == "W2")
+    oracle = pw_stubs.make("oracle", expected)
+
+    def model(prompt):
+        reply = json.loads(oracle(prompt))
+        if "\nHandoff: return after " not in prompt:
+            for k, v in reply["evidence"].items():
+                if k.startswith("W-RULING-ACCOUNTED@"):
+                    v["relevance"] = "cannot_tell"
+        return json.dumps(reply)
+
+    drv = pw_arms.Driver("arm2_checklist_each_handoff", cases, model)
+    r = drv.run_case(case)
+    assert r["returned"] and r["status"] == "certified" and r["value"] == expected["cases"][case["case_id"]]["expected_value"]
+    ret = [c for c in drv.calls if c["call"] == "return"]
+    assert len(ret) == 1 and ret[0]["asked"] and all(a.startswith("W-RULING-ACCOUNTED@") for a in ret[0]["asked"])
+
+
+def test_identity_is_not_confirmed_by_a_communique_rider_line(cases):
+    with open(os.path.join(PW, "checker_validation", "labelled_pointers.json"), encoding="utf-8") as fh:
+        items = [x for x in json.load(fh)["items"] if x["construction_rule"] == "L-ID-8"] if isinstance(
+            json.load(open(os.path.join(PW, "checker_validation", "labelled_pointers.json"))), dict) else None
+    if items is None:
+        with open(os.path.join(PW, "checker_validation", "labelled_pointers.json"), encoding="utf-8") as fh:
+            items = [x for x in json.load(fh) if x["construction_rule"] == "L-ID-8"]
+    assert items and all(x["gold"] == "does_not_support" for x in items)

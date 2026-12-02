@@ -124,14 +124,34 @@
   "main_result_level_W2+W3": {
    "affects_cells": [
     [
-     "time_penalty",
-     "lt"
+     "none",
+     "2"
+    ],
+    [
+     "other_disqualification",
+     "0"
+    ],
+    [
+     "other_disqualification",
+     "1"
+    ],
+    [
+     "other_relegation",
+     "1"
+    ],
+    [
+     "own_relegation",
+     "1"
+    ],
+    [
+     "own_time_penalty",
+     "0"
     ]
    ],
-   "correct": 22,
+   "correct": 24,
    "features": [
-    "decision",
-    "bib_rel"
+    "partner",
+    "prompt_len"
    ],
    "n": 40
   },
@@ -347,7 +367,7 @@
      85
     ],
     "prompt_chars": [
-     12872
+     13002
     ]
    },
    "source_best_accuracy": 0.6388888888888888,
@@ -415,8 +435,8 @@
      86
     ],
     "prompt_chars": [
-     12357,
-     13769
+     12487,
+     13899
     ]
    },
    "source_best_accuracy": 0.6944444444444444,
@@ -458,9 +478,9 @@
      107
     ],
     "prompt_chars": [
-     11949,
-     12872,
-     13993
+     12079,
+     13002,
+     14123
     ]
    },
    "source_best_accuracy": 0.6805555555555556,

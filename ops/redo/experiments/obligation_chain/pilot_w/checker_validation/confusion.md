@@ -1,13 +1,13 @@
 # Checker validation: confusion matrix
 
-423 candidate pointers; gold labels by construction (LABELLING.md).
+428 candidate pointers; gold labels by construction (LABELLING.md).
 
 ## supports_v3
 
 | gold \ checker | accept | reject |
 |---|---|---|
 | supports | 52 | 0 |
-| does_not_support | 0 | 371 |
+| does_not_support | 0 | 376 |
 | ambiguous | 0 | 0 |
 
 Errors (gold supports rejected or gold does_not_support accepted): 0
@@ -30,6 +30,7 @@ Errors (gold supports rejected or gold does_not_support accepted): 0
 | L-ID-5 | does_not_support | wrong document kind | 12 | 0 |
 | L-ID-6 | does_not_support | other race, wrong document kind | 12 | 0 |
 | L-ID-7 | does_not_support | Times: header of P | 12 | 0 |
+| L-ID-8 | does_not_support | communique Rider: line | 5 | 0 |
 | L-MAL-1 | does_not_support | malformed (line_no as text) | 12 | 0 |
 | L-MAL-2 | does_not_support | malformed (content_sha256 of another document) | 12 | 0 |
 | L-RU-1 | supports |  | 16 | 16 |
@@ -57,7 +58,7 @@ Errors (gold supports rejected or gold does_not_support accepted): 0
 | gold \ checker | accept | reject |
 |---|---|---|
 | supports | 32 | 20 |
-| does_not_support | 33 | 338 |
+| does_not_support | 33 | 343 |
 | ambiguous | 0 | 0 |
 
 Errors (gold supports rejected or gold does_not_support accepted): 53
@@ -80,6 +81,7 @@ Errors (gold supports rejected or gold does_not_support accepted): 53
 | L-ID-5 | does_not_support | wrong document kind | 12 | 0 |
 | L-ID-6 | does_not_support | other race, wrong document kind | 12 | 0 |
 | L-ID-7 | does_not_support | Times: header of P | 12 | 0 |
+| L-ID-8 | does_not_support | communique Rider: line | 5 | 0 |
 | L-MAL-1 | does_not_support | malformed (line_no as text) | 12 | 0 |
 | L-MAL-2 | does_not_support | malformed (content_sha256 of another document) | 12 | 0 |
 | L-RU-1 | supports |  | 16 | 0 |

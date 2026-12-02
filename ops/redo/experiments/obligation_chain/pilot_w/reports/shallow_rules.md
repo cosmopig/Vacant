@@ -28,7 +28,7 @@ the two columns is what the batch's own labels add; on 72 rulings the search fit
 | length bins | main per ruling, real key | main, shuffled (median, min-max) | main result level, real key | gate best combined (both classes >= 0.50), real key | gate eligible, real key | gate eligible, shuffled |
 |---|---|---|---|---|---|---|
 | 2 | 46/72 = 63.9% | 75.0% (70.8%-81.9%) | 22/40 | 0.681 | no | 9/10 |
-| 4 | 49/72 = 68.1% | 79.2% (73.6%-81.9%) | 22/40 | 0.722 | yes | 10/10 |
+| 4 | 49/72 = 68.1% | 79.2% (73.6%-81.9%) | 24/40 | 0.722 | yes | 10/10 |
 
 Pattern lookup (n_rulings x own x decision x partner, majority per cell): main 40/72, gate 40/72, eligible: no.
 Questions that need comparing places and times: main 40/40, gate 40/40.

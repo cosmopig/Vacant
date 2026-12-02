@@ -180,7 +180,8 @@ class Client:
     def call(self, prompt: str, meta: dict, overrides: dict | None = None) -> tuple[str, dict]:
         self.n += 1
         params = self.params(overrides)
-        rec = {**meta, "call_index": self.n, "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+        rec = {**meta, "call_index": self.n, "prompt": prompt,
+               "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
                "prompt_chars": len(prompt), "prompt_bytes": len(prompt.encode("utf-8")),
                "endpoint": "/v1/chat/completions", "request": params, "rejected_keys": [], "rejections": [],
                "attempts": [], "started_at": now()}
@@ -283,6 +284,25 @@ def _dump(path: str, obj) -> None:
         fh.write("\n")
 
 
+def write_arm_outputs(out_dir: str, res: dict, calls: list[dict], expected: dict) -> None:
+    """arm_calls.jsonl (one line per main-batch call, same order as calls.jsonl) and cases_out.jsonl
+    (one line per arm x case); formats in SPEC_CHANGES_REV4.md (U3, per-case output)."""
+    import pw_score
+    keys = ("arm", "case_id", "handoff", "call", "prompt_sha256", "asked", "valid_events")
+    with open(os.path.join(out_dir, "arm_calls.jsonl"), "w", encoding="utf-8") as fh:
+        for c in calls:
+            fh.write(json.dumps({k: c[k] for k in keys}, sort_keys=True, ensure_ascii=False) + "\n")
+    with open(os.path.join(out_dir, "cases_out.jsonl"), "w", encoding="utf-8") as fh:
+        for arm, rows in res.items():
+            for r in rows:
+                k = expected["cases"][r["case_id"]]
+                fh.write(json.dumps({"arm": arm, "case_id": r["case_id"], "variant": k["variant"],
+                                     "status": r["status"], "value": r["value"],
+                                     "outcome": pw_score.outcome(r, k), "returned": r["returned"],
+                                     "undischarged": r["undischarged"], "rulings": r["rulings"]},
+                                    sort_keys=True, ensure_ascii=False) + "\n")
+
+
 def run_target(a, sleep=time.sleep) -> dict:
     """Runs the gate or the arms against the endpoint; returns the score written to the out dir."""
     import pw_arms
@@ -307,6 +327,7 @@ def run_target(a, sleep=time.sleep) -> dict:
             expected = json.load(fh)
         res, calls = pw_arms.run_all(cases, client.call_model_for, arms=tuple(a.arms))
         sc = {"results": res, **pw_score.score(res, expected, calls)}
+        write_arm_outputs(a.out_dir, res, calls, expected)
     _dump(os.path.join(a.out_dir, "score.json"), sc)
     _dump(os.path.join(a.out_dir, "run_manifest.json"), manifest(a, client, a.target, files, started, now(), model_ids))
     return sc

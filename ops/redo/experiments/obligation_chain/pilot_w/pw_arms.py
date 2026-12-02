@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import string
 import sys
@@ -71,10 +72,26 @@ def render_documents(log: list[dict], start: int = 0) -> str:
     return "\n".join(out)
 
 
-def parse_reply(text: str) -> dict | None:
-    """The first JSON object's "evidence" mapping; None if there is none."""
+THINK = re.compile(r"<think>.*?</think>", re.I | re.S)
+FENCE_OPEN = re.compile(r"```(?:json)?[ \t]*", re.I)
+
+
+def parse_reply(text: str, strict: bool = False) -> dict | None:
+    """The reply's "evidence" mapping, or None if the reply is unparseable (SPEC_CHANGES_REV4.md U2).
+
+    Lenient (main analysis): drop every <think>...</think> block, strip, peel one ``` / ```json
+    fence; what is left must be exactly one JSON object with an "evidence" object. Strict
+    (sensitivity analysis): the raw text itself must be that object."""
+    if not isinstance(text, str):
+        return None
+    if not strict:
+        text = THINK.sub("", text).strip()
+        if text.startswith("```"):
+            first, _, rest = text.partition("\n")
+            if FENCE_OPEN.fullmatch(first.rstrip()) and rest.rstrip().endswith("```"):
+                text = rest.rstrip()[:-3].strip()
     try:
-        obj, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
+        obj = json.loads(text)
     except ValueError:
         return None
     ev = obj.get("evidence") if isinstance(obj, dict) else None
@@ -90,10 +107,10 @@ def as_pointer(item) -> tuple[dict | None, str | None]:
 
 
 class Driver:
-    def __init__(self, arm: str, cases: dict, call_model, policy: dict | None = None):
+    def __init__(self, arm: str, cases: dict, call_model, policy: dict | None = None, strict: bool = False):
         if arm not in ARMS:
             raise ValueError(arm)
-        self.arm, self.cases, self.call_model = arm, cases, call_model
+        self.arm, self.cases, self.call_model, self.strict = arm, cases, call_model, strict
         self.policy = policy or checker.load_policy()
         self.docs = cases["documents"]
         self.calls: list[dict] = []
@@ -136,16 +153,20 @@ class Driver:
             p, rel = as_pointer(reply.get(ob["policy_rule_id"]))
             if p is None or engine.state_of_v2(ob, log)["state"] not in ("open", "returned"):
                 continue
-            if checker.ruling_doc(ob) is not None and rel is None:
-                continue
+            if checker.ruling_doc(ob) is not None and rel not in checker.DISCHARGING:
+                continue  # revision 4 (U5): cannot_tell / missing relevance leaves the check open
             if checker.can_discharge_v3(ob, p, log):
                 checker.discharge_v3(log, ts, ob, p, role, rel, checker.depends_on_w(ob, p, log))
 
-    def _call(self, case: dict, kind: str, handoff: str, prompt: str) -> str:
+    def _call(self, case: dict, kind: str, handoff: str, prompt: str, asked: list[str], log: list[dict]) -> dict | None:
+        """One model call; returns the parsed evidence mapping. The record carries the asked check ids
+        and the fetch events a pointer may cite (SPEC_CHANGES_REV4.md U3)."""
         self.calls.append({"arm": self.arm, "case_id": case["case_id"], "handoff": handoff, "call": kind,
                            "prompt_chars": len(prompt), "prompt_bytes": len(prompt.encode("utf-8")),
-                           "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest()})
-        return self.call_model(prompt)
+                           "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+                           "asked": list(asked),
+                           "valid_events": [[e["log_event_id"], e["doc_id"]] for e in log if e.get("type") == "fetch"]})
+        return parse_reply(self.call_model(prompt), self.strict)
 
     def _fields(self, case: dict, h: dict, role: str, log: list[dict], start: int) -> dict:
         d = case["draft"]
@@ -199,8 +220,11 @@ class Driver:
             f = self._fields(case, h, h["to_role"], log, start)
             f["notice"] = shown or ""
             f["checks"] = self._checks_text(case, obs, log, hi, shown)
-            reply = parse_reply(self._call(case, "handoff", h["handoff"], self.t_handoff.substitute(f)))
-            if not (self.arm == "arm1_final_only" and hi < len(hs) - 1):
+            silent = self.arm == "arm1_final_only" and hi < len(hs) - 1
+            asked = [] if silent else [ob["policy_rule_id"] for ob in obs
+                                       if engine.state_of_v2(ob, log)["state"] in ("open", "returned")]
+            reply = self._call(case, "handoff", h["handoff"], self.t_handoff.substitute(f), asked, log)
+            if not silent:
                 self._apply(reply, obs, log, h["ts"], h["to_role"])
         h = hs[-1]
         returned = False
@@ -215,7 +239,8 @@ class Driver:
                                   reason="no valid pointer")
             f = self._fields(case, h, h["from_role"], log, start)
             f["checks"] = "\n".join(f"- {ob['policy_rule_id']}" for ob in unmet)
-            reply = parse_reply(self._call(case, "return", h["handoff"], self.t_return.substitute(f)))
+            reply = self._call(case, "return", h["handoff"], self.t_return.substitute(f),
+                               [ob["policy_rule_id"] for ob in unmet], log)
             self._apply(reply, obs, log, h["ts"], h["from_role"])
         return {"case_id": case["case_id"], "arm": self.arm, "returned": returned, **self.release(case, obs, log)}
 
@@ -224,22 +249,24 @@ class Driver:
         undischarged = [ob["policy_rule_id"] for ob in obs if engine.state_of_v2(ob, log)["state"] != "discharged"]
         rel = {checker.ruling_doc(ob): checker.last_relevance(ob, log) for ob in obs
                if checker.ruling_doc(ob) and engine.state_of_v2(ob, log)["state"] == "discharged"}
+        rulings = {checker.ruling_doc(ob): rel.get(checker.ruling_doc(ob)) for ob in obs if checker.ruling_doc(ob)}
         result = {"bib": case["bib"], "rider_name": case["rider_name"], "value": d["value"],
                   "source_doc_id": d["source_doc_id"]}
         value = None
-        if not undischarged and "cannot_tell" not in rel.values():
+        if not undischarged:
             value = checker.recompute(result, sorted(x for x, r in rel.items() if r == "affects_this_result"),
                                       self.docs)
         if value is None:
-            return {"status": "provisional", "value": d["value"], "undischarged": undischarged, "relevance": rel}
-        return {"status": "certified", "value": value, "undischarged": [], "relevance": rel}
+            return {"status": "provisional", "value": d["value"], "undischarged": undischarged, "relevance": rel,
+                    "rulings": rulings}
+        return {"status": "certified", "value": value, "undischarged": [], "relevance": rel, "rulings": rulings}
 
 
-def run_all(cases: dict, call_model_for, arms=ARMS) -> tuple[dict, list[dict]]:
+def run_all(cases: dict, call_model_for, arms=ARMS, strict: bool = False) -> tuple[dict, list[dict]]:
     """call_model_for(arm) -> call_model. Returns ({arm: [result...]}, call records)."""
     out, calls = {}, []
     for arm in arms:
-        drv = Driver(arm, cases, call_model_for(arm))
+        drv = Driver(arm, cases, call_model_for(arm), strict=strict)
         out[arm] = [drv.run_case(c) for c in cases["cases"]]
         calls += drv.calls
     return out, calls
