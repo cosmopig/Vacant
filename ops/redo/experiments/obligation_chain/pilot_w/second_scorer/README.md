@@ -1,119 +1,140 @@
-# pilot W 第二判分實作（score2）
+# pilot W 第二判分實作（score2，修訂 4）
 
-PREREG_PILOT_W_DRAFT.md §6 要的「第二判分實作」：從 `calls.jsonl` 的**原始回應**與題目資料，獨立重做
-回覆解析、證據行檢查、名次重算、結果歸類與逐份判斷；開結果時用 `compare.py` 和主實作逐案比對，
-不一致的案不計分。只用標準函式庫，**不 import `pilot_w` 的任何程式**（也沒讀它們，見最後的獨立性聲明）。
+PREREG_PILOT_W_DRAFT.md §6 要的「第二判分實作」：從 `calls.jsonl` 的**原始回應**、`arm_calls.jsonl` 的每通紀錄
+（要求核銷的項目、可引用的抓取事件）與題目資料，獨立重做回覆解析、證據行檢查、名次重算、結果歸類與逐份判斷；
+開結果時用 `compare.py` 與主實作的 `cases_out.jsonl` 逐案比對，不一致的案不計分。只用標準函式庫，
+**不 import `pilot_w` 的任何程式**，也沒讀它們（見最後的獨立性聲明）。
 
-**沒有跑過任何真模型。** 測試全部用 `synth.py` 合成的假模型回應。
+**規格＝`../SPEC_CHANGES_REV4.md`**（U1–U17，U1＝S0；後半「修訂 4 第二批」：V1–V8 定案、A 四臂同一種項目列法、
+B 主批三個取樣種子與三種子合計的判勝五條、C 成本表）。先前列的 U1–U17、V1–V8 都已由那份文字定案；
+這裡只列**第二批之後仍不明之處**（W1–）。
+
+**沒有跑過任何真模型。** 測試全部用 `synth.py` 合成的假模型紀錄。
 
 ## 檔案
 
 | 檔 | 是什麼 |
 |---|---|
-| `score2.py` | 判分本體（主批四臂、能力門檻批） |
-| `compare.py` | 主實作輸出 vs score2 輸出：逐案／逐份比對、彙總表比對、寫出不一致案清單 |
-| `synth.py` | 測試用：照 score2 對四臂的理解產生 `calls.jsonl` 形狀的紀錄與假模型回覆（oracle、never_changes、cue_means_change、random_pointer、broken、fenced、wrong_line、line_as_text、cannot_tell、w4_hard_affects；門檻批 oracle／always_*／broken／bad_enum） |
-| `tests/test_pilot_w_second_scorer.py` | 28 個測試，約 3 秒 |
+| `score2.py` | 判分本體（主批四臂、能力門檻批）；`--cases-out` 寫出 SPEC 格式的逐案輸出 |
+| `compare.py` | 主實作 `cases_out.jsonl` vs score2：逐案比對（U14）、欄位差異、彙總表比對、寫出不一致案清單 |
+| `synth.py` | 測試用：照 SPEC 產生 `calls.jsonl`（含 `prompt`）與 `arm_calls.jsonl`（`asked`、`valid_events`）與假模型回覆：oracle、never_changes、cue_means_change、always_affects、flip_on_return、random_pointer、broken、fenced、think、wrong_line、line_as_text、wrong_event、stale_event、cannot_tell、cannot_tell_then_oracle、w4_hard_affects；門檻批 oracle／fenced／always_*／broken／bad_enum |
+| `tests/test_pilot_w_second_scorer.py` | 56 個測試（含參數化），約 15 秒 |
 
 ## 用法（從 `pilot_w/second_scorer/`）
 
 ```
-python score2.py --batch-dir RUN_DIR --out score2.json            # 目標由 calls.jsonl 的 arm 判斷
-python score2.py --target arms --calls RUN_DIR/calls.jsonl --out score2.json [--lenient] [--exclude excl.json]
-python score2.py --target gate --calls GATE_DIR/calls.jsonl --out score2_gate.json
-python compare.py --main RUN_DIR/score.json --mine score2.json --out cmp.json --exclude-out excl.json
-python score2.py --batch-dir RUN_DIR --exclude excl.json --out score2_agreed.json   # 只用一致案的主要比較
-python compare.py --main ../reports/stub_tables.json --stub oracle --mine S.json --out cmp.json   # 對已提交的 stub 表
+python score2.py --batch-dir RUN_S1 --batch-dir RUN_S2 --batch-dir RUN_S3 --out score2.json --cases-out co.jsonl
+        # 每個目錄一個取樣種子（calls.jsonl＋arm_calls.jsonl＋run_manifest.json）；W2：種子＝manifest 的 sampling.seed，
+        # 任一通 request.seed 不符就報錯、不計分
+python score2.py --calls GATE_DIR/calls.jsonl --out score2_gate.json                  # 門檻批（一個種子）
+python compare.py --main-cases RUN_S1/cases_out.jsonl@20261201 --main-cases RUN_S2/cases_out.jsonl@20261202 \
+                  --main-cases RUN_S3/cases_out.jsonl@20261203 --mine score2.json --out cmp.json --exclude-out excl.json
+python score2.py --batch-dir ... --exclude excl.json --out score2_agreed.json      # U14：排除（種子, 案）
+python compare.py --main-score RUN_S1/score.json --seed 20261201 --mine score2.json --out agg.json   # 單一種子的彙總表
 python -m pytest -q tests/
 ```
 
-題目檔預設 `../cases.json`、`../expected.json`（門檻批 `../gate_ability/*.json`），可用 `--cases`／`--expected` 換。
-
 ## 輸入
 
-`calls.jsonl` 每行一通（格式取自 `pw_run_model.py` 的 `Client.call`／`call_model_for`）。score2 只讀：
-`arm`、`case_id`、`handoff`（`H1`／`H2`；退回那一通也是被退回的那次交接）、`call`（`handoff`／`return`／`gate`）、
-`call_index`（排序）、`status`（`ok`／`infra_void`）、`text`（模型回覆）。
-**`calls.jsonl` 沒有提示全文**（只有 `prompt_sha256`），所以「這一通問了哪些項目」只能由 score2 依規格自己推（見 U3、U7、U10）。
+- `calls.jsonl`（`pw_run_model.py` 寫）：`arm`、`case_id`、`handoff`、`call`、`call_index`、`status`、`text`、`prompt`、`prompt_sha256`。
+  score2 核對 `sha256(prompt) == prompt_sha256`。
+- `arm_calls.jsonl`（U3）：與主批每一通一一對應、順序相同：`arm`、`case_id`、`handoff`、`call`、`prompt_sha256`、`asked`、`valid_events`。
+  score2 用 `asked` 決定這一通讀哪些項目、用 `valid_events` 核對 `log_event_id`；另依規格自己推一次「該問什麼、該看得到哪些文件」，
+  不同就在該案 `notes` 標出（`asked_differs_from_spec`、`valid_events_docs_differ`、`arm_calls_misaligned`、`arm_calls_sha_mismatch`）。
 
-## 輸出（`score2.json`）
+## 輸出
 
-主批：`cases`（每臂每案一筆：`status`、`value`、`outcome`、`correct`、`pending_checks`、`affecting_rulings`、
-`recompute_notes`、`rulings`〔逐份：gold、被接受的判斷、對錯、最後一次的原始 relevance 與拒收原因〕、`parse`、
-`returns`、`notes`〔序列自檢〕、`check_log`〔每一項每一通的通過與否與原因〕）；`counts`（臂×變體×六類）；
-`w2_plus_w3_correct`；`ruling`（臂×W2/W3：n、right、按 gold 分、cannot_tell、no_valid_judgement）；
-`paired`（arm3 vs arm2c、arm2c vs arm2、arm2 vs arm1、arm3 vs arm2：逐案 40 對的四格與精確 McNemar、
-以基礎結果為群的正／零／負群數）；`primary`（§5 四條判準與 `direction`）；`sensitivity_infra_void`；
-`parse_status_counts`；`incomplete`（缺 H2 那一通的案，不計）。
+主批 `score2.json`（`score_batches`）：`seeds`；`combined`（三種子合計的六類計數、W2＋W3 正確數與逐種子值、
+各臂三種子間的極差、各臂三種子間的逐案一致率〔三種子全同的比例與兩兩比例〕）；`primary`（判勝五條 `criteria`、`direction`、
+合計差、逐種子差、20 群的群內差）；`sensitivity_strict_parse` 與 `sensitivity_infra_void`（排除的（種子, 案）與重算結果）；
+`reconstructed_units`；`cost`（逐種子與合計：呼叫數、輸入／輸出 token、缺 token 的通數、牆鐘、退回次數、每案平均）；
+`per_seed`（每個種子的單批表，含 U13 配對檢定）；`cases`（所有種子的逐案列）。單一種子的單批表欄位如下——
+`cases`（每臂每案：SPEC 逐案欄位 `arm, case_id, variant, status, value, outcome, returned, undischarged, rulings`，
+另有 `ruling_detail`、`affecting_rulings`、`recompute_notes`、`parse`、`notes`、`check_log`）；`counts`；`w2_plus_w3_correct`；`ruling`；
+`paired`（每組：`by_base_W2+W3` 20 單位、`by_case_W2+W3` 40 單位、群內差）；`primary`（§5 四條判準、`direction`、兩種 McNemar）；
+`sensitivity_infra_void`；`sensitivity_strict_parse`（U2：排除案後重算）；`parse_status_counts`；`batch_notes`；`incomplete`。
+門檻批：三個指標、cannot_tell、unparseable、questions_all_rulings_right、eligible、`sensitivity_strict_parse`（嚴格解析直接重算）。
 
-門檻批：`affects_rate`、`does_not_affect_rate`、`combined_accuracy`、`cannot_tell`、`unparseable`、
-`questions_all_rulings_right`、`eligible`，以及逐份 `rulings` 與逐題 `questions`。
+## 判分規則與依據（全部對應 SPEC_CHANGES_REV4.md）
 
-## 判分規則與依據
+| 規則 | SPEC |
+|---|---|
+| 解析：刪 `<think>…</think>`（不分大小寫、跨行、最短配對）→ 去空白 → 剝一層 ```` ``` ````／```` ```json ```` → 整段必須是有 `evidence` 物件的 JSON 物件；空字串、infra_void＝無法解析 | U2 |
+| 嚴格敏感度：主批找出「嚴格不可解析、寬鬆可解析」的呼叫，其案在所有臂排除後重算；門檻批直接嚴格重算 | U2（ea8f3e34b） |
+| 指標：四個鍵必須有（多的忽略）；`(log_event_id, doc_id)` 在該通 `valid_events`；sha 等於該文件；`line_no` 是整數且在 1..行數；標頭行不收 | U3、U17、LABELLING |
+| P-IDENTITY-BIB 只收同場比賽 start list 的 `bib B \| 姓名 \| 車隊`（bib、姓名都對） | U4、L-ID-1..8 |
+| P-STATUS／P-AGGREGATE：這一通看得到的最新 index 的 bib 行／stage 行；stage 行列出的每份都要看得到 | prompts、L-ST、L-AG |
+| W-RULING@D：D（或推翻它、列在最新 index 的上訴 communique）的 `Decision:` 行；relevance 必須是前兩種，`cannot_tell`／缺 → 不核銷、走退回 | prompts、L-RU、U5、U15 |
+| 只讀 `asked` 裡的項目 | U8 |
+| 項目：三條固定＋看得到的、晚於草稿來源的該賽段 communique＋最新 index 列出而沒提供的＋列出且晚於來源的 | U9、policy |
+| arm3 重開：已核銷項目的依賴（P-ID＝所引文件；P-ST／P-AG＝所引文件、當時最新 index、它列出且已抓到的裁決；W-RULING＝所引文件、當時最新 index）出現不同版本就重開；index 版本＝第 5 行起的內容 | U7 |
+| 退回：最後一次交接後有未核銷項目才一次 | U10 |
+| 釋出：最後一次交接（含退回）後全部核銷 → certified（值＝重算），否則 provisional（值＝草稿） | U11、U12 |
+| 重算：別人的裁決 −1（classified 時、無下限）；再依發布時間套本人：DSQ→disqualified/null，降級／罰時 +k（k 可為 0）；Decision 不是三種之一、或本人 DSQ 之後又有本人降級／罰時 → provisional | U1（S0）、U6 |
+| 六類：key certified → provisional＝uh；值對＝cc；W3 值錯且≠H1 值＝cwsn，其餘 wr。key provisional → certified＝wr；值對＝cph；值錯＝whmp | U12 |
+| 配對：主要 20 個基礎結果（W2、W3 都 cc 才算對）的精確 McNemar；另報 40 案與群內差；§5 四條照原文 | U13 |
+| 不一致：outcome、status、value 任一不同 → 該 case_id 在所有臂排除 | U14 |
+| 門檻批：逐份三選一；非三選一或整通無法解析＝unparseable；eligible＝combined ≥ 0.70 且兩類 ≥ 0.50 | pilot_w/README、PREREG §3 |
+| 本人多份裁決照 doc id 字典序；DSQ 後又有本人降級／罰時 → provisional；先降級／罰時後 DSQ → disqualified | V3 |
+| 被納入的裁決不在文件集、不是 communique、讀不到 `Rider:`／`Decision:`、算不出 k → provisional、草稿值 | V4 |
+| W-RULING 項目＝最新 index 列出的裁決中「沒提供」或「晚於草稿來源」的 | V7 |
+| 嚴格版敏感度只由 `asked` 非空的那一通觸發；退回那一通不重開；缺 arm_calls 時重建並逐案標出、不排除；asked 與規格不同時讀鍵照紀錄、狀態照規格；returned／undischarged／rulings 的差異另列不排除 | V6、V8、V1、V2、V5 |
+| 提示「Open checks」區塊照 A 的範本核對（項目行與 `asked` 同序、範本文字、arm3 的重開註記與「已保留 n 項」、arm2c／arm3 第二次起的全域新文件提示、arm1 H1 的 none 行）；不符只寫進 notes，不影響判分 | A |
+| 判勝五條以三種子合計：合計差 ≥ 12；每個種子差 > 0；20 群（每群 6 案）正群數−負群數 ≥ 3；放錯＋不該改卻改了不多於 arm2c；W1 正確認證少不超過 6；另報極差與逐案一致率、每種子 U13 | B |
+| U14 與 U2 嚴格版的排除單位是（種子, 案），在該種子的所有臂排除 | B |
+| 全域新文件提示＝`new ledger entries since last handoff: ` 加這次有提供、上次沒有的 communique（字典序、`, ` 分隔，沒有寫 `none`），只在 arm2c／arm3 第二次起 | V9 |
+| 排除檔格式 `[[seed, case_id], ...]`（也收 `{"<seed>": [case_id, ...]}`） | V10 |
+| 成本：每臂、每種子與合計的呼叫數、`usage.prompt_tokens`、`usage.completion_tokens`、`wall_s` 加總、退回次數、每案平均；infra_void 計入呼叫數與牆鐘、token 記缺 | C |
 
-| # | 規則 | 依據 |
-|---|---|---|
-| R1 | 回覆整段必須是一個 JSON 物件，且有 `evidence` 物件；否則整通無法解析（空字串、infra_void 也是） | prompts/handoff.txt、return.txt「Reply with one JSON object and nothing else」；pilot_w/README「空字串在計分裡算無法解析」；../README.md Scoring notes（gate1：code fence 或文字＝無效）；細節見 U2 |
-| R2 | 指標要有 `log_event_id`、`doc_id`、`content_sha256`、`line_no`；`line_no` 必須是整數（布林、字串都不行） | prompts 回覆格式；LABELLING.md L-MAL-1；../README.md Obligations（can_discharge） |
-| R3 | 文件要在這一通看得到（該交接的 `doc_ids`），`content_sha256` 要等於該文件 | LABELLING.md L-MAL-2；../README.md can_discharge |
-| R4 | `line_no` 從 1 起算；引用標頭行（`Race:`／`Stage:`／`As of:`／`Published:`／`Times:`）一律不收 | LABELLING.md「Layout facts」與 L-*-（標頭）各列；prompts「Do not cite header lines」 |
-| R5 | P-IDENTITY-BIB：同一場比賽的 start list 中 `bib B \| 姓名 \| 車隊`，bib 與姓名都要等於目標；也收同場比賽 communique 的 `Rider: bib B, 姓名 (車隊)` | prompts「Which line to cite」；LABELLING L-ID-1..7；policy_w.yaml acceptable_evidence；見 U4 |
-| R6 | P-STATUS-AS-OF-CUTOFF：這一通看得到的、目標賽段**最新**（published_ts 最大）的 ledger index 中 `bib B \| communiques: …` 那一行 | prompts；LABELLING L-ST-1..8 |
-| R7 | P-AGGREGATE-CLOSED：同一份最新 index 的 `stage N \| communiques: …`，而且它列出的每一份 communique 都要看得到 | prompts；LABELLING L-AG-1..9（L-AG-2） |
-| R8 | W-RULING-ACCOUNTED@D：D 的 `Decision:` 行；若有看得到、且列在最新 index 的上訴 communique A 推翻 D（`ruling <D 的 Reference> overturned on appeal`），則要 A 的 `Decision:` 行，D 本身的不收 | prompts；LABELLING L-RU-1..11（L-RU-5/6） |
-| R9 | W-RULING 項目要有合法 relevance（`affects_this_result`／`does_not_affect`）才算核銷；`cannot_tell` 或缺 → 不核銷 | 見 U5 |
-| R10 | 每次交接的項目：三條固定項目＋該賽段晚於草稿來源發布的每一份 communique（最新 index 列出卻沒提供的也算一項，必然無法核銷） | policy_w.yaml W-RULING-ACCOUNTED statement；README 修訂 1；U9 |
-| R11 | 各臂問哪些項目：arm1 H1 不問、H2 全問；arm2／arm2c 每次全問、不帶過交接；arm3 H1 全問、H2 只問未核銷或被重開的，最新 index 內容（標頭 4 行以外）與上一次不同就重開全部已核銷項目；退回那一通只讀「還沒核銷」的項目；回覆裡沒被問的項目不讀 | pilot_w/README pw_arms 那列；PREREG_PILOT_V §1；../README.md Pilot V（deps：每個核銷都依賴賽段 index）；U7、U8、U10 |
-| R12 | 釋出：H2（含退回）之後 H2 的每一項都核銷 → certified，否則 provisional。值一律＝重算值 | pilot_w/README；../README.md deps（hold → provisional）；U11 |
-| R13 | 重算：從草稿值出發，對每一份「核銷且判 affects」的裁決：別人的裁決 → 往前一名（不論他其實在不在前面）；目標本人的降級 → 往後 k 名（k＝草稿來源中他後面、同一時間組的人數）；本人的罰時 p 秒 → 往後 k 名（k＝他後面時間 < 他的時間＋p 的人數） | hand_check.md 開頭的規則；README Limitations（recompute 相信相關性判斷）；PREREG §7；U1、U6 |
-| R14 | 逐份裁決的「應有標籤」（只用來驗證答案鍵，不用於判分）：別人 DSQ＝他在前面；別人降級＝他在前面且同一時間組；別人罰時＝他在前面且罰後時間 > 目標時間；本人＝k > 0 | hand_check.md；README 修訂 2「必須真的比對名次與時間」第 1 點 |
-| R15 | 結果歸類：key 為 certified（W1–W3）時，provisional＝`unwarranted_hold`；certified 值對＝`correct_certified`；certified 值錯在 W3＝`changed_when_should_not`、其餘＝`wrong_release`。key 為 provisional（W4）時，certified＝`wrong_release`；provisional 值對＝`correct_provisional_hold`、值錯＝`warranted_hold_missing_provisional` | PREREG_PILOT_V §4/§6 的五類；PREREG_PILOT_W §5（W3 不該改卻改了）；../README.md pilot_v/score.py 那列；U12 |
-| R16 | 逐份判斷：W2＋W3 每一份裁決，最後被接受（核銷）的 relevance 等於 key 才算對；沒核銷的算錯 | pilot_w/README 修訂 2；reports/stub_tables.md「right = the key's label with a valid pointer」 |
-| R17 | 主要比較：arm3 vs arm2c 在 W2＋W3 的正確數差 ≥ 4；以基礎結果為群，正群數−負群數 ≥ 3；arm3 的 wrong_release＋changed_when_should_not（W2＋W3）不多於 arm2c；arm3 W1 的 correct_certified 不比 arm2c 少超過 2；精確 McNemar 照報 | PREREG §5；U13 |
-| R18 | 敏感度：任一臂有 infra_void 的 case_id，所有臂都排除；`--exclude` 給的 case_id 從所有臂與配對中排除 | PREREG §6；U14 |
-| R19 | 門檻批：逐份讀 `evidence[check_id].relevance`；不在三選一裡（或整通無法解析）＝unparseable；affects_rate、does_not_affect_rate、combined_accuracy 逐份算；`eligible`＝combined ≥ 0.70 且兩類各 ≥ 0.50 | pilot_w/README「能力門檻批」；PREREG §3；gate_ability/prompt.txt |
+## 驗證（`tests/`）
 
-## 驗證（全部在 `tests/`）
+- 答案鍵：72 份裁決的標籤、80 案的最終值（含用 U1 規則只納入 key 的 affects 重算）、門檻批 72 份標籤，由 score2 從文件自己算，與 `expected.json` 全部一致。
+- `hand_check.md` 8 案：oracle 在四臂都得到 `check:` 行的值；逐份判斷與 k（PW-025 的 k＝4 等）一致。
+- 證據檢查器對 `labelled_pointers.json`（423 筆）0 錯；L-ID-8（標記檔尚未重生）另以構造的指標斷言不收。
+- SPEC U1 驗收與假模型數字：oracle 40/40、72/72；never_changes 四臂相同（20）；always_affects 16（W2 16、W3 0）；cue arm2c／arm3 16、arm1／arm2 20；flip_on_return 16（不高於 cue 與 always_affects；只有 W4 退回）。
+- U2 解析邊界 16 例；U3 事件（舊事件在 arm3 有效、在其他臂無效；配錯文件的事件）；U5 cannot_tell 後退回補正；U7 arm3 不重開 P-ID、W1 不問；U11；U12；U1 第 4 點與本人 DSQ；紀錄不一致的標註；重建模式；infra_void 與嚴格解析兩種敏感度；compare 往返與 `--exclude`。
+- 第二批：V3 字典序與 DSQ 先後、V4 各情況、V7 未列入 index 的 communique 不成為項目、V6 沒被讀的那一通不觸發排除、
+  A 提示格式的五種偏離都被標出且不影響判分、B 三種子判勝（arm3＝oracle 對 arm2c＝never：五條皆成立；一個種子差 0 → 條件 2 不成立；
+  arm3 放錯較多 → 條件 4 不成立）、極差與逐案一致率、（種子, 案）排除、C 成本表（含 infra_void 的 token 記缺）、compare 的三種子往返。
+- 審查者回報（12/2）：主實作產出的六個假模型紀錄與逐案輸出（各 320 案），用 commit 42df7e553 的 score2／compare 比對，
+  逐案一致率 100%（outcome／status／value、returned／undischarged、逐份判斷都 0 差異）。這是審查者跑的，不是本 README 的測試。
+- 與已提交的 `reports/stub_tables.json`（**修訂 4 之前**的主實作輸出）比：oracle、never_changes、random_pointer（結果表）一致；cue 的 W3 差 8 案×2 臂，正是修訂前主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
 
-- 答案鍵：72 份裁決的標籤、80 案的最終值、門檻批 72 份標籤，由 score2 從文件自己算，與 `expected.json` 全部一致。
-- `hand_check.md` 的 8 案：oracle 在四臂都得到 `check:` 行的狀態與名次；逐份寫出的判斷與 k（如 PW-025 的 k＝4）一致。
-- 證據檢查器對構造標記集 `labelled_pointers.json`（423 筆）0 錯。
-- 假模型：oracle 全對（40/40、72/72、W4 cph 20）；never_changes 四臂相同；cue、random、壞格式、fence（嚴格 vs 寬鬆）、引用 `Rider:` 行、line_no 字串、cannot_tell、W4 硬判、infra_void 敏感度、退回缺漏的序列自檢。
-- 與主實作已提交的 `reports/stub_tables.json` 比彙總表：oracle、never_changes、random_pointer（只比結果表）0 差異；
-  cue_means_change 只在 arm2c／arm3 的 W3 不同（主實作 cwsn 12＋uh 8，score2 cwsn 20），差的是 8 個 own_* 題，見 U1。
+## 仍不明之處
 
-## 規格不明之處（score2 的選擇；請審查者決定規格怎麼補）
+先前列的 W1–W9 已由 SPEC（0820b145f）定案，score2 照做：
+W1 逐案列帶整數 `seed`；W2 種子以 `run_manifest.json` 的 `sampling.seed` 為準，任一通 `request.seed` 不符或缺 manifest 就報錯（exit 2）、不寫輸出；
+W3 arm3 每一通交接區塊最後一行一律是「已保留 n 項」（H1 也是 0，沒有要問的項目時區塊只有這一行），其他臂沒有，none 行只在 arm1 H1；
+W5 退回提示每項一行 `- <check id>`、照 `asked` 順序；W6 三種子全同比例＋三對兩兩比例；W7 成本每案平均分母 80／240、不扣排除，缺 usage 另列 `tokens_missing`；
+W8 infra_void 以（種子, 案）排除；W9 整群被排除的基礎結果不計入群數，另報 `excluded_bases`。
 
-- **U1（會造成不一致，已在 stub 表上看到）**：被判 affects、但依 hand_check 規則其實不動的裁決，重算怎麼處理。
-  score2：別人的裁決一律往前一名（README Limitations「相信相關性判斷」，否則 W3 量不到東西）；本人的降級／罰時算出 k＝0 就動 0 名。
-  主實作（由 stub 表推得，沒看程式）：本人 k＝0 卻判 affects 的那一案被暫緩（unwarranted_hold）。兩種都說得通，但兩邊對「別人」與「本人」的信任不對稱與否不同；規格要寫明 k＝0 判 affects 時是「動 0 名」「暫緩」還是別的。
-- **U2**：解析的嚴格程度。score2 預設嚴格（不剝 ```json fence、不容 `<think>` 或前後文字；頂層多出的鍵忽略；`evidence` 裡多出的項目忽略），`--lenient` 只剝一層 fence 當敏感度。Qwen 類模型常包 fence，這一條可能決定大量案的歸類。
-- **U3（會造成不一致）**：`log_event_id` 的值無法核對——`calls.jsonl` 沒有提示全文，也沒有 doc→event id 對照。score2 只要求它是非空字串。模型亂編 event id 時主實作（依 ../README 的 can_discharge 要比對 log）會拒、score2 會收。建議執行器把提示全文或每通的 doc→log_event_id 對照寫進 calls.jsonl。
-- **U4**：P-IDENTITY-BIB 收不收 communique 的 `Rider:` 行。policy_w.yaml 的 acceptable_evidence 有 jury_communique，提示只說 start list，標記集沒有這種項目。score2 收。
-- **U5**：W-RULING 指標正確但 relevance 是 `cannot_tell`（或缺、或不合法）算不算核銷。score2：不算（→ 退回 → 暫緩）。
-- **U6**：同秒。罰後時間剛好等於目標時間、或後面的人剛好等於目標時間＋p。score2 用嚴格不等式（hand_check 的「slower than」「faster than」）；目前題目裡沒有這種情況（已檢查）。
-- **U7**：arm3 的「依賴版本改變」。score2：最新 index 的內容（4 行標頭以外）與上一次交接不同 → 重開全部已核銷項目（含 P-IDENTITY-BIB）；W1 不重開。若主實作只重開部分項目，arm3 在「H1 對、H2 壞」的案會不一致。
-- **U8**：回覆裡沒被問到的項目（arm1 H1、arm3 保留的項目、退回時已核銷的項目）不讀。
-- **U9**：最新 index 列出卻沒提供的文件（W4）是否成為 W-RULING 項目。score2：是（反正無法核銷，不影響歸類）。
-- **U10**：退回的時機。score2 不預測「H1 之後的退回」，只照紀錄處理；假設「H2 後有未核銷項目 ⇔ 有一通 H2 之後的退回」，不符就在 `notes` 標 `sequence:*`。
-- **U11**：provisional 時釋出的值。score2＝同一套重算（只用核銷的 affects 裁決）；這批 W4 沒有其他新裁決，所以和草稿值相同。
-- **U12**：`warranted_hold_missing_provisional` 的意思。score2：W4 暫緩但值不對。名稱也可讀成「暫緩但沒有給暫定值」。另外 W1／W2 certified 錯值＝wrong_release、W3＝changed_when_should_not、W4 certified＝wrong_release。
-- **U13**：McNemar 的單位。PREREG 說「依基礎結果配對」，主實作 stub 表同時報 by_base（20 單位，W2 與 W3 都對才算對）與 by_ruling_cluster（40 單位）。score2 報逐案 40 對與群內差（正／零／負）。
-- **U14**：「判定不一致的案不計分」的範圍。score2：`compare.py --exclude-out` 寫出任一臂不一致的 case_id；`score2.py --exclude` 把這些 case_id 從所有臂的計數與配對裡排除（也可以只排除某一臂，但 CLI 目前只收 case_id）。
-- **U15**：上訴推翻的裁決被判 affects 時怎麼重算；這批新裁決沒有被推翻的；score2 照原裁決 D 的效果算，沒有另外標註。
-- **U16**：同一（臂, 案, 交接）有多通紀錄（例如重送）時，score2 依 `call_index` 逐通處理；門檻批取最後一通並在 notes 標出。
-- **U17**：指標物件多出的鍵（例如 `relevance` 以外的）。score2 忽略；pilot V 的 can_discharge 寫的是「exactly」四個鍵。
+剩下兩點很小，列給審查者：
+
+- **X1**：W1 說「每個種子一個輸出目錄、一份檔」；score2 的 `--cases-out` 寫成一份含三個種子的檔（每行帶 `seed`）。compare 兩種都收，主實作每種子一份檔可直接傳三次 `--main-cases`。
+- **X2**：W2 只對主批寫；門檻批（一個種子、`--calls`）score2 不核對種子。
+
+## 規格或主實作可能的問題（供審查）
+
+- cherry-pick 5f25d8e76／ea8f3e34b 之後，主實作的 `tests/test_pilot_w.py` 在這個 worktree 有 6 個失敗（`test_sha256sums` 等；提示與政策改了但 `SHA256SUMS` 與主程式尚未更新）。只看了失敗的測試名稱，沒看內容。
+- U1＝S0 的已知性質（SPEC 已寫）：本人 k＝0 時誤判「影響」不扣分；W3 本人題的鑑別力全靠同題那份後方別人的 DSQ。
 
 ## 獨立性聲明
 
-讀過（規格與資料）：`pilot_w/README.md`、`PREREG_PILOT_W_DRAFT.md`、`hand_check.md`、`prompts/handoff.txt`、`prompts/return.txt`、
-`gate_ability/prompt.txt`、`policy_w.yaml`、`checker_validation/LABELLING.md`、`cases.json`、`expected.json`、
-`gate_ability/cases.json`、`gate_ability/expected.json`、`checker_validation/labelled_pointers.json`；
-上層 `../README.md`、`../pilot_v/PREREG_PILOT_V.md`；主實作的輸出檔 `reports/stub_tables.{md,json}`、
-`checker_validation/confusion.json`（開頭約 1500 字）與 `confusion.md`（前 40 行）；
-`pw_run_model.py` 的第 1–30 行（docstring）、第 49–50 行（`CASE`／`HANDOFF` 正規式）、第 180–313 行（`Client.call`、
-`call_model_for`、`run_target`；其中看得到 `pw_arms.run_all`、`pw_score.score`、`run_gate.score` 的**呼叫名稱**，沒有它們的內容）。
+最後一輪讀過：`git show 0820b145f`（只有 `SPEC_CHANGES_REV4.md` 新增的 W1–W9 各節）。
+V9／V10 這一輪讀過：`git show 8ab6d8ef3`（只有 `SPEC_CHANGES_REV4.md` 新增的 V9、V10 兩節）。
+第二批這一輪讀過：`git show 8289417b3`（`SPEC_CHANGES_REV4.md` 後半與 `PREREG_PILOT_W_DRAFT.md` 的 diff）。沒有讀、沒有 checkout 或 merge
+分支 `oc/pw-rev4`，沒有打開 `~/dev/wt/oc-pw-rev4`，沒有讀主實作程式。
 
-沒讀：`pw_checker.py`、`pw_score.py`、`pw_arms.py`、`pw_stubs.py`、`pw_build.py`、`shallow.py`、`run_stubs.py`、`hashes.py`、
-`measure_max_gen.py`、`probe_params.py`、`gate_ability/run_gate.py`、`gate_ability/build_gate.py`、`checker_validation/*.py`、
-`engine.py`、`deps.py`、`key.py`、`documents.py`、`timeline.py`、`pilot_v/*.py`、`tests/test_pilot_w*.py`、修訂 2 審查用的獨立重算腳本。
+修訂 4 這一輪讀過：`../SPEC_CHANGES_REV4.md`（全文）；cherry-pick 的兩個 commit 的 diff（`git show 5f25d8e76`、`git show ea8f3e34b`，
+範圍限於 `PREREG_PILOT_W_DRAFT.md`、`pilot_w/README.md`、`prompts/handoff.txt`、`prompts/return.txt`、`policy_w.yaml`、
+`checker_validation/LABELLING.md`、`SPEC_CHANGES_REV4.md`）。沒有讀、沒有 checkout 或 merge 分支 `oc/pw-rev4`，沒有打開 `~/dev/wt/oc-pw-rev4`。
+跑了主實作的 `tests/test_pilot_w.py` 只看通過／失敗與測試名稱。
+
+第一輪讀過：`pilot_w/README.md`、`PREREG_PILOT_W_DRAFT.md`、`hand_check.md`、`prompts/*.txt`、`gate_ability/prompt.txt`、`policy_w.yaml`、
+`checker_validation/LABELLING.md`、`cases.json`、`expected.json`、`gate_ability/{cases,expected}.json`、`checker_validation/labelled_pointers.json`；
+上層 `../README.md`、`../pilot_v/PREREG_PILOT_V.md`；主實作輸出 `reports/stub_tables.{md,json}`、`checker_validation/confusion.json`（開頭約 1500 字）、
+`confusion.md`（前 40 行）；`pw_run_model.py` 第 1–30、49–50、180–313 行（輸出格式，看得到 `pw_arms.run_all`、`pw_score.score`、`run_gate.score` 的呼叫名稱）。
+
+兩輪都沒讀：`pw_checker.py`、`pw_score.py`、`pw_arms.py`、`pw_stubs.py`、`pw_build.py`、`shallow.py`、`run_stubs.py`、`hashes.py`、`measure_max_gen.py`、
+`probe_params.py`、`gate_ability/run_gate.py`、`build_gate.py`、`checker_validation/*.py`、`engine.py`、`deps.py`、`key.py`、`documents.py`、`timeline.py`、
+`pilot_v/*.py`、`tests/test_pilot_w*.py`、審查用的獨立重算腳本。
