@@ -96,8 +96,13 @@ python -m pytest -q tests/
 - 第二批：V3 字典序與 DSQ 先後、V4 各情況、V7 未列入 index 的 communique 不成為項目、V6 沒被讀的那一通不觸發排除、
   A 提示格式的五種偏離都被標出且不影響判分、B 三種子判勝（arm3＝oracle 對 arm2c＝never：五條皆成立；一個種子差 0 → 條件 2 不成立；
   arm3 放錯較多 → 條件 4 不成立）、極差與逐案一致率、（種子, 案）排除、C 成本表（含 infra_void 的 token 記缺）、compare 的三種子往返。
-- 審查者回報（12/2）：主實作產出的六個假模型紀錄與逐案輸出（各 320 案），用 commit 42df7e553 的 score2／compare 比對，
-  逐案一致率 100%（outcome／status／value、returned／undischarged、逐份判斷都 0 差異）。這是審查者跑的，不是本 README 的測試。
+- 審查者回報（12/2，審查者更正）：
+  - 初步比對：主實作 a1c4bed62 產出的六個假模型紀錄與逐案輸出（各 320 案、一個種子），用 commit baf6fedaf 的 score2／compare 比對，
+    逐案一致率 100%（outcome／status／value、returned／undischarged、逐份判斷都 0 差異）；唯一的註記是 W4 的新文件提示，後由 V9 定案。
+  - 最終比對：主實作 cc97bf55e（修訂 4 全部）× 六個假模型 × 三個種子（各 960 案），用 commit 87208344c 的 score2／compare 比對，
+    逐案一致率 100%，欄位差異、逐份判斷差異、重建單位、註記都是 0；三種子合計的五條判準兩邊逐條相同。另加一個混合情境
+    （arm2c＝never_changes、arm3＝oracle，第三個種子的 arm3＝random_pointer），960 案一致、五條判準逐條相同。
+  - 這些是審查者跑的，不是本 README 的測試。
 - 與已提交的 `reports/stub_tables.json`（**修訂 4 之前**的主實作輸出）比：oracle、never_changes、random_pointer（結果表）一致；cue 的 W3 差 8 案×2 臂，正是修訂前主實作「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。
 
 ## 仍不明之處
