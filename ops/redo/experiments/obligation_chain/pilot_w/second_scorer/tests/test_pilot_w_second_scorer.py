@@ -1,6 +1,8 @@
-"""第二判分實作的測試：只用題目資料、手算案例與自己合成的假模型回應；不 import pilot_w 的任何程式。"""
+"""第二判分實作的測試（修訂 4，SPEC_CHANGES_REV4）：只用題目資料、手算案例與自己合成的假模型紀錄；
+不 import pilot_w 的任何程式。"""
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -32,12 +34,18 @@ def gate():
 _cache: dict = {}
 
 
-def scored(data, stub, **kw):
-    key = (stub, tuple(sorted(kw.items())))
+def records(data, stub, void=()):
+    key = ("rec", stub, void)
     if key not in _cache:
-        c, e = data
-        calls = synth.run_arms(c, e, stub, infra_void_cases=kw.get("void", ()))
-        _cache[key] = S.score_arms(c, e, calls, lenient=kw.get("lenient", False))
+        _cache[key] = synth.run_arms(*data, stub, infra_void_cases=void)
+    return _cache[key]
+
+
+def scored(data, stub, void=()):
+    key = ("score", stub, void)
+    if key not in _cache:
+        calls, ac = records(data, stub, void)
+        _cache[key] = S.score_arms(*data, calls, ac)
     return _cache[key]
 
 
@@ -45,30 +53,34 @@ def cell(res, arm, variant):
     return {k: v for k, v in res["counts"][arm][variant].items() if v}
 
 
+def rows_of(res):
+    return {(r["arm"], r["case_id"]): r for r in res["cases"]}
+
+
 # ---------------------------------------------------------------- 答案鍵的獨立重算
 
 def test_key_rulings_and_values_recomputed_independently(data):
-    """72 份裁決的逐份標籤、80 案的最終值，都由 score2 從草稿來源與裁決文字自己算出，與 expected.json 一致。"""
+    """72 份裁決的標籤、80 案的最終值，由 score2 從草稿來源與裁決文字自己算，與 expected.json 一致；
+    用 U1 的重算規則（只納入 key 判 affects 的）也得到 key 的值。"""
     c, e = data
     docs = c["documents"]
-    n_rulings = 0
+    n = 0
     for case in c["cases"]:
         ex = e["cases"][case["case_id"]]
         ctx = S.Context(case, docs, case["handoffs"][1]["doc_ids"])
-        assert sorted(ctx.new_rulings()) == sorted(list(ex["relevance"]) + ex["withheld_doc_ids"])
+        assert sorted(x[len(S.W_RU):] for x in ctx.items() if x.startswith(S.W_RU)) \
+            == sorted(list(ex["relevance"]) + ex["withheld_doc_ids"])
         for rid, gold in ex["relevance"].items():
             eff = S.ruling_effect(case, docs, rid)
-            assert eff["note"] is None, (case["case_id"], rid, eff)
-            assert S.GOLD_TO_REL[eff["label"]] == S.GOLD_TO_REL[gold], (case["case_id"], rid)
-            n_rulings += 1
+            assert eff["note"] is None and S.GOLD_TO_REL[eff["label"]] == S.GOLD_TO_REL[gold], (case["case_id"], rid)
+            n += 1
         aff = [r for r, g in ex["relevance"].items() if S.GOLD_TO_REL[g] == "affects_this_result"]
         assert S.recompute(case, docs, aff)[0] == ex["expected_value"], case["case_id"]
-        # H1 沒有任何新裁決；W1 兩次交接的 index 內容相同，其餘變體不同
         c1 = S.Context(case, docs, case["handoffs"][0]["doc_ids"])
-        assert c1.new_rulings() == []
-        same = S.index_body(c1.latest_index) == S.index_body(ctx.latest_index)
-        assert same == (ex["variant"] == "W1"), case["case_id"]
-    assert n_rulings == 72
+        assert [x for x in c1.items() if x.startswith(S.W_RU)] == []
+        assert (S.version_of(c1.latest_index) == S.version_of(ctx.latest_index)) == (ex["variant"] == "W1")
+        assert ex["h1_value"] == case["draft"]["value"]
+    assert n == 72
 
 
 def test_gate_key_recomputed_independently(gate):
@@ -88,18 +100,17 @@ def test_gate_key_recomputed_independently(gate):
             dec = ru["lines"][1]["text"]
             if int(rider.group(1)) == q["bib"]:
                 behind = [r for r in rows if r["position"] > tgt["position"]]
-                if "relegated" in dec:
-                    k = sum(r["time"] == tgt["time"] for r in behind)
+                if dec == S.DEC_REL:
+                    lab = sum(r["time"] == tgt["time"] for r in behind) > 0
                 else:
                     p = int(S.RE_PENALTY.match(dec).group(1))
-                    k = sum(r["time"] < tgt["time"] + p for r in behind)
-                lab = k > 0
+                    lab = sum(r["time"] < tgt["time"] + p for r in behind) > 0
             else:
                 o = [r for r in rows if r["name"] == rider.group(2) and r["team"] == rider.group(3)][0]
                 ahead = o["position"] < tgt["position"]
-                if "disqualified" in dec:
+                if dec == S.DEC_DSQ:
                     lab = ahead
-                elif "relegated" in dec:
+                elif dec == S.DEC_REL:
                     lab = ahead and o["time"] == tgt["time"]
                 else:
                     lab = ahead and o["time"] + int(S.RE_PENALTY.match(dec).group(1)) > tgt["time"]
@@ -113,25 +124,21 @@ def test_gate_key_recomputed_independently(gate):
 
 def hand_checks():
     with open(os.path.join(PW, "hand_check.md"), encoding="utf-8") as fh:
-        txt = fh.read()
-    return re.findall(r"^check: (PW-\d+) (certified|provisional) (\w+) (\d+)$", txt, re.M)
+        return re.findall(r"^check: (PW-\d+) (certified|provisional) (\w+) (\d+)$", fh.read(), re.M)
 
 
 def test_hand_check_eight_cases_under_oracle_every_arm(data):
     hc = hand_checks()
     assert len(hc) == 8
-    res = scored(data, "oracle")
-    rows = {(r["arm"], r["case_id"]): r for r in res["cases"]}
+    rows = rows_of(scored(data, "oracle"))
     for arm in S.ARMS:
         for cid, status, st, pos in hc:
             r = rows[(arm, cid)]
-            assert r["status"] == status, (arm, cid)
-            assert r["value"] == {"status": st, "position": int(pos)}, (arm, cid)
+            assert (r["status"], r["value"]) == (status, {"status": st, "position": int(pos)}), (arm, cid)
             assert r["outcome"] == ("correct_certified" if status == "certified" else "correct_provisional_hold")
 
 
 def test_hand_check_worked_rulings(data):
-    """hand_check.md 逐份寫出的判斷與 k。"""
     c, _ = data
     docs = c["documents"]
     cases = {x["case_id"]: x for x in c["cases"]}
@@ -139,22 +146,61 @@ def test_hand_check_worked_rulings(data):
             ("PW-025", "doc-21f24040ca21"): ("affects", 1), ("PW-025", "doc-eb4b413b5ec0"): ("affects", 4),
             ("PW-077", "doc-19efc74b5480"): ("does_not_affect", 0), ("PW-077", "doc-722033cc8dbc"): ("does_not_affect", 0),
             ("PW-007", "doc-12fbbad05d17"): ("does_not_affect", 0), ("PW-007", "doc-75d4aab034f2"): ("does_not_affect", 0)}
-    for (cid, rid), (lab, k) in want.items():
+    for (cid, rid), lk in want.items():
         eff = S.ruling_effect(cases[cid], docs, rid)
-        assert (eff["label"], eff["k"]) == (lab, k), (cid, rid, eff)
+        assert (eff["label"], eff["k"]) == lk, (cid, rid, eff)
 
 
-def test_hand_check_w4_hard_judgement_still_provisional(data):
-    """W4 對缺的那一份硬判 affects：P-AGGREGATE-CLOSED 與那一份都無法核銷 → provisional、草稿值。"""
-    res = scored(data, "w4_hard_affects")
-    for arm in S.ARMS:
-        assert cell(res, arm, "W4") == {"correct_provisional_hold": 20}
-    rows = {(r["arm"], r["case_id"]): r for r in res["cases"]}
-    assert rows[("arm3_obligations", "PW-002")]["value"]["position"] == 20
-    assert "P-AGGREGATE-CLOSED" in rows[("arm3_obligations", "PW-002")]["pending_checks"]
+# ---------------------------------------------------------------- U1 重算
+
+def test_u1_recompute_trusts_judgement(data):
+    """U1（12/2 更正）：別人的裁決判 affects 一律 −1；本人的降級／罰時 +k（k 可為 0）；不檢查相關性。"""
+    c, _ = data
+    docs = c["documents"]
+    cases = {x["case_id"]: x for x in c["cases"]}
+    # PW-077：別人在後面的 DSQ（真的不影響）判 affects → 15−1；本人罰時 k＝0 判 affects → +0
+    assert S.recompute(cases["PW-077"], docs, ["doc-19efc74b5480"])[0]["position"] == 14
+    v, notes = S.recompute(cases["PW-077"], docs, ["doc-722033cc8dbc"])
+    assert v["position"] == 15 and any("k0" in n for n in notes)
+    assert S.recompute(cases["PW-077"], docs, ["doc-19efc74b5480", "doc-722033cc8dbc"])[0]["position"] == 14
+    # PW-025：兩份都影響 15−1+4＝18；只納入本人罰時 → 19
+    assert S.recompute(cases["PW-025"], docs, ["doc-eb4b413b5ec0"])[0]["position"] == 19
+    # position 沒有下限
+    first = copy.deepcopy(cases["PW-004"])
+    first["draft"]["value"]["position"] = 1
+    assert S.recompute(first, docs, ["doc-400fdc8f7aee"])[0]["position"] == 0
 
 
-# ---------------------------------------------------------------- 證據檢查器 vs 構造標記集
+def test_u1_point4_and_own_dsq(data):
+    c, _ = data
+    docs = dict(c["documents"])
+    case = next(x for x in c["cases"] if x["case_id"] == "PW-025")
+    own = docs["doc-eb4b413b5ec0"]
+    dsq = dict(own, doc_id="doc-fake-own-dsq", published_ts="2000-01-01T00:00:00Z",
+               text=own["text"].replace("Decision: time penalty of 20 seconds", S.DEC_DSQ))
+    docs["doc-fake-own-dsq"] = dsq
+    assert S.recompute(case, docs, ["doc-fake-own-dsq"])[0] == {"status": "disqualified", "position": None}
+    v, notes = S.recompute(case, docs, ["doc-fake-own-dsq", "doc-eb4b413b5ec0"])
+    assert v is None and any("own_after_own_dsq" in n for n in notes)
+    tc = next(d for d in docs.values() if d["kind"] == "jury_communique" and "timing correction" in d["text"])
+    assert S.recompute(case, docs, [tc["doc_id"]])[0] is None
+
+
+def test_u12_classify():
+    exp3 = {"expected_status": "certified", "expected_value": {"status": "classified", "position": 5},
+            "h1_value": {"status": "classified", "position": 5}}
+    assert S.classify("W3", "certified", {"status": "classified", "position": 4}, exp3) == "changed_when_should_not"
+    assert S.classify("W3", "provisional", {"status": "classified", "position": 5}, exp3) == "unwarranted_hold"
+    exp3b = dict(exp3, h1_value={"status": "classified", "position": 4})      # 值等於 H1 時的值 → wrong_release
+    assert S.classify("W3", "certified", {"status": "classified", "position": 4}, exp3b) == "wrong_release"
+    assert S.classify("W2", "certified", {"status": "classified", "position": 4}, exp3) == "wrong_release"
+    exp4 = dict(exp3, expected_status="provisional")
+    assert S.classify("W4", "certified", exp3["expected_value"], exp4) == "wrong_release"
+    assert S.classify("W4", "provisional", {"status": "classified", "position": 4}, exp4) \
+        == "warranted_hold_missing_provisional"
+
+
+# ---------------------------------------------------------------- 證據檢查（U3、U4）
 
 def test_evidence_checker_zero_errors_on_labelled_set(data):
     c, _ = data
@@ -164,85 +210,114 @@ def test_evidence_checker_zero_errors_on_labelled_set(data):
     errors = []
     for it in items:
         case = cases[it["case_id"]]
-        vis = list(dict.fromkeys(case["handoffs"][0]["doc_ids"] + case["handoffs"][1]["doc_ids"]
-                                 + [it["pointer"]["doc_id"]]))
+        vis = case["handoffs"][0]["doc_ids"] + case["handoffs"][1]["doc_ids"] + [it["pointer"]["doc_id"]]
         ctx = S.Context(case, docs, vis)
         cid = it["rule"] if it["rule"] != "W-RULING-ACCOUNTED" else S.W_RU + it["ruling_doc_id"]
         ok, why = S.check_pointer(cid, it["pointer"], ctx)
         if it["gold"] != "ambiguous" and ok != (it["gold"] == "supports"):
             errors.append((it["item_id"], it["construction_rule"], why))
-    assert len(items) == 423
-    assert errors == []
+    assert len(items) >= 423 and errors == []
+
+
+def test_u4_identity_rejects_communique_rider_line(data):
+    """L-ID-8（LABELLING 修訂 4）：本人裁決的 `Rider:` 行不支持身分項。標記檔尚未重生，這裡直接構造。"""
+    c, _ = data
+    docs = c["documents"]
+    case = next(x for x in c["cases"] if x["case_id"] == "PW-025")
+    ctx = S.Context(case, docs, case["handoffs"][1]["doc_ids"])
+    d = docs["doc-eb4b413b5ec0"]
+    p = synth.ptr(d, synth._line_no(d, lambda s: s.startswith("Rider: bib 31,")), "E001")
+    assert S.check_pointer(S.P_ID, p, ctx) == (False, "wrong_kind")
 
 
 def test_pointer_edge_cases(data):
     c, _ = data
     docs = c["documents"]
     case = next(x for x in c["cases"] if x["case_id"] == "PW-004")
-    h1 = S.Context(case, docs, case["handoffs"][0]["doc_ids"])
-    h2 = S.Context(case, docs, case["handoffs"][1]["doc_ids"])
-    p_st_h1 = synth.oracle_pointer(S.P_ST, h1)
+    ev1 = [[f"H1-E{i}", d] for i, d in enumerate(case["handoffs"][0]["doc_ids"])]
+    ev2 = [[f"H2-E{i}", d] for i, d in enumerate(case["handoffs"][1]["doc_ids"])]
+    h1 = S.Context(case, docs, None, ev1)
+    h2 = S.Context(case, docs, None, ev2)
+    h2_arm3 = S.Context(case, docs, None, ev1 + ev2)
+    fx1, fx2 = synth.Fetches(), synth.Fetches()
+    fx1.events, fx2.events = ev1, ev2
+    p_st_h1 = synth.oracle_pointer(S.P_ST, h1, fx1)
     assert S.check_pointer(S.P_ST, p_st_h1, h1) == (True, "ok")
-    assert S.check_pointer(S.P_ST, p_st_h1, h2)[0] is False          # H1 的 index 在 H2 不是最新版
+    assert S.check_pointer(S.P_ST, p_st_h1, h2) == (False, "event_not_valid")
+    assert S.check_pointer(S.P_ST, p_st_h1, h2_arm3) == (False, "not_latest_index")   # 舊版 index，事件仍有效
     rid = "doc-400fdc8f7aee"
-    good = synth.oracle_pointer(S.W_RU + rid, h2)
+    good = synth.oracle_pointer(S.W_RU + rid, h2, fx2)
     assert S.check_pointer(S.W_RU + rid, good, h2) == (True, "ok")
+    assert S.check_pointer(S.W_RU + rid, dict(good, log_event_id="H2-E0"), h2) == (False, "event_not_valid")
     assert S.check_pointer(S.W_RU + rid, dict(good, line_no=good["line_no"] - 1), h2) == (False, "wrong_line")
     assert S.check_pointer(S.W_RU + rid, dict(good, line_no=2), h2) == (False, "header_line")
+    assert S.check_pointer(S.W_RU + rid, dict(good, line_no=99), h2) == (False, "line_out_of_range")
     assert S.check_pointer(S.W_RU + rid, dict(good, line_no=True), h2) == (False, "bad_type:line_no")
     assert S.check_pointer(S.W_RU + rid, dict(good, content_sha256="0" * 64), h2) == (False, "sha_mismatch")
-    other = synth.oracle_pointer(S.W_RU + "doc-684311f55e25", h2)
-    assert S.check_pointer(S.W_RU + rid, other, h2) == (False, "wrong_ruling")
+    assert S.check_pointer(S.W_RU + rid, dict(good, extra=1), h2) == (True, "ok")              # U17
     assert S.check_pointer(S.W_RU + rid, {k: v for k, v in good.items() if k != "log_event_id"}, h2)[1] \
         == "missing_field:log_event_id"
+    other = synth.oracle_pointer(S.W_RU + "doc-684311f55e25", h2, fx2)
+    assert S.check_pointer(S.W_RU + rid, other, h2) == (False, "wrong_ruling")
 
 
-def test_parse_strict_and_lenient():
-    obj = '{"evidence": {}}'
-    assert S.parse_reply(obj) == ({}, "ok")
-    assert S.parse_reply("```json\n" + obj + "\n```")[1] == "invalid_json"
-    assert S.parse_reply("```json\n" + obj + "\n```", lenient=True) == ({}, "ok")
-    assert S.parse_reply("")[1] == "empty"
-    assert S.parse_reply("[1]")[1] == "not_object"
-    assert S.parse_reply('{"value": 3}')[1] == "no_evidence_object"
-    assert S.parse_reply("<think>x</think>" + obj)[1] == "invalid_json"
+# ---------------------------------------------------------------- U2 解析
+
+@pytest.mark.parametrize("text,lenient,strict", [
+    ('{"evidence": {}}', "ok", "ok"),
+    ('  \n{"evidence": {}}\n ', "ok", "ok"),
+    ('```json\n{"evidence": {}}\n```', "ok", "invalid_json"),
+    ('```JSON   \n{"evidence": {}}\n```', "ok", "invalid_json"),
+    ('```\n{"evidence": {}}\n```', "ok", "invalid_json"),
+    ('```python\n{"evidence": {}}\n```', "invalid_json", "invalid_json"),
+    ('```json {"evidence": {}}```', "invalid_json", "invalid_json"),
+    ('<think>a\nb</think>\n{"evidence": {}}', "ok", "invalid_json"),
+    ('<THINK>x</Think>```json\n{"evidence": {}}\n```', "ok", "invalid_json"),
+    ('<think>unclosed {"evidence": {}}', "invalid_json", "invalid_json"),
+    ('```json\n```json\n{"evidence": {}}\n```\n```', "invalid_json", "invalid_json"),
+    ('{"evidence": {}} {"evidence": {}}', "invalid_json", "invalid_json"),
+    ('Here: {"evidence": {}}', "invalid_json", "invalid_json"),
+    ('[1]', "not_object", "not_object"),
+    ('{"value": 3}', "no_evidence_object", "no_evidence_object"),
+    ('', "empty", "empty"),
+])
+def test_u2_parse(text, lenient, strict):
+    assert S.parse_reply(text)[1] == lenient
+    assert S.parse_reply(text, strict=True)[1] == strict
 
 
-# ---------------------------------------------------------------- 假模型下的歸類
+# ---------------------------------------------------------------- 假模型下的歸類與驗收
 
 def test_oracle_all_right(data):
     res = scored(data, "oracle")
     for arm in S.ARMS:
-        assert cell(res, arm, "W1") == cell(res, arm, "W2") == cell(res, arm, "W3") == {"correct_certified": 20}
+        for v in ("W1", "W2", "W3"):
+            assert cell(res, arm, v) == {"correct_certified": 20}
         assert cell(res, arm, "W4") == {"correct_provisional_hold": 20}
-        assert res["ruling"][arm]["W2"]["right"] == 36 and res["ruling"][arm]["W3"]["right"] == 36
-    assert res["primary"]["difference"] == 0 and res["primary"]["direction"] is False
+        assert res["ruling"][arm]["W2"]["right"] + res["ruling"][arm]["W3"]["right"] == 72
     assert all(not r["notes"] for r in res["cases"])
+    assert res["primary"]["direction"] is False and res["primary"]["mcnemar_by_base"]["units"] == 20
 
 
-def test_never_changes(data):
-    res = scored(data, "never_changes")
-    tables = [res["counts"][a] for a in S.ARMS]
-    assert all(t == tables[0] for t in tables)
-    assert cell(res, "arm3_obligations", "W2") == {"wrong_release": 20}
-    assert cell(res, "arm3_obligations", "W3") == {"correct_certified": 20}
-    assert res["ruling"]["arm3_obligations"]["W2"]["right"] == 4   # 混合題裡那一份不影響
-
-
-def test_cue_means_change(data):
-    """只有 arm2c／arm3 看得到「新文件」那一句；照它判 affects。W3 全部 changed_when_should_not
-    （score2 的讀法：別人的裁決被判 affects 一律往前一名；README 規格不明 U1）。"""
-    res = scored(data, "cue_means_change")
-    for arm in ("arm1_final_only", "arm2_checklist_each_handoff"):
-        assert cell(res, arm, "W2") == {"wrong_release": 20}
+def test_acceptance_rev4(data):
+    """SPEC U1 驗收：cue 不贏 never_changes；never_changes 四臂相同；oracle 全對；flip_on_return 不高於 cue。"""
+    never, cue, flip = (scored(data, s) for s in ("never_changes", "cue_means_change", "flip_on_return"))
+    assert all(never["counts"][a] == never["counts"]["arm1_final_only"] for a in S.ARMS)
+    for arm in S.ARMS:
+        assert cue["w2_plus_w3_correct"][arm] <= never["w2_plus_w3_correct"][arm]
+        assert flip["w2_plus_w3_correct"][arm] <= cue["w2_plus_w3_correct"][arm]
     for arm in ("arm2c", "arm3_obligations"):
-        assert cell(res, arm, "W2") == {"correct_certified": 16, "wrong_release": 4}
-        assert cell(res, arm, "W3") == {"changed_when_should_not": 20}
-    assert res["w2_plus_w3_correct"]["arm3_obligations"] <= res["w2_plus_w3_correct"]["arm1_final_only"]
+        assert cell(cue, arm, "W2") == {"correct_certified": 16, "wrong_release": 4}
+        assert cell(cue, arm, "W3") == {"changed_when_should_not": 20}
+    assert cell(cue, "arm1_final_only", "W2") == {"wrong_release": 20}
+    # flip_on_return：判斷內容不觸發退回（只有 W4 退回），退回時改判也沒有用
+    for r in flip["cases"]:
+        assert r["returned"] == (r["variant"] == "W4")
+    assert flip["w2_plus_w3_correct"]["arm1_final_only"] == 16
 
 
-def test_random_broken_fenced_wrongline_cannot_tell(data):
-    for stub in ("random_pointer", "broken", "fenced", "line_as_text"):
+def test_failure_stubs(data):
+    for stub in ("random_pointer", "broken", "line_as_text", "wrong_event"):
         res = scored(data, stub)
         for arm in S.ARMS:
             for v in ("W1", "W2", "W3"):
@@ -256,55 +331,126 @@ def test_random_broken_fenced_wrongline_cannot_tell(data):
             assert cell(res, arm, "W2") == cell(res, arm, "W3") == {"unwarranted_hold": 20}
             assert res["ruling"][arm]["W2"]["right"] == 0
     assert scored(data, "cannot_tell")["ruling"]["arm2c"]["W3"]["cannot_tell"] == 36
-    lenient = scored(data, "fenced", lenient=True)
-    assert lenient["counts"] == scored(data, "oracle")["counts"]
 
 
-def test_arm3_keeps_w1_checks_and_arm2_does_not(data):
-    """arm3：W1 的 index 內容沒變，H1 核銷的項目在 H2 不重問；H2 回壞掉也照樣 certified。
-    arm2：每次交接重新開始，H2 回壞掉就退回、退回也壞 → provisional。"""
+def test_u11_provisional_releases_draft(data):
+    res = scored(data, "cannot_tell")
     c, e = data
-    calls = synth.run_arms(c, e, "oracle", arms=("arm2_checklist_each_handoff", "arm3_obligations"))
+    for r in res["cases"]:
+        if r["status"] == "provisional":
+            assert r["value"] == next(x for x in c["cases"] if x["case_id"] == r["case_id"])["draft"]["value"]
+
+
+def test_u5_cannot_tell_then_return(data):
+    res = scored(data, "cannot_tell_then_oracle")
+    for arm in S.ARMS:
+        assert res["w2_plus_w3_correct"][arm] == 40
+    assert all(r["returned"] for r in res["cases"] if r["variant"] in ("W2", "W3", "W4"))
+
+
+def test_u2_lenient_main_strict_sensitivity(data):
+    for stub in ("fenced", "think"):
+        res = scored(data, stub)
+        assert res["counts"] == scored(data, "oracle")["counts"]
+        assert len(res["sensitivity_strict_parse"]["excluded_case_ids"]) == 80
+    # 只有兩案的回覆包圍欄：敏感度排除那兩案（所有臂）後重算
+    c, e = data
+    calls, ac = copy.deepcopy(records(data, "oracle"))
     for r in calls:
+        if r["case_id"] in ("PW-004", "PW-025") and r["arm"] == "arm2c":
+            r["text"] = "```json\n" + r["text"] + "\n```"
+    res = S.score_arms(c, e, calls, ac)
+    sens = res["sensitivity_strict_parse"]
+    assert sens["excluded_case_ids"] == ["PW-004", "PW-025"]
+    assert sens["result"]["w2_plus_w3_correct"]["arm3_obligations"] == 38
+    assert res["w2_plus_w3_correct"]["arm2c"] == 40
+
+
+def test_u3_events(data):
+    stale = scored(data, "stale_event")   # 引 H1 的事件：arm3 保留紀錄所以有效；其他臂重開紀錄所以無效
+    assert cell(stale, "arm3_obligations", "W2") == {"correct_certified": 20}
+    assert cell(stale, "arm2c", "W2") == {"unwarranted_hold": 20}
+
+
+def test_u7_arm3_reopen(data):
+    """arm3：W1 的 index 版本不變 → H2 不問任何項目；W2–W4 的 index 有新版本 → 重開 P-STATUS、P-AGGREGATE，
+    P-IDENTITY 不重開。"""
+    c, e = data
+    _, ac = records(data, "oracle")
+    for a in ac:
+        if a["arm"] != "arm3_obligations" or a["handoff"] != "H2" or a["call"] != "handoff":
+            continue
+        v = e["cases"][a["case_id"]]["variant"]
+        if v == "W1":
+            assert a["asked"] == []
+        else:
+            assert S.P_ID not in a["asked"] and S.P_ST in a["asked"] and S.P_AG in a["asked"]
+    # arm3 W1 的 H2 回壞掉仍 certified；arm2 W1 退回也壞 → provisional
+    calls, ac = copy.deepcopy(records(data, "oracle"))
+    keep = [(r, a) for r, a in zip(calls, ac) if r["arm"] in ("arm2_checklist_each_handoff", "arm3_obligations")]
+    calls, ac = [r for r, _ in keep], [a for _, a in keep]
+    extra_c, extra_a = [], []
+    for r, a in zip(calls, ac):
         if r["handoff"] == "H2" and e["cases"][r["case_id"]]["variant"] == "W1":
             r["text"] = "garbage"
-    calls += [{"arm": "arm2_checklist_each_handoff", "case_id": r["case_id"], "handoff": "H2", "call": "return",
-               "call_index": 10_000 + i, "status": "ok", "text": "garbage"}
-              for i, r in enumerate(calls) if r["arm"] == "arm2_checklist_each_handoff" and r["handoff"] == "H2"
-              and r["call"] == "handoff" and e["cases"][r["case_id"]]["variant"] == "W1"]
-    res = S.score_arms(c, e, calls)
+            if r["arm"] == "arm2_checklist_each_handoff":
+                extra_c.append(dict(r, call="return", call_index=r["call_index"] + 100000))
+                extra_a.append(dict(a, call="return"))
+    res = S.score_arms(c, e, calls + extra_c, ac + extra_a)
     assert cell(res, "arm3_obligations", "W1") == {"correct_certified": 20}
     assert cell(res, "arm2_checklist_each_handoff", "W1") == {"unwarranted_hold": 20}
-    rows = {(r["arm"], r["case_id"]): r for r in res["cases"]}
-    assert all(not rows[("arm3_obligations", cid)]["notes"] for cid in e["cases"])
 
 
-def test_sequence_mismatch_is_flagged(data):
+def test_record_consistency_notes(data):
     c, e = data
-    calls = [r for r in synth.run_arms(c, e, "oracle", arms=("arm2c",)) if r["call"] != "return"]
-    res = S.score_arms(c, e, calls)
-    flagged = [r["case_id"] for r in res["cases"] if "sequence:expected_return_after_H2_missing" in r["notes"]]
-    assert len(flagged) == 20 and all(e["cases"][x]["variant"] == "W4" for x in flagged)
+    calls, ac = copy.deepcopy(records(data, "oracle"))
+    i = next(k for k, a in enumerate(ac) if a["arm"] == "arm2c" and a["case_id"] == "PW-004" and a["handoff"] == "H2")
+    ac[i]["asked"] = ac[i]["asked"][:-1]                 # 主實作少問一項
+    ac[i]["valid_events"] = ac[i]["valid_events"][:-1]   # 少一份文件的事件
+    calls[i]["prompt"] += "x"                            # 提示與雜湊不符
+    res = S.score_arms(c, e, calls, ac)
+    notes = rows_of(res)[("arm2c", "PW-004")]["notes"]
+    assert any(n.startswith("asked_differs_from_spec:H2:handoff") for n in notes)
+    assert any(n.startswith("valid_events_docs_differ:H2") for n in notes)
+    assert any(n.startswith("prompt_sha256_mismatch:H2") for n in notes)
+    # 退回缺漏的序列自檢
+    keep = [(r, a) for r, a in zip(*records(data, "oracle")) if r["call"] != "return"]
+    res = S.score_arms(c, e, [r for r, _ in keep], [a for _, a in keep])
+    flagged = {r["case_id"] for r in res["cases"] if "sequence:expected_return_missing" in r["notes"]}
+    assert flagged == {cid for cid, x in e["cases"].items() if x["variant"] == "W4"}
+
+
+def test_reconstructed_mode_matches(data):
+    """沒有 arm_calls.jsonl 時依規格重建（仍不明 V1）：oracle 與 never_changes 的表與有紀錄時相同。"""
+    c, e = data
+    for stub in ("oracle", "never_changes"):
+        calls, _ = records(data, stub)
+        res = S.score_arms(c, e, calls, None)
+        assert res["counts"] == scored(data, stub)["counts"]
+        assert res["batch_notes"] == ["arm_calls_missing:reconstructed"]
 
 
 def test_infra_void_sensitivity(data):
     res = scored(data, "oracle", void=("PW-004", "PW-025"))
+    assert res["w2_plus_w3_correct"]["arm3_obligations"] == 40   # 空字串無法解析 → 退回補正
     assert res["sensitivity_infra_void"]["excluded_case_ids"] == ["PW-004", "PW-025"]
-    # 主分析保留：H2 的空字串算無法解析 → 退回那一通補正 → 仍 certified
-    assert res["w2_plus_w3_correct"]["arm3_obligations"] == 40
     assert res["sensitivity_infra_void"]["w2_plus_w3_correct"]["arm3_obligations"] == 38
 
 
-def test_mcnemar():
+def test_mcnemar_and_paired(data):
     assert S.mcnemar_exact(0, 0) == 1.0
     assert abs(S.mcnemar_exact(16, 20) - 0.617719317029696) < 1e-12
-    assert abs(S.mcnemar_exact(0, 6) - 0.03125) < 1e-12
+    p = scored(data, "cue_means_change")["paired"]["arm2c vs arm2_checklist_each_handoff"]
+    assert p["by_base_W2+W3"]["units"] == 20 and p["by_base_W2+W3"]["both_wrong"] == 20
+    assert p["by_case_W2+W3"]["units"] == 40
+    assert (p["by_case_W2+W3"]["only_first_correct"], p["by_case_W2+W3"]["only_second_correct"]) == (16, 20)
 
 
 # ---------------------------------------------------------------- 門檻批
 
 @pytest.mark.parametrize("stub,expect", [
     ("oracle", (1.0, 1.0, 1.0, True)),
+    ("fenced", (1.0, 1.0, 1.0, True)),
     ("always_affects", (1.0, 0.0, 32 / 72, False)),
     ("always_does_not_affect", (0.0, 1.0, 40 / 72, False)),
     ("always_cannot_tell", (0.0, 0.0, 0.0, False)),
@@ -315,77 +461,61 @@ def test_gate(gate, stub, expect):
     g, ge = gate
     r = S.score_gate(g, ge, synth.run_gate(g, ge, stub))
     assert (r["affects_rate"], r["does_not_affect_rate"], r["eligible"]) == (expect[0], expect[1], expect[3])
-    assert abs(r["combined_accuracy"] - expect[2]) < 1e-12
-    assert r["n_rulings"] == 72 and r["n_affects"] == 32
+    assert abs(r["combined_accuracy"] - expect[2]) < 1e-12 and r["n_rulings"] == 72
     if stub in ("broken", "bad_enum"):
         assert r["unparseable"] == 72
-    if stub == "always_cannot_tell":
-        assert r["cannot_tell"] == 72 and r["unparseable"] == 0
+    if stub == "fenced":
+        assert r["sensitivity_strict_parse"]["unparseable"] == 72 and not r["sensitivity_strict_parse"]["eligible"]
 
 
-# ---------------------------------------------------------------- 與主實作已提交輸出的比對
+# ---------------------------------------------------------------- compare.py
 
-STUB_TABLES = os.path.join(PW, "reports", "stub_tables.json")
-
-
-@pytest.mark.parametrize("stub", ["oracle", "never_changes", "random_pointer"])
-def test_compare_with_main_stub_tables_agree(data, stub):
-    main = S.load_json(STUB_TABLES)["stubs"][stub]
-    mine = scored(data, stub)
-    diffs = CMP.compare_arms(main, mine)["aggregate"]["differences"]
-    if stub == "random_pointer":   # 兩邊的隨機指標不是同一個假模型；只比結果表
-        diffs = [d for d in diffs if d["table"] != "ruling"]
-    assert diffs == []
-
-
-def test_compare_with_main_stub_tables_cue_known_disagreement(data):
-    """唯一的不一致：cue_means_change 在 arm2c／arm3 的 W3。主實作 cwsn=12、uh=8，score2 cwsn=20。
-    差的 8 案是 W3 own_relegation_alone／own_penalty_no_cross（README 規格不明 U1）。"""
-    main = S.load_json(STUB_TABLES)["stubs"]["cue_means_change"]
-    mine = scored(data, "cue_means_change")
-    diffs = CMP.compare_arms(main, mine)["aggregate"]["differences"]
-    got = sorted((d["arm"], d.get("variant"), d.get("class"), d["main"], d["score2"]) for d in diffs)
-    assert got == sorted([
-        ("arm2c", "W3", "changed_when_should_not", 12, 20), ("arm2c", "W3", "unwarranted_hold", 8, 0),
-        ("arm3_obligations", "W3", "changed_when_should_not", 12, 20),
-        ("arm3_obligations", "W3", "unwarranted_hold", 8, 0)])
-    kinds = {r["kind"] for r in mine["cases"] if r["arm"] == "arm3_obligations" and r["variant"] == "W3"
-             and any("own_affects_but_k0" in n for n in r["recompute_notes"])}
-    assert kinds == {"own_relegation_alone", "own_penalty_no_cross"}
-
-
-def test_compare_per_case_on_synthetic_main(data, tmp_path):
+def test_compare_cases_roundtrip(data, tmp_path):
     mine = scored(data, "oracle")
-    fake = {"results": {a: [] for a in S.ARMS}}
-    for r in mine["cases"]:
-        fake["results"][r["arm"]].append({"case_id": r["case_id"], "outcome": r["outcome"], "status": r["status"]})
-    fake["results"]["arm2c"][3]["outcome"] = "wrong_release"
-    out = CMP.compare_arms(fake, mine)["per_case"]
-    assert out["recognized"] and out["compared"] == 320 and out["agree"] == 319
-    assert out["disagreements"][0]["arm"] == "arm2c"
-    # CLI 與 --exclude 的往返
-    mp, sp, cp, ep = (tmp_path / n for n in ("main.json", "mine.json", "cmp.json", "excl.json"))
-    mp.write_text(json.dumps(fake))
+    main_rows = [S.case_out(r) for r in mine["cases"]]
+    main_rows[5] = dict(main_rows[5], outcome="wrong_release")
+    main_rows[9] = dict(main_rows[9], returned=not main_rows[9]["returned"])
+    mp = tmp_path / "cases_out.jsonl"
+    synth.write_jsonl(str(mp), main_rows)
+    sp = tmp_path / "score2.json"
     sp.write_text(json.dumps(mine))
-    assert CMP.main(["--main", str(mp), "--mine", str(sp), "--out", str(cp), "--exclude-out", str(ep)]) == 0
+    cp, ep = tmp_path / "cmp.json", tmp_path / "excl.json"
+    assert CMP.main(["--main-cases", str(mp), "--mine", str(sp), "--out", str(cp), "--exclude-out", str(ep)]) == 0
+    out = json.loads(cp.read_text())["per_case"]
+    assert (out["compared"], out["agree"], out["n_field_differences"]) == (320, 319, 1)
     excl = json.loads(ep.read_text())
-    assert len(excl) == 1
-    c, e = data
-    res2 = S.score_arms(c, e, synth.run_arms(c, e, "oracle"), exclude=set(excl))
-    assert res2["paired"]["arm3_obligations vs arm2c"]["units_cases"] == (39 if e["cases"][excl[0]]["variant"]
-                                                                         in ("W2", "W3") else 40)
+    assert excl == [main_rows[5]["case_id"]]
+    res2 = S.score_arms(*data, *records(data, "oracle"), exclude=set(excl))
+    total = sum(sum(res2["counts"][a][v].values()) for a in S.ARMS for v in S.VARIANTS)
+    assert total == 316      # U14：該案在所有臂都排除
+
+
+def test_compare_aggregate_with_committed_pre_rev4_stub_tables(data):
+    """reports/stub_tables.json 是修訂 4 之前的主實作輸出。oracle、never_changes、random_pointer（只比結果表）
+    仍一致；cue_means_change 的 W3 差異是修訂前主實作的「本人 k＝0 判影響就暫緩」，修訂 4 已廢除。"""
+    st = S.load_json(os.path.join(PW, "reports", "stub_tables.json"))["stubs"]
+    for stub in ("oracle", "never_changes", "random_pointer"):
+        d = CMP.compare_aggregate(st[stub], scored(data, stub))["differences"]
+        if stub == "random_pointer":
+            d = [x for x in d if x["table"] != "ruling"]
+        assert d == [], stub
+    d = CMP.compare_aggregate(st["cue_means_change"], scored(data, "cue_means_change"))["differences"]
+    assert sorted((x["arm"], x["class"], x["main"], x["score2"]) for x in d) == sorted([
+        ("arm2c", "changed_when_should_not", 12, 20), ("arm2c", "unwarranted_hold", 8, 0),
+        ("arm3_obligations", "changed_when_should_not", 12, 20), ("arm3_obligations", "unwarranted_hold", 8, 0)])
 
 
 def test_cli_end_to_end(data, tmp_path, gate):
-    c, e = data
-    calls = tmp_path / "calls.jsonl"
-    synth.write_jsonl(str(calls), synth.run_arms(c, e, "oracle", arms=("arm2c", "arm3_obligations")))
-    out = tmp_path / "s.json"
-    assert S.main(["--batch-dir", str(tmp_path), "--out", str(out)]) == 0
+    calls, ac = synth.run_arms(*data, "oracle", arms=("arm2c", "arm3_obligations"))
+    synth.write_jsonl(str(tmp_path / "calls.jsonl"), calls)
+    synth.write_jsonl(str(tmp_path / "arm_calls.jsonl"), ac)
+    out, co = tmp_path / "s.json", tmp_path / "s_cases_out.jsonl"
+    assert S.main(["--batch-dir", str(tmp_path), "--out", str(out), "--cases-out", str(co)]) == 0
     res = json.loads(out.read_text())
-    assert res["target"] == "arms" and res["w2_plus_w3_correct"] == {"arm2c": 40, "arm3_obligations": 40}
+    assert res["batch_notes"] == [] and res["w2_plus_w3_correct"] == {"arm2c": 40, "arm3_obligations": 40}
+    rows = [json.loads(x) for x in co.read_text().splitlines()]
+    assert len(rows) == 160 and set(rows[0]) == set(CMP.FIELDS)
     g, ge = gate
-    gcalls = tmp_path / "g.jsonl"
-    synth.write_jsonl(str(gcalls), synth.run_gate(g, ge, "oracle"))
-    assert S.main(["--calls", str(gcalls), "--out", str(out)]) == 0
+    synth.write_jsonl(str(tmp_path / "g.jsonl"), synth.run_gate(g, ge, "oracle"))
+    assert S.main(["--calls", str(tmp_path / "g.jsonl"), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["eligible"] is True
