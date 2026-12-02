@@ -237,6 +237,16 @@ U7 的重開只在第二次及之後的交接做；退回那一通不重開。
 
 以 `run_manifest.json` 的 `sampling.seed` 為準；`calls.jsonl` 每一通的 `request.seed` 都要等於它，不符就報錯、不計分。
 
+## X1　逐案輸出可以一個種子一份，也可以三個種子一份
+
+主實作每個種子的輸出目錄各寫一份 `cases_out.jsonl`；第二判分實作 `--cases-out` 可把三個種子寫進同一份檔。每一行都帶
+`seed`，兩種寫法 `compare.py` 都接受。
+
+## X2　門檻批的種子
+
+門檻批也以 `run_manifest.json` 的 `sampling.seed` 為準，第二判分實作核對 `calls.jsonl` 每一通的 `request.seed`，不符就報錯。
+主實作的門檻批在執行器內當場計分，計分用的就是同一批送出的請求，不另做核對。
+
 ## W3　arm3 的「已保留」行與空區塊
 
 - arm1 的 H1：區塊只有 `(none at this handoff; pass the result on)` 一行。
