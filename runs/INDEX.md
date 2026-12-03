@@ -3,7 +3,7 @@
 > 這一份由 `ops/gain/build_runs_index.py` 從 `runs/INDEX.json` **同一次執行**
 > 產生。要改內容改產生器，不要手改本檔——手改會在下一次 `--check` 被抓到。
 
-`runs/` 共 **728** 個項目：354 個目錄 ＋ 374 個頂層檔案，合計 801 MB。其中 **172 個目錄有 `summary.json`**。
+`runs/` 共 **729** 個項目：355 個目錄 ＋ 374 個頂層檔案，合計 804 MB。其中 **172 個目錄有 `summary.json`**。
 
 分類統計：
 
@@ -11,7 +11,7 @@
 |---|---:|---|
 | `aborted` | 9 | 發射過但沒收官（被殺、掛掉、或只有 calls/notes） |
 | `analysis` | 136 | 迴圈每輪的重算工作目錄——**衍生物，不是證據** |
-| `other` | 24 | B 層掃描、展件抓圖、唯讀快照等 |
+| `other` | 25 | B 層掃描、展件抓圖、唯讀快照等 |
 | `real_run` | 172 | 真跑過模型、資料留得住——這些才是證據（`gain_run` 是 summary.json＋rows.jsonl；`cell_grid_run` 是 reconcile.json＋cells.jsonl；`agent_matrix_run` 是 matrix.json＋cells/） |
 | `replay` | 1 | 離線重放產物 |
 | `smoke` | 12 | 冒煙／探針／量具檢查——**不進統計** |
@@ -179,7 +179,6 @@ R460 那 120 題 **原封不動**再跑五次（新 seed），六臂交錯、每
 | `off_probe_n60_20260902` | `smoke` | 2026-09-02 | — | 0 | 否 | probe_or_smoke |
 | `off_probe_n60_20260902_test` | `smoke` | 2026-09-02 | — | 0 | 是 | probe_or_smoke |
 | `probe_verify_20260901` | `smoke` | 2026-09-01 | — | 0 | 否 | probe_or_smoke |
-| `sb_qwen27_freshhint_20260925` | `probe` | 2026-10-24 → 10-25 | 6 自訂任務（LCB/HE+/MBPP+ 各抽） | 6 任務 × 2–3 臂 | 是 | **機制歸因探針，非效能證據**：fresh-hint 重試臂的 lcb_3487 救援效應歸因（neutral-hint／pure-presence／label-neutral 對照，n=1 格），結論只可作機制歸因引用；詳見該目錄 README（2026-10-25 補 label-neutral 對照：label 非驅動因子；2026-10-25 round 26 補第二 seed 對照：noise 位元非驅動因子，「有內容即破環」跨兩份獨立內容成立，a2 層有內容 5/5 vs 無內容 0/1）|
 
 ## 五、跑完但沒被獨立稽核的 run
 
@@ -335,7 +334,7 @@ R460 那 120 題 **原封不動**再跑五次（新 seed），六臂交錯、每
 | 題庫 | 檔案 | 題數 | sha256 符合 codebench 釘值 | task_id 範圍 | contest_date 區間 | 難度 | 有參考解 | 已知壞題 | 用過它的 run |
 |---|---|---:|---|---|---|---|---|---|---|
 | **lcb v1** | `ops/gain/data/lcb_bank_v1.jsonl` | 91 | 是 | lcb_3487–lcb_3809 | 2024-10-12 → 2025-04-05 | hard 37／medium 54 | 12/91（13.2%） | lcb_3613、lcb_3763 | `g_e2q_off_lcb_qwenonly_20260902`、`g_r443_gemma_lcb` |
-| **lcb v2** | `ops/gain/data/lcb_bank_v2.jsonl` | 120 | 是 | lcb_3026–lcb_3809 | 2023-08-26 → 2025-04-05 | hard 48／medium 72 | 12/120（10.0%） | lcb_3613、lcb_3763 | `g_r447_conform_lcb2`、`g_r449_eq5_lcb2`、`g_r460_harness_lcb2_a1`、`g_r460_harness_lcb2_a2`、`g_r460_harness_lcb2_a3`、`g_r460_harness_lcb2_b1`、`g_r460_harness_lcb2_b2`、`g_r460_harness_lcb2_b3`、`g_r460r1_harness_lcb2_a1`、`g_r460r1_harness_lcb2_a2`、`g_r460r1_harness_lcb2_a3`、`g_r460r1_harness_lcb2_b1`、`g_r460r1_harness_lcb2_b2`、`g_r460r1_harness_lcb2_b3`、`g_r460r2_harness_lcb2_a1`、`g_r460r2_harness_lcb2_a2`、`g_r460r2_harness_lcb2_a3`、`g_r460r2_harness_lcb2_b1`、`g_r460r2_harness_lcb2_b2`、`g_r460r2_harness_lcb2_b3`、`g_r460r3_harness_lcb2_a1`、`g_r460r3_harness_lcb2_a2`、`g_r460r3_harness_lcb2_a3`、`g_r460r3_harness_lcb2_b1`、`g_r460r3_harness_lcb2_b2`、`g_r460r3_harness_lcb2_b3`、`g_r460r4_harness_lcb2_a1`、`g_r460r4_harness_lcb2_a2`、`g_r460r4_harness_lcb2_a3`、`g_r460r4_harness_lcb2_b1`、`g_r460r4_harness_lcb2_b2`、`g_r460r4_harness_lcb2_b3`、`g_r460r5_harness_lcb2_a1`、`g_r460r5_harness_lcb2_a2`、`g_r460r5_harness_lcb2_a3`、`g_r460r5_harness_lcb2_b1`、`g_r460r5_harness_lcb2_b2`、`g_r460r5_harness_lcb2_b3`、`g_r532_lcb2_a1`、`g_r532_lcb2_a2`、`g_r532_lcb2_a3`、`g_r532_lcb2_a4`、`g_r532_lcb2_a5`、`g_r532_lcb2_a6` |
+| **lcb v2** | `ops/gain/data/lcb_bank_v2.jsonl` | 120 | 是 | lcb_3026–lcb_3809 | 2023-08-26 → 2025-04-05 | hard 48／medium 72 | 12/120（10.0%） | lcb_3613、lcb_3763 | `g_r447_conform_lcb2`、`g_r449_eq5_lcb2`、`g_r460_harness_lcb2_a1`、`g_r460_harness_lcb2_a2`、`g_r460_harness_lcb2_a3`、`g_r460_harness_lcb2_b1`、`g_r460_harness_lcb2_b2`、`g_r460_harness_lcb2_b3`、`g_r460r1_harness_lcb2_a1`、`g_r460r1_harness_lcb2_a2`、`g_r460r1_harness_lcb2_a3`、`g_r460r1_harness_lcb2_b1`、`g_r460r1_harness_lcb2_b2`、`g_r460r1_harness_lcb2_b3`、`g_r460r2_harness_lcb2_a1`、`g_r460r2_harness_lcb2_a2`、`g_r460r2_harness_lcb2_a3`、`g_r460r2_harness_lcb2_b1`、`g_r460r2_harness_lcb2_b2`、`g_r460r2_harness_lcb2_b3`、`g_r460r3_harness_lcb2_a1`、`g_r460r3_harness_lcb2_a2`、`g_r460r3_harness_lcb2_a3`、`g_r460r3_harness_lcb2_b1`、`g_r460r3_harness_lcb2_b2`、`g_r460r3_harness_lcb2_b3`、`g_r460r4_harness_lcb2_a1`、`g_r460r4_harness_lcb2_a2`、`g_r460r4_harness_lcb2_a3`、`g_r460r4_harness_lcb2_b1`、`g_r460r4_harness_lcb2_b2`、`g_r460r4_harness_lcb2_b3`、`g_r460r5_harness_lcb2_a1`、`g_r460r5_harness_lcb2_a2`、`g_r460r5_harness_lcb2_a3`、`g_r460r5_harness_lcb2_b1`、`g_r460r5_harness_lcb2_b2`、`g_r460r5_harness_lcb2_b3`、`g_r532_lcb2_a1`、`g_r532_lcb2_a2`、`g_r532_lcb2_a3`、`g_r532_lcb2_a4`、`g_r532_lcb2_a5`、`g_r532_lcb2_a6`、`sb_qwen27_freshhint_20260925` |
 | **lcb v3** | `ops/gain/data/lcb_bank_v3.jsonl` | 189 | 是 | lcb_2728–lcb_3535 | 2023-05-07 → 2024-08-10 | hard 54／medium 135 | 12/189（6.3%） | 無 | `g_r449c_eq5_lcb3`、`g_r461_lcb3_three_arm`、`g_r461_off_gate_lcb3`、`g_r529_lcb3h_a1`、`g_r529_lcb3h_a2`、`g_r529_lcb3h_a3`、`g_r529_lcb3m_a1`、`g_r529_lcb3m_a2`、`g_r529_lcb3m_a3`、`g_r529_lcb3m_a4`、`g_r529_lcb3m_a5`、`g_r529_lcb3m_a6`、`g_r529_lcb3m_a7`、`g_r532_lcb3h_a1`、`g_r532_lcb3h_a2`、`g_r532_lcb3h_a3`、`g_r532_lcb3m_a1`、`g_r532_lcb3m_a2`、`g_r532_lcb3m_a3`、`g_r532_lcb3m_a4`、`g_r532_lcb3m_a5`、`g_r532_lcb3m_a6`、`g_r532_lcb3m_a7` |
 | **MBPP+ v0.2.0** | `.vacant-private/evalplus/MbppPlus-v0.2.0.jsonl.gz`（**私有、不轉散布**） | 378 | 釘值 `af43697e8791c4c1…` | `mbppplus_*` | — | — | 官方 GT | — | 71 個 |
 | **HumanEval+ v0.1.10** | `.vacant-private/evalplus/HumanEvalPlus-v0.1.10.jsonl.gz`（**私有、不轉散布**） | 164（**可用 156**） | 釘值 `272720b90ac37550…` | `humanevalplus_HumanEval/*` | — | — | 官方 GT | **8 題排除，見下** | 16 個 |

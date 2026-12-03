@@ -527,7 +527,7 @@ def main() -> int:
         extracted.mkdir()
         with tarfile.open(tar_out, "r:gz") as tf:
             names = tf.getnames()
-            tf.extractall(extracted)
+            tf.extractall(extracted, filter="data")
         chk(
             any(n.endswith("RUN.json") for n in names)
             and any(n.endswith("REPORT.json") for n in names)

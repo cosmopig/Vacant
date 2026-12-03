@@ -101,6 +101,10 @@ KNOWN: dict[tuple[str, str], str] = {
         "shell=True 的輸入是本檔自己寫死的字串常數（進度顯示用的 git 指令），"
         "不吃外部輸入。這支是開發期的終端機小工具，不進 wheel"
         "（`pyproject.toml` 只打包 `vacant_network`）。",
+    ("B602", "vacant_network/adapters/restart.py"):
+        "`kind=check` 的語意就是使用者以 `--check` 明確給的一整條 shell 驗收指令；"
+        "shell 展開、管線與重導向是該介面承諾的一部分，拆成 argv 會改變使用者的指令語意。"
+        "它只在交付快照副本上執行，且指令不是外部服務或模型產生；這是使用者明示授權的本機驗收命令。",
 }
 
 
