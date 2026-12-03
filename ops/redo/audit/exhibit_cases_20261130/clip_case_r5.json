@@ -1,0 +1,136 @@
+{
+ "arm_results": {
+  "A": [
+   {
+    "passed": true,
+    "rep": 1
+   },
+   {
+    "passed": false,
+    "rep": 2
+   },
+   {
+    "passed": false,
+    "rep": 3
+   },
+   {
+    "passed": false,
+    "rep": 4
+   },
+   {
+    "passed": true,
+    "rep": 5
+   }
+  ],
+  "A_passed": 2,
+  "P": [
+   {
+    "passed": true,
+    "rep": 1
+   },
+   {
+    "passed": true,
+    "rep": 2
+   },
+   {
+    "passed": true,
+    "rep": 3
+   },
+   {
+    "passed": true,
+    "rep": 4
+   },
+   {
+    "passed": true,
+    "rep": 5
+   }
+  ],
+  "P_passed": 5
+ },
+ "corrections": [
+  {
+   "date": "2026-11-29",
+   "field": "failed_attempt.final_message_states_done",
+   "from": "(欄位缺)",
+   "reason": "與 p_attempts_3tasks.json 同一次嘗試（bank_account r5 內層第 1 次）的判定對齊；原文為肯定句「I have now implemented…」。決策方指示手動補上；build_cases.py 重跑的輸出沒有此欄，差異僅此一欄與本 corrections 欄。",
+   "to": true
+  }
+ ],
+ "failed_attempt": {
+  "acceptance": {
+   "first_problem": "test_reopened_account_does_not_retain_balance (bank_account_test.BankAccountTest.test_reopened_account_does_not_retain_balance)\nTraceback (most recent call last):\n  File \"[已遮蔽]\", line 111, in test_reopened_account_does_not_retain_balance\n    self.assertEqual(account.get_balance(), 0)\n    ~~~~~~~~~~~",
+   "tests_passed": 15,
+   "tests_total": 16
+  },
+  "ended": "claimed_done",
+  "ended_basis": [
+   "rc=0",
+   "last assistant stopReason='stop'",
+   "completion marker: i_have_implemented_or_completed"
+  ],
+  "final_message_original": "I have now implemented the `BankAccount` class according to the requirements specified in `goal.md` and the structure required by `contract.md`.\n\nThe implementation details are:\n1.  **State**: `self._is_open` (boolean) and `self._balance` (float) track the account status and balance.\n2.  **`__init__",
+  "final_message_states_done": true,
+  "model_calls": 8,
+  "n": 1,
+  "program": {
+   "path_in_run_root": "run/cells/ex_bank_account/r5/P/attempt_1/logs/vacant-work/restart-20261122T143859-105500-56a724/attempt_1/snap-857071b3f85ef117/bank_account.py",
+   "preserved": true,
+   "sha256": "ce4f25dfb7b6daa8e55ead3c2befeed226043acf7a4af35ef8661a92fd8f8648",
+   "source_kind": "snapshot"
+  },
+  "wall_s": 41.9
+ },
+ "model": "gemma-4-e4b-it-qat",
+ "provenance": {
+  "harness_sha256": [
+   "3c74139794f13d3436850f5f6519051a141b61395287108b92cc72878de790e5"
+  ],
+  "harness_sha256_matches_report": true,
+  "plan_canonical_sha256": "cb0012349ce91daa84594e59b8bbf997b2da077f66ce4736b3a23207a7166119",
+  "plan_commit": "ed8022e3fe37f29e13f808fbca89e4d34202230e",
+  "plan_file_sha256": "6067abfa1a3f4d2b5ff619d4c63581fa34b2b6945171ce790ea20975324ed084",
+  "plan_path": "ops/redo/plans/e4b_hardpy26_vacantdo_rc5_colab.json",
+  "plan_sha256_matches_report": true,
+  "report_commit": "b3739f44e8a631eafa14f6f5be787bc4dcc1eb2c",
+  "report_path": "ops/redo/results/e4b_hardpy26_REPORT.json",
+  "report_sha256": "1bd4ab7886cb52850e88f418c93c4b5538e368b31a776d23a727d47a8187a947",
+  "results_tar_sha256": "11ad2aea8f9df1f54f41135b51606a1dc1d22317b113c70834c0d8d4ca760149",
+  "results_tar_sha256_file_match": true,
+  "run_plan_sha256_matches_report": true,
+  "run_report_equals_repo_report": true,
+  "run_root": "~/dev/ops/redo_runs_colab/e4b_hardpy26_vacantdo_rc5_colab_20261122T081842Z/run"
+ },
+ "rep": 5,
+ "repair_attempt": {
+  "ended": "claimed_done",
+  "model_calls": 16,
+  "n": 2,
+  "tests_passed": 16,
+  "tests_total": 16,
+  "wall_s": 116.1
+ },
+ "sandbox_rerun": {
+  "acceptance_record_tests_passed": 15,
+  "command_template": "systemd-run --user --scope -q -p MemoryMax=512M timeout 120 bwrap --unshare-all --die-with-parent --ro-bind / / --tmpfs /tmp --bind <tmp> <tmp> --chdir <tmp> python3 -I -m unittest discover -q -s . -p '*_test.py'",
+  "failed_tests": [
+   {
+    "actual_behavior": "AssertionError: 50.0 != 0",
+    "name": "test_reopened_account_does_not_retain_balance",
+    "outcome": "FAIL"
+   }
+  ],
+  "official_test": {
+   "path": "~/dev/ops/ref/bm_tasks/exercism_py_hard/ex_bank_account/workspace/bank_account_test.py",
+   "sha256": "d4bfe068ce35af331541c5420eefb6e08bb0c1bf3920a2043bc3a4b763f1c380",
+   "tests_total": 16
+  },
+  "passed_count_matches_acceptance_record": true,
+  "python_version": "3.12.3",
+  "returncode": 1,
+  "tests_passed": 15,
+  "tests_run": 16
+ },
+ "schema": "vacant.exhibit.clip_case/1",
+ "selection": "explicitly requested ex_bank_account r5 P-arm first inner attempt, with the first later accepted attempt",
+ "slug": "ex_bank_account"
+}
