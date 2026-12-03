@@ -1,0 +1,96 @@
+{
+  "label": "EXPLORATORY_POSTHOC",
+  "why_call1_diverges": "Each arm runs its own independent greedy generate() per task (harness loops arms separately); call-1 is not a shared frozen draft across arms. Residual differences in pass/parse rates reflect separate decoding + arm-specific empty-parse handling (GATE_ONLY coerces missing JSON to {}).",
+  "full_n120_per_arm": {
+    "GATE_ONLY": {
+      "n": 120,
+      "draft_gate_pass_k": 56,
+      "call1_parse_fail_proxy_k": 14,
+      "shipped_k": 56,
+      "shipped_correct_lenient_k": 54,
+      "shipped_correct_strict_k": 9,
+      "escalate_k": 64,
+      "false_release_lenient_k_shipped": 2,
+      "false_release_strict_k_shipped": 47,
+      "false_withhold_k": 0,
+      "mean_n_calls": 1.0,
+      "mean_total_tokens": 614.1,
+      "mean_cpu_seconds": 8.755665996883272
+    },
+    "VACANT_FIXED": {
+      "n": 120,
+      "draft_gate_pass_k": 58,
+      "call1_parse_fail_proxy_k": 11,
+      "shipped_k": 60,
+      "shipped_correct_lenient_k": 58,
+      "shipped_correct_strict_k": 9,
+      "escalate_k": 60,
+      "false_release_lenient_k_shipped": 2,
+      "false_release_strict_k_shipped": 51,
+      "false_withhold_k": 0,
+      "mean_n_calls": 1.8333333333333333,
+      "mean_total_tokens": 1499.5416666666667,
+      "mean_cpu_seconds": 16.92226758496687
+    },
+    "RESAMPLE_PATCH": {
+      "n": 120,
+      "draft_gate_pass_k": 53,
+      "call1_parse_fail_proxy_k": 16,
+      "shipped_k": 64,
+      "shipped_correct_lenient_k": 61,
+      "shipped_correct_strict_k": 9,
+      "escalate_k": 56,
+      "false_release_lenient_k_shipped": 3,
+      "false_release_strict_k_shipped": 55,
+      "false_withhold_k": 0,
+      "mean_n_calls": 1.8166666666666667,
+      "mean_total_tokens": 1145.9666666666667,
+      "mean_cpu_seconds": 14.603022815499722
+    }
+  },
+  "mcnemar_full_n120_lenient": {
+    "arm_a": "VACANT_FIXED",
+    "arm_b": "RESAMPLE_PATCH",
+    "a": "shipped-correct lenient",
+    "b": "VACANT_FIXED fail & RESAMPLE_PATCH ok",
+    "c": "VACANT_FIXED ok & RESAMPLE_PATCH fail",
+    "b_count": 10,
+    "c_count": 7,
+    "p_exact": 0.629058837890625,
+    "n_paired": 120
+  },
+  "mcnemar_full_n120_strict": {
+    "arm_a": "VACANT_FIXED",
+    "arm_b": "RESAMPLE_PATCH",
+    "a": "shipped-correct strict",
+    "b": "VACANT_FIXED fail & RESAMPLE_PATCH ok",
+    "c": "VACANT_FIXED ok & RESAMPLE_PATCH fail",
+    "b_count": 1,
+    "c_count": 1,
+    "p_exact": 1.0,
+    "n_paired": 120
+  },
+  "cohort_intersection_both_call1_fail_n": 59,
+  "mcnemar_intersection_lenient": {
+    "arm_a": "VACANT_FIXED",
+    "arm_b": "RESAMPLE_PATCH",
+    "a": "shipped-correct lenient",
+    "b": "VACANT_FIXED fail & RESAMPLE_PATCH ok",
+    "c": "VACANT_FIXED ok & RESAMPLE_PATCH fail",
+    "b_count": 6,
+    "c_count": 1,
+    "p_exact": 0.125,
+    "n_paired": 59
+  },
+  "mcnemar_intersection_strict": {
+    "arm_a": "VACANT_FIXED",
+    "arm_b": "RESAMPLE_PATCH",
+    "a": "shipped-correct strict",
+    "b": "VACANT_FIXED fail & RESAMPLE_PATCH ok",
+    "c": "VACANT_FIXED ok & RESAMPLE_PATCH fail",
+    "b_count": 0,
+    "c_count": 0,
+    "p_exact": 1.0,
+    "n_paired": 59
+  }
+}

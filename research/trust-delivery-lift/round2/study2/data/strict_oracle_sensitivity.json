@@ -1,0 +1,23 @@
+{
+  "label": "strict_oracle_sensitivity",
+  "per_arm": {
+    "MAJ3": {
+      "n": 150,
+      "lenient_oracle_rate": 0.4,
+      "strict_oracle_rate": 0.07333333333333333,
+      "delta_strict_minus_lenient_pp": -32.666666666666664
+    },
+    "SELF_REFINE": {
+      "n": 150,
+      "lenient_oracle_rate": 0.4866666666666667,
+      "strict_oracle_rate": 0.06666666666666667,
+      "delta_strict_minus_lenient_pp": -42.0
+    },
+    "VACANT": {
+      "n": 150,
+      "lenient_oracle_rate": 0.4866666666666667,
+      "strict_oracle_rate": 0.08666666666666667,
+      "delta_strict_minus_lenient_pp": -40.0
+    }
+  }
+}

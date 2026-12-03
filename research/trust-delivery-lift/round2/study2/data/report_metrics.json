@@ -1,0 +1,90 @@
+{
+  "mcnemar_legend": {
+    "b": "VACANT fail & MAJ3 ok",
+    "c": "VACANT ok & MAJ3 fail"
+  },
+  "per_arm": {
+    "MAJ3": {
+      "n": 150,
+      "shipped_k": 62,
+      "false_release_among_all_k": 2,
+      "escalate_k": 88,
+      "false_release_among_shipped_k": 2,
+      "mean_cpu_seconds": 32.63203516535976,
+      "mean_prompt_tokens": 945.2,
+      "mean_completion_tokens": 930.16,
+      "mean_total_tokens": 1875.36,
+      "sum_cpu_seconds": 4894.8052748039645
+    },
+    "SELF_REFINE": {
+      "n": 150,
+      "shipped_k": 74,
+      "false_release_among_all_k": 1,
+      "escalate_k": 76,
+      "false_release_among_shipped_k": 1,
+      "mean_cpu_seconds": 23.793083161139986,
+      "mean_prompt_tokens": 943.04,
+      "mean_completion_tokens": 597.6866666666666,
+      "mean_total_tokens": 1540.7266666666667,
+      "sum_cpu_seconds": 3568.9624741709977
+    },
+    "VACANT": {
+      "n": 150,
+      "shipped_k": 74,
+      "false_release_among_all_k": 1,
+      "escalate_k": 76,
+      "false_release_among_shipped_k": 1,
+      "mean_cpu_seconds": 16.93747651789368,
+      "mean_prompt_tokens": 757.0933333333334,
+      "mean_completion_tokens": 505.22,
+      "mean_total_tokens": 1262.3133333333333,
+      "sum_cpu_seconds": 2540.6214776840516
+    }
+  },
+  "lenient_vs_strict_shipped_only": {
+    "MAJ3": {
+      "both_pass": 11,
+      "strict_line_items_field": 33,
+      "strict_vendor_string": 2,
+      "strict_numeric_string": 14,
+      "lenient_fail": 2
+    },
+    "SELF_REFINE": {
+      "both_pass": 10,
+      "strict_line_items_field": 41,
+      "strict_numeric_string": 18,
+      "strict_vendor_string": 4,
+      "lenient_fail": 1
+    },
+    "VACANT": {
+      "both_pass": 13,
+      "strict_line_items_field": 39,
+      "strict_numeric_string": 16,
+      "strict_vendor_string": 5,
+      "lenient_fail": 1
+    }
+  },
+  "vacant_one": {
+    "n": 150,
+    "one_greedy_draft_oracle_k": 73,
+    "one_greedy_draft_oracle_rate": 0.4866666666666667,
+    "final_oracle_k": 73,
+    "one_plus_gate_oracle_match_final_k": 150,
+    "repair_fired_k": 76,
+    "truncation_empty_final_among_repair_k": 76
+  },
+  "unanswerable_exploratory": {
+    "MAJ3": {
+      "n": 20,
+      "escalate_k": 20,
+      "shipped_k": 0,
+      "false_abstention_k": 20
+    },
+    "VACANT": {
+      "n": 20,
+      "escalate_k": 20,
+      "shipped_k": 0,
+      "false_abstention_k": 20
+    }
+  }
+}
