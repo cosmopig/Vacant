@@ -1,0 +1,8 @@
+{
+ "batch_invalid": false,
+ "formal_analysis_json": "/home/user1/dev/wt/repair2m27/ops/redo/audit/repair_second_model_20261202/results/formal_analysis.json",
+ "formal_analysis_json_sha256": "96ee8e1c1b9df9fd02e824677decd8faa839e337a75775b59a98efa5a4a4d4d6",
+ "formal_analysis_md": "/home/user1/dev/wt/repair2m27/ops/redo/audit/repair_second_model_20261202/results/formal_analysis.md",
+ "formal_analysis_py_sha256": "a50aedce4d700cdf62e0ca8f943137affd1897240fb0a075cae35ef67f1c4dd3",
+ "program_path_test_only": false
+}
