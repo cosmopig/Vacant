@@ -1,0 +1,29 @@
+{
+ "plans": [
+  {
+   "actual_host": "1003",
+   "committed_plan_sha256": "d6264c247f09c5db50e8c836191cee26ca3cd018f356de114d5f4535d244379a",
+   "completion_sequences": [
+    72,
+    74,
+    76,
+    78,
+    80
+   ],
+   "generator_plan_sha256": "4a5d8f73815dea0a1c361ae440b2da3fa609130144d8b3b70359e5a09e4deea9",
+   "host_label": "1004",
+   "plan_path": "ops/d2/plans/second_model_27b_redirect/repairformal_w08_q9_1004.json",
+   "root_name": "repairformal_w08_q9_1004",
+   "sets": [
+    "set_72",
+    "set_74",
+    "set_76",
+    "set_78",
+    "set_80"
+   ]
+  }
+ ],
+ "schema": "vacant.repair.second_model_27b_wave_launch/1",
+ "variant": "redirect",
+ "wave": 8
+}
