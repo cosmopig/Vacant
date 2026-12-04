@@ -657,6 +657,15 @@ _TOP_KEY_RE = re.compile(r"^\s*model_provider\s*=")
 _SANDBOX_RE = re.compile(r"^\s*sandbox_mode\s*=")
 
 
+def _codex_block_lines(port: int) -> list[str]:
+    """`config.toml` 多行區塊的內容（寫入與解除安裝的比對共用這一份）。"""
+    return [f"[model_providers.{PROVIDER_ID}]",
+            'name = "vacant possess proxy"',
+            f'base_url = "{_base_for("openai", port)}"',
+            'wire_api = "responses"',
+            'env_key = "OPENAI_API_KEY"']
+
+
 def wire_codex(home: pathlib.Path, port: int, backups: pathlib.Path,
                **_: Any) -> list[FileChange]:
     """`~/.codex/config.toml`：加一個**新** provider id 並把 `model_provider`
@@ -716,15 +725,7 @@ def wire_codex(home: pathlib.Path, port: int, backups: pathlib.Path,
                    f'sandbox_mode = "{sandbox}"   {BEGIN_MARK}'
                    f' 原本沒有這個 key（codex 預設就是 workspace-write）'
                    f' {END_MARK}')
-    block = [
-        "", BEGIN_MARK,
-        f"[model_providers.{PROVIDER_ID}]",
-        'name = "vacant possess proxy"',
-        f'base_url = "{_base_for("openai", port)}"',
-        'wire_api = "responses"',
-        'env_key = "OPENAI_API_KEY"',
-        END_MARK, "",
-    ]
+    block = ["", BEGIN_MARK, *_codex_block_lines(port), END_MARK, ""]
     data = ("\n".join(out).rstrip("\n") + "\n" + "\n".join(block)).encode()
     # 自己驗一次語法：寫壞 config.toml ⇒ codex 連載入都失敗
     try:
@@ -2041,7 +2042,7 @@ def _revert_json(cur: Any, before: Any, base_root: str) -> Any:
         for k in list(cur):
             v = cur[k]
             b = before.get(k, _MISSING) if isinstance(before, dict) else _MISSING
-            if isinstance(v, str) and v.startswith(base_root):
+            if isinstance(v, str) and (v == base_root or v.startswith(base_root + "/")):
                 if b is _MISSING:
                     del cur[k]
                 else:
@@ -2056,26 +2057,38 @@ def _revert_json(cur: Any, before: Any, base_root: str) -> Any:
 _ORIG_RE = re.compile(re.escape(BEGIN_MARK) + r" 原值：(.*?) " + re.escape(END_MARK))
 
 
-def _revert_text(text: str) -> str:
+def _revert_text(text: str, *, single_ok: Iterable[str] = (), block_ok: Iterable[str] = ()) -> str:
     """把 possess 的區塊拿掉：多行區塊整段刪（連同我們在它前面加的那一個空行——只在區塊位於檔尾時），
-    Codex 的單行標記換回 `原值：` 記下的那一行，`原本沒有這個 key` 的那一行刪掉。"""
+    Codex 的單行標記換回 `原值：` 記下的那一行，`原本沒有這個 key` 的那一行刪掉。
+
+    ⚠ 2026-12-04 查證：**使用者改過的不可以安靜蓋掉**。
+      · 單行標記的值不是我們寫的那個（`single_ok`：標記前面那一段）⇒ `ValueError`；
+      · 多行區塊裡有不是我們寫的行（`block_ok`）⇒ `ValueError`。
+      呼叫端把 `ValueError` 當成「合併不了」：檔案原樣留著、回報失敗。"""
+    single_ok, block_ok = set(single_ok), set(block_ok)
     lines = text.splitlines()
     out: list[str] = []
     i = 0
     while i < len(lines):
         ln = lines[i]
         if BEGIN_MARK in ln and END_MARK in ln:
+            head = ln.split(BEGIN_MARK, 1)[0].rstrip()
+            if head not in single_ok:
+                raise ValueError(f"這一行在安裝後被改過，不還原：{head!r}")
             m = _ORIG_RE.search(ln)
             if m:
                 out.append(m.group(1))
             i += 1
             continue
         if BEGIN_MARK in ln:
-            j = i
+            j = i + 1
             while j < len(lines) and END_MARK not in lines[j]:
                 j += 1
             if j == len(lines):
                 raise ValueError(f"`{END_MARK}` 不見了，不猜區塊到哪裡結束")
+            foreign = [x for x in lines[i + 1:j] if x.strip() and x not in block_ok]
+            if foreign:
+                raise ValueError("區塊裡有不是 Vacant 寫的行，不刪：" + "; ".join(repr(x) for x in foreign[:5]))
             if out and out[-1] == "" and all(not x.strip() for x in lines[j + 1:]):
                 out.pop()
             i = j + 1
@@ -2085,7 +2098,8 @@ def _revert_text(text: str) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") and out else "")
 
 
-def _surgical(c: FileChange, port: int | None) -> tuple[bytes | None, str]:
+def _surgical(c: FileChange, port: int | None,
+              shim_dir: str | None = None) -> tuple[bytes | None, str]:
     """檔案自安裝後被改過時的鍵層級／區塊層級還原。回 (新內容, 說明)；
     新內容 `b""` ＝檔是我們建的、拿掉之後是空的 ⇒ 刪；`None` ＝不敢合併。"""
     p = pathlib.Path(c.path)
@@ -2107,7 +2121,14 @@ def _surgical(c: FileChange, port: int | None) -> tuple[bytes | None, str]:
         return (json.dumps(new, ensure_ascii=False, indent=2) + "\n").encode(), \
             "key-level revert; changes made after install kept"
     if name.endswith(".toml") or ("~/" + name) in RC_FILES:
-        new_t = _revert_text(cur)
+        single_ok = {f'model_provider = "{PROVIDER_ID}"'}
+        m = re.search(r"sandbox_mode=(['\"])(.*?)\1", c.note or "")
+        if m:
+            single_ok.add(f'sandbox_mode = "{m.group(2)}"')
+        block_ok: set[str] = set(_codex_block_lines(port)) if port is not None else set()
+        if shim_dir:
+            block_ok |= set(_path_block(pathlib.Path(shim_dir)).splitlines())
+        new_t = _revert_text(cur, single_ok=single_ok, block_ok=block_ok)
         if before_text is not None and new_t.rstrip("\n") == before_text.rstrip("\n"):
             return before_text.encode(), "block removed; original bytes restored"
         if c.action == "create" and not new_t.strip():
@@ -2116,7 +2137,8 @@ def _surgical(c: FileChange, port: int | None) -> tuple[bytes | None, str]:
     return None, "這種檔（行導向改寫／服務檔）不做自動合併"
 
 
-def _rollback(changes: list[FileChange], *, port: int | None = None) -> list[dict]:
+def _rollback(changes: list[FileChange], *, port: int | None = None,
+              shim_dir: str | None = None) -> list[dict]:
     """還原，**而且自己驗**。
 
     檔案還是安裝當時的樣子（sha256 對得上 `after_sha256`）⇒ 逐位元還原備份（舊行為）。
@@ -2154,7 +2176,7 @@ def _rollback(changes: list[FileChange], *, port: int | None = None) -> list[dic
                                sha256_expected=c.before_sha256)
             else:
                 try:
-                    data, why = _surgical(c, port)
+                    data, why = _surgical(c, port, shim_dir)
                 except (ValueError, UnicodeDecodeError) as e:
                     data, why = None, f"{type(e).__name__}: {e}"
                 if data is None:
@@ -2201,7 +2223,7 @@ def uninstall(*, home: pathlib.Path | None = None,
     except Exception as e:                  # pragma: no cover - 匯入失敗不擋還原
         sweep_res = {"error": f"{type(e).__name__}: {e}"}
     restored = _rollback([FileChange(**c) for c in st.get("files", [])],
-                         port=st.get("port"))
+                         port=st.get("port"), shim_dir=st.get("shim_dir"))
     # 服務檔刪掉之後要讓 systemd 重讀，否則 `systemctl --user status` 還看得到一個「not-found」的 unit
     if (st.get("service") or {}).get("backend") == "systemd" and shutil.which("systemctl"):
         r = subprocess.run(["systemctl", "--user", "daemon-reload"],

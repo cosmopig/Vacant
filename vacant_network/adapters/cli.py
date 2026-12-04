@@ -271,6 +271,12 @@ def cmd_install(args) -> int:
               "turns it off)")
     m.data["schema"] = 2
     m.save()
+    try:   # `vacant uninstall --purge` 只刪帶著這個標記的資料夾
+        mark = INS.state_root().parent / DATA_DIR_MARK
+        if not mark.exists():
+            mark.write_text("This directory holds Vacant's data; `vacant uninstall --purge` deletes it.\n")
+    except OSError:
+        pass
     if args.observe_model:
         from ..vrun import possess
         print("  + observe-model: running `vacant possess install` (model-traffic proxy)")
@@ -340,8 +346,68 @@ def _purge_list(root: pathlib.Path) -> list[str]:
     return rows
 
 
+#: `vacant install` 在資料夾裡留的標記檔；`--purge` 只刪帶著它（或 0.9.x 的 adapters/install.json）的資料夾。
+DATA_DIR_MARK = ".vacant-data-dir"
+
+
+def _purge_refusal(p: pathlib.Path, *, kind: str) -> str | None:
+    """這個路徑可以被 `--purge` 整個刪掉嗎？不行就回理由（2026-12-04 查證：`VACANT_HOME=$HOME`
+    時會把整個家目錄刪空；符號連結會 traceback）。**只刪看得出是 Vacant 資料夾的真實目錄。**"""
+    if p.is_symlink():
+        return f"{p} is a symbolic link; not following it (delete it by hand if you mean to)"
+    if not p.exists():
+        return None
+    if not p.is_dir():
+        return f"{p} is not a directory"
+    real = p.resolve()
+    home = pathlib.Path.home().resolve()
+    if real == pathlib.Path(real.anchor) or real == home or home.is_relative_to(real):
+        return f"{p} resolves to {real}, which is / or your home directory or one of its parents"
+    if kind == "data":
+        if not ((real / DATA_DIR_MARK).is_file() or (real / "adapters" / "install.json").is_file()):
+            return (f"{p} does not look like a Vacant data directory (no {DATA_DIR_MARK} or "
+                    f"adapters/install.json)")
+    else:  # possess 的狀態目錄
+        if not any((real / n).exists() for n in ("uninstall_report.json", "proxyd", "backups", "bin")):
+            return f"{p} does not look like a Vacant model-channel state directory"
+    return None
+
+
+def _purge(root: pathlib.Path, args) -> int:
+    from ..vrun import possess
+    targets = [(root, "data")]
+    ph = possess.state_home(pathlib.Path.home())
+    if not (ph.resolve() == root.resolve() or ph.resolve().is_relative_to(root.resolve())):
+        targets.append((ph, "possess"))
+    refusals = [r for t, k in targets if (r := _purge_refusal(t, kind=k))]
+    if refusals:
+        print("  --purge refused (nothing was deleted):\n" + "\n".join(f"    {r}" for r in refusals),
+              file=sys.stderr)
+        return 1
+    targets = [(t, k) for t, k in targets if t.exists()]
+    if not targets:
+        print(f"  --purge: {root} does not exist; nothing to delete")
+        return 0
+    for t, _ in targets:
+        print(f"  --purge will delete {t}:\n" + "\n".join(_purge_list(t)))
+    ok = bool(getattr(args, "yes", False))
+    if not ok and sys.stdin is not None and sys.stdin.isatty():
+        ok = input("  type 'yes' to delete it: ").strip() == "yes"
+    if not ok:
+        print("  not deleted (rerun with `--purge --yes`)", file=sys.stderr)
+        return 1
+    for t, _ in targets:
+        shutil_rmtree(t)
+        print(f"  deleted {t}")
+    return 0
+
+
 def cmd_uninstall(args) -> int:
     from ..vrun import possess
+    if getattr(args, "purge", False) and args.agents:
+        print("vacant uninstall: --purge removes all of Vacant's data, so it cannot be combined with "
+              "--agents (nothing was changed)", file=sys.stderr)
+        return 2
     if args.agents:
         names = [n for n in args.agents.split(",") if n]
         bad = [n for n in names if n not in A.AGENTS]
@@ -388,21 +454,15 @@ def cmd_uninstall(args) -> int:
                     "then run `vacant uninstall` again", file=sys.stderr)
             rc = rc or 1
     root = INS.state_root().parent
-    if rc == 0 and getattr(args, "purge", False):
-        rows = _purge_list(root)
-        if not rows:
-            print(f"  --purge: {root} does not exist; nothing to delete")
-            return 0
-        print(f"  --purge will delete {root}:\n" + "\n".join(rows))
-        ok = bool(getattr(args, "yes", False))
-        if not ok and sys.stdin is not None and sys.stdin.isatty():
-            ok = input("  type 'yes' to delete it: ").strip() == "yes"
-        if not ok:
-            print("  not deleted (rerun with `--purge --yes`)", file=sys.stderr)
-            return 1
-        shutil_rmtree(root)
-        print(f"  deleted {root}")
-        return 0
+    if getattr(args, "purge", False):
+        still = list(m.data.get("agents") or {})
+        if rc != 0 or still or (possess.state_home(pathlib.Path.home()) / "state.json").is_file():
+            print("  --purge refused: Vacant is not fully removed yet"
+                  + (f" (still recorded: {', '.join(still)})" if still else "")
+                  + "; its data (the install record, backups) is what lets `vacant uninstall` finish",
+                  file=sys.stderr)
+            return rc or 1
+        return _purge(root, args)
     if rc == 0 and root.is_dir() and any(root.iterdir()):
         print(f"  kept: {root} (signing keys, step records with transcript copies, hook events, backups "
               f"of your original config). `vacant uninstall --purge` deletes it.")

@@ -16,7 +16,8 @@ the agents' config and fail on every event.
 - **Fixed:** a Vacant file edited after install (for example OpenCode's `plugin/vacant.js`) was kept but dropped from the
   install record, leaving an untracked hook. It now stays recorded, the exit code is non-zero, and `--remove-modified` deletes it (keeping a copy).
 - **Fixed:** directories created by install (`.claude`, `.codex`, `.config/opencode/plugin`, `.pi/agent/extensions`, skill
-  directories, `environment.d`) are removed when empty; uninstall with nothing installed no longer creates `install.json`;
+  directories, `environment.d`) are removed when empty (only for installs made by this version: installs made
+  by 0.9.2 did not record which directories they created, so those installed by 0.9.2 keep their empty directories); uninstall with nothing installed no longer creates `install.json`;
   `--agents` with an unknown name is an error; the systemd unit removal is followed by `daemon-reload`.
 - **Added:** `vacant uninstall --purge [--yes]` lists and deletes `~/.vacant`. Without it, uninstall now says that
   `~/.vacant` is kept (the install message used to say `vacant uninstall` removes everything).
@@ -24,6 +25,11 @@ the agents' config and fail on every event.
 - **Changed:** Claude Code / Codex hook commands now check that the package is still there. If it was removed without
   `vacant uninstall`, the hook prints one fixed line (how to remove it and which file holds it) and still exits non-zero;
   hooks installed by 0.9.2 (old format) are still removed by `vacant uninstall`.
+  The hook command needs a POSIX shell (sh, bash, dash, zsh); an agent that runs hooks through fish cannot run it.
+- **Changed:** `--purge` deletes only a real directory that looks like Vacant's data directory (never a symbolic link,
+  `/`, your home directory or one of its parents), refuses `--agents`, and refuses while anything is still installed.
+  The model-channel uninstall no longer reverts a marked Codex value or a block line the user changed after install;
+  it leaves the file as it is and exits non-zero.
 
 ## 0.9.2 — unreleased (release candidate rc5, not published)
 

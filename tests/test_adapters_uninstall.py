@@ -366,3 +366,173 @@ def test_3b_hooks_installed_by_092_format_are_removed_by_new_uninstall(home, mon
     rc, out, err = run(["uninstall"])
     assert rc == 0, (out, err)
     assert vacant_traces(home) == []
+
+
+# ── 第二輪（獨立查證 2026-12-04 指出的缺口）──────────────────────────
+
+def test_r2_purge_refuses_when_vacant_home_is_home(home, monkeypatch):
+    seed(home)
+    monkeypatch.setenv("VACANT_HOME", str(home))
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert (home / ".bashrc").is_file() and (home / ".codex" / "config.toml").is_file()
+
+
+def test_r2_purge_refuses_symlinked_data_dir_without_traceback(home, tmp_path, monkeypatch):
+    real = tmp_path / "realdata"
+    real.mkdir()
+    (home / ".vacant").symlink_to(real)
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert "Traceback" not in err
+    assert real.is_dir() and any(real.iterdir())
+
+
+def test_r2_purge_with_agents_is_refused_before_doing_anything(home):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude,codex"])[0] == 0
+    rc, out, err = run(["uninstall", "--agents", "claude", "--purge", "--yes"])
+    assert rc == 2
+    assert INS.Manifest().ops("claude") and INS.Manifest().ops("codex")
+    assert INS.MARKER in (home / ".claude" / "settings.json").read_text()
+
+
+def test_r2_purge_refused_while_possess_state_remains(home):
+    p = home / ".hermes" / "config.yaml"
+    p.parent.mkdir(parents=True)
+    p.write_text("model:\n  default: hermes-4\n")
+    possess_install(home, ["hermes"])
+    p.write_text(p.read_text() + "tools:\n  enabled: true\n")      # 合併不了 ⇒ possess 拆不乾淨
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert (possess.state_home(home) / "state.json").is_file()
+
+
+def test_r2_purge_also_handles_possess_home_outside_data_dir(home, tmp_path, monkeypatch):
+    ph = tmp_path / "possess_elsewhere"
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(ph))
+    seed(home)
+    possess_install(home, ["claude"])
+    assert ph.is_dir()
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert str(ph) in out
+    assert not ph.exists()
+
+
+def test_r2_codex_marked_value_changed_by_user_is_not_reverted(home):
+    seed(home)
+    possess_install(home, ["codex"])
+    c = home / ".codex" / "config.toml"
+    t = c.read_text().replace('model_provider = "vacant"', 'model_provider = "azure"', 1)
+    assert 'model_provider = "azure"' in t
+    c.write_text(t)
+    rc, out, err = run(["uninstall"])
+    assert 'model_provider = "azure"' in c.read_text()
+    assert rc != 0
+    assert "original bytes restored" not in out
+
+
+def test_r2_user_line_inside_possess_block_is_not_dropped(home):
+    seed(home)
+    possess_install(home, ["claude"], skip_path=False)
+    b = home / ".bashrc"
+    t = b.read_text().replace(possess.END_MARK, "export MINE=1\n" + possess.END_MARK, 1)
+    b.write_text(t)
+    rc, out, err = run(["uninstall"])
+    assert "export MINE=1" in b.read_text()
+    assert rc != 0
+    assert "original bytes restored" not in out
+
+
+def test_r2_endpoint_match_checks_the_port_boundary(home):
+    seed(home)
+    possess_install(home, ["claude"])
+    s = home / ".claude" / "settings.json"
+    d = json.loads(s.read_text())
+    d["env"]["MY_OTHER_URL"] = f"http://127.0.0.1:{PORT}1/v1"      # 別的埠，前綴剛好一樣
+    s.write_text(json.dumps(d, indent=2) + "\n")
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    after = json.loads(s.read_text())
+    assert after["env"]["MY_OTHER_URL"] == f"http://127.0.0.1:{PORT}1/v1"
+    assert "ANTHROPIC_BASE_URL" not in after.get("env", {})
+
+
+def test_r2_old_manifest_without_created_dirs_still_uninstalls(home):
+    """0.9.2 的清單沒有 created_dirs：照樣拆得掉（空目錄會留下，CHANGELOG 有寫）。"""
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude,opencode"])[0] == 0
+    mp = INS.state_root() / "install.json"
+    data = json.loads(mp.read_text())
+    for a in data["agents"].values():
+        for op in a["ops"]:
+            op.pop("created_dirs", None)
+    mp.write_text(json.dumps(data))
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    assert vacant_traces(home) == []
+    assert not (home / ".config" / "opencode" / "plugin" / "vacant.js").exists()
+
+
+def test_r2_remove_modified_keeps_a_copy_of_the_edited_file(home):
+    assert run(["install", "--force", "--agents", "opencode"])[0] == 0
+    js = home / ".config" / "opencode" / "plugin" / "vacant.js"
+    edited = js.read_text() + "\n// my tweak 42\n"
+    js.write_text(edited)
+    rc, out, err = run(["uninstall", "--remove-modified"])
+    assert rc == 0, (out, err)
+    copies = [p for p in (INS.state_root() / "backups").glob("vacant.js.*.bak")]
+    assert any(p.read_text() == edited for p in copies), copies
+
+
+def test_r2_hook_passes_stdin_through(home, tmp_path, monkeypatch):
+    py = _fake_python(tmp_path, "cat; exit 0")
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    cmd = _hook_cmd(monkeypatch, py, pkg)
+    r = subprocess.run(["sh", "-c", cmd], input='{"hook_event_name":"Stop","x":1}', capture_output=True,
+                       text=True, timeout=30, env={"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"]})
+    assert r.returncode == 0
+    assert '"x":1' in r.stdout
+
+
+@pytest.mark.parametrize("weird", ["sp ace", "q'uote", 'dq"x', "dollar$HOME", "semi;colon", "back`tick`"])
+def test_r2_hook_survives_weird_paths(home, tmp_path, monkeypatch, weird):
+    d = tmp_path / weird
+    py = d / "bin" / "python3"
+    py.parent.mkdir(parents=True)
+    py.write_text('#!/bin/sh\necho "RAN $1 $2"\nexit 3\n')
+    py.chmod(0o755)
+    pkg = d / "pkg dir"
+    pkg.mkdir()
+    cmd = _hook_cmd(monkeypatch, py, pkg)
+    r = _sh(cmd)
+    assert r.returncode == 3 and "RAN -m vacant_network" in r.stdout, (r.stdout, r.stderr)
+    import shutil as _sh_
+    _sh_.rmtree(pkg)
+    py.unlink()
+    r = _sh(cmd)
+    assert r.returncode == 1 and GONE_MSG in r.stderr, (r.stdout, r.stderr)
+
+
+def test_r2_package_present_but_python_gone_prints_fixed_message(home, tmp_path, monkeypatch):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    cmd = _hook_cmd(monkeypatch, tmp_path / "nopython" / "python3", pkg)
+    r = _sh(cmd)
+    assert r.returncode == 1
+    assert GONE_MSG in r.stderr
+    assert "not found" not in r.stderr
+
+
+def test_r2_changelog_and_limits_mention_posix_shell_and_old_empty_dirs():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    ch = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    kl = (root / "docs" / "KNOWN_LIMITS_0.9.2.md").read_text(encoding="utf-8")
+    assert "POSIX shell" in ch and "POSIX shell" in kl
+    assert "installed by 0.9.2 keep their empty directories" in ch
+    assert "trailing newline" in kl
