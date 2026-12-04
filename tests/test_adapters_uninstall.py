@@ -788,7 +788,8 @@ def test_r4_explicit_vacant_home_equal_to_default_counts_as_default(home, monkey
 
 
 @pytest.mark.parametrize("cmd", [["install", "--force", "--agents", "claude"], ["uninstall", "--purge", "--yes"]])
-def test_r4_relative_vacant_home_is_refused(home, monkeypatch, cmd):
+def test_r4_relative_vacant_home_is_refused(home, tmp_path, monkeypatch, cmd):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("VACANT_HOME", "rel/vh")
     rc, out, err = run(cmd)
     assert rc == 2
@@ -988,7 +989,8 @@ def test_r5_gateshim_stops_runaway_nesting(home):
 
 
 @pytest.mark.parametrize("cmd", [["uninstall"], ["install", "--force", "--agents", "claude", "--observe-model"]])
-def test_r5_relative_possess_home_is_refused(home, monkeypatch, cmd):
+def test_r5_relative_possess_home_is_refused(home, tmp_path, monkeypatch, cmd):
+    monkeypatch.chdir(tmp_path)                 # 萬一沒擋住，也只會落在 tmp 裡（不落在 repo）
     monkeypatch.setenv("VACANT_POSSESS_HOME", "rel/ph")
     rc, out, err = run(cmd)
     assert rc == 2
