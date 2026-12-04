@@ -119,6 +119,7 @@ import pathlib
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -142,7 +143,6 @@ NEVER_TOUCH: tuple[str, ...] = (
     ".local/share/opencode/auth.json",
 )
 
-#: 本模組自己的狀態家。`VACANT_POSSESS_HOME` 可以整包搬走（測試用）。
 def _relative_possess_home_error() -> str | None:
     v = os.environ.get("VACANT_POSSESS_HOME")
     if v and not os.path.isabs(os.path.expanduser(v)):
@@ -151,6 +151,7 @@ def _relative_possess_home_error() -> str | None:
     return None
 
 
+#: 本模組自己的狀態家。`VACANT_POSSESS_HOME` 可以整包搬走（測試用）。
 def state_home(home: pathlib.Path | None = None) -> pathlib.Path:
     env = os.environ.get("VACANT_POSSESS_HOME")
     if env:
@@ -942,13 +943,32 @@ exec {python} -m vacant_network.vrun.gateshim {agent} "$@"
 """
 
 
+#: shim 的大小遠小於這個；超過就不是 shim（也不讀它）。
+_SHIM_MAX_BYTES = 64 * 1024
+#: 認 shim 只讀檔頭這麼多位元組（標記在第 4 行）。
+_SHIM_HEAD_BYTES = 4096
+
+
 def _is_our_shim(p: pathlib.Path) -> bool:
-    """是 Vacant 先前寫的 shim（普通檔、不是連結、內容帶 shim 的標記行）。"""
+    """是 Vacant 先前寫的 shim（普通檔、不是連結、檔頭帶 shim 的標記行）。
+
+    ⚠ 2026-12-04 針對性查證：閘門每次啟動都會對 PATH 上的候選呼叫這一支；以前整個 `read_text`，
+      Claude 原生安裝的執行檔約 200 MB ⇒ 每次經 shim 啟動 0.1 → 4.3 秒、RSS 1.55 GB。
+      現在：不是普通檔、超過 64 KB、讀取失敗一律 False；只讀前 4 KB。"""
     try:
-        return (not p.is_symlink() and p.is_file()
-                and "VACANT_POSSESS_SHIM_DIR=" in p.read_text("utf-8", errors="replace"))
+        if p.is_symlink():
+            return False
+        st = p.stat()
+        if not stat.S_ISREG(st.st_mode) or st.st_size > _SHIM_MAX_BYTES:
+            return False
+        fd = os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            head = os.read(fd, _SHIM_HEAD_BYTES)
+        finally:
+            os.close(fd)
     except OSError:
         return False
+    return b"VACANT_POSSESS_SHIM_DIR=" in head
 
 
 def install_shims(state: pathlib.Path, agents: Iterable[str],

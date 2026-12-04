@@ -122,7 +122,7 @@ def targets(root: pathlib.Path, known: tuple[str, ...], *, default_root: bool,
         raise RecordError(f"{root} cannot be listed ({e.strerror or e})") from e
     if d is None:
         if not fallback_ok:
-            raise NoRecord([n for n in present if n in known])
+            raise NoRecord([n for n in present if n in known], [n for n in present if n not in known])
         want = set(known)
         root_created = default_root
     else:
@@ -134,4 +134,5 @@ def targets(root: pathlib.Path, known: tuple[str, ...], *, default_root: bool,
 
 
 class NoRecord(Exception):
-    """沒有 Vacant 的安裝紀錄、也不是可以照名冊處理的 0.9.x 預設資料夾。`args[0]`＝看起來像 Vacant 的名稱。"""
+    """沒有 Vacant 的安裝紀錄、也不是可以照名冊處理的 0.9.x 預設資料夾。
+    `args[0]`＝看起來像 Vacant 的名稱；`args[1]`＝名冊外的名稱（讓它不能當成 0.9.x 資料夾的那些）。"""

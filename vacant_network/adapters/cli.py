@@ -472,6 +472,9 @@ def _purge(args) -> int:
                 continue                      # 沒有紀錄、也沒有任何像 Vacant 的項目：這裡沒有東西要處理
             if kind == "data":
                 listed = [str(d / n) for n in e.args[0]]
+                if len(e.args) > 1 and e.args[1]:
+                    listed.append("(not a Vacant name, which is why this directory is not treated as a 0.9.x "
+                                  "Vacant directory: " + ", ".join(str(d / n) for n in e.args[1]) + ")")
                 refusals.append("沒有 Vacant 的安裝紀錄，為避免刪到你的檔不動；確認後可手動刪除這些路徑 "
                                 f"(no Vacant install record in {d}; nothing is deleted there so that none of "
                                 f"your files are; after checking, you can delete these paths by hand):\n      "

@@ -608,7 +608,7 @@ def test_r3_unknown_items_in_default_data_dir_are_kept_and_listed(home):
     assert "mynotes.txt" in out
 
 
-def test_r3_old_data_dir_without_record_deletes_only_092_names(home):
+def test_r3_old_default_dir_without_record_and_only_092_names_is_purged(home):
     seed(home)
     assert run(["install", "--force", "--agents", "claude"])[0] == 0
     root = home / ".vacant"
@@ -633,6 +633,7 @@ def test_r3_old_data_dir_without_record_with_foreign_item_is_not_purged(home):
     (root / "foo.txt").write_text("not vacant\n")
     rc, out, err = run(["uninstall", "--purge", "--yes"])
     assert rc != 0 and NO_RECORD_MSG in err
+    assert str(root / "foo.txt") in err                         # 說出是哪個外來項目造成的
     assert (root / "foo.txt").read_text() == "not vacant\n"
     assert (root / "trace").is_dir() and (root / "adapters").is_dir()
 
@@ -1000,3 +1001,39 @@ def test_r5_known_limits_has_recovery_steps_and_todo_lists_cosmetics():
     assert "reinstall that agent" in kl
     todo = (root / "docs" / "TODO_0.9.3.md").read_text(encoding="utf-8")
     assert "uninstall / purge follow-ups (2026-12-04)" in todo
+
+
+# ── 第六輪：認 shim 只讀檔頭（大執行檔不可整個讀進記憶體）────────────────
+
+def test_r6_is_our_shim_reads_only_the_header_of_a_large_file(tmp_path, monkeypatch):
+    big = tmp_path / "claude-native"
+    with open(big, "wb") as f:
+        f.write(b"#!/bin/sh\n# not a shim\n")
+        f.seek(50 * 1024 * 1024)                      # 50 MB 的 sparse 檔
+        f.write(b"VACANT_POSSESS_SHIM_DIR=\n")         # 標記在檔尾：整個讀才會看到
+    big.chmod(0o755)
+
+    def no_full_read(self, *a, **k):
+        raise AssertionError(f"read the whole file: {self}")
+    monkeypatch.setattr(pathlib.Path, "read_text", no_full_read)
+    monkeypatch.setattr(pathlib.Path, "read_bytes", no_full_read)
+    reads = []
+    real_read = os.read
+
+    def counting_read(fd, n):
+        reads.append(n)
+        return real_read(fd, n)
+    monkeypatch.setattr(possess.os, "read", counting_read)
+    assert possess._is_our_shim(big) is False
+    assert sum(reads) <= 64 * 1024
+
+
+def test_r6_is_our_shim_still_recognises_a_real_shim(tmp_path):
+    p = tmp_path / "claude"
+    p.write_text(possess.SHIM_TEMPLATE.format(shim_dir="'/x/bin'", python="'/usr/bin/python3'",
+                                              pypath="'/x'", agent="claude"))
+    assert possess._is_our_shim(p) is True
+    (tmp_path / "link").symlink_to(p)
+    assert possess._is_our_shim(tmp_path / "link") is False
+    assert possess._is_our_shim(tmp_path / "missing") is False
+    assert possess._is_our_shim(tmp_path) is False

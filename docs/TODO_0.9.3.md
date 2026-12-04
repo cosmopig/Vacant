@@ -52,3 +52,9 @@ Found by the last independent verification of `fix/uninstall-20261204`; not fixe
 - `--purge` messages can contradict each other (a "will delete" line followed by a refusal for another directory);
 - `--purge` deletes files the user swapped into `possess/bin` (the whole `bin` entry is Vacant's by name);
 - when a shim conflicts, the PATH block still puts the shim directory in front of PATH.
+- `VACANT_POSSESS_REAL_BIN` leaks from the gate path into child processes, so an agent that calls `codex` inside a gated
+  `claude` run can end up running `claude` (present since 89873ec3f; pre-existing, separate fix);
+- running an agent whose executable 0.9.2 overwrote, before `vacant uninstall`, exits 127 without the reinstall hint;
+- when the overwritten target is read-only, the uninstall error has no reinstall hint;
+- `vacant possess install` with a relative `VACANT_POSSESS_HOME` ends with a traceback (the `vacant install` / `vacant uninstall`
+  paths refuse it cleanly).
