@@ -80,3 +80,30 @@ Wrong only under deliberate cheating:
 - **P5.** Unreadable project files crashed with a traceback; now the run stops before the agent starts (exit 43, with a message and a receipt).
 - **N1.** On the unittest path, tests in a `tests/` package that import a module at the project root were judged FAIL even when the fix was correct. Import resolution now matches `python3 -m unittest` run at the project root. The `src/` layout still needs PYTHONPATH, as it would outside Vacant. No measured batch was affected: all are flat.
 - **N2.** Dynamic imports inside helper modules the tests import, up to depth 2, now make the run `untraced`. Previously only the kept-fixed files themselves were scanned.
+
+## Uninstall (found 2026-12-04, fixed after 0.9.2 on `fix/uninstall-20261204`)
+
+Run `vacant uninstall` before removing the package (`pip uninstall` / `pipx uninstall`). In 0.9.2 itself:
+after `vacant install --observe-model`, `vacant uninstall` reports success but leaves the hooks in Claude Code's `settings.json`
+and the Codex block in `config.toml` (remove the `vacant-intake` entries by hand); the model-channel uninstall overwrites
+files edited after install with the pre-install backup; `~/.vacant` is never deleted (delete it by hand if you want it gone).
+
+Also in 0.9.2 (fixed after 0.9.2 on the same branch): when `~/.bashrc` has a non-interactive `return` guard, the model-channel install
+(`vacant possess install` / `--observe-model`) drops the file's trailing newline. Hooks written by the fixed version need
+a POSIX shell (sh, bash, dash, zsh) to run.
+
+Model-channel install issues in 0.9.2 (found 2026-12-04, fixed after 0.9.2 on the same branch):
+- With `VACANT_POSSESS_HOME=~/.local`, where `~/.local/bin/claude` is a symbolic link to the real Claude Code binary, the
+  install writes its shim through the link, so it overwrites the real executable; uninstall then deletes the link. The fixed
+  version never writes through a link or over a file that is not its own shim (that agent's PATH gate is skipped, with a warning).
+- Uninstall deletes the whole `backups/` directory under the model-channel state directory, including files the user had
+  there (for example `~/.local/backups`). The fixed version deletes only the backup files it recorded.
+- An invalid `state.json` makes `vacant uninstall` stop with a traceback before the hooks are removed, and a `state.json`
+  not written by Vacant is followed anyway. The fixed version reports both, does not touch any file for them, and still
+  removes the hooks.
+
+Recovery if 0.9.2 already overwrote an agent's executable (the shim was written through `~/.local/bin/<agent>` into
+the real binary): reinstall that agent (for Claude Code, its normal installer), then run `vacant uninstall`. The fixed
+`vacant uninstall` detects this case, reports it with a non-zero exit code, and replaces the overwritten file with a
+short script that prints the same advice and exits 1, so running the agent no longer starts the gate recursively
+(the gate itself also stops after 8 nested levels).

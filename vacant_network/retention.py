@@ -213,6 +213,8 @@ ENVELOPE_COMPONENTS: tuple[tuple[str, str, int | None, str], ...] = (
      "gc 鎖，0 B；命名上限 1 MiB（round 190）"),
     ("growth.jsonl", "bytes", DEFAULT_GROWTH_LOG_BYTES,
      "auto gc 用量點（≤1 筆/小時）；位元組硬上限 256 KiB（保留最新、淘汰最舊）"),
+    (".vacant-created.json", "fixed", DEFAULT_FIXED_COMPONENT_BYTES,
+     "`vacant uninstall --purge` 的依據：Vacant 建立了哪些頂層項目（createdrec），小檔，不增長"),
 )
 
 

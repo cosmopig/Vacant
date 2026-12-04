@@ -75,6 +75,10 @@ vacant install                # finds pi / Claude Code / OpenCode / Codex on thi
 vacant dashboard --open       # optional: see every Vacant status on this machine (hooks, recorded projects, each send-back and delivery note; read-only)
 ```
 
+**Run `vacant uninstall` before removing the package** (then `pipx uninstall vacant-network`): removing only the package leaves
+the hooks in your agents' config, and they fail on every event. `vacant uninstall` keeps `~/.vacant` (signing keys, step records,
+events, backups of your original config); `vacant uninstall --purge` deletes it too.
+
 Then open your agent as usual. **No contract, config file, key or environment variable.** For pi, `vacant install` puts a single
 extension file into pi's own config directory (`extensions/vacant.ts`); it does not replace the agent or wrap the model endpoint.
 
@@ -177,7 +181,7 @@ vacant contract quick --deliverable report.md --input data/sales.csv \
 vacant contract lock          # pin source data / acceptance suite by sha256 and sign the
                               # contract with the owner key (release only follows a locked
                               # contract; edit it ⇒ lock again)
-vacant install                # add hooks + a skill to pi / Claude Code / OpenCode / Codex (reversible)
+vacant install                # add hooks to pi / Claude Code / OpenCode / Codex (reversible; add --skill for the skill)
 pi                            # use your agent as usual — no `vacant` on its command line
 vacant release                # the recipient re-checks everything, publishes, reads back
 vacant task report            # terminal state of every task ever opened (void and held included)

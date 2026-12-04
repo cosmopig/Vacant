@@ -119,6 +119,7 @@ import pathlib
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -141,6 +142,14 @@ NEVER_TOUCH: tuple[str, ...] = (
     ".hermes/auth.json",
     ".local/share/opencode/auth.json",
 )
+
+def _relative_possess_home_error() -> str | None:
+    v = os.environ.get("VACANT_POSSESS_HOME")
+    if v and not os.path.isabs(os.path.expanduser(v)):
+        return (f"VACANT_POSSESS_HOME={v!r} is a relative path (its bin/ would go on PATH as a relative "
+                f"directory); set it to an absolute path")
+    return None
+
 
 #: 本模組自己的狀態家。`VACANT_POSSESS_HOME` 可以整包搬走（測試用）。
 def state_home(home: pathlib.Path | None = None) -> pathlib.Path:
@@ -424,6 +433,8 @@ class FileChange:
     after_sha256: str
     backup: str | None          # modify ⇒ 備份檔路徑
     note: str = ""
+    #: 這次寫檔才建出來的上層目錄（由淺到深）；還原後空了就收（2026-12-04 空目錄殘留）。
+    created_dirs: list = dataclasses.field(default_factory=list)
 
     def to_json(self) -> dict:
         return dataclasses.asdict(self)
@@ -457,12 +468,17 @@ def write_tracked(home: pathlib.Path, path: pathlib.Path, data: bytes,
         shutil.copy2(path, backup_path)
         if sha256_file(backup_path) != before:
             raise RuntimeError(f"備份沒複製對：{path}")
+    made = []
+    d = path.parent
+    while not d.exists() and d != d.parent:
+        made.append(str(d))
+        d = d.parent
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     return FileChange(path=str(path), action="modify" if existed else "create",
                       before_sha256=before, after_sha256=sha256_file(path),
                       backup=str(backup_path) if backup_path else None,
-                      note=note)
+                      note=note, created_dirs=list(reversed(made)))
 
 
 # ── 通道層：逐個 agent 把 base url 寫進它自己的常駐設定檔 ────────────────
@@ -650,6 +666,15 @@ _TOP_KEY_RE = re.compile(r"^\s*model_provider\s*=")
 _SANDBOX_RE = re.compile(r"^\s*sandbox_mode\s*=")
 
 
+def _codex_block_lines(port: int) -> list[str]:
+    """`config.toml` 多行區塊的內容（寫入與解除安裝的比對共用這一份）。"""
+    return [f"[model_providers.{PROVIDER_ID}]",
+            'name = "vacant possess proxy"',
+            f'base_url = "{_base_for("openai", port)}"',
+            'wire_api = "responses"',
+            'env_key = "OPENAI_API_KEY"']
+
+
 def wire_codex(home: pathlib.Path, port: int, backups: pathlib.Path,
                **_: Any) -> list[FileChange]:
     """`~/.codex/config.toml`：加一個**新** provider id 並把 `model_provider`
@@ -709,15 +734,7 @@ def wire_codex(home: pathlib.Path, port: int, backups: pathlib.Path,
                    f'sandbox_mode = "{sandbox}"   {BEGIN_MARK}'
                    f' 原本沒有這個 key（codex 預設就是 workspace-write）'
                    f' {END_MARK}')
-    block = [
-        "", BEGIN_MARK,
-        f"[model_providers.{PROVIDER_ID}]",
-        'name = "vacant possess proxy"',
-        f'base_url = "{_base_for("openai", port)}"',
-        'wire_api = "responses"',
-        'env_key = "OPENAI_API_KEY"',
-        END_MARK, "",
-    ]
+    block = ["", BEGIN_MARK, *_codex_block_lines(port), END_MARK, ""]
     data = ("\n".join(out).rstrip("\n") + "\n" + "\n".join(block)).encode()
     # 自己驗一次語法：寫壞 config.toml ⇒ codex 連載入都失敗
     try:
@@ -926,19 +943,61 @@ exec {python} -m vacant_network.vrun.gateshim {agent} "$@"
 """
 
 
+#: shim 的大小遠小於這個；超過就不是 shim（也不讀它）。
+_SHIM_MAX_BYTES = 64 * 1024
+#: 認 shim 只讀檔頭這麼多位元組（標記在第 4 行）。
+_SHIM_HEAD_BYTES = 4096
+
+
+def _is_our_shim(p: pathlib.Path) -> bool:
+    """是 Vacant 先前寫的 shim（普通檔、不是連結、檔頭帶 shim 的標記行）。
+
+    ⚠ 2026-12-04 針對性查證：閘門每次啟動都會對 PATH 上的候選呼叫這一支；以前整個 `read_text`，
+      Claude 原生安裝的執行檔約 200 MB ⇒ 每次經 shim 啟動 0.1 → 4.3 秒、RSS 1.55 GB。
+      現在：不是普通檔、超過 64 KB、讀取失敗一律 False；只讀前 4 KB。"""
+    try:
+        if p.is_symlink():
+            return False
+        st = p.stat()
+        if not stat.S_ISREG(st.st_mode) or st.st_size > _SHIM_MAX_BYTES:
+            return False
+        fd = os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            head = os.read(fd, _SHIM_HEAD_BYTES)
+        finally:
+            os.close(fd)
+    except OSError:
+        return False
+    return b"VACANT_POSSESS_SHIM_DIR=" in head
+
+
 def install_shims(state: pathlib.Path, agents: Iterable[str],
-                  python: str) -> tuple[pathlib.Path, list[str]]:
+                  python: str) -> tuple[pathlib.Path, list[str], list[str]]:
+    """寫 shim。回（shim 目錄、寫了的、**沒寫的衝突**）。
+
+    ⚠ 2026-12-04 第三輪查證（0.9.2 就有）：`VACANT_POSSESS_HOME=~/.local` 時 shim 目錄是 `~/.local/bin`，
+      `~/.local/bin/claude` 是指向真正 Claude 執行檔的連結——`write_text` 跟著連結把**真正的執行檔內容**
+      蓋成 shim，uninstall 再刪掉連結，Claude Code 就壞了。現在：目標是符號連結、或已存在而不是
+      Vacant 先前寫的 shim ⇒ 不寫、列為衝突；寫入一律 `O_NOFOLLOW`。"""
     shim_dir = state / "bin"
     shim_dir.mkdir(parents=True, exist_ok=True)
-    made = []
+    made, conflicts = [], []
     for a in agents:
         p = shim_dir / a
-        p.write_text(SHIM_TEMPLATE.format(
+        if p.is_symlink() or (p.exists() and not _is_our_shim(p)):
+            conflicts.append(str(p))
+            continue
+        data = SHIM_TEMPLATE.format(
             shim_dir=_sh_quote(str(shim_dir)), python=_sh_quote(python),
-            pypath=_sh_quote(package_path()), agent=a), encoding="utf-8")
-        p.chmod(0o755)
+            pypath=_sh_quote(package_path()), agent=a).encode("utf-8")
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o755)
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+        os.chmod(p, 0o755)
         made.append(str(p))
-    return shim_dir, made
+    return shim_dir, made, conflicts
 
 
 def _sh_quote(s: str) -> str:
@@ -1026,7 +1085,8 @@ def install_path_block(home: pathlib.Path, shim_dir: pathlib.Path,
         at = _noninteractive_guard_at(text) if p.name == ".bashrc" else None
         if at is not None:
             lines = text.splitlines()
-            body = ("\n".join(lines[:at]) + block + "\n".join(lines[at:]))
+            body = ("\n".join(lines[:at]) + block + "\n".join(lines[at:])
+                    + ("\n" if text.endswith("\n") else ""))   # 0.9.2 吃掉了檔尾換行
             note += "；**插在非互動 return 之前**（ssh 主機 '指令' 才收得到）"
         else:
             body = text.rstrip("\n") + "\n" + block
@@ -1856,6 +1916,9 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
         plan["error"] = "一個 agent 都沒偵測到（設定目錄與 PATH 都沒有）"
         return plan
 
+    rel = _relative_possess_home_error()
+    if rel:
+        raise RuntimeError(rel)
     if (state / "state.json").is_file():
         raise RuntimeError(f"已經裝過了（{state / 'state.json'}）。"
                            f"先 `vacant uninstall`，或用 --force 重裝。")
@@ -1876,6 +1939,14 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
                   "(2) `--service bare`（自己 fork，**撐不過重開機**）；"
                   "(3) `--allow-protected-path` 明講要試（preflight 還是會擋）。")
 
+    # `vacant uninstall --purge` 的依據（createdrec）：寫之前記下這個資料夾原本有什麼。
+    # ⚠ 自訂的 `VACANT_POSSESS_HOME`（例如 `~/.local`）只有這裡寫了紀錄，purge 才會碰它，而且只刪 Vacant 建的。
+    from .. import createdrec as _CR
+    _default = not os.environ.get("VACANT_POSSESS_HOME")
+    if _default:
+        _CR.note(h / ".vacant", ["possess"],
+                 assume_ours=_CR.KNOWN_DATA if not os.environ.get("VACANT_HOME") else ())
+    _CR.begin(state, assume_ours=_CR.KNOWN_POSSESS_092 if _default else ())
     state.mkdir(parents=True, exist_ok=True)
     backups = state / "backups"
     port = pick_port(port)
@@ -1909,7 +1980,7 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
         except Exception as e:
             wired[a] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
-    shim_dir, shims = install_shims(state, wanted, py)
+    shim_dir, shims, shim_conflicts = install_shims(state, wanted, py)
     sysenv: dict[str, Any] = {"file": None, "applied_now": False}
     if not skip_path:
         changes += install_path_block(h, shim_dir, backups)
@@ -1952,7 +2023,11 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
         "service": svc, "preflight": pf, "systemd_path_env": sysenv,
         "gate_reach": reach, "agent_posture": posture,
         "codex_sandbox_requested": codex_sandbox_choice(),
-        "warnings": _install_warnings(wired, reach, svc, posture),
+        "written_by": "vacant possess",
+        "shim_conflicts": shim_conflicts,
+        "warnings": _install_warnings(wired, reach, svc, posture) + [
+            f"⚠ 沒有寫 shim：{c} 已經存在（符號連結或不是 Vacant 的檔），為避免蓋掉你的執行檔不動它；"
+            f"這個 agent 的 PATH 閘門沒有裝上" for c in shim_conflicts],
         "files": [c.to_json() for c in changes],
     }
     (state / "state.json").write_text(
@@ -2010,20 +2085,167 @@ def _install_warnings(wired: dict, reach: dict, svc: dict,
     return w
 
 
-def _rollback(changes: list[FileChange]) -> list[dict]:
-    """逐位元還原。**還原之後自己驗一次 sha256**，對不上就記下來。"""
+def _remove_created_dirs(dirs: list) -> None:
+    for d in sorted(dirs or [], key=lambda x: str(x).count(os.sep), reverse=True):
+        try:
+            pathlib.Path(d).rmdir()
+        except OSError:
+            pass
+
+
+_MISSING = object()
+
+
+def _revert_json(cur: Any, before: Any, base_root: str) -> Any:
+    """把 possess 寫進 JSON 的東西拿掉：值是我們的端點（`http://127.0.0.1:<port>…`）的鍵
+    還原成安裝前的值、安裝前沒有就刪；我們加的 `vacant` provider 整個刪；因此變空、
+    而安裝前不存在的物件也刪。**其他鍵（含 `vacant install` 的 hooks、使用者安裝後加的）不碰。**"""
+    if isinstance(cur, dict):
+        for coll in ("provider", "providers"):
+            c = cur.get(coll)
+            b = before.get(coll) if isinstance(before, dict) else None
+            if isinstance(c, dict) and PROVIDER_ID in c and not (isinstance(b, dict) and PROVIDER_ID in b):
+                c.pop(PROVIDER_ID)
+        for k in list(cur):
+            v = cur[k]
+            b = before.get(k, _MISSING) if isinstance(before, dict) else _MISSING
+            if isinstance(v, str) and (v == base_root or v.startswith(base_root + "/")):
+                if b is _MISSING:
+                    del cur[k]
+                else:
+                    cur[k] = b
+            elif isinstance(v, dict):
+                _revert_json(v, b if isinstance(b, dict) else {}, base_root)
+                if not v and b is _MISSING:
+                    del cur[k]
+    return cur
+
+
+_ORIG_RE = re.compile(re.escape(BEGIN_MARK) + r" 原值：(.*?) " + re.escape(END_MARK))
+
+
+def _revert_text(text: str, *, single_ok: Iterable[str] = (), block_ok: Iterable[str] = ()) -> str:
+    """把 possess 的區塊拿掉：多行區塊整段刪（連同我們在它前面加的那一個空行——只在區塊位於檔尾時），
+    Codex 的單行標記換回 `原值：` 記下的那一行，`原本沒有這個 key` 的那一行刪掉。
+
+    ⚠ 2026-12-04 查證：**使用者改過的不可以安靜蓋掉**。
+      · 單行標記的值不是我們寫的那個（`single_ok`：標記前面那一段）⇒ `ValueError`；
+      · 多行區塊裡有不是我們寫的行（`block_ok`）⇒ `ValueError`。
+      呼叫端把 `ValueError` 當成「合併不了」：檔案原樣留著、回報失敗。"""
+    norm = lambda x: x.strip()     # 行尾空白、\r、縮排不同都算同一行；只有內容不同才是使用者的行
+    single_ok, block_ok = {norm(x) for x in single_ok}, {norm(x) for x in block_ok}
+    lines = text.splitlines()
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if BEGIN_MARK in ln and END_MARK in ln:
+            head = ln.split(BEGIN_MARK, 1)[0].rstrip()
+            if norm(head) not in single_ok:
+                raise ValueError(f"這一行在安裝後被改過，不還原：{head!r}")
+            m = _ORIG_RE.search(ln)
+            if m:
+                out.append(m.group(1))
+            i += 1
+            continue
+        if BEGIN_MARK in ln:
+            j = i + 1
+            while j < len(lines) and END_MARK not in lines[j]:
+                j += 1
+            if j == len(lines):
+                raise ValueError(f"`{END_MARK}` 不見了，不猜區塊到哪裡結束")
+            foreign = [x for x in lines[i + 1:j] if x.strip() and norm(x) not in block_ok]
+            if foreign:
+                raise ValueError("區塊裡有不是 Vacant 寫的行，不刪：" + "; ".join(repr(x) for x in foreign[:5]))
+            if out and out[-1] == "" and all(not x.strip() for x in lines[j + 1:]):
+                out.pop()
+            i = j + 1
+            continue
+        out.append(ln)
+        i += 1
+    nl = "\r\n" if "\r\n" in text else "\n"
+    return nl.join(out) + (nl if text.endswith("\n") and out else "")
+
+
+def _lf(t: str) -> str:
+    return t.replace("\r\n", "\n")
+
+
+def _surgical(c: FileChange, port: int | None,
+              shim_dir: str | None = None) -> tuple[bytes | None, str]:
+    """檔案自安裝後被改過時的鍵層級／區塊層級還原。回 (新內容, 說明)；
+    新內容 `b""` ＝檔是我們建的、拿掉之後是空的 ⇒ 刪；`None` ＝不敢合併。"""
+    p = pathlib.Path(c.path)
+    # ⚠ 用位元組解碼，不用 read_text：read_text 會把 \r\n 轉成 \n，換行格式就看不見了
+    cur = p.read_bytes().decode("utf-8")
+    bak = pathlib.Path(c.backup) if c.backup else None
+    before_text = bak.read_bytes().decode("utf-8") if bak is not None and bak.is_file() else None
+    if c.action == "modify" and before_text is None:
+        return None, "備份不見了"
+    name = p.name
+    if name.endswith(".json"):
+        if port is None:
+            return None, "state 沒記 port，認不出哪些值是我們寫的"
+        before = json.loads(before_text) if before_text and before_text.strip() else {}
+        new = _revert_json(json.loads(cur or "{}"), before, f"http://127.0.0.1:{port}")
+        if before_text is not None and new == before:
+            return before_text.encode(), "key-level revert; original bytes restored"
+        if c.action == "create" and not new:
+            return b"", "key-level revert; file was ours and is now empty"
+        return (json.dumps(new, ensure_ascii=False, indent=2) + "\n").encode(), \
+            "key-level revert; changes made after install kept"
+    if name.endswith(".toml") or ("~/" + name) in RC_FILES:
+        single_ok = {f'model_provider = "{PROVIDER_ID}"'}
+        m = re.search(r"sandbox_mode=(['\"])(.*?)\1", c.note or "")
+        if m:
+            single_ok.add(f'sandbox_mode = "{m.group(2)}"')
+        block_ok: set[str] = set(_codex_block_lines(port)) if port is not None else set()
+        if shim_dir:
+            block_ok |= set(_path_block(pathlib.Path(shim_dir)).splitlines())
+        new_t = _revert_text(cur, single_ok=single_ok, block_ok=block_ok)
+        if before_text is not None and _lf(new_t).rstrip("\n") == _lf(before_text).rstrip("\n"):
+            if ("\r\n" in cur) == ("\r\n" in before_text):
+                return before_text.encode(), "block removed; original bytes restored"
+            # 使用者安裝後只改了換行格式：還原內容，保留他的換行格式
+            nl = "\r\n" if "\r\n" in cur else "\n"
+            return nl.join(_lf(before_text).split("\n")).encode(), \
+                "block removed; original content restored with your newline style"
+        if c.action == "create" and not new_t.strip():
+            return b"", "block removed; file was ours and is now empty"
+        return new_t.encode(), "block removed; changes made after install kept"
+    return None, "這種檔（行導向改寫／服務檔）不做自動合併"
+
+
+def _rollback(changes: list[FileChange], *, port: int | None = None,
+              shim_dir: str | None = None) -> list[dict]:
+    """還原，**而且自己驗**。
+
+    檔案還是安裝當時的樣子（sha256 對得上 `after_sha256`）⇒ 逐位元還原備份（舊行為）。
+    ⚠ 被改過（2026-12-04 隔離測試）⇒ **不再整檔蓋回備份**：那會把使用者安裝後的改動、
+    以及 `vacant install` 之後才加的掛鉤一起蓋掉／還原回來。改成鍵層級（JSON）或區塊層級
+    （shell rc、config.toml）只拿掉我們寫的；其他種類的檔合併不了 ⇒ **原樣留著、`ok: False`**，
+    並說備份在哪，讓人自己決定。"""
     out = []
     for c in reversed(changes):
         p = pathlib.Path(c.path)
         rec: dict[str, Any] = {"path": c.path, "action": c.action}
         try:
-            if c.action == "create":
-                if p.is_file():
+            if not p.is_file():
+                if c.action == "create":
+                    rec.update(ok=True, result="deleted")
+                elif not c.backup or not pathlib.Path(c.backup).is_file():
+                    rec.update(ok=False, result="備份不見了，沒還原")
+                else:                       # 檔被刪了：照舊行為放回安裝前那一份
+                    shutil.copy2(c.backup, p)
+                    now = sha256_file(p)
+                    rec.update(ok=(now == c.before_sha256), result="restored",
+                               sha256_now=now, sha256_expected=c.before_sha256)
+            elif sha256_file(p) == c.after_sha256:
+                if c.action == "create":
                     p.unlink()
-                rec["result"] = "deleted" if not p.exists() else "still_there"
-                rec["ok"] = not p.exists()
-            else:
-                if not c.backup or not pathlib.Path(c.backup).is_file():
+                    rec["result"] = "deleted" if not p.exists() else "still_there"
+                    rec["ok"] = not p.exists()
+                elif not c.backup or not pathlib.Path(c.backup).is_file():
                     rec.update(ok=False, result="備份不見了，沒還原")
                 else:
                     shutil.copy2(c.backup, p)
@@ -2031,10 +2253,80 @@ def _rollback(changes: list[FileChange]) -> list[dict]:
                     rec.update(ok=(now == c.before_sha256),
                                result="restored", sha256_now=now,
                                sha256_expected=c.before_sha256)
+            else:
+                try:
+                    data, why = _surgical(c, port, shim_dir)
+                except (ValueError, UnicodeDecodeError) as e:
+                    data, why = None, f"{type(e).__name__}: {e}"
+                if data is None:
+                    rec.update(ok=False, result=(
+                        f"kept: changed since install and not merged automatically ({why}); "
+                        f"the file was left as it is"
+                        + (f"; the pre-install copy is {c.backup}" if c.backup else "")))
+                elif data == b"":
+                    p.unlink()
+                    rec.update(ok=not p.exists(), result=why)
+                else:
+                    if c.backup and pathlib.Path(c.backup).is_file() \
+                            and data == pathlib.Path(c.backup).read_bytes():
+                        shutil.copy2(c.backup, p)
+                    else:
+                        p.write_bytes(data)
+                    rec.update(ok=True, result=why, sha256_now=sha256_file(p))
         except OSError as e:
             rec.update(ok=False, result=f"{type(e).__name__}: {e}")
+        if rec.get("ok") and not p.exists():
+            _remove_created_dirs(c.created_dirs)
         out.append(rec)
     return out
+
+
+def _remove_own_backups(state: pathlib.Path, st: dict) -> None:
+    """只刪 state 記錄的、Vacant 自己寫的備份檔；`backups/` 裡使用者原本就有的東西不碰
+    （0.9.2 無條件 `rmtree(state/"backups")`；`VACANT_POSSESS_HOME=~/.local` 時會刪掉 `~/.local/backups`）。"""
+    bdir = state / "backups"
+    for c in st.get("files") or []:
+        b = c.get("backup")
+        if not b:
+            continue
+        bp = pathlib.Path(b)
+        try:
+            if bp.parent.resolve() == bdir.resolve() and bp.is_file() and not bp.is_symlink():
+                bp.unlink()
+        except OSError:
+            pass
+    try:
+        from .. import createdrec as _CR
+        rec = _CR.load(state)
+        ours = rec is not None and "backups" not in rec["preexisting"]
+    except Exception:          # noqa: BLE001 — 紀錄壞了就保守：不刪目錄
+        ours = False
+    if ours and bdir.is_dir() and not bdir.is_symlink() and not any(bdir.iterdir()):
+        try:
+            bdir.rmdir()
+        except OSError:
+            pass
+
+
+def _not_vacant_state(st: Any) -> str | None:
+    """state.json 是不是 possess install 寫的；不是就回理由。0.9.2 的 state 沒有 `written_by`，
+    認它的固定欄位（version＋installed_at／files／shims／shim_dir／channel 的型別）。"""
+    if not isinstance(st, dict):
+        return "不是 JSON 物件"
+    if st.get("written_by") != "vacant possess":
+        need = {"installed_at": (int, float), "files": list, "shims": list, "shim_dir": str,
+                "channel": dict}
+        if st.get("version") != STATE_VERSION or any(not isinstance(st.get(k), t) for k, t in need.items()):
+            return "缺少 Vacant 的標記欄位"
+    for c in st.get("files") or []:
+        if not isinstance(c, dict) or not isinstance(c.get("path"), str) \
+                or c.get("action") not in ("create", "modify"):
+            return "files 欄位的格式不對"
+        try:
+            FileChange(**c)
+        except TypeError:
+            return "files 欄位有不認得的鍵"
+    return None
 
 
 def uninstall(*, home: pathlib.Path | None = None,
@@ -2043,9 +2335,21 @@ def uninstall(*, home: pathlib.Path | None = None,
     h = (home or pathlib.Path.home()).expanduser()
     state = state_home(h)
     sp = state / "state.json"
+    rel = _relative_possess_home_error()
+    if rel:
+        return {"ok": False, "error": rel}
     if not sp.is_file():
         return {"ok": False, "error": f"沒有裝過（找不到 {sp}）"}
-    st = json.loads(sp.read_text("utf-8"))
+    # ⚠ 2026-12-04 第三輪查證：壞掉的 state.json 以前直接 traceback（連帶 `vacant uninstall` 的掛鉤也沒拆）；
+    #   不是 Vacant 寫的 state.json 以前也照著它刪檔。現在兩種都只回報、不動任何檔。
+    try:
+        st = json.loads(sp.read_text("utf-8"))
+    except (OSError, ValueError) as e:
+        return {"ok": False, "error": f"{sp} 讀不了或不是有效的 JSON（{e}）；沒有照它還原任何檔，"
+                                      f"請手動檢查（invalid state.json）"}
+    why = _not_vacant_state(st)
+    if why:
+        return {"ok": False, "error": f"{sp} 看起來不是 Vacant 寫的（{why}）；沒有照它刪任何檔"}
     svc_res = stop_service(st.get("service") or {}, h)
     sysenv_res = restore_systemd_path_env(st.get("systemd_path_env") or {})
     # ⚠ `gateshim` 的 per-run 設定目錄**不在 `state["files"]` 裡**（它們是一跑
@@ -2057,11 +2361,37 @@ def uninstall(*, home: pathlib.Path | None = None,
         sweep_res = gateshim.sweep_cfg_dirs(max_age_s=0.0)
     except Exception as e:                  # pragma: no cover - 匯入失敗不擋還原
         sweep_res = {"error": f"{type(e).__name__}: {e}"}
-    restored = _rollback([FileChange(**c) for c in st.get("files", [])])
+    restored = _rollback([FileChange(**c) for c in st.get("files", [])],
+                         port=st.get("port"), shim_dir=st.get("shim_dir"))
+    # 服務檔刪掉之後要讓 systemd 重讀，否則 `systemctl --user status` 還看得到一個「not-found」的 unit
+    if (st.get("service") or {}).get("backend") == "systemd" and shutil.which("systemctl"):
+        r = subprocess.run(["systemctl", "--user", "daemon-reload"],
+                           capture_output=True, text=True)
+        svc_res["daemon_reload_rc"] = r.returncode
     shim_removed = []
     for s in st.get("shims", []):
         p = pathlib.Path(s)
         try:
+            if p.is_symlink() and _is_our_shim(p.resolve()):
+                # 0.9.2 寫 shim 時跟著連結寫，把**連結指向的真正執行檔**蓋成了 shim。留著它，
+                # 之後執行這個 agent 會無限遞迴地開閘門（2026-12-04 最後一輪查證：3 秒 48 個）。
+                # 換成一支只說明狀況、結束碼 1 的檔；連結本身留著（它是使用者的）。
+                tgt = p.resolve()
+                agent = p.name
+                msg = (f"{agent}: 這個 agent 的執行檔已被 Vacant 0.9.2 覆寫（{tgt}），請重新安裝它 "
+                       f"(the {agent} executable was overwritten by Vacant 0.9.2's shim; reinstall {agent})")
+                fd = os.open(tgt, os.O_WRONLY | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0))
+                try:
+                    os.write(fd, ("#!/bin/sh\nprintf '%s\\n' " + _sh_quote(msg) + " >&2\nexit 1\n").encode())
+                finally:
+                    os.close(fd)
+                shim_removed.append({"path": s, "ok": False, "overwritten_target": str(tgt),
+                                     "error": msg})
+                continue
+            if p.is_symlink() or (p.exists() and not _is_our_shim(p)):
+                # 不是我們的 shim（被換成連結或別的檔）：不刪，照實記下
+                shim_removed.append({"path": s, "ok": True, "kept": "not Vacant's shim any more"})
+                continue
             if p.is_file():
                 p.unlink()
             shim_removed.append({"path": s, "ok": not p.exists()})
@@ -2095,7 +2425,7 @@ def uninstall(*, home: pathlib.Path | None = None,
     if all_ok:
         sp.unlink()
         if not keep_backups:
-            shutil.rmtree(state / "backups", ignore_errors=True)
+            _remove_own_backups(state, st)
     return report
 
 
