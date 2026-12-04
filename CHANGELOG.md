@@ -23,7 +23,10 @@ the agents' config and fail on every event.
   Install (and the model-channel install) record which top-level items Vacant created (`.vacant-created.json`); purge deletes
   only those plus the fixed names Vacant writes there (0.9.2's list: `trace`, `intake`, `quarantine`, `adapters`, `possess`,
   gc and growth files), never what was already there, and lists what it kept. The directory itself is removed only if Vacant
-  created it and it is empty. A data directory made by 0.9.x has no record: only the fixed names are deleted. A custom
+  created it and it is empty. A data directory with no record is deleted by the fixed names only if it is the default
+  `~/.vacant` and contains 0.9.x's `adapters/install.json`; any other directory without a record that holds Vacant-looking
+  items (a custom `VACANT_HOME`, or one Vacant never installed into) is only listed, not deleted, and the exit code is
+  non-zero. A damaged record is refused the same way. A relative `VACANT_HOME` is refused by `install` and `uninstall`. A custom
   `VACANT_POSSESS_HOME` is touched only if the model-channel install recorded it. `--purge` refuses `--agents`, refuses while
   anything is still installed, refuses a symbolic-link data directory, and checks permissions before deleting anything.
   Without `--purge`, uninstall now says that `~/.vacant` is kept (the install message used to say it removes everything).
@@ -35,6 +38,9 @@ the agents' config and fail on every event.
 - **Changed:** the model-channel uninstall no longer reverts a marked Codex value or a block line the user changed after install;
   it leaves the file as it is and exits non-zero. Lines that differ only in trailing spaces, `\r` or indentation count as
   Vacant's; if the user only changed the newline style, it is kept.
+- **Fixed:** the model-channel install wrote its PATH shim through a symbolic link (overwriting, for example, the real
+  Claude Code binary when `VACANT_POSSESS_HOME=~/.local`), its uninstall deleted the whole `backups/` directory, and an
+  invalid or foreign `state.json` either crashed `vacant uninstall` before the hooks were removed or was followed.
 - **Fixed:** the model-channel install dropped the trailing newline of `~/.bashrc` when the file has a non-interactive `return` guard.
 
 ## 0.9.2 — unreleased (release candidate rc5, not published)

@@ -934,19 +934,42 @@ exec {python} -m vacant_network.vrun.gateshim {agent} "$@"
 """
 
 
+def _is_our_shim(p: pathlib.Path) -> bool:
+    """是 Vacant 先前寫的 shim（普通檔、不是連結、內容帶 shim 的標記行）。"""
+    try:
+        return (not p.is_symlink() and p.is_file()
+                and "VACANT_POSSESS_SHIM_DIR=" in p.read_text("utf-8", errors="replace"))
+    except OSError:
+        return False
+
+
 def install_shims(state: pathlib.Path, agents: Iterable[str],
-                  python: str) -> tuple[pathlib.Path, list[str]]:
+                  python: str) -> tuple[pathlib.Path, list[str], list[str]]:
+    """寫 shim。回（shim 目錄、寫了的、**沒寫的衝突**）。
+
+    ⚠ 2026-12-04 第三輪查證（0.9.2 就有）：`VACANT_POSSESS_HOME=~/.local` 時 shim 目錄是 `~/.local/bin`，
+      `~/.local/bin/claude` 是指向真正 Claude 執行檔的連結——`write_text` 跟著連結把**真正的執行檔內容**
+      蓋成 shim，uninstall 再刪掉連結，Claude Code 就壞了。現在：目標是符號連結、或已存在而不是
+      Vacant 先前寫的 shim ⇒ 不寫、列為衝突；寫入一律 `O_NOFOLLOW`。"""
     shim_dir = state / "bin"
     shim_dir.mkdir(parents=True, exist_ok=True)
-    made = []
+    made, conflicts = [], []
     for a in agents:
         p = shim_dir / a
-        p.write_text(SHIM_TEMPLATE.format(
+        if p.is_symlink() or (p.exists() and not _is_our_shim(p)):
+            conflicts.append(str(p))
+            continue
+        data = SHIM_TEMPLATE.format(
             shim_dir=_sh_quote(str(shim_dir)), python=_sh_quote(python),
-            pypath=_sh_quote(package_path()), agent=a), encoding="utf-8")
-        p.chmod(0o755)
+            pypath=_sh_quote(package_path()), agent=a).encode("utf-8")
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o755)
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+        os.chmod(p, 0o755)
         made.append(str(p))
-    return shim_dir, made
+    return shim_dir, made, conflicts
 
 
 def _sh_quote(s: str) -> str:
@@ -1926,7 +1949,7 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
         except Exception as e:
             wired[a] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
-    shim_dir, shims = install_shims(state, wanted, py)
+    shim_dir, shims, shim_conflicts = install_shims(state, wanted, py)
     sysenv: dict[str, Any] = {"file": None, "applied_now": False}
     if not skip_path:
         changes += install_path_block(h, shim_dir, backups)
@@ -1969,7 +1992,11 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
         "service": svc, "preflight": pf, "systemd_path_env": sysenv,
         "gate_reach": reach, "agent_posture": posture,
         "codex_sandbox_requested": codex_sandbox_choice(),
-        "warnings": _install_warnings(wired, reach, svc, posture),
+        "written_by": "vacant possess",
+        "shim_conflicts": shim_conflicts,
+        "warnings": _install_warnings(wired, reach, svc, posture) + [
+            f"⚠ 沒有寫 shim：{c} 已經存在（符號連結或不是 Vacant 的檔），為避免蓋掉你的執行檔不動它；"
+            f"這個 agent 的 PATH 閘門沒有裝上" for c in shim_conflicts],
         "files": [c.to_json() for c in changes],
     }
     (state / "state.json").write_text(
@@ -2223,6 +2250,54 @@ def _rollback(changes: list[FileChange], *, port: int | None = None,
     return out
 
 
+def _remove_own_backups(state: pathlib.Path, st: dict) -> None:
+    """只刪 state 記錄的、Vacant 自己寫的備份檔；`backups/` 裡使用者原本就有的東西不碰
+    （0.9.2 無條件 `rmtree(state/"backups")`；`VACANT_POSSESS_HOME=~/.local` 時會刪掉 `~/.local/backups`）。"""
+    bdir = state / "backups"
+    for c in st.get("files") or []:
+        b = c.get("backup")
+        if not b:
+            continue
+        bp = pathlib.Path(b)
+        try:
+            if bp.parent.resolve() == bdir.resolve() and bp.is_file() and not bp.is_symlink():
+                bp.unlink()
+        except OSError:
+            pass
+    try:
+        from .. import createdrec as _CR
+        rec = _CR.load(state)
+        ours = rec is not None and "backups" not in rec["preexisting"]
+    except Exception:          # noqa: BLE001 — 紀錄壞了就保守：不刪目錄
+        ours = False
+    if ours and bdir.is_dir() and not bdir.is_symlink() and not any(bdir.iterdir()):
+        try:
+            bdir.rmdir()
+        except OSError:
+            pass
+
+
+def _not_vacant_state(st: Any) -> str | None:
+    """state.json 是不是 possess install 寫的；不是就回理由。0.9.2 的 state 沒有 `written_by`，
+    認它的固定欄位（version＋installed_at／files／shims／shim_dir／channel 的型別）。"""
+    if not isinstance(st, dict):
+        return "不是 JSON 物件"
+    if st.get("written_by") != "vacant possess":
+        need = {"installed_at": (int, float), "files": list, "shims": list, "shim_dir": str,
+                "channel": dict}
+        if st.get("version") != STATE_VERSION or any(not isinstance(st.get(k), t) for k, t in need.items()):
+            return "缺少 Vacant 的標記欄位"
+    for c in st.get("files") or []:
+        if not isinstance(c, dict) or not isinstance(c.get("path"), str) \
+                or c.get("action") not in ("create", "modify"):
+            return "files 欄位的格式不對"
+        try:
+            FileChange(**c)
+        except TypeError:
+            return "files 欄位有不認得的鍵"
+    return None
+
+
 def uninstall(*, home: pathlib.Path | None = None,
               keep_backups: bool = False) -> dict:
     """逐位元還原，**而且自己驗**。proxy 死著也跑得完（純檔案操作）。"""
@@ -2231,7 +2306,16 @@ def uninstall(*, home: pathlib.Path | None = None,
     sp = state / "state.json"
     if not sp.is_file():
         return {"ok": False, "error": f"沒有裝過（找不到 {sp}）"}
-    st = json.loads(sp.read_text("utf-8"))
+    # ⚠ 2026-12-04 第三輪查證：壞掉的 state.json 以前直接 traceback（連帶 `vacant uninstall` 的掛鉤也沒拆）；
+    #   不是 Vacant 寫的 state.json 以前也照著它刪檔。現在兩種都只回報、不動任何檔。
+    try:
+        st = json.loads(sp.read_text("utf-8"))
+    except (OSError, ValueError) as e:
+        return {"ok": False, "error": f"{sp} 讀不了或不是有效的 JSON（{e}）；沒有照它還原任何檔，"
+                                      f"請手動檢查（invalid state.json）"}
+    why = _not_vacant_state(st)
+    if why:
+        return {"ok": False, "error": f"{sp} 看起來不是 Vacant 寫的（{why}）；沒有照它刪任何檔"}
     svc_res = stop_service(st.get("service") or {}, h)
     sysenv_res = restore_systemd_path_env(st.get("systemd_path_env") or {})
     # ⚠ `gateshim` 的 per-run 設定目錄**不在 `state["files"]` 裡**（它們是一跑
@@ -2254,6 +2338,10 @@ def uninstall(*, home: pathlib.Path | None = None,
     for s in st.get("shims", []):
         p = pathlib.Path(s)
         try:
+            if p.is_symlink() or (p.exists() and not _is_our_shim(p)):
+                # 不是我們的 shim（被換成連結或別的檔）：不刪，照實記下
+                shim_removed.append({"path": s, "ok": True, "kept": "not Vacant's shim any more"})
+                continue
             if p.is_file():
                 p.unlink()
             shim_removed.append({"path": s, "ok": not p.exists()})
@@ -2287,7 +2375,7 @@ def uninstall(*, home: pathlib.Path | None = None,
     if all_ok:
         sp.unlink()
         if not keep_backups:
-            shutil.rmtree(state / "backups", ignore_errors=True)
+            _remove_own_backups(state, st)
     return report
 
 

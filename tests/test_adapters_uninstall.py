@@ -705,3 +705,179 @@ def test_r3_docs_say_what_purge_leaves_and_newline_fix():
     kl = (root / "docs" / "KNOWN_LIMITS_0.9.2.md").read_text(encoding="utf-8")
     assert "leaves everything it did not create" in ch
     assert "fixed after 0.9.2" in kl and "trailing newline" in kl
+
+
+# ── 第四輪：沒有紀錄檔的退路、紀錄損毀、possess 的兩條既有刪除路徑（查證 2026-12-04 第三輪）──
+
+NO_RECORD_MSG = "沒有 Vacant 的安裝紀錄"
+
+
+def test_r4_092_install_at_home_without_record_is_not_purged(home, monkeypatch):
+    monkeypatch.setenv("VACANT_HOME", str(home))
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    (home / ".vacant-created.json").unlink()                   # = 0.9.2 裝的（沒有紀錄）
+    for d in ("trace", "intake", "quarantine"):
+        (home / d).mkdir()
+        (home / d / "f").write_text(d)
+    (home / "growth.jsonl").write_text("{}\n")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert NO_RECORD_MSG in err and str(home / "trace") in err
+    for d in ("trace", "intake", "quarantine"):
+        assert (home / d / "f").read_text() == d
+    assert (home / "growth.jsonl").is_file()
+
+
+def test_r4_never_installed_custom_dir_is_not_purged(home, monkeypatch):
+    proj = home / "proj"
+    for d in ("trace", "intake"):
+        (proj / d).mkdir(parents=True)
+        (proj / d / "mine.txt").write_text("mine")
+    monkeypatch.setenv("VACANT_HOME", str(proj))
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert NO_RECORD_MSG in err
+    assert (proj / "trace" / "mine.txt").read_text() == "mine"
+    assert (proj / "intake" / "mine.txt").read_text() == "mine"
+
+
+def test_r4_default_dir_without_install_json_is_not_purged(home):
+    (home / ".vacant" / "trace").mkdir(parents=True)
+    (home / ".vacant" / "trace" / "x").write_text("x")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0 and NO_RECORD_MSG in err
+    assert (home / ".vacant" / "trace" / "x").is_file()
+
+
+@pytest.mark.parametrize("body", ["{not json", '{"schema":1,"root_created":true,"preexisting":"main.py","created":[]}',
+                                  '{"schema":1,"root_created":true,"preexisting":[],"created":[1,2]}', "[]"])
+def test_r4_corrupted_record_refuses(home, body):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    (home / ".vacant" / "mine.txt").write_text("mine")
+    (home / ".vacant" / ".vacant-created.json").write_text(body)
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert ".vacant-created.json" in err and "Traceback" not in err
+    assert (home / ".vacant" / "adapters").exists() and (home / ".vacant" / "mine.txt").exists()
+
+
+def test_r4_explicit_vacant_home_equal_to_default_counts_as_default(home, monkeypatch):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    (home / ".vacant" / ".vacant-created.json").unlink()        # 0.9.x 的預設資料夾
+    monkeypatch.setenv("VACANT_HOME", str(home / ".vacant") + "/")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert not (home / ".vacant").exists()
+
+
+@pytest.mark.parametrize("cmd", [["install", "--force", "--agents", "claude"], ["uninstall", "--purge", "--yes"]])
+def test_r4_relative_vacant_home_is_refused(home, monkeypatch, cmd):
+    monkeypatch.setenv("VACANT_HOME", "rel/vh")
+    rc, out, err = run(cmd)
+    assert rc == 2
+    assert "VACANT_HOME" in err and "absolute" in err
+
+
+def test_r4_unreadable_data_dir_gives_a_clear_message(home):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    run(["uninstall"])
+    root = home / ".vacant"
+    root.chmod(0o300)
+    try:
+        rc, out, err = run(["uninstall", "--purge", "--yes"])
+        assert rc != 0 and "Traceback" not in err
+        assert str(root) in err
+    finally:
+        root.chmod(0o700)
+
+
+def test_r4_upgraded_default_dir_is_removed_when_emptied(home):
+    old = home / ".vacant" / "adapters"
+    old.mkdir(parents=True)
+    (old / "install.json").write_text('{"agents": {}}')
+    (home / ".vacant" / "trace").mkdir()
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert not (home / ".vacant").exists()
+
+
+def test_r4_vacant_home_is_home_with_default_possess_location_cleans_it(home, monkeypatch):
+    monkeypatch.setenv("VACANT_HOME", str(home))
+    seed(home)
+    possess_install(home, ["claude"])
+    assert (home / ".vacant" / "possess").is_dir()
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert not (home / ".vacant").exists()
+    assert (home / ".bashrc").is_file()
+
+
+def test_r4_shim_never_overwrites_a_symlinked_or_foreign_executable(home, monkeypatch):
+    local = home / ".local"
+    real = local / "share" / "claude" / "versions" / "9.9"
+    real.parent.mkdir(parents=True)
+    real.write_text("REAL CLAUDE\n")
+    (local / "bin").mkdir(parents=True)
+    (local / "bin" / "claude").symlink_to(real)
+    (local / "bin" / "codex").write_text("REAL CODEX\n")
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(local))
+    seed(home)
+    st = possess_install(home, ["claude", "codex"])
+    assert real.read_text() == "REAL CLAUDE\n"
+    assert (local / "bin" / "codex").read_text() == "REAL CODEX\n"
+    assert any("claude" in w for w in st.get("warnings", []))
+    run(["uninstall"])
+    assert (local / "bin" / "claude").is_symlink() and real.read_text() == "REAL CLAUDE\n"
+    assert (local / "bin" / "codex").read_text() == "REAL CODEX\n"
+
+
+def test_r4_possess_uninstall_keeps_users_own_backups_dir_content(home, monkeypatch):
+    local = home / ".local"
+    (local / "backups").mkdir(parents=True)
+    (local / "backups" / "mine.txt").write_text("mine")
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(local))
+    seed(home)
+    possess_install(home, ["claude"])
+    vbaks = [p for p in (local / "backups").iterdir() if p.name != "mine.txt"]
+    assert vbaks
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    assert (local / "backups" / "mine.txt").read_text() == "mine"
+    assert not any(p.exists() for p in vbaks)
+
+
+def test_r4_invalid_possess_state_does_not_stop_adapters_uninstall(home):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    sp = possess.state_home(home) / "state.json"
+    sp.parent.mkdir(parents=True)
+    sp.write_text("{broken")
+    rc, out, err = run(["uninstall"])
+    assert rc != 0 and "Traceback" not in err
+    assert "state.json" in (out + err)
+    assert INS.MARKER not in (home / ".claude" / "settings.json").read_text()
+
+
+def test_r4_possess_state_not_written_by_vacant_is_not_followed(home):
+    precious = home / "precious.txt"
+    precious.write_text("keep")
+    sp = possess.state_home(home) / "state.json"
+    sp.parent.mkdir(parents=True)
+    sp.write_text(json.dumps({"files": [{"path": str(precious), "action": "create", "before_sha256": None,
+                                         "after_sha256": "x", "backup": None}]}))
+    rc, out, err = run(["uninstall"])
+    assert precious.read_text() == "keep"
+    assert rc != 0 and "state.json" in (out + err)
+
+
+def test_r4_known_limits_list_the_three_possess_issues():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    kl = (root / "docs" / "KNOWN_LIMITS_0.9.2.md").read_text(encoding="utf-8")
+    for phrase in ("overwrites the real executable", "deletes the whole `backups/`", "invalid `state.json`"):
+        assert phrase in kl, phrase

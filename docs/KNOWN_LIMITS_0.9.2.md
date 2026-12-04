@@ -91,3 +91,13 @@ files edited after install with the pre-install backup; `~/.vacant` is never del
 Also in 0.9.2 (fixed after 0.9.2 on the same branch): when `~/.bashrc` has a non-interactive `return` guard, the model-channel install
 (`vacant possess install` / `--observe-model`) drops the file's trailing newline. Hooks written by the fixed version need
 a POSIX shell (sh, bash, dash, zsh) to run.
+
+Model-channel install issues in 0.9.2 (found 2026-12-04, fixed after 0.9.2 on the same branch):
+- With `VACANT_POSSESS_HOME=~/.local`, where `~/.local/bin/claude` is a symbolic link to the real Claude Code binary, the
+  install writes its shim through the link, so it overwrites the real executable; uninstall then deletes the link. The fixed
+  version never writes through a link or over a file that is not its own shim (that agent's PATH gate is skipped, with a warning).
+- Uninstall deletes the whole `backups/` directory under the model-channel state directory, including files the user had
+  there (for example `~/.local/backups`). The fixed version deletes only the backup files it recorded.
+- An invalid `state.json` makes `vacant uninstall` stop with a traceback before the hooks are removed, and a `state.json`
+  not written by Vacant is followed anyway. The fixed version reports both, does not touch any file for them, and still
+  removes the hooks.
