@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased (after 0.9.2)
+
+Uninstall fixes from an isolated test of the published 0.9.2 wheel (2026-12-04).
+**Run `vacant uninstall` before removing the package** (`pip uninstall` / `pipx uninstall`); otherwise the hooks stay in
+the agents' config and fail on every event.
+
+- **Fixed:** after `vacant install --observe-model`, `vacant uninstall` exited 0 but left every hook in Claude Code's
+  `settings.json` and the Codex block in `config.toml`: the model-channel install had backed up those files after the hooks
+  were written and restored them last. It is now removed first, and it no longer restores a whole file that changed after install.
+- **Fixed:** the model-channel uninstall overwrote files the user edited after install (`settings.json`, `config.toml`,
+  shell rc files) with the pre-install backup and reported `ok: true`. Now it removes only its own keys/blocks; a file it
+  cannot merge (Hermes `config.yaml`, service files) is left as it is and the exit code is non-zero.
+- **Fixed:** `vacant uninstall` checks the agents' config files afterwards and exits non-zero if any Vacant hook or block is still there.
+- **Fixed:** a Vacant file edited after install (for example OpenCode's `plugin/vacant.js`) was kept but dropped from the
+  install record, leaving an untracked hook. It now stays recorded, the exit code is non-zero, and `--remove-modified` deletes it (keeping a copy).
+- **Fixed:** directories created by install (`.claude`, `.codex`, `.config/opencode/plugin`, `.pi/agent/extensions`, skill
+  directories, `environment.d`) are removed when empty; uninstall with nothing installed no longer creates `install.json`;
+  `--agents` with an unknown name is an error; the systemd unit removal is followed by `daemon-reload`.
+- **Added:** `vacant uninstall --purge [--yes]` lists and deletes `~/.vacant`. Without it, uninstall now says that
+  `~/.vacant` is kept (the install message used to say `vacant uninstall` removes everything).
+- **Docs:** plain `vacant install` adds hooks only; the skill needs `--skill`.
+
 ## 0.9.2 — unreleased (release candidate rc5, not published)
 
 `vacant do <agent>` without a contract: run the agent on a copy, check with the project's own tests, start a fresh

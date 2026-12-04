@@ -80,3 +80,10 @@ Wrong only under deliberate cheating:
 - **P5.** Unreadable project files crashed with a traceback; now the run stops before the agent starts (exit 43, with a message and a receipt).
 - **N1.** On the unittest path, tests in a `tests/` package that import a module at the project root were judged FAIL even when the fix was correct. Import resolution now matches `python3 -m unittest` run at the project root. The `src/` layout still needs PYTHONPATH, as it would outside Vacant. No measured batch was affected: all are flat.
 - **N2.** Dynamic imports inside helper modules the tests import, up to depth 2, now make the run `untraced`. Previously only the kept-fixed files themselves were scanned.
+
+## Uninstall (found 2026-12-04, fixed after 0.9.2 on `fix/uninstall-20261204`)
+
+Run `vacant uninstall` before removing the package (`pip uninstall` / `pipx uninstall`). In 0.9.2 itself:
+after `vacant install --observe-model`, `vacant uninstall` reports success but leaves the hooks in Claude Code's `settings.json`
+and the Codex block in `config.toml` (remove the `vacant-intake` entries by hand); the model-channel uninstall overwrites
+files edited after install with the pre-install backup; `~/.vacant` is never deleted (delete it by hand if you want it gone).

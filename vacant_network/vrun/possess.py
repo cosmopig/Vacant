@@ -424,6 +424,8 @@ class FileChange:
     after_sha256: str
     backup: str | None          # modify ⇒ 備份檔路徑
     note: str = ""
+    #: 這次寫檔才建出來的上層目錄（由淺到深）；還原後空了就收（2026-12-04 空目錄殘留）。
+    created_dirs: list = dataclasses.field(default_factory=list)
 
     def to_json(self) -> dict:
         return dataclasses.asdict(self)
@@ -457,12 +459,17 @@ def write_tracked(home: pathlib.Path, path: pathlib.Path, data: bytes,
         shutil.copy2(path, backup_path)
         if sha256_file(backup_path) != before:
             raise RuntimeError(f"備份沒複製對：{path}")
+    made = []
+    d = path.parent
+    while not d.exists() and d != d.parent:
+        made.append(str(d))
+        d = d.parent
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     return FileChange(path=str(path), action="modify" if existed else "create",
                       before_sha256=before, after_sha256=sha256_file(path),
                       backup=str(backup_path) if backup_path else None,
-                      note=note)
+                      note=note, created_dirs=list(reversed(made)))
 
 
 # ── 通道層：逐個 agent 把 base url 寫進它自己的常駐設定檔 ────────────────
@@ -2010,20 +2017,134 @@ def _install_warnings(wired: dict, reach: dict, svc: dict,
     return w
 
 
-def _rollback(changes: list[FileChange]) -> list[dict]:
-    """逐位元還原。**還原之後自己驗一次 sha256**，對不上就記下來。"""
+def _remove_created_dirs(dirs: list) -> None:
+    for d in sorted(dirs or [], key=lambda x: str(x).count(os.sep), reverse=True):
+        try:
+            pathlib.Path(d).rmdir()
+        except OSError:
+            pass
+
+
+_MISSING = object()
+
+
+def _revert_json(cur: Any, before: Any, base_root: str) -> Any:
+    """把 possess 寫進 JSON 的東西拿掉：值是我們的端點（`http://127.0.0.1:<port>…`）的鍵
+    還原成安裝前的值、安裝前沒有就刪；我們加的 `vacant` provider 整個刪；因此變空、
+    而安裝前不存在的物件也刪。**其他鍵（含 `vacant install` 的 hooks、使用者安裝後加的）不碰。**"""
+    if isinstance(cur, dict):
+        for coll in ("provider", "providers"):
+            c = cur.get(coll)
+            b = before.get(coll) if isinstance(before, dict) else None
+            if isinstance(c, dict) and PROVIDER_ID in c and not (isinstance(b, dict) and PROVIDER_ID in b):
+                c.pop(PROVIDER_ID)
+        for k in list(cur):
+            v = cur[k]
+            b = before.get(k, _MISSING) if isinstance(before, dict) else _MISSING
+            if isinstance(v, str) and v.startswith(base_root):
+                if b is _MISSING:
+                    del cur[k]
+                else:
+                    cur[k] = b
+            elif isinstance(v, dict):
+                _revert_json(v, b if isinstance(b, dict) else {}, base_root)
+                if not v and b is _MISSING:
+                    del cur[k]
+    return cur
+
+
+_ORIG_RE = re.compile(re.escape(BEGIN_MARK) + r" 原值：(.*?) " + re.escape(END_MARK))
+
+
+def _revert_text(text: str) -> str:
+    """把 possess 的區塊拿掉：多行區塊整段刪（連同我們在它前面加的那一個空行——只在區塊位於檔尾時），
+    Codex 的單行標記換回 `原值：` 記下的那一行，`原本沒有這個 key` 的那一行刪掉。"""
+    lines = text.splitlines()
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if BEGIN_MARK in ln and END_MARK in ln:
+            m = _ORIG_RE.search(ln)
+            if m:
+                out.append(m.group(1))
+            i += 1
+            continue
+        if BEGIN_MARK in ln:
+            j = i
+            while j < len(lines) and END_MARK not in lines[j]:
+                j += 1
+            if j == len(lines):
+                raise ValueError(f"`{END_MARK}` 不見了，不猜區塊到哪裡結束")
+            if out and out[-1] == "" and all(not x.strip() for x in lines[j + 1:]):
+                out.pop()
+            i = j + 1
+            continue
+        out.append(ln)
+        i += 1
+    return "\n".join(out) + ("\n" if text.endswith("\n") and out else "")
+
+
+def _surgical(c: FileChange, port: int | None) -> tuple[bytes | None, str]:
+    """檔案自安裝後被改過時的鍵層級／區塊層級還原。回 (新內容, 說明)；
+    新內容 `b""` ＝檔是我們建的、拿掉之後是空的 ⇒ 刪；`None` ＝不敢合併。"""
+    p = pathlib.Path(c.path)
+    cur = p.read_text("utf-8")
+    bak = pathlib.Path(c.backup) if c.backup else None
+    before_text = bak.read_text("utf-8") if bak is not None and bak.is_file() else None
+    if c.action == "modify" and before_text is None:
+        return None, "備份不見了"
+    name = p.name
+    if name.endswith(".json"):
+        if port is None:
+            return None, "state 沒記 port，認不出哪些值是我們寫的"
+        before = json.loads(before_text) if before_text and before_text.strip() else {}
+        new = _revert_json(json.loads(cur or "{}"), before, f"http://127.0.0.1:{port}")
+        if before_text is not None and new == before:
+            return before_text.encode(), "key-level revert; original bytes restored"
+        if c.action == "create" and not new:
+            return b"", "key-level revert; file was ours and is now empty"
+        return (json.dumps(new, ensure_ascii=False, indent=2) + "\n").encode(), \
+            "key-level revert; changes made after install kept"
+    if name.endswith(".toml") or ("~/" + name) in RC_FILES:
+        new_t = _revert_text(cur)
+        if before_text is not None and new_t.rstrip("\n") == before_text.rstrip("\n"):
+            return before_text.encode(), "block removed; original bytes restored"
+        if c.action == "create" and not new_t.strip():
+            return b"", "block removed; file was ours and is now empty"
+        return new_t.encode(), "block removed; changes made after install kept"
+    return None, "這種檔（行導向改寫／服務檔）不做自動合併"
+
+
+def _rollback(changes: list[FileChange], *, port: int | None = None) -> list[dict]:
+    """還原，**而且自己驗**。
+
+    檔案還是安裝當時的樣子（sha256 對得上 `after_sha256`）⇒ 逐位元還原備份（舊行為）。
+    ⚠ 被改過（2026-12-04 隔離測試）⇒ **不再整檔蓋回備份**：那會把使用者安裝後的改動、
+    以及 `vacant install` 之後才加的掛鉤一起蓋掉／還原回來。改成鍵層級（JSON）或區塊層級
+    （shell rc、config.toml）只拿掉我們寫的；其他種類的檔合併不了 ⇒ **原樣留著、`ok: False`**，
+    並說備份在哪，讓人自己決定。"""
     out = []
     for c in reversed(changes):
         p = pathlib.Path(c.path)
         rec: dict[str, Any] = {"path": c.path, "action": c.action}
         try:
-            if c.action == "create":
-                if p.is_file():
+            if not p.is_file():
+                if c.action == "create":
+                    rec.update(ok=True, result="deleted")
+                elif not c.backup or not pathlib.Path(c.backup).is_file():
+                    rec.update(ok=False, result="備份不見了，沒還原")
+                else:                       # 檔被刪了：照舊行為放回安裝前那一份
+                    shutil.copy2(c.backup, p)
+                    now = sha256_file(p)
+                    rec.update(ok=(now == c.before_sha256), result="restored",
+                               sha256_now=now, sha256_expected=c.before_sha256)
+            elif sha256_file(p) == c.after_sha256:
+                if c.action == "create":
                     p.unlink()
-                rec["result"] = "deleted" if not p.exists() else "still_there"
-                rec["ok"] = not p.exists()
-            else:
-                if not c.backup or not pathlib.Path(c.backup).is_file():
+                    rec["result"] = "deleted" if not p.exists() else "still_there"
+                    rec["ok"] = not p.exists()
+                elif not c.backup or not pathlib.Path(c.backup).is_file():
                     rec.update(ok=False, result="備份不見了，沒還原")
                 else:
                     shutil.copy2(c.backup, p)
@@ -2031,8 +2152,30 @@ def _rollback(changes: list[FileChange]) -> list[dict]:
                     rec.update(ok=(now == c.before_sha256),
                                result="restored", sha256_now=now,
                                sha256_expected=c.before_sha256)
+            else:
+                try:
+                    data, why = _surgical(c, port)
+                except (ValueError, UnicodeDecodeError) as e:
+                    data, why = None, f"{type(e).__name__}: {e}"
+                if data is None:
+                    rec.update(ok=False, result=(
+                        f"kept: changed since install and not merged automatically ({why}); "
+                        f"the file was left as it is"
+                        + (f"; the pre-install copy is {c.backup}" if c.backup else "")))
+                elif data == b"":
+                    p.unlink()
+                    rec.update(ok=not p.exists(), result=why)
+                else:
+                    if c.backup and pathlib.Path(c.backup).is_file() \
+                            and data == pathlib.Path(c.backup).read_bytes():
+                        shutil.copy2(c.backup, p)
+                    else:
+                        p.write_bytes(data)
+                    rec.update(ok=True, result=why, sha256_now=sha256_file(p))
         except OSError as e:
             rec.update(ok=False, result=f"{type(e).__name__}: {e}")
+        if rec.get("ok") and not p.exists():
+            _remove_created_dirs(c.created_dirs)
         out.append(rec)
     return out
 
@@ -2057,7 +2200,13 @@ def uninstall(*, home: pathlib.Path | None = None,
         sweep_res = gateshim.sweep_cfg_dirs(max_age_s=0.0)
     except Exception as e:                  # pragma: no cover - 匯入失敗不擋還原
         sweep_res = {"error": f"{type(e).__name__}: {e}"}
-    restored = _rollback([FileChange(**c) for c in st.get("files", [])])
+    restored = _rollback([FileChange(**c) for c in st.get("files", [])],
+                         port=st.get("port"))
+    # 服務檔刪掉之後要讓 systemd 重讀，否則 `systemctl --user status` 還看得到一個「not-found」的 unit
+    if (st.get("service") or {}).get("backend") == "systemd" and shutil.which("systemctl"):
+        r = subprocess.run(["systemctl", "--user", "daemon-reload"],
+                           capture_output=True, text=True)
+        svc_res["daemon_reload_rc"] = r.returncode
     shim_removed = []
     for s in st.get("shims", []):
         p = pathlib.Path(s)

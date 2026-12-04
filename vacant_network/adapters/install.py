@@ -5,6 +5,8 @@
 
 1. `possess.uninstall` 是**整檔還原**備份 ⇒ 安裝後使用者自己改的設定被安靜地丟掉，
    報告還寫 `ok: True`（vrun-integration 對照 §2.0，實跑重現）。
+   ⚠ 2026-12-04 修掉：檔案自安裝後被改過就改成鍵層級／區塊層級移除，合併不了就不覆蓋、
+   回報失敗（`possess._rollback`）；它也曾把 `vacant install` 的掛鉤一起還原回來。
 2. per-run 的 `CLAUDE_CONFIG_DIR`／`CODEX_HOME`／`PI_CODING_AGENT_DIR` 搬家 ⇒ 使用者的
    MCP、登入、外掛那一跑全部不見——包裝後的 agent 已經不是原本那個 agent
    （報告 §05「相容性不能只證明有呼叫到模型」）。
@@ -109,6 +111,27 @@ def _now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
 
 
+def missing_dirs(path: pathlib.Path) -> list[str]:
+    """`path` 的上層目錄裡還不存在的那幾層（由淺到深）。寫檔前記下來，解除安裝時只收**我們建的**、
+    而且已經空了的目錄（2026-12-04：`.claude`、`.codex`、`.pi/agent/extensions` 等空目錄殘留，
+    possess 的「設定目錄在＝agent 在」偵測會因此誤判）。"""
+    out = []
+    d = path.parent
+    while not d.exists() and d != d.parent:
+        out.append(str(d))
+        d = d.parent
+    return list(reversed(out))
+
+
+def remove_created_dirs(dirs: list[str] | None) -> None:
+    """由深到淺，空的才刪；不空（使用者放了東西、或別的步驟還在用）就留著。"""
+    for d in sorted(dirs or [], key=lambda x: x.count(os.sep), reverse=True):
+        try:
+            pathlib.Path(d).rmdir()
+        except OSError:
+            pass
+
+
 def backup(path: pathlib.Path) -> str | None:
     if not path.is_file():
         return None
@@ -128,33 +151,44 @@ def put_file(m: Manifest, agent: str, path: pathlib.Path, content: str,
     data = content.encode("utf-8")
     existed = path.exists()
     bak = backup(path) if existed else None
+    made = missing_dirs(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     write_preserving(path, content)
     if mode is not None:
         os.chmod(path, mode)
     op = {"op": "file", "path": str(path), "sha256": _sha(data), "created": not existed,
-          "backup": bak}
+          "backup": bak, "created_dirs": made}
     m.record(agent, op)
     return op
 
 
-def undo_file(op: dict[str, Any]) -> str:
+def undo_file(op: dict[str, Any], *, remove_modified: bool = False) -> str:
     p = pathlib.Path(op["path"])
     if not p.exists():
+        remove_created_dirs(op.get("created_dirs"))
         return "already gone"
     if _sha(p.read_bytes()) != op["sha256"]:
-        return "kept: modified since install"
+        if not remove_modified:
+            # ⚠ 2026-12-04：以前回這句之後就把它從清單拿掉 ⇒ 一個還在作用、沒人追蹤的掛鉤。
+            #   現在 `uninstall()` 把 `kept:` 當成沒撤銷的步驟留在清單裡，結束碼非零。
+            return ("kept: modified since install (it still loads Vacant's hook; delete it, or run "
+                    "`vacant uninstall --remove-modified`, which keeps a copy under backups/)")
+        backup(p)                          # 刪之前留一份（使用者改過的版本）
+        p.unlink()
+        remove_created_dirs(op.get("created_dirs"))
+        return "removed (it was modified since install; a copy was kept under backups/)"
     bak = pathlib.Path(op["backup"]) if op.get("backup") else None
     if not op.get("created") and bak is not None and bak.is_file():
         shutil.copyfile(bak, p)            # 安裝前就有這個檔（使用者的）⇒ 還原，不是刪掉
         return "original file restored"
     p.unlink()
-    # 清掉我們建的空目錄（只往上一層：技能目錄 `…/skills/vacant/`）
+    # 清掉我們建的空目錄（只往上一層：技能目錄 `…/skills/vacant/`；舊清單沒有 created_dirs）
     try:
         if p.parent.name in ("vacant",) and not any(p.parent.iterdir()):
             p.parent.rmdir()
     except OSError:
         pass
+    remove_created_dirs(op.get("created_dirs"))
     return "removed"
 
 
@@ -183,6 +217,7 @@ def add_json_hooks(m: Manifest, agent: str, path: pathlib.Path,
                 raise ValueError(f"hook entry for {ev} lacks the {MARKER} marker")
     existed = path.exists()
     bak = backup(path) if existed else None
+    made = missing_dirs(path)
     data = _load_json(path)
     hooks = data.setdefault(root_key, {}) if root_key else data
     if not isinstance(hooks, dict):
@@ -195,7 +230,7 @@ def add_json_hooks(m: Manifest, agent: str, path: pathlib.Path,
     path.parent.mkdir(parents=True, exist_ok=True)
     write_preserving(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     op = {"op": "json_hooks", "path": str(path), "events": sorted(entries),
-          "root_key": root_key, "created": not existed, "backup": bak}
+          "root_key": root_key, "created": not existed, "backup": bak, "created_dirs": made}
     m.record(agent, op)
     return op
 
@@ -203,6 +238,7 @@ def add_json_hooks(m: Manifest, agent: str, path: pathlib.Path,
 def undo_json_hooks(op: dict[str, Any]) -> str:
     p = pathlib.Path(op["path"])
     if not p.exists():
+        remove_created_dirs(op.get("created_dirs"))
         return "already gone"
     data = _load_json(p)
     rk = op.get("root_key")
@@ -222,6 +258,7 @@ def undo_json_hooks(op: dict[str, Any]) -> str:
             data.pop(rk, None)
     if op.get("created") and not data:
         p.unlink()
+        remove_created_dirs(op.get("created_dirs"))
         return f"removed {removed} entr(ies); file was ours and is now empty → deleted"
     # 使用者在安裝之後沒動過其他內容 ⇒ 還原**原本的位元組**（排版、鍵順序、結尾換行都一樣）；
     # 動過 ⇒ 只移除我們那幾條，保留他的改動（排版會是 JSON 標準縮排）。
@@ -267,6 +304,7 @@ def add_toml_block(m: Manifest, agent: str, path: pathlib.Path, block: str,
     最後一個表格的鍵、被安靜地忽略——`vrun/possess.py` 記過的 TOML 表格範圍陷阱）。"""
     existed = path.exists()
     bak = backup(path) if existed else None
+    made = missing_dirs(path)
     base = strip_block(path.read_text(encoding="utf-8")) if existed else ""
     if base and not base.endswith("\n"):
         base += "\n"
@@ -276,7 +314,7 @@ def add_toml_block(m: Manifest, agent: str, path: pathlib.Path, block: str,
     path.parent.mkdir(parents=True, exist_ok=True)
     write_preserving(path, new)
     op = {"op": "toml_block", "path": str(path), "created": not existed, "backup": bak,
-          "prepend": prepend}
+          "prepend": prepend, "created_dirs": made}
     m.record(agent, op)
     return op
 
@@ -284,10 +322,12 @@ def add_toml_block(m: Manifest, agent: str, path: pathlib.Path, block: str,
 def undo_toml_block(op: dict[str, Any]) -> str:
     p = pathlib.Path(op["path"])
     if not p.exists():
+        remove_created_dirs(op.get("created_dirs"))
         return "already gone"
     new = strip_block(p.read_text(encoding="utf-8"))
     if op.get("created") and not new.strip():
         p.unlink()
+        remove_created_dirs(op.get("created_dirs"))
         return "block removed; file was ours → deleted"
     bak = pathlib.Path(op["backup"]) if op.get("backup") else None
     if bak is not None and bak.is_file() and bak.read_text(encoding="utf-8").rstrip("\n") \
@@ -302,14 +342,20 @@ UNDO = {"file": undo_file, "json_hooks": undo_json_hooks, "toml_block": undo_tom
         "note": lambda op: "nothing to undo"}
 
 
-def uninstall(m: Manifest, agent: str) -> list[dict[str, str]]:
+def uninstall(m: Manifest, agent: str, *, remove_modified: bool = False) -> list[dict[str, str]]:
     """撤銷一個 agent 的全部步驟。**失敗的步驟留在清單裡**，下次 `vacant uninstall`
-    再試——忘掉它的話，掛鉤就永遠留在使用者的設定裡、而且沒有東西記得要移除它。"""
+    再試——忘掉它的話，掛鉤就永遠留在使用者的設定裡、而且沒有東西記得要移除它。
+    `kept:`（被改過、沒有刪）也算沒撤銷：留在清單裡，`vacant adapters` 照樣看得到它。"""
     out = []
     failed = []
     for op in reversed(m.ops(agent)):
         try:
-            res = UNDO[op["op"]](op)
+            if op["op"] == "file":
+                res = undo_file(op, remove_modified=remove_modified)
+            else:
+                res = UNDO[op["op"]](op)
+            if res.startswith("kept:"):
+                failed.append(op)
         except (OSError, ValueError, tomllib.TOMLDecodeError) as e:
             res = f"error: {e}"
             failed.append(op)

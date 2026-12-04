@@ -75,6 +75,9 @@ vacant install                # 找到你機器上的 pi／Claude Code／OpenCod
 vacant dashboard --open       # 選用：在本機看 Vacant 的每一個狀態（掛鉤在不在、記了哪些專案、每次退回與交件說明；只讀）
 ```
 
+**移除套件之前先跑 `vacant uninstall`**（再 `pipx uninstall vacant-network`）：只移除套件的話，掛鉤留在 agent 的設定裡，每個事件都會報錯。
+`vacant uninstall` 不刪 `~/.vacant`（簽章金鑰、步驟紀錄、事件、原始設定的備份）；要一起刪用 `vacant uninstall --purge`。
+
 之後照常打開你的 agent。**不用寫契約、設定檔、金鑰、環境變數。**以 pi 為例，`vacant install` 只在 pi 自己的設定目錄放一個擴充檔
 （`extensions/vacant.ts`），不換掉 agent、不包模型端點。
 
@@ -176,7 +179,7 @@ vacant contract quick --deliverable report.md --input data/sales.csv \
 #   （存在、段落、數字重算、引用、你自己的命令、人工審查…），然後
 vacant contract lock          # 釘住原始資料／驗收套件的 sha256，owner 金鑰簽下這份契約
                               #（收件端只依被鎖過的契約放行；改了契約要重鎖）
-vacant install                # 在 pi／Claude Code／OpenCode／Codex 各自的設定裡加掛鉤＋技能（可逆）
+vacant install                # 在 pi／Claude Code／OpenCode／Codex 各自的設定裡加掛鉤（可逆；技能要加 --skill）
 pi                            # 照常用你的 agent——命令列上沒有 vacant
 vacant release                # 收件端重驗一切、發布、讀回；不合格的版本不會被它寫進目的端
 vacant task report            # 每一個開過的任務的終態（含作廢、未決），分母不縮

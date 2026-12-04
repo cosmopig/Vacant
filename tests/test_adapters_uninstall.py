@@ -1,0 +1,287 @@
+"""`vacant uninstall` 的可執行防呆（2026-12-04 隔離測試的七條發現）。
+
+每一條先在 0.9.2 的程式上紅，修好之後綠。全部在假 HOME（tmp_path）底下跑：
+不裝 systemd／launchd 服務（possess 用 skip_service），不跑 agent，不碰網路。
+"""
+from __future__ import annotations
+
+import io
+import json
+import pathlib
+import contextlib
+
+import pytest
+
+from vacant_network.adapters import cli as ACLI
+from vacant_network.adapters import install as INS
+from vacant_network.vrun import possess
+
+
+PORT = 18790
+
+
+@pytest.fixture()
+def home(tmp_path, monkeypatch):
+    h = tmp_path / "home"
+    h.mkdir()
+    monkeypatch.setenv("HOME", str(h))
+    for v in ("VACANT_HOME", "VACANT_POSSESS_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME",
+              "PI_CODING_AGENT_DIR", "XDG_CONFIG_HOME", "OPENCODE_CONFIG_CONTENT",
+              "VACANT_POSSESS_CODEX_SANDBOX"):
+        monkeypatch.delenv(v, raising=False)
+    # possess.uninstall 會掃 gateshim 的 per-run 目錄；測試裡不碰這台機器上真的那些
+    from vacant_network.vrun import gateshim
+    monkeypatch.setattr(gateshim, "sweep_cfg_dirs", lambda **_: {"skipped": "test"})
+    return h
+
+
+def run(argv: list[str]) -> tuple[int, str, str]:
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = ACLI.main(argv)
+    return rc, out.getvalue(), err.getvalue()
+
+
+def possess_install(h: pathlib.Path, agents, **kw):
+    kw.setdefault("skip_path", True)
+    return possess.install(home=h, port=PORT, agents=agents, probe_shell=False,
+                           skip_service=True, startable_probe=False,
+                           gate_reach_probe=False, **kw)
+
+
+def seed(h: pathlib.Path) -> dict[str, bytes]:
+    files = {
+        ".claude/settings.json": json.dumps({"model": "sonnet"}, indent=2).encode() + b"\n",
+        ".codex/config.toml": b'model = "gpt-5"\n\n[projects."/tmp/x"]\ntrust_level = "trusted"\n',
+        ".bashrc": b"# mine\nexport FOO=1\n",
+    }
+    for rel, data in files.items():
+        p = h / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+    return files
+
+
+def vacant_traces(h: pathlib.Path) -> list[str]:
+    """四個 agent 的設定檔與 shell rc 裡還留著的 Vacant 痕跡。"""
+    hits = []
+    for rel in (".claude/settings.json", ".codex/config.toml", ".config/opencode/opencode.json",
+                ".pi/agent/models.json", ".bashrc", ".profile", ".zshrc"):
+        p = h / rel
+        if p.is_file():
+            t = p.read_text(encoding="utf-8")
+            for needle in (INS.MARKER, possess.BEGIN_MARK, f"127.0.0.1:{PORT}"):
+                if needle in t:
+                    hits.append(f"{rel}: {needle}")
+    return hits
+
+
+# ── 1. --observe-model 之後 uninstall 把掛鉤還原回來 ─────────────────
+
+def test_1_observe_model_uninstall_leaves_no_hooks(home):
+    seed(home)
+    rc, _, _ = run(["install", "--force", "--agents", "claude,codex"])
+    assert rc == 0
+    possess_install(home, ["claude", "codex"])          # = `--observe-model` 的第二步
+    rc, out, err = run(["uninstall"])
+    assert vacant_traces(home) == [], (out, err)
+    assert rc == 0, (out, err)
+
+
+def test_1_reverse_order_possess_first_then_adapters(home):
+    seed(home)
+    possess_install(home, ["claude", "codex"])
+    assert run(["install", "--force", "--agents", "claude,codex"])[0] == 0
+    rc, out, err = run(["uninstall"])
+    assert vacant_traces(home) == [], (out, err)
+    assert rc == 0, (out, err)
+
+
+def test_1_final_check_fails_when_hooks_remain(home):
+    """清單已經空了、設定檔裡卻還有帶標記的掛鉤 ⇒ 不可以回報成功。"""
+    p = home / ".claude" / "settings.json"
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [
+        {"type": "command", "command": f"python -m vacant_network hook claude stop  # {INS.MARKER}"}]}]}}))
+    rc, out, err = run(["uninstall"])
+    assert rc != 0
+    assert "settings.json" in (out + err)
+
+
+# ── 2. possess 裝完之後使用者改了設定檔 ⇒ 改動不可以被整檔蓋掉 ─────────
+
+def test_2_user_edits_after_possess_install_survive_uninstall(home):
+    seed(home)
+    possess_install(home, ["claude", "codex"], skip_path=False)
+    s = home / ".claude" / "settings.json"
+    d = json.loads(s.read_text())
+    d["permissions"] = {"allow": ["Bash(ls)"]}
+    s.write_text(json.dumps(d, indent=2) + "\n")
+    c = home / ".codex" / "config.toml"
+    c.write_text(c.read_text() + '\n[profiles.mine]\nmodel = "o5"\n')
+    b = home / ".bashrc"
+    b.write_text(b.read_text() + "alias ll='ls -l'\n")
+    rc, out, err = run(["uninstall"])
+    assert json.loads(s.read_text()).get("permissions") == {"allow": ["Bash(ls)"]}
+    assert "[profiles.mine]" in c.read_text()
+    assert "alias ll='ls -l'" in b.read_text()
+    assert vacant_traces(home) == [], (out, err)
+    assert 'model = "gpt-5"' in c.read_text()
+    assert rc == 0, (out, err)
+
+
+def test_2_unchanged_files_still_restore_byte_for_byte(home):
+    before = seed(home)
+    possess_install(home, ["claude", "codex"], skip_path=False)
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    for rel, data in before.items():
+        assert (home / rel).read_bytes() == data, rel
+
+
+def test_2_unrevertable_edit_is_kept_and_exit_is_nonzero(home):
+    """hermes 的設定是行導向改寫、原本那幾行被拿掉了；使用者之後又改過 ⇒ 不敢合併：
+    檔案原樣留著（不蓋備份），結束碼非零，告訴人備份在哪。"""
+    p = home / ".hermes" / "config.yaml"
+    p.parent.mkdir(parents=True)
+    p.write_text("model:\n  default: hermes-4\n  provider: openrouter\n")
+    possess_install(home, ["hermes"])
+    p.write_text(p.read_text() + "tools:\n  enabled: true\n")
+    edited = p.read_text()
+    rc, out, err = run(["uninstall"])
+    assert p.read_text() == edited
+    assert rc != 0
+    assert "config.yaml" in (out + err)
+
+
+# ── 3. 只 pip uninstall：文件與安裝訊息都要先講 `vacant uninstall` ─────
+
+DOC_SENTENCES = {
+    "README.md": "移除套件之前先跑 `vacant uninstall`",
+    "README.en.md": "Run `vacant uninstall` before removing the package",
+    "CHANGELOG.md": "Run `vacant uninstall` before removing the package",
+    "docs/KNOWN_LIMITS_0.9.2.md": "Run `vacant uninstall` before removing the package",
+}
+
+
+@pytest.mark.parametrize("rel", sorted(DOC_SENTENCES))
+def test_3_docs_say_uninstall_before_removing_package(rel):
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert DOC_SENTENCES[rel] in (root / rel).read_text(encoding="utf-8")
+
+
+def test_3_install_message_says_uninstall_before_pip(home):
+    seed(home)
+    rc, out, _ = run(["install", "--force", "--agents", "claude"])
+    assert rc == 0
+    assert "before `pip uninstall`" in out
+
+
+# ── 4. ~/.vacant 不刪；訊息要照實寫；--purge ────────────────────────
+
+def test_4_install_message_does_not_claim_uninstall_removes_everything(home):
+    seed(home)
+    _, out, _ = run(["install", "--force", "--agents", "claude"])
+    assert "remove everything with `vacant uninstall`" not in out
+
+
+def test_4_uninstall_says_what_stays(home):
+    seed(home)
+    run(["install", "--force", "--agents", "claude"])
+    (home / ".vacant" / "keys").mkdir(parents=True)
+    rc, out, err = run(["uninstall"])
+    assert rc == 0
+    assert "--purge" in out and str(home / ".vacant") in out
+
+
+def test_4_purge_lists_then_removes_vacant_home(home):
+    seed(home)
+    run(["install", "--force", "--agents", "claude"])
+    (home / ".vacant" / "keys").mkdir(parents=True)
+    (home / ".vacant" / "keys" / "k.pem").write_text("secret")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert "keys" in out
+    assert not (home / ".vacant").exists()
+
+
+def test_4_purge_without_yes_only_lists(home, monkeypatch):
+    seed(home)
+    run(["install", "--force", "--agents", "claude"])
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    rc, out, err = run(["uninstall", "--purge"])
+    assert (home / ".vacant").exists()
+    assert rc != 0
+
+
+# ── 5. 空目錄殘留 ───────────────────────────────────────────────────
+
+def _dirs(h: pathlib.Path) -> set[str]:
+    return {str(p.relative_to(h)) for p in h.rglob("*") if p.is_dir()
+            and not str(p.relative_to(h)).startswith(".vacant")}
+
+
+def test_5_no_empty_dirs_left_behind(home):
+    (home / ".bashrc").write_text("# mine\n")
+    before = _dirs(home)
+    rc, _, _ = run(["install", "--force", "--skill"])
+    assert rc == 0
+    possess_install(home, ["claude", "codex"], skip_path=False)
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    assert _dirs(home) - before == set()
+
+
+# ── 6. 被改過的 vacant.js 不可以變成沒人追蹤的掛鉤 ─────────────────────
+
+def test_6_modified_plugin_stays_tracked_and_exit_nonzero(home):
+    rc, _, _ = run(["install", "--force", "--agents", "opencode"])
+    assert rc == 0
+    js = home / ".config" / "opencode" / "plugin" / "vacant.js"
+    js.write_text(js.read_text() + "\n// my tweak\n")
+    rc, out, err = run(["uninstall"])
+    assert rc != 0
+    assert js.is_file()
+    assert INS.Manifest().ops("opencode"), "the modified plugin was dropped from the manifest"
+    rc, out, err = run(["uninstall", "--remove-modified"])
+    assert rc == 0, (out, err)
+    assert not js.exists()
+
+
+# ── 7. 雜項 ─────────────────────────────────────────────────────────
+
+def test_7_uninstall_when_never_installed_creates_nothing(home):
+    rc, _, _ = run(["uninstall"])
+    assert rc == 0
+    assert not (home / ".vacant").exists()
+
+
+def test_7_unknown_agent_name_is_an_error(home):
+    rc, _, err = run(["uninstall", "--agents", "bogus"])
+    assert rc == 2
+    assert "bogus" in err
+
+
+def test_7_systemd_unit_removal_reloads_daemon(home, monkeypatch):
+    possess_install(home, ["claude"])
+    sp = possess.state_home(home) / "state.json"
+    st = json.loads(sp.read_text())
+    st["service"] = {"backend": "systemd", "changes": []}
+    sp.write_text(json.dumps(st))
+    calls = []
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    monkeypatch.setattr(possess.subprocess, "run", lambda argv, **kw: calls.append(list(argv)) or R())
+    monkeypatch.setattr(possess.shutil, "which", lambda n: "/usr/bin/" + n)
+    possess.uninstall(home=home)
+    assert ["systemctl", "--user", "daemon-reload"] in calls
+
+
+@pytest.mark.parametrize("rel", ["README.md", "README.en.md"])
+def test_7_readme_does_not_say_plain_install_adds_a_skill(rel):
+    root = pathlib.Path(__file__).resolve().parents[1]
+    for line in (root / rel).read_text(encoding="utf-8").splitlines():
+        if line.startswith("vacant install ") and "#" in line and "--skill" not in line:
+            assert "技能" not in line and "skill" not in line, line

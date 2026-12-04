@@ -280,8 +280,10 @@ def cmd_install(args) -> int:
               "Install one, then run `vacant install` again.")
         return 1
     print(f"[vacant install] done. Open your agent as usual; each task is checked against its own "
-          f"recorded steps before it is handed back. Data: {INS.state_root().parent} "
-          f"(remove everything with `vacant uninstall`).")
+          f"recorded steps before it is handed back. Data: {INS.state_root().parent}.")
+    print("  To remove Vacant: run `vacant uninstall` before `pip uninstall` / `pipx uninstall` "
+          "(otherwise the hooks stay in your agents' config and fail on every event). "
+          "`vacant uninstall --purge` also deletes the data directory above.")
     print("  See what Vacant recorded and checked: `vacant dashboard --open` (local, read-only).")
     hint = _path_hint()
     if hint:
@@ -302,23 +304,59 @@ def _path_hint() -> str | None:
             f"in a new terminal. Add it with: export PATH=\"{here}:$PATH\"")
 
 
-def cmd_uninstall(args) -> int:
-    m = INS.Manifest()
-    names = args.agents.split(",") if args.agents else list(m.data["agents"])
-    errors = 0
-    for n in names:
-        for r in INS.uninstall(m, n):
-            errors += r["result"].startswith("error:")
-            print(f"  {n}: {r['op']:<10} {r['path']}: {r['result']}")
-    if not args.agents and not m.data.get("agents"):
-        # 整個拆掉＝回到預設：之前 `--budget-reminder` 的選擇不留給下一次安裝（v3.6.1，對抗審查）
-        m.data.pop("budget_reminder", None)
-    m.save()
-    rc = 0
-    # 0.8.0 的 `vacant install`（以及 `--observe-model`）裝的是模型通道常駐代理；
-    # 那個安裝有自己的狀態檔。整體解除安裝時一起拆——否則舊使用者照 0.8.0 的文件打
-    # `vacant uninstall`，什麼都沒發生、退出碼 0，代理端點還寫在五個 agent 的設定裡。
+def leftover_traces(home: pathlib.Path | None = None) -> list[str]:
+    """解除安裝之後還留在使用者設定裡的 Vacant 痕跡（`vacant install` 的標記、possess 的區塊）。
+    清單說「拆完了」不算數，量到的才算（2026-12-04：清單空了、掛鉤還在、結束碼 0）。"""
     from ..vrun import possess
+    h = home or _home()
+    cand = [A.claude_dir(h) / "settings.json", A.codex_home(h) / "config.toml",
+            A.opencode_dir(h) / "plugin" / "vacant.js", A.pi_dir(h) / "extensions" / "vacant.ts"]
+    cand += [h / spec.config_file for spec in possess.AGENTS.values()]
+    cand += [pathlib.Path(rc.replace("~", str(h))) for rc in possess.RC_FILES]
+    cand.append(h / possess.SYSTEMD_ENV_FILE)
+    out, seen = [], set()
+    for p in cand:
+        if p in seen or not p.is_file():
+            continue
+        seen.add(p)
+        try:
+            t = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        marks = [m for m in (INS.MARKER, possess.BEGIN_MARK) if m in t]
+        if marks:
+            out.append(f"{p} ({', '.join(marks)})")
+    return out
+
+
+def _purge_list(root: pathlib.Path) -> list[str]:
+    rows = []
+    for p in sorted(root.iterdir()) if root.is_dir() else []:
+        try:
+            size = sum(f.stat().st_size for f in ([p] if p.is_file() else p.rglob("*")) if f.is_file())
+        except OSError:
+            size = -1
+        rows.append(f"    {p}  ({size} bytes)")
+    return rows
+
+
+def cmd_uninstall(args) -> int:
+    from ..vrun import possess
+    if args.agents:
+        names = [n for n in args.agents.split(",") if n]
+        bad = [n for n in names if n not in A.AGENTS]
+        if bad:
+            print(f"vacant uninstall: unknown agent(s): {', '.join(bad)} (known: {', '.join(A.AGENTS)})",
+                  file=sys.stderr)
+            return 2
+    m = INS.Manifest()
+    had_manifest = m.path.is_file()
+    names = names if args.agents else list(m.data["agents"])
+    rc = 0
+    # 0.8.0 的 `vacant install`（以及 `--observe-model`）裝的是模型通道常駐代理；整體解除安裝時一起拆。
+    # ⚠ 先拆它、再拆 `vacant install` 的掛鉤（2026-12-04）：`--observe-model` 是先裝掛鉤、後裝 possess，
+    #   possess 的備份裡因此含有掛鉤；倒過來拆時，possess 整檔還原把剛拆掉的掛鉤寫回去。
+    #   （possess 對安裝後被改過的檔現在也只做鍵層級還原，順序不再是唯一的防線。）
     if (possess.state_home(pathlib.Path.home()) / "state.json").is_file():
         if args.agents:
             print("[vacant] the model-channel install (`vacant possess`) is still present; "
@@ -326,11 +364,54 @@ def cmd_uninstall(args) -> int:
         else:
             print("  + model-channel install found: running `vacant possess uninstall`")
             rc = possess.main(["uninstall"])
+    errors = 0
+    for n in names:
+        for r in INS.uninstall(m, n, remove_modified=bool(getattr(args, "remove_modified", False))):
+            errors += r["result"].startswith(("error:", "kept:"))
+            print(f"  {n}: {r['op']:<10} {r['path']}: {r['result']}")
+    if not args.agents and not m.data.get("agents"):
+        # 整個拆掉＝回到預設：之前 `--budget-reminder` 的選擇不留給下一次安裝（v3.6.1，對抗審查）
+        m.data.pop("budget_reminder", None)
+    if had_manifest or m.data.get("agents"):   # 從沒裝過就不要替人建一份清單
+        m.save()
     if errors:
         print(f"[vacant] {errors} step(s) could not be undone; they are still recorded — fix "
-              f"the file and run `vacant uninstall` again", file=sys.stderr)
-        return 1
+              f"the file (or use `--remove-modified` for files you edited) and run "
+              f"`vacant uninstall` again", file=sys.stderr)
+        rc = 1
+    if not args.agents:
+        left = leftover_traces()
+        if left:
+            print("[vacant] uninstall is NOT complete: Vacant's hooks/blocks are still in:\n"
+                  + "\n".join(f"  {x}" for x in left)
+                  + "\n  remove those entries by hand (look for `vacant-intake` / `vacant possess`), "
+                    "then run `vacant uninstall` again", file=sys.stderr)
+            rc = rc or 1
+    root = INS.state_root().parent
+    if rc == 0 and getattr(args, "purge", False):
+        rows = _purge_list(root)
+        if not rows:
+            print(f"  --purge: {root} does not exist; nothing to delete")
+            return 0
+        print(f"  --purge will delete {root}:\n" + "\n".join(rows))
+        ok = bool(getattr(args, "yes", False))
+        if not ok and sys.stdin is not None and sys.stdin.isatty():
+            ok = input("  type 'yes' to delete it: ").strip() == "yes"
+        if not ok:
+            print("  not deleted (rerun with `--purge --yes`)", file=sys.stderr)
+            return 1
+        shutil_rmtree(root)
+        print(f"  deleted {root}")
+        return 0
+    if rc == 0 and root.is_dir() and any(root.iterdir()):
+        print(f"  kept: {root} (signing keys, step records with transcript copies, hook events, backups "
+              f"of your original config). `vacant uninstall --purge` deletes it.")
     return rc
+
+
+def shutil_rmtree(p: pathlib.Path) -> None:
+    import shutil
+    shutil.rmtree(p)
 
 
 def status() -> dict[str, dict]:
@@ -442,6 +523,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sp.add_parser("uninstall", help="remove only what `vacant install` added")
     p.add_argument("--agents")
+    p.add_argument("--remove-modified", action="store_true",
+                   help="also delete Vacant's files you edited after install (a copy is kept under backups/)")
+    p.add_argument("--purge", action="store_true",
+                   help="after a clean uninstall, list and delete the data directory (~/.vacant: keys, "
+                        "records, events, backups)")
+    p.add_argument("--yes", action="store_true", help="with --purge: do not ask")
     p.set_defaults(func=cmd_uninstall)
 
     p = sp.add_parser("adapters", help="which agents exist and whether Vacant's config is still "
