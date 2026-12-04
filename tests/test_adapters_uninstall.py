@@ -616,12 +616,25 @@ def test_r3_old_data_dir_without_record_deletes_only_092_names(home):
         (root / f).unlink(missing_ok=True)
     (root / "trace" / "objects").mkdir(parents=True)
     (root / "growth.jsonl").write_text("{}\n")
-    (root / "foo.txt").write_text("not vacant\n")
     rc, out, err = run(["uninstall", "--purge", "--yes"])
     assert rc == 0, (out, err)
     assert not (root / "trace").exists() and not (root / "growth.jsonl").exists()
     assert not (root / "adapters").exists()
+
+
+def test_r3_old_data_dir_without_record_with_foreign_item_is_not_purged(home):
+    """第五輪（決策方 12/4）收緊：沒有紀錄的預設資料夾，內容必須**只有** 0.9.x 名冊名稱才照名冊刪。
+    （第三輪這一條原本是「foo.txt 留著、名冊項目照刪」；改成整批不刪、只列出。）"""
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    root = home / ".vacant"
+    (root / ".vacant-created.json").unlink()
+    (root / "trace").mkdir()
+    (root / "foo.txt").write_text("not vacant\n")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0 and NO_RECORD_MSG in err
     assert (root / "foo.txt").read_text() == "not vacant\n"
+    assert (root / "trace").is_dir() and (root / "adapters").is_dir()
 
 
 def test_r3_unremovable_target_refuses_whole_batch(home):
@@ -881,3 +894,109 @@ def test_r4_known_limits_list_the_three_possess_issues():
     kl = (root / "docs" / "KNOWN_LIMITS_0.9.2.md").read_text(encoding="utf-8")
     for phrase in ("overwrites the real executable", "deletes the whole `backups/`", "invalid `state.json`"):
         assert phrase in kl, phrase
+
+
+# ── 第五輪：0.9.2 只做 possess 的資料夾、0.9.2 覆寫過執行檔的損害版面、相對 VACANT_POSSESS_HOME ──
+
+def _drop_records(home):
+    for p in (home / ".vacant" / ".vacant-created.json", home / ".vacant" / "possess" / ".vacant-created.json"):
+        p.unlink(missing_ok=True)
+
+
+def test_r5_092_possess_only_default_dir_can_be_purged(home):
+    seed(home)
+    possess_install(home, ["claude"])
+    _drop_records(home)                                  # = 0.9.2 的 possess-only 版面（沒有紀錄檔、沒有 adapters）
+    assert not (home / ".vacant" / "adapters").exists()
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert not (home / ".vacant").exists()
+
+
+def test_r5_092_possess_dir_with_foreign_items_is_not_purged(home):
+    seed(home)
+    possess_install(home, ["claude"])
+    _drop_records(home)
+    (home / ".vacant" / "possess" / "mine.txt").write_text("mine")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0 and NO_RECORD_MSG in err
+    assert (home / ".vacant" / "possess" / "mine.txt").read_text() == "mine"
+
+
+def _old_install_shims(state, agents, python):
+    """0.9.2 的 install_shims（逐字的行為：write_text 會跟著符號連結寫）。"""
+    shim_dir = state / "bin"
+    shim_dir.mkdir(parents=True, exist_ok=True)
+    made = []
+    for a in agents:
+        p = shim_dir / a
+        p.write_text(possess.SHIM_TEMPLATE.format(
+            shim_dir=possess._sh_quote(str(shim_dir)), python=possess._sh_quote(sys.executable),
+            pypath=possess._sh_quote(possess.package_path()), agent=a), encoding="utf-8")
+        p.chmod(0o755)
+        made.append(str(p))
+    return shim_dir, made, []
+
+
+def test_r5_092_overwritten_executable_is_reported_and_cannot_recurse(home, monkeypatch):
+    local = home / ".local"
+    real = local / "share" / "claude" / "versions" / "9.9"
+    real.parent.mkdir(parents=True)
+    real.write_text("REAL CLAUDE\n")
+    (local / "bin").mkdir(parents=True)
+    (local / "bin" / "claude").symlink_to(real)
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(local))
+    seed(home)
+    monkeypatch.setattr(possess, "install_shims", _old_install_shims)
+    possess_install(home, ["claude"])
+    assert "VACANT_POSSESS_SHIM_DIR=" in real.read_text()          # 0.9.2 的損害已經發生
+    monkeypatch.undo()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(local))
+    from vacant_network.vrun import gateshim
+    monkeypatch.setattr(gateshim, "sweep_cfg_dirs", lambda **_: {"skipped": "test"})
+    rc, out, err = run(["uninstall"])
+    assert rc != 0
+    assert "重新安裝" in (out + err) and "claude" in (out + err)
+    r = subprocess.run([str(local / "bin" / "claude"), "--version"], capture_output=True, text=True, timeout=20,
+                       env={"PATH": f"{local / 'bin'}:/usr/bin:/bin", "HOME": str(home)})
+    assert r.returncode != 0
+    assert "重新安裝" in r.stderr
+    assert "VACANT_POSSESS_SHIM_DIR=" not in real.read_text()
+
+
+def test_r5_gateshim_does_not_pick_a_vacant_shim_as_the_real_binary(home, tmp_path, monkeypatch):
+    from vacant_network.vrun import gateshim
+    d = tmp_path / "otherbin"
+    d.mkdir()
+    fake = d / "claude"
+    fake.write_text(possess.SHIM_TEMPLATE.format(shim_dir="'/x'", python="'/usr/bin/python3'", pypath="'/x'",
+                                                 agent="claude"))
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{d}:/usr/bin:/bin")
+    monkeypatch.delenv("VACANT_POSSESS_REAL_BIN", raising=False)
+    assert gateshim.real_binary("claude", "/somewhere/else") != str(fake)
+
+
+def test_r5_gateshim_stops_runaway_nesting(home):
+    r = subprocess.run([sys.executable, "-m", "vacant_network.vrun.gateshim", "claude", "--version"],
+                       capture_output=True, text=True, timeout=60,
+                       env={**os.environ, "HOME": str(home), "VACANT_GATESHIM_DEPTH": "8"})
+    assert r.returncode == 1
+    assert "VACANT_GATESHIM_DEPTH" in r.stderr
+
+
+@pytest.mark.parametrize("cmd", [["uninstall"], ["install", "--force", "--agents", "claude", "--observe-model"]])
+def test_r5_relative_possess_home_is_refused(home, monkeypatch, cmd):
+    monkeypatch.setenv("VACANT_POSSESS_HOME", "rel/ph")
+    rc, out, err = run(cmd)
+    assert rc == 2
+    assert "VACANT_POSSESS_HOME" in err and "absolute" in err
+
+
+def test_r5_known_limits_has_recovery_steps_and_todo_lists_cosmetics():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    kl = (root / "docs" / "KNOWN_LIMITS_0.9.2.md").read_text(encoding="utf-8")
+    assert "reinstall that agent" in kl
+    todo = (root / "docs" / "TODO_0.9.3.md").read_text(encoding="utf-8")
+    assert "uninstall / purge follow-ups (2026-12-04)" in todo

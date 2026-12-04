@@ -101,3 +101,9 @@ Model-channel install issues in 0.9.2 (found 2026-12-04, fixed after 0.9.2 on th
 - An invalid `state.json` makes `vacant uninstall` stop with a traceback before the hooks are removed, and a `state.json`
   not written by Vacant is followed anyway. The fixed version reports both, does not touch any file for them, and still
   removes the hooks.
+
+Recovery if 0.9.2 already overwrote an agent's executable (the shim was written through `~/.local/bin/<agent>` into
+the real binary): reinstall that agent (for Claude Code, its normal installer), then run `vacant uninstall`. The fixed
+`vacant uninstall` detects this case, reports it with a non-zero exit code, and replaces the overwritten file with a
+short script that prints the same advice and exits 1, so running the agent no longer starts the gate recursively
+(the gate itself also stops after 8 nested levels).

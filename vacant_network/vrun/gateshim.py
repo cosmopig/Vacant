@@ -256,15 +256,18 @@ def real_binary(agent: str, shim_dir: str | None) -> str | None:
     parts = [p for p in os.environ.get("PATH", "").split(os.pathsep)
              if p and (not shim_dir or os.path.abspath(p) !=
                        os.path.abspath(shim_dir))]
-    found = shutil.which(agent, path=os.pathsep.join(parts))
-    if found:
-        return found
+    # ⚠ 2026-12-04：找到的「真正的執行檔」本身是一支 Vacant shim（0.9.2 跟著連結把真正的執行檔蓋成 shim、
+    #   或 shim 目錄換了位置）⇒ 跳過它，否則 shim 叫 shim、無限遞迴。
+    for d in parts:
+        found = shutil.which(agent, path=d)
+        if found and not possess._is_our_shim(pathlib.Path(found).resolve()):
+            return found
     spec = possess.AGENTS.get(agent)
     if spec:
         home = pathlib.Path.home()
         for hint in spec.bin_hints:
             p = pathlib.Path(hint) if hint.startswith("/") else home / hint
-            if p.is_file() and os.access(p, os.X_OK):
+            if p.is_file() and os.access(p, os.X_OK) and not possess._is_our_shim(p.resolve()):
                 return str(p)
     return None
 
@@ -851,7 +854,23 @@ def main(argv: list[str] | None = None) -> int:
         print("用法：gateshim <agent> [agent 的參數…]｜--sweep [--sweep-now]",
               file=sys.stderr)
         return 2
+    # 遞迴防護（2026-12-04 最後一輪查證）：閘門一層包一層（agent 叫 agent）合理的深度很淺；
+    # 超過上限幾乎一定是「shim 叫到 shim」的迴圈——印錯誤、結束碼 1，不再開下一層。
+    try:
+        depth = int(os.environ.get("VACANT_GATESHIM_DEPTH") or "0")
+    except ValueError:
+        depth = 0
+    if depth >= GATESHIM_MAX_DEPTH:
+        print(f"[vacant] gateshim: {a[0]} is nested {depth} levels deep (VACANT_GATESHIM_DEPTH); this is "
+              f"almost certainly a shim calling itself. Stopping. If {a[0]}'s executable was overwritten by "
+              f"Vacant 0.9.2, reinstall {a[0]} and run `vacant uninstall`.", file=sys.stderr)
+        return 1
+    os.environ["VACANT_GATESHIM_DEPTH"] = str(depth + 1)
     return run_gate(a[0], a[1:])
+
+
+#: 閘門巢狀的上限（見 `main` 的遞迴防護）。
+GATESHIM_MAX_DEPTH = 8
 
 
 if __name__ == "__main__":

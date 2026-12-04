@@ -245,6 +245,21 @@ def _data_root_is_default() -> bool:
         return False
 
 
+def _relative_env_home() -> str | None:
+    return _relative_vacant_home() or _relative_possess_home()
+
+
+def _relative_possess_home() -> str | None:
+    """`VACANT_POSSESS_HOME` 是相對路徑 ⇒ 錯誤訊息（shim 目錄會被放進 PATH；PATH 裡的相對路徑讓
+    「在哪個目錄執行」決定跑到哪一支程式）。"""
+    import os
+    v = os.environ.get("VACANT_POSSESS_HOME")
+    if v and not os.path.isabs(os.path.expanduser(v)):
+        return (f"VACANT_POSSESS_HOME={v!r} is a relative path; its bin/ would be put on PATH as a relative "
+                f"directory. Set it to an absolute path (nothing was changed)")
+    return None
+
+
 def _relative_vacant_home() -> str | None:
     """`VACANT_HOME` 是相對路徑 ⇒ 回錯誤訊息。相對路徑在不同目錄下指到不同地方，install 與 purge
     會各做各的（2026-12-04 第三輪查證）。"""
@@ -258,7 +273,7 @@ def _relative_vacant_home() -> str | None:
 
 def cmd_install(args) -> int:
     from .. import createdrec as CR
-    bad_vh = _relative_vacant_home()
+    bad_vh = _relative_env_home()
     if bad_vh:
         print(f"vacant install: {bad_vh}", file=sys.stderr)
         return 2
@@ -385,6 +400,26 @@ def _unremovable(p: pathlib.Path) -> list[str]:
     return bad
 
 
+def _looks_like_09x_default(d: pathlib.Path, CR) -> bool:
+    """沒有紀錄檔的預設 `~/.vacant` 能不能當成 0.9.x 建的、照名冊刪：內容只有 0.9.x 名冊名稱，
+    而且至少有一個 0.9.x 的安裝痕跡——`adapters/install.json`，或 `possess/` 裡有 `state.json`／
+    `uninstall_report.json` 且 `possess/` 只含 possess 名冊名稱（只用過 `vacant possess install` 的人）。"""
+    import os
+    try:
+        names = set(os.listdir(d))
+        if not names <= set(CR.KNOWN_DATA):
+            return False
+        if (d / "adapters" / "install.json").is_file():
+            return True
+        ps = d / "possess"
+        if ps.is_dir() and not ps.is_symlink():
+            inner = set(os.listdir(ps))
+            return bool(inner & {"state.json", "uninstall_report.json"}) and inner <= set(CR.KNOWN_POSSESS_092)
+    except OSError:
+        return False
+    return False
+
+
 def _purge(args) -> int:
     """`--purge`：**只刪 Vacant 自己記錄建立的項目**（`createdrec`），其他一律不碰。
 
@@ -425,7 +460,7 @@ def _purge(args) -> int:
             continue
         seen.append(rd)
         fallback_ok = (kind in ("data", "default") and rd == default.resolve()
-                       and (d / "adapters" / "install.json").is_file())
+                       and _looks_like_09x_default(d, CR))
         try:
             rm, keep, rc_ = CR.targets(d, known, default_root=(rd == default.resolve()),
                                        fallback_ok=fallback_ok)
@@ -522,7 +557,7 @@ def _purge_list_names(d: pathlib.Path, names: list[str]) -> list[str]:
 
 def cmd_uninstall(args) -> int:
     from ..vrun import possess
-    bad_vh = _relative_vacant_home()
+    bad_vh = _relative_env_home()
     if bad_vh:
         print(f"vacant uninstall: {bad_vh}", file=sys.stderr)
         return 2

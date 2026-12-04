@@ -42,3 +42,13 @@
 
 - confirm2（11/23）：agent 寫出的 `encode()` 是沒有出口的 `while True`，agent 自己跑測試與驗收時各吃到 5–7 GB，全域 OOM 四次（KNOWN_LIMITS 22）。
 - 做法：驗收子行程設 RLIMIT_AS 或放進有 MemoryMax 的 cgroup，超過就記成這一次嘗試「記憶體超限」、不放行，而不是讓整台機器 OOM；agent 的子行程同理（至少文件建議用 cgroup 跑）。
+
+## uninstall / purge follow-ups (2026-12-04)
+
+Found by the last independent verification of `fix/uninstall-20261204`; not fixed in that branch (cosmetic or low risk):
+- a data directory with mode 000 still produces a traceback in one path of `--purge`;
+- some messages print a literal `$HOME` instead of the expanded path;
+- `possess.py` around the install summary (lines ~1917–1918 at the time) reports the PATH gate as installed for an agent whose shim was skipped;
+- `--purge` messages can contradict each other (a "will delete" line followed by a refusal for another directory);
+- `--purge` deletes files the user swapped into `possess/bin` (the whole `bin` entry is Vacant's by name);
+- when a shim conflicts, the PATH block still puts the shim directory in front of PATH.

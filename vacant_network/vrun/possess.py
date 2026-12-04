@@ -143,6 +143,14 @@ NEVER_TOUCH: tuple[str, ...] = (
 )
 
 #: 本模組自己的狀態家。`VACANT_POSSESS_HOME` 可以整包搬走（測試用）。
+def _relative_possess_home_error() -> str | None:
+    v = os.environ.get("VACANT_POSSESS_HOME")
+    if v and not os.path.isabs(os.path.expanduser(v)):
+        return (f"VACANT_POSSESS_HOME={v!r} is a relative path (its bin/ would go on PATH as a relative "
+                f"directory); set it to an absolute path")
+    return None
+
+
 def state_home(home: pathlib.Path | None = None) -> pathlib.Path:
     env = os.environ.get("VACANT_POSSESS_HOME")
     if env:
@@ -1888,6 +1896,9 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
         plan["error"] = "一個 agent 都沒偵測到（設定目錄與 PATH 都沒有）"
         return plan
 
+    rel = _relative_possess_home_error()
+    if rel:
+        raise RuntimeError(rel)
     if (state / "state.json").is_file():
         raise RuntimeError(f"已經裝過了（{state / 'state.json'}）。"
                            f"先 `vacant uninstall`，或用 --force 重裝。")
@@ -2304,6 +2315,9 @@ def uninstall(*, home: pathlib.Path | None = None,
     h = (home or pathlib.Path.home()).expanduser()
     state = state_home(h)
     sp = state / "state.json"
+    rel = _relative_possess_home_error()
+    if rel:
+        return {"ok": False, "error": rel}
     if not sp.is_file():
         return {"ok": False, "error": f"沒有裝過（找不到 {sp}）"}
     # ⚠ 2026-12-04 第三輪查證：壞掉的 state.json 以前直接 traceback（連帶 `vacant uninstall` 的掛鉤也沒拆）；
@@ -2338,6 +2352,22 @@ def uninstall(*, home: pathlib.Path | None = None,
     for s in st.get("shims", []):
         p = pathlib.Path(s)
         try:
+            if p.is_symlink() and _is_our_shim(p.resolve()):
+                # 0.9.2 寫 shim 時跟著連結寫，把**連結指向的真正執行檔**蓋成了 shim。留著它，
+                # 之後執行這個 agent 會無限遞迴地開閘門（2026-12-04 最後一輪查證：3 秒 48 個）。
+                # 換成一支只說明狀況、結束碼 1 的檔；連結本身留著（它是使用者的）。
+                tgt = p.resolve()
+                agent = p.name
+                msg = (f"{agent}: 這個 agent 的執行檔已被 Vacant 0.9.2 覆寫（{tgt}），請重新安裝它 "
+                       f"(the {agent} executable was overwritten by Vacant 0.9.2's shim; reinstall {agent})")
+                fd = os.open(tgt, os.O_WRONLY | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0))
+                try:
+                    os.write(fd, ("#!/bin/sh\nprintf '%s\\n' " + _sh_quote(msg) + " >&2\nexit 1\n").encode())
+                finally:
+                    os.close(fd)
+                shim_removed.append({"path": s, "ok": False, "overwritten_target": str(tgt),
+                                     "error": msg})
+                continue
             if p.is_symlink() or (p.exists() and not _is_our_shim(p)):
                 # 不是我們的 shim（被換成連結或別的檔）：不刪，照實記下
                 shim_removed.append({"path": s, "ok": True, "kept": "not Vacant's shim any more"})
