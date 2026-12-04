@@ -48,9 +48,39 @@ def hook_argv(agent: str, event: str) -> list[str]:
     return [sys.executable, "-m", "vacant_network", "hook", agent, event]
 
 
+def _package_dir() -> str:
+    """裝掛鉤那一刻 `vacant_network` 所在的目錄（掛鉤用它判斷「套件還在不在」）。"""
+    return str(pathlib.Path(__file__).resolve().parent.parent)
+
+
+def _hook_config_file(agent: str) -> str:
+    h = pathlib.Path.home()
+    return str({"claude": claude_dir(h) / "settings.json",
+                "codex": codex_home(h) / "config.toml"}.get(agent, h))
+
+
 def hook_command(agent: str, event: str) -> str:
+    """Claude Code／Codex 的掛鉤指令（經 shell 執行）。
+
+    2026-12-04：使用者只 `pip`／`pipx uninstall`、沒先 `vacant uninstall` ⇒ 舊格式的掛鉤每個事件報
+    「No module named vacant_network」或 127，看不出該怎麼辦。現在套件不在時印**一行固定訊息**
+    （怎麼拆、拆哪個檔），**結束碼照舊非零**——不做靜默放行：掛鉤失敗要看得見（決策方 2026-12-04）。
+
+    - 平常的路：shell 內建的 `[ -d 套件目錄 ]` 成立就 `exec` 原本那條 argv，**不多起任何行程**，
+      結束碼原樣傳回（Claude 的 2＝擋下，不可以被包裝吃掉）。
+    - 套件目錄不在（換了 python 版本、搬了 venv）才多問一次 `python -c 'import vacant_network'`；
+      仍然不行才印訊息、`exit 1`。
+    - 結尾的 `# vacant-intake` 標記照舊（解除安裝靠它認出自己的項目；0.9.2 的舊格式也帶著它）。
+    """
     import shlex
-    return shlex.join(hook_argv(agent, event)) + f"  # {MARK}"
+    argv = hook_argv(agent, event)
+    py, pkg = argv[0], _package_dir()
+    msg = (f"Vacant 已移除但掛鉤還在：用任何一份 vacant 跑 `vacant uninstall`，或刪掉 "
+           f"{_hook_config_file(agent)} 裡標記 {MARK} 的項目 (Vacant was removed but its hook is still "
+           f"configured: run `vacant uninstall`, or delete the entries marked {MARK} in that file)")
+    q = shlex.quote
+    return (f"if [ -d {q(pkg)} ] || {q(py)} -c 'import vacant_network' 2>/dev/null; "
+            f"then exec {shlex.join(argv)}; fi; printf '%s\\n' {q(msg)} >&2; exit 1  # {MARK}")
 
 
 def skill_text() -> str:

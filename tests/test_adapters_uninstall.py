@@ -285,3 +285,84 @@ def test_7_readme_does_not_say_plain_install_adds_a_skill(rel):
     for line in (root / rel).read_text(encoding="utf-8").splitlines():
         if line.startswith("vacant install ") and "#" in line and "--skill" not in line:
             assert "技能" not in line and "skill" not in line, line
+
+
+# ── 3b. 只移除套件之後：掛鉤印一行固定訊息、結束碼照舊非零（vacant-hope 2026-12-04 決定，不做靜默）──
+
+import os
+import subprocess
+import sys
+
+from vacant_network.adapters import agents as A
+
+GONE_MSG = "Vacant 已移除但掛鉤還在"
+
+
+def _fake_python(tmp_path, body: str) -> pathlib.Path:
+    p = tmp_path / "fakebin" / "python3"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("#!/bin/sh\n" + body + "\n")
+    p.chmod(0o755)
+    return p
+
+
+def _hook_cmd(monkeypatch, python: pathlib.Path, pkg: pathlib.Path, agent="claude", event="stop") -> str:
+    monkeypatch.setattr(sys, "executable", str(python))
+    monkeypatch.setattr(A, "_package_dir", lambda: str(pkg), raising=False)
+    return A.hook_command(agent, event)
+
+
+def _sh(cmd: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["sh", "-c", cmd], input="{}", capture_output=True, text=True, timeout=30,
+                          env={"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"]})
+
+
+def test_3b_pip_uninstalled_module_missing_prints_fixed_message(home, tmp_path, monkeypatch):
+    py = _fake_python(tmp_path, 'echo "No module named vacant_network" >&2; exit 1')
+    cmd = _hook_cmd(monkeypatch, py, tmp_path / "gone")
+    r = _sh(cmd)
+    assert r.returncode != 0
+    assert GONE_MSG in r.stderr and "vacant uninstall" in r.stderr and INS.MARKER in r.stderr
+    assert str(home / ".claude" / "settings.json") in r.stderr
+
+
+def test_3b_pipx_uninstalled_python_missing_prints_fixed_message(home, tmp_path, monkeypatch):
+    cmd = _hook_cmd(monkeypatch, tmp_path / "venv" / "bin" / "python3", tmp_path / "gone",
+                    agent="codex", event="Stop")
+    r = _sh(cmd)
+    assert r.returncode != 0
+    assert GONE_MSG in r.stderr
+    assert str(home / ".codex" / "config.toml") in r.stderr
+
+
+def test_3b_installed_hook_runs_unchanged_and_keeps_exit_code(home, tmp_path, monkeypatch):
+    """裝著的時候：照舊 exec 同一個 argv，結束碼原樣傳回（Claude 的 2＝擋下，不可以被包裝吃掉）。"""
+    py = _fake_python(tmp_path, 'echo "ARGS $*"; exit 2')
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    cmd = _hook_cmd(monkeypatch, py, pkg)
+    r = _sh(cmd)
+    assert r.returncode == 2
+    assert "ARGS -m vacant_network hook claude stop" in r.stdout
+    assert GONE_MSG not in r.stderr
+    assert cmd.rstrip().endswith(f"# {INS.MARKER}")
+
+
+def test_3b_hooks_installed_by_092_format_are_removed_by_new_uninstall(home, monkeypatch):
+    """0.9.2 已經裝出去的掛鉤（沒有包裝的舊格式）：新版 `vacant uninstall` 照樣拆得掉。"""
+    import shlex
+    seed(home)
+
+    def old_hook_command(agent, event):          # 0.9.2 的 hook_command，逐字
+        return shlex.join([sys.executable, "-m", "vacant_network", "hook", agent, event]) + f"  # {INS.MARKER}"
+
+    monkeypatch.setattr(A, "hook_command", old_hook_command)
+    assert run(["install", "--force", "--agents", "claude,codex"])[0] == 0
+    assert "if [" not in (home / ".claude" / "settings.json").read_text()
+    monkeypatch.undo()                           # 換回新版程式，但 HOME 等也被還原 ⇒ 重新設定
+    monkeypatch.setenv("HOME", str(home))
+    for v in ("VACANT_HOME", "VACANT_POSSESS_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME"):
+        monkeypatch.delenv(v, raising=False)
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    assert vacant_traces(home) == []

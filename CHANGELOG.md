@@ -21,6 +21,9 @@ the agents' config and fail on every event.
 - **Added:** `vacant uninstall --purge [--yes]` lists and deletes `~/.vacant`. Without it, uninstall now says that
   `~/.vacant` is kept (the install message used to say `vacant uninstall` removes everything).
 - **Docs:** plain `vacant install` adds hooks only; the skill needs `--skill`.
+- **Changed:** Claude Code / Codex hook commands now check that the package is still there. If it was removed without
+  `vacant uninstall`, the hook prints one fixed line (how to remove it and which file holds it) and still exits non-zero;
+  hooks installed by 0.9.2 (old format) are still removed by `vacant uninstall`.
 
 ## 0.9.2 — unreleased (release candidate rc5, not published)
 
