@@ -1034,7 +1034,8 @@ def install_path_block(home: pathlib.Path, shim_dir: pathlib.Path,
         at = _noninteractive_guard_at(text) if p.name == ".bashrc" else None
         if at is not None:
             lines = text.splitlines()
-            body = ("\n".join(lines[:at]) + block + "\n".join(lines[at:]))
+            body = ("\n".join(lines[:at]) + block + "\n".join(lines[at:])
+                    + ("\n" if text.endswith("\n") else ""))   # 0.9.2 吃掉了檔尾換行
             note += "；**插在非互動 return 之前**（ssh 主機 '指令' 才收得到）"
         else:
             body = text.rstrip("\n") + "\n" + block
@@ -1884,6 +1885,14 @@ def install(*, home: pathlib.Path | None = None, port: int = DEFAULT_PORT,
                   "(2) `--service bare`（自己 fork，**撐不過重開機**）；"
                   "(3) `--allow-protected-path` 明講要試（preflight 還是會擋）。")
 
+    # `vacant uninstall --purge` 的依據（createdrec）：寫之前記下這個資料夾原本有什麼。
+    # ⚠ 自訂的 `VACANT_POSSESS_HOME`（例如 `~/.local`）只有這裡寫了紀錄，purge 才會碰它，而且只刪 Vacant 建的。
+    from .. import createdrec as _CR
+    _default = not os.environ.get("VACANT_POSSESS_HOME")
+    if _default:
+        _CR.note(h / ".vacant", ["possess"],
+                 assume_ours=_CR.KNOWN_DATA if not os.environ.get("VACANT_HOME") else ())
+    _CR.begin(state, assume_ours=_CR.KNOWN_POSSESS_092 if _default else ())
     state.mkdir(parents=True, exist_ok=True)
     backups = state / "backups"
     port = pick_port(port)
@@ -2065,7 +2074,8 @@ def _revert_text(text: str, *, single_ok: Iterable[str] = (), block_ok: Iterable
       · 單行標記的值不是我們寫的那個（`single_ok`：標記前面那一段）⇒ `ValueError`；
       · 多行區塊裡有不是我們寫的行（`block_ok`）⇒ `ValueError`。
       呼叫端把 `ValueError` 當成「合併不了」：檔案原樣留著、回報失敗。"""
-    single_ok, block_ok = set(single_ok), set(block_ok)
+    norm = lambda x: x.strip()     # 行尾空白、\r、縮排不同都算同一行；只有內容不同才是使用者的行
+    single_ok, block_ok = {norm(x) for x in single_ok}, {norm(x) for x in block_ok}
     lines = text.splitlines()
     out: list[str] = []
     i = 0
@@ -2073,7 +2083,7 @@ def _revert_text(text: str, *, single_ok: Iterable[str] = (), block_ok: Iterable
         ln = lines[i]
         if BEGIN_MARK in ln and END_MARK in ln:
             head = ln.split(BEGIN_MARK, 1)[0].rstrip()
-            if head not in single_ok:
+            if norm(head) not in single_ok:
                 raise ValueError(f"這一行在安裝後被改過，不還原：{head!r}")
             m = _ORIG_RE.search(ln)
             if m:
@@ -2086,7 +2096,7 @@ def _revert_text(text: str, *, single_ok: Iterable[str] = (), block_ok: Iterable
                 j += 1
             if j == len(lines):
                 raise ValueError(f"`{END_MARK}` 不見了，不猜區塊到哪裡結束")
-            foreign = [x for x in lines[i + 1:j] if x.strip() and x not in block_ok]
+            foreign = [x for x in lines[i + 1:j] if x.strip() and norm(x) not in block_ok]
             if foreign:
                 raise ValueError("區塊裡有不是 Vacant 寫的行，不刪：" + "; ".join(repr(x) for x in foreign[:5]))
             if out and out[-1] == "" and all(not x.strip() for x in lines[j + 1:]):
@@ -2095,7 +2105,12 @@ def _revert_text(text: str, *, single_ok: Iterable[str] = (), block_ok: Iterable
             continue
         out.append(ln)
         i += 1
-    return "\n".join(out) + ("\n" if text.endswith("\n") and out else "")
+    nl = "\r\n" if "\r\n" in text else "\n"
+    return nl.join(out) + (nl if text.endswith("\n") and out else "")
+
+
+def _lf(t: str) -> str:
+    return t.replace("\r\n", "\n")
 
 
 def _surgical(c: FileChange, port: int | None,
@@ -2103,9 +2118,10 @@ def _surgical(c: FileChange, port: int | None,
     """檔案自安裝後被改過時的鍵層級／區塊層級還原。回 (新內容, 說明)；
     新內容 `b""` ＝檔是我們建的、拿掉之後是空的 ⇒ 刪；`None` ＝不敢合併。"""
     p = pathlib.Path(c.path)
-    cur = p.read_text("utf-8")
+    # ⚠ 用位元組解碼，不用 read_text：read_text 會把 \r\n 轉成 \n，換行格式就看不見了
+    cur = p.read_bytes().decode("utf-8")
     bak = pathlib.Path(c.backup) if c.backup else None
-    before_text = bak.read_text("utf-8") if bak is not None and bak.is_file() else None
+    before_text = bak.read_bytes().decode("utf-8") if bak is not None and bak.is_file() else None
     if c.action == "modify" and before_text is None:
         return None, "備份不見了"
     name = p.name
@@ -2129,8 +2145,13 @@ def _surgical(c: FileChange, port: int | None,
         if shim_dir:
             block_ok |= set(_path_block(pathlib.Path(shim_dir)).splitlines())
         new_t = _revert_text(cur, single_ok=single_ok, block_ok=block_ok)
-        if before_text is not None and new_t.rstrip("\n") == before_text.rstrip("\n"):
-            return before_text.encode(), "block removed; original bytes restored"
+        if before_text is not None and _lf(new_t).rstrip("\n") == _lf(before_text).rstrip("\n"):
+            if ("\r\n" in cur) == ("\r\n" in before_text):
+                return before_text.encode(), "block removed; original bytes restored"
+            # 使用者安裝後只改了換行格式：還原內容，保留他的換行格式
+            nl = "\r\n" if "\r\n" in cur else "\n"
+            return nl.join(_lf(before_text).split("\n")).encode(), \
+                "block removed; original content restored with your newline style"
         if c.action == "create" and not new_t.strip():
             return b"", "block removed; file was ours and is now empty"
         return new_t.encode(), "block removed; changes made after install kept"

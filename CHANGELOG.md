@@ -19,17 +19,23 @@ the agents' config and fail on every event.
   directories, `environment.d`) are removed when empty (only for installs made by this version: installs made
   by 0.9.2 did not record which directories they created, so those installed by 0.9.2 keep their empty directories); uninstall with nothing installed no longer creates `install.json`;
   `--agents` with an unknown name is an error; the systemd unit removal is followed by `daemon-reload`.
-- **Added:** `vacant uninstall --purge [--yes]` lists and deletes `~/.vacant`. Without it, uninstall now says that
-  `~/.vacant` is kept (the install message used to say `vacant uninstall` removes everything).
+- **Added:** `vacant uninstall --purge [--yes]` deletes what Vacant created in its data directory and leaves everything it did not create.
+  Install (and the model-channel install) record which top-level items Vacant created (`.vacant-created.json`); purge deletes
+  only those plus the fixed names Vacant writes there (0.9.2's list: `trace`, `intake`, `quarantine`, `adapters`, `possess`,
+  gc and growth files), never what was already there, and lists what it kept. The directory itself is removed only if Vacant
+  created it and it is empty. A data directory made by 0.9.x has no record: only the fixed names are deleted. A custom
+  `VACANT_POSSESS_HOME` is touched only if the model-channel install recorded it. `--purge` refuses `--agents`, refuses while
+  anything is still installed, refuses a symbolic-link data directory, and checks permissions before deleting anything.
+  Without `--purge`, uninstall now says that `~/.vacant` is kept (the install message used to say it removes everything).
 - **Docs:** plain `vacant install` adds hooks only; the skill needs `--skill`.
 - **Changed:** Claude Code / Codex hook commands now check that the package is still there. If it was removed without
   `vacant uninstall`, the hook prints one fixed line (how to remove it and which file holds it) and still exits non-zero;
   hooks installed by 0.9.2 (old format) are still removed by `vacant uninstall`.
   The hook command needs a POSIX shell (sh, bash, dash, zsh); an agent that runs hooks through fish cannot run it.
-- **Changed:** `--purge` deletes only a real directory that looks like Vacant's data directory (never a symbolic link,
-  `/`, your home directory or one of its parents), refuses `--agents`, and refuses while anything is still installed.
-  The model-channel uninstall no longer reverts a marked Codex value or a block line the user changed after install;
-  it leaves the file as it is and exits non-zero.
+- **Changed:** the model-channel uninstall no longer reverts a marked Codex value or a block line the user changed after install;
+  it leaves the file as it is and exits non-zero. Lines that differ only in trailing spaces, `\r` or indentation count as
+  Vacant's; if the user only changed the newline style, it is kept.
+- **Fixed:** the model-channel install dropped the trailing newline of `~/.bashrc` when the file has a non-interactive `return` guard.
 
 ## 0.9.2 — unreleased (release candidate rc5, not published)
 

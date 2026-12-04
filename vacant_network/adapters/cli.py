@@ -232,8 +232,17 @@ def _run_restart_and_report(args, build, prompt, agent, pending: list[str]) -> i
     return EXIT["reject"] if res["accepted"] is False else 0
 
 
+def _data_root_is_default() -> bool:
+    import os
+    return not os.environ.get("VACANT_HOME")
+
+
 def cmd_install(args) -> int:
+    from .. import createdrec as CR
     names = args.agents.split(",") if args.agents else list(A.AGENTS)
+    # `--purge` 的依據：在寫任何東西之前記下資料夾原本有什麼、Vacant 建了什麼（createdrec）
+    CR.note(INS.state_root().parent, ["adapters"],
+            assume_ours=CR.KNOWN_DATA if _data_root_is_default() else ())
     m = INS.Manifest()
     home = _home()
     found = A.detect()
@@ -271,12 +280,7 @@ def cmd_install(args) -> int:
               "turns it off)")
     m.data["schema"] = 2
     m.save()
-    try:   # `vacant uninstall --purge` 只刪帶著這個標記的資料夾
-        mark = INS.state_root().parent / DATA_DIR_MARK
-        if not mark.exists():
-            mark.write_text("This directory holds Vacant's data; `vacant uninstall --purge` deletes it.\n")
-    except OSError:
-        pass
+
     if args.observe_model:
         from ..vrun import possess
         print("  + observe-model: running `vacant possess install` (model-traffic proxy)")
@@ -335,71 +339,114 @@ def leftover_traces(home: pathlib.Path | None = None) -> list[str]:
     return out
 
 
-def _purge_list(root: pathlib.Path) -> list[str]:
-    rows = []
-    for p in sorted(root.iterdir()) if root.is_dir() else []:
-        try:
-            size = sum(f.stat().st_size for f in ([p] if p.is_file() else p.rglob("*")) if f.is_file())
-        except OSError:
-            size = -1
-        rows.append(f"    {p}  ({size} bytes)")
-    return rows
+def _rm_entry(p: pathlib.Path) -> None:
+    """刪一個頂層項目。符號連結只刪連結本身，不跟過去。"""
+    import shutil
+    if p.is_symlink() or not p.is_dir():
+        p.unlink()
+    else:
+        shutil.rmtree(p)
 
 
-#: `vacant install` 在資料夾裡留的標記檔；`--purge` 只刪帶著它（或 0.9.x 的 adapters/install.json）的資料夾。
-DATA_DIR_MARK = ".vacant-data-dir"
+def _unremovable(p: pathlib.Path) -> list[str]:
+    """刪 `p` 之前先看刪不刪得掉：父目錄要可寫；目錄底下每一層都要可讀、可寫、可進入。"""
+    import os
+    bad = []
+    if not os.access(p.parent, os.W_OK | os.X_OK):
+        bad.append(f"{p.parent} (cannot remove entries from it)")
+    if p.is_dir() and not p.is_symlink():
+        for d, dirs, _files in os.walk(p, onerror=lambda e: bad.append(f"{e.filename} ({e.strerror})")):
+            if not os.access(d, os.R_OK | os.W_OK | os.X_OK):
+                bad.append(f"{d} (not writable)")
+                dirs[:] = []
+    return bad
 
 
-def _purge_refusal(p: pathlib.Path, *, kind: str) -> str | None:
-    """這個路徑可以被 `--purge` 整個刪掉嗎？不行就回理由（2026-12-04 查證：`VACANT_HOME=$HOME`
-    時會把整個家目錄刪空；符號連結會 traceback）。**只刪看得出是 Vacant 資料夾的真實目錄。**"""
-    if p.is_symlink():
-        return f"{p} is a symbolic link; not following it (delete it by hand if you mean to)"
-    if not p.exists():
-        return None
-    if not p.is_dir():
-        return f"{p} is not a directory"
-    real = p.resolve()
-    home = pathlib.Path.home().resolve()
-    if real == pathlib.Path(real.anchor) or real == home or home.is_relative_to(real):
-        return f"{p} resolves to {real}, which is / or your home directory or one of its parents"
-    if kind == "data":
-        if not ((real / DATA_DIR_MARK).is_file() or (real / "adapters" / "install.json").is_file()):
-            return (f"{p} does not look like a Vacant data directory (no {DATA_DIR_MARK} or "
-                    f"adapters/install.json)")
-    else:  # possess 的狀態目錄
-        if not any((real / n).exists() for n in ("uninstall_report.json", "proxyd", "backups", "bin")):
-            return f"{p} does not look like a Vacant model-channel state directory"
-    return None
+def _purge(args) -> int:
+    """`--purge`：**只刪 Vacant 自己記錄建立的項目**（`createdrec`），其他一律不碰。
 
-
-def _purge(root: pathlib.Path, args) -> int:
+    2026-12-04 第二輪查證：特徵判斷會把 `VACANT_HOME=$HOME/proj` 的 `main.py`、`VACANT_POSSESS_HOME=$HOME/.local`
+    的 `~/.local` 一起刪掉。現在的目標＝紀錄裡 Vacant 建的頂層項目＋固定名冊－原本就有的；資料夾本身只在
+    Vacant 建的、而且刪完是空的時候才 `rmdir`。刪之前逐項檢查刪不刪得掉，有一項不行就整批不刪；
+    刪的途中出錯照樣刪其他的、最後列出失敗、紀錄檔留著讓人重跑。"""
+    from .. import createdrec as CR
     from ..vrun import possess
-    targets = [(root, "data")]
-    ph = possess.state_home(pathlib.Path.home())
-    if not (ph.resolve() == root.resolve() or ph.resolve().is_relative_to(root.resolve())):
-        targets.append((ph, "possess"))
-    refusals = [r for t, k in targets if (r := _purge_refusal(t, kind=k))]
-    if refusals:
-        print("  --purge refused (nothing was deleted):\n" + "\n".join(f"    {r}" for r in refusals),
+    root = INS.state_root().parent
+    plans: list[tuple[pathlib.Path, list[str], list[str], bool]] = []
+    notes: list[str] = []
+    if root.is_symlink():
+        print(f"  --purge refused: {root} is a symbolic link; it is not followed (nothing was deleted)",
               file=sys.stderr)
         return 1
-    targets = [(t, k) for t, k in targets if t.exists()]
-    if not targets:
-        print(f"  --purge: {root} does not exist; nothing to delete")
+    if root.is_dir():
+        rm, keep, rc_ = CR.targets(root, CR.KNOWN_DATA, default_root=_data_root_is_default())
+        plans.append((root, rm, keep, rc_))
+    ph = possess.state_home(pathlib.Path.home())
+    inside = root.is_dir() and ph.exists() and ph.resolve().is_relative_to(root.resolve())
+    if ph.exists() and not inside:
+        if ph.is_symlink():
+            notes.append(f"  kept (symbolic link, not followed): {ph}")
+        elif CR.load(ph) is None:
+            notes.append(f"  kept (not recorded as created by Vacant): {ph}")
+        else:
+            rm, keep, rc_ = CR.targets(ph, CR.KNOWN_POSSESS_092, default_root=False)
+            plans.append((ph, rm, keep, rc_))
+    bad = [b for d, rm, _, _ in plans for n in rm for b in _unremovable(d / n)]
+    if bad:
+        print("  --purge refused: these cannot be removed with your permissions (nothing was deleted):\n"
+              + "\n".join(f"    {b}" for b in bad), file=sys.stderr)
+        return 1
+    if not any(rm for _, rm, _, _ in plans) and not any(rc_ for _, _, _, rc_ in plans):
+        print("  --purge: nothing Vacant created is left to delete")
+        for n in notes:
+            print(n)
         return 0
-    for t, _ in targets:
-        print(f"  --purge will delete {t}:\n" + "\n".join(_purge_list(t)))
+    for d, rm, keep, rc_ in plans:
+        print(f"  --purge will delete from {d}:\n" + ("\n".join(_purge_list_names(d, rm)) or "    (nothing)"))
+        if keep:
+            print(f"  kept (not created by Vacant) in {d}: {', '.join(keep)}")
+    for n in notes:
+        print(n)
     ok = bool(getattr(args, "yes", False))
     if not ok and sys.stdin is not None and sys.stdin.isatty():
         ok = input("  type 'yes' to delete it: ").strip() == "yes"
     if not ok:
         print("  not deleted (rerun with `--purge --yes`)", file=sys.stderr)
         return 1
-    for t, _ in targets:
-        shutil_rmtree(t)
-        print(f"  deleted {t}")
+    failed: list[str] = []
+    for d, rm, keep, rc_ in plans:
+        for n in rm:
+            try:
+                _rm_entry(d / n)
+            except OSError as e:
+                failed.append(f"{d / n}: {e.strerror or e}")
+        if any(f.startswith(str(d) + "/") for f in failed):
+            continue                       # 紀錄檔留著：修好之後重跑 `--purge` 還知道哪些是 Vacant 的
+        try:
+            (d / CR.RECORD).unlink(missing_ok=True)
+            if rc_ and not any(d.iterdir()):
+                d.rmdir()
+                print(f"  removed the empty directory {d} (Vacant created it)")
+        except OSError as e:
+            failed.append(f"{d}: {e.strerror or e}")
+    if failed:
+        print("  --purge could not delete:\n" + "\n".join(f"    {f}" for f in failed)
+              + "\n  fix the permissions and run `vacant uninstall --purge` again", file=sys.stderr)
+        return 1
+    print("  --purge done")
     return 0
+
+
+def _purge_list_names(d: pathlib.Path, names: list[str]) -> list[str]:
+    rows = []
+    for n in names:
+        p = d / n
+        try:
+            size = sum(f.stat().st_size for f in ([p] if not p.is_dir() else p.rglob("*")) if f.is_file())
+        except OSError:
+            size = -1
+        rows.append(f"    {p}  ({size} bytes)")
+    return rows
 
 
 def cmd_uninstall(args) -> int:
@@ -462,16 +509,11 @@ def cmd_uninstall(args) -> int:
                   + "; its data (the install record, backups) is what lets `vacant uninstall` finish",
                   file=sys.stderr)
             return rc or 1
-        return _purge(root, args)
+        return _purge(args)
     if rc == 0 and root.is_dir() and any(root.iterdir()):
         print(f"  kept: {root} (signing keys, step records with transcript copies, hook events, backups "
               f"of your original config). `vacant uninstall --purge` deletes it.")
     return rc
-
-
-def shutil_rmtree(p: pathlib.Path) -> None:
-    import shutil
-    shutil.rmtree(p)
 
 
 def status() -> dict[str, dict]:

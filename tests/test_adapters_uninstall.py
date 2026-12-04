@@ -197,11 +197,11 @@ def test_4_uninstall_says_what_stays(home):
 def test_4_purge_lists_then_removes_vacant_home(home):
     seed(home)
     run(["install", "--force", "--agents", "claude"])
-    (home / ".vacant" / "keys").mkdir(parents=True)
-    (home / ".vacant" / "keys" / "k.pem").write_text("secret")
+    (home / ".vacant" / "intake" / "keys").mkdir(parents=True)          # 金鑰真正的位置
+    (home / ".vacant" / "intake" / "keys" / "k.pem").write_text("secret")
     rc, out, err = run(["uninstall", "--purge", "--yes"])
     assert rc == 0, (out, err)
-    assert "keys" in out
+    assert "intake" in out
     assert not (home / ".vacant").exists()
 
 
@@ -375,8 +375,12 @@ def test_r2_purge_refuses_when_vacant_home_is_home(home, monkeypatch):
     monkeypatch.setenv("VACANT_HOME", str(home))
     assert run(["install", "--force", "--agents", "claude"])[0] == 0
     rc, out, err = run(["uninstall", "--purge", "--yes"])
-    assert rc != 0
-    assert (home / ".bashrc").is_file() and (home / ".codex" / "config.toml").is_file()
+    # 第三輪設計：只刪 Vacant 建的頂層項目 ⇒ 家目錄本身與使用者的檔一律留著
+    assert rc == 0, (out, err)
+    assert (home / ".bashrc").read_text() == "# mine\nexport FOO=1\n"
+    assert (home / ".codex" / "config.toml").is_file()
+    assert home.is_dir() and not (home / "adapters").exists()
+    assert ".bashrc" in out                                    # 列在留下的項目裡
 
 
 def test_r2_purge_refuses_symlinked_data_dir_without_traceback(home, tmp_path, monkeypatch):
@@ -388,7 +392,8 @@ def test_r2_purge_refuses_symlinked_data_dir_without_traceback(home, tmp_path, m
     rc, out, err = run(["uninstall", "--purge", "--yes"])
     assert rc != 0
     assert "Traceback" not in err
-    assert real.is_dir() and any(real.iterdir())
+    assert "symbolic link" in err
+    assert real.is_dir() and (real / "adapters" / "install.json").is_file()
 
 
 def test_r2_purge_with_agents_is_refused_before_doing_anything(home):
@@ -536,3 +541,167 @@ def test_r2_changelog_and_limits_mention_posix_shell_and_old_empty_dirs():
     assert "POSIX shell" in ch and "POSIX shell" in kl
     assert "installed by 0.9.2 keep their empty directories" in ch
     assert "trailing newline" in kl
+
+
+# ── 第三輪：--purge 只刪 Vacant 自己建立的項目（查證 2026-12-04 第二輪）──────────
+
+def test_r3_purge_with_vacant_home_in_a_project_keeps_user_files(home, monkeypatch):
+    proj = home / "proj"
+    (proj / "notes").mkdir(parents=True)
+    (proj / "main.py").write_text("print('mine')\n")
+    (proj / "notes" / "todo.txt").write_text("keep me\n")
+    monkeypatch.setenv("VACANT_HOME", str(proj))
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert (proj / "main.py").read_text() == "print('mine')\n"
+    assert (proj / "notes" / "todo.txt").read_text() == "keep me\n"
+    assert not (proj / "adapters").exists()
+    assert "main.py" in out and "notes" in out          # 列在「留下的非 Vacant 項目」
+
+
+def test_r3_possess_home_never_used_is_not_touched(home, monkeypatch):
+    local = home / ".local"
+    (local / "bin").mkdir(parents=True)
+    (local / "bin" / "tool").write_text("#!/bin/sh\n")
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(local))
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert (local / "bin" / "tool").read_text() == "#!/bin/sh\n"
+    assert str(local) not in out.split("kept")[0]       # 沒被列成刪除目標
+
+
+def test_r3_possess_home_preexisting_only_vacant_items_removed(home, monkeypatch):
+    local = home / ".local"
+    (local / "bin").mkdir(parents=True)
+    (local / "bin" / "tool").write_text("#!/bin/sh\n")
+    monkeypatch.setenv("VACANT_POSSESS_HOME", str(local))
+    seed(home)
+    possess_install(home, ["claude"])
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert (local / "bin" / "tool").read_text() == "#!/bin/sh\n"
+    assert local.is_dir()
+    assert not (local / "uninstall_report.json").exists()
+    assert not (local / ".vacant-created.json").exists()
+
+
+def test_r3_possess_only_install_can_purge(home):
+    seed(home)
+    possess_install(home, ["claude"])
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert not (home / ".vacant").exists()
+
+
+def test_r3_unknown_items_in_default_data_dir_are_kept_and_listed(home):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    (home / ".vacant" / "mynotes.txt").write_text("mine\n")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert (home / ".vacant" / "mynotes.txt").read_text() == "mine\n"
+    assert not (home / ".vacant" / "adapters").exists()
+    assert "mynotes.txt" in out
+
+
+def test_r3_old_data_dir_without_record_deletes_only_092_names(home):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    root = home / ".vacant"
+    for f in (".vacant-created.json", ".vacant-data-dir"):
+        (root / f).unlink(missing_ok=True)
+    (root / "trace" / "objects").mkdir(parents=True)
+    (root / "growth.jsonl").write_text("{}\n")
+    (root / "foo.txt").write_text("not vacant\n")
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc == 0, (out, err)
+    assert not (root / "trace").exists() and not (root / "growth.jsonl").exists()
+    assert not (root / "adapters").exists()
+    assert (root / "foo.txt").read_text() == "not vacant\n"
+
+
+def test_r3_unremovable_target_refuses_whole_batch(home):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    locked = home / ".vacant" / "trace" / "locked"
+    locked.mkdir(parents=True)
+    (locked / "x").write_text("x")
+    locked.chmod(0o500)
+    try:
+        rc, out, err = run(["uninstall", "--purge", "--yes"])
+        assert rc != 0
+        assert "Traceback" not in err
+        assert str(locked) in err
+        assert (home / ".vacant" / "adapters").exists()          # 整批拒絕：什麼都沒刪
+        assert (home / ".vacant" / ".vacant-created.json").exists()
+    finally:
+        locked.chmod(0o700)
+
+
+def test_r3_partial_failure_continues_and_keeps_the_record(home, monkeypatch):
+    seed(home)
+    assert run(["install", "--force", "--agents", "claude"])[0] == 0
+    (home / ".vacant" / "trace").mkdir()
+    (home / ".vacant" / "growth.jsonl").write_text("{}\n")
+    real = ACLI._rm_entry
+
+    def flaky(p):
+        if p.name == "trace":
+            raise PermissionError(13, "Permission denied", str(p))
+        return real(p)
+    monkeypatch.setattr(ACLI, "_rm_entry", flaky)
+    rc, out, err = run(["uninstall", "--purge", "--yes"])
+    assert rc != 0
+    assert "Traceback" not in err
+    assert "trace" in err
+    assert not (home / ".vacant" / "growth.jsonl").exists()      # 其他照刪
+    assert (home / ".vacant" / ".vacant-created.json").exists()  # 紀錄最後才刪 ⇒ 可以重跑
+
+
+def test_r3_block_lines_compare_ignoring_trailing_space_cr_and_indent(home):
+    seed(home)
+    possess_install(home, ["claude"], skip_path=False)
+    b = home / ".bashrc"
+    lines = b.read_text().split("\n")
+    inside, out_lines = False, []
+    for ln in lines:
+        if possess.BEGIN_MARK in ln:
+            inside = True
+        elif possess.END_MARK in ln:
+            inside = False
+        elif inside and ln.strip():
+            ln = "    " + ln.strip() + "  \r"
+        out_lines.append(ln)
+    b.write_text("\n".join(out_lines))
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    assert possess.BEGIN_MARK not in b.read_text()
+    assert "export FOO=1" in b.read_text()
+
+
+def test_r3_user_newline_style_is_kept_when_restoring(home):
+    seed(home)
+    possess_install(home, ["claude"], skip_path=False)
+    b = home / ".bashrc"
+    b.write_bytes(b.read_bytes().replace(b"\n", b"\r\n"))
+    rc, out, err = run(["uninstall"])
+    assert rc == 0, (out, err)
+    assert b.read_bytes() == b"# mine\r\nexport FOO=1\r\n"
+
+
+def test_r3_bashrc_with_guard_keeps_trailing_newline(home):
+    (home / ".bashrc").write_text("# mine\ncase $- in\n    *i*) ;;\n      *) return;;\nesac\nexport A=1\n")
+    possess_install(home, ["claude"], skip_path=False)
+    assert (home / ".bashrc").read_text().endswith("export A=1\n")
+
+
+def test_r3_docs_say_what_purge_leaves_and_newline_fix():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    ch = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    kl = (root / "docs" / "KNOWN_LIMITS_0.9.2.md").read_text(encoding="utf-8")
+    assert "leaves everything it did not create" in ch
+    assert "fixed after 0.9.2" in kl and "trailing newline" in kl

@@ -88,6 +88,6 @@ after `vacant install --observe-model`, `vacant uninstall` reports success but l
 and the Codex block in `config.toml` (remove the `vacant-intake` entries by hand); the model-channel uninstall overwrites
 files edited after install with the pre-install backup; `~/.vacant` is never deleted (delete it by hand if you want it gone).
 
-Also known (0.9.2, not changed): when `~/.bashrc` has a non-interactive `return` guard, the model-channel install
+Also in 0.9.2 (fixed after 0.9.2 on the same branch): when `~/.bashrc` has a non-interactive `return` guard, the model-channel install
 (`vacant possess install` / `--observe-model`) drops the file's trailing newline. Hooks written by the fixed version need
 a POSIX shell (sh, bash, dash, zsh) to run.
