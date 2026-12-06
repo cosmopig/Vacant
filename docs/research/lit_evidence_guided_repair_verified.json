@@ -1,0 +1,224 @@
+{
+  "schema": "vacant.research.lit_evidence_guided_repair_verified/1",
+  "accessed": "2026-11-30",
+  "companion_doc": "docs/research/LIT_EVIDENCE_GUIDED_REPAIR_20261130.md",
+  "notes": [
+    "清單只有標題、會議名與 Anthology ID，沒有效果數字；效果數字皆為本文自原文摘要抄錄",
+    "OpenReview 條目 API 當天回 challenge，venue 只來自搜尋 API 者標 openreview_search_only",
+    "表格內數字未引用"
+  ],
+  "entries": [
+    {
+      "item": 1,
+      "list_label": "RARR（ACL 2023）",
+      "found": true,
+      "venue": "ACL 2023 (Long Papers)",
+      "anthology_id": "2023.acl-long.910",
+      "pages": "16477-16508",
+      "doi": "10.18653/v1/2023.acl-long.910",
+      "arxiv": "2210.08726v3",
+      "url": "https://aclanthology.org/2023.acl-long.910/",
+      "list_fields_match": "相符",
+      "affiliations_verified": false
+    },
+    {
+      "item": 2,
+      "list_label": "RAC（Findings of EMNLP 2025，2025.findings-emnlp.1370）",
+      "found": true,
+      "venue": "Findings of EMNLP 2025",
+      "anthology_id": "2025.findings-emnlp.1370",
+      "pages": "25145-25159",
+      "doi": "10.18653/v1/2025.findings-emnlp.1370",
+      "arxiv": "2410.15667v1",
+      "url": "https://aclanthology.org/2025.findings-emnlp.1370/",
+      "affiliations": "UC Santa Cruz",
+      "list_fields_match": "相符",
+      "numbers": [
+        {
+          "text": "up to 30% improvements over the LLM baselines",
+          "status": "相符"
+        }
+      ]
+    },
+    {
+      "item": 3,
+      "list_label": "CRITIC（ICLR 2024）",
+      "found": true,
+      "venue": "ICLR 2024 poster",
+      "openreview": "Sx038qxjek",
+      "pages": "57734-57811",
+      "arxiv": "2305.11738v4",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/fef126561bbf9d4467dbb8d27334b8fe-Abstract-Conference.html",
+      "list_fields_match": "相符",
+      "affiliations_verified": false
+    },
+    {
+      "item": 4,
+      "list_label": "REFLECT",
+      "found": true,
+      "venue": "arXiv preprint；PDF 自述 Accepted at ICML 2026 Workshop FAGEN（未核工作坊網站）",
+      "arxiv": "2606.09071v1",
+      "url": "https://arxiv.org/abs/2606.09071",
+      "affiliations": "UCLA; Cisco; University of Mississippi",
+      "list_fields_match": "標題相符",
+      "numbers": [
+        {
+          "text": "+42.0pp over no-hint, +32.0pp over placebo",
+          "status": "相符"
+        }
+      ]
+    },
+    {
+      "item": 5,
+      "list_label": "HarnessFix: From Failed Trajectories to Reliable LLM Agents",
+      "found": true,
+      "actual_title": "From Failed Trajectories to Reliable LLM Agents: Diagnosing and Repairing Harness Flaws",
+      "venue": "arXiv preprint (cs.SE)",
+      "arxiv": "2606.06324v2",
+      "url": "https://arxiv.org/abs/2606.06324",
+      "affiliations": "ISCAS; UCAS; Tianjin University",
+      "list_fields_match": "標題不符（方法名當前綴、缺副標）",
+      "numbers": [
+        {
+          "text": "6.3% to 18.4% over initial harnesses",
+          "status": "相符"
+        }
+      ]
+    },
+    {
+      "item": 6,
+      "list_label": "ProvenanceGuard",
+      "found": true,
+      "venue": "arXiv preprint (cs.AI)",
+      "arxiv": "2606.18037v3",
+      "url": "https://arxiv.org/abs/2606.18037",
+      "affiliations": "Multiverse Computing et al.",
+      "list_fields_match": "標題相符",
+      "numbers": [
+        {
+          "text": "reject/block F1 0.802; source accuracy 0.858 (260 claims); 173 blocked resolved, 144 fallback",
+          "status": "相符"
+        }
+      ]
+    },
+    {
+      "item": 7,
+      "list_label": "VeriTrail",
+      "found": true,
+      "venue": "ICLR 2026 Poster（openreview_search_only）",
+      "openreview": "Sr0btZuwBi",
+      "arxiv": "2505.21786v2",
+      "url": "https://arxiv.org/abs/2505.21786",
+      "affiliations": "Microsoft Research",
+      "list_fields_match": "標題相符"
+    },
+    {
+      "item": 8,
+      "list_label": "TRACER",
+      "found": true,
+      "venue": "arXiv preprint (cs.CL)",
+      "arxiv": "2605.09934v1",
+      "url": "https://arxiv.org/abs/2605.09934",
+      "affiliations": "CAS SICT; UCAS; CASIA; Qilu University of Technology",
+      "list_fields_match": "標題相符",
+      "numbers": [
+        {
+          "text": "78.23% answer acc, 95.72% summary acc, +23.80pp; tool calls 4,949->3,486",
+          "status": "相符"
+        }
+      ]
+    },
+    {
+      "item": 9,
+      "list_label": "From Agent Traces to Trust（綜述）",
+      "found": true,
+      "actual_title": "From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents",
+      "venue": "arXiv preprint (cs.CR)",
+      "arxiv": "2606.04990v6",
+      "url": "https://arxiv.org/abs/2606.04990",
+      "read_fully": false,
+      "list_fields_match": "標題相符（只寫前半）"
+    },
+    {
+      "item": 10,
+      "list_label": "FAVA",
+      "found": true,
+      "venue": "COLM（openreview_search_only；年份未核）",
+      "openreview": "dJMTn3QOWO",
+      "arxiv": "2401.06855v4",
+      "url": "https://arxiv.org/abs/2401.06855",
+      "affiliations": "University of Washington; CMU; AI2"
+    },
+    {
+      "item": 11,
+      "list_label": "錯誤定位交給 AI、事實替換交給確定性程式的 2026 預印本",
+      "found": false,
+      "result": "查無完全吻合",
+      "closest_candidate": {
+        "title": "AtomCite: Verification and Correction of Supplied Page-Level Citations in Multi-Page Documents",
+        "arxiv": "2609.05802v1",
+        "difference": "替換的是引用頁碼，不是事實值"
+      },
+      "partial_matches": [
+        "2606.18037v3 ProvenanceGuard（部分修復為確定性改寫）",
+        "2606.23989v5 CAMS（確定性出處解析，生成時）"
+      ]
+    },
+    {
+      "item": "extra",
+      "list_label": "EVER",
+      "found": true,
+      "venue": "查不到正式出版處；OpenReview 搜尋列 ACL ARR 2024 June 投稿",
+      "arxiv": "2311.09114v2"
+    },
+    {
+      "item": "extra",
+      "list_label": "Chain-of-Verification",
+      "found": true,
+      "venue": "Findings of ACL 2024",
+      "anthology_id": "2024.findings-acl.212",
+      "pages": "3563-3578",
+      "arxiv": "2309.11495"
+    },
+    {
+      "item": "extra",
+      "list_label": "FActScore",
+      "found": true,
+      "venue": "EMNLP 2023",
+      "anthology_id": "2023.emnlp-main.741",
+      "pages": "12076-12100",
+      "arxiv": "2305.14251"
+    },
+    {
+      "item": "extra",
+      "list_label": "SAFE",
+      "found": true,
+      "venue": "NeurIPS 2024 (Vol. 37)",
+      "pages": "80756-80827",
+      "doi": "10.52202/079017-2567",
+      "arxiv": "2403.18802v4",
+      "numbers": [
+        {
+          "text": "72% agreement; wins 76% of 100 disagreements; $0.19/response vs $4 human",
+          "status": "相符"
+        }
+      ]
+    },
+    {
+      "item": "extra",
+      "list_label": "QUIP-Score（確定性 attribution 檢查）",
+      "found": true,
+      "venue": "會議出處未核",
+      "arxiv": "2305.13252v2",
+      "affiliations": "Johns Hopkins University"
+    },
+    {
+      "item": "extra",
+      "list_label": "CAMS（確定性出處解析）",
+      "found": true,
+      "venue": "arXiv preprint",
+      "arxiv": "2606.23989v5",
+      "read": "abstract only"
+    }
+  ]
+}
