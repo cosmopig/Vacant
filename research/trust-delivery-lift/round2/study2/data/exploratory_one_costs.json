@@ -1,0 +1,13 @@
+{
+  "label": "EXPLORATORY",
+  "ONE_proxy_from_VACANT_n150": {
+    "lenient_oracle_correct_k": 73,
+    "shipped_k": 74,
+    "ungated_ONE_would_ship_if_contract_pass_k": 74,
+    "false_release_lenient_k_shipped": 1,
+    "false_release_strict_k_shipped": 0,
+    "mean_call1_cpu_seconds_est": 8.400944249057918,
+    "mean_call1_tokens_est": 618.5711111111111
+  },
+  "live_harness_note": "Study2 primary PID used bytecode at start; on-disk harness_study2.py sha fd3535aa9b8203254f61f1b190848356d3b0c0ded67c637361a2d585b195f810; frozen primary scorer checks_study2.py 67129c53\u2026"
+}

@@ -1,0 +1,9 @@
+{
+  "frozen_at_taipei": "2026-11-29 04:00",
+  "row_count_at_freeze_arm_rows": 160,
+  "row_count_source": "wc -l data/holdout/rows.jsonl only",
+  "no_outcome_peek_after_freeze": true,
+  "prior_peek_deviation": "c71cf984e committed partial rows before 04:00 blind",
+  "recompute_study2_py": "61bae31c0989919b912ef6fedcc6dda583f05a472b7af25a0d5c641f379a07ff",
+  "stopping_doc": "PREREG_STOPPING_20261129.md"
+}

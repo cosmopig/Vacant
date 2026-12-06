@@ -1,0 +1,14 @@
+{
+  "frozen_at_utc": "2026-11-29T00:06:28Z",
+  "frozen_at_taipei": "2026-11-29 08:06",
+  "prereg": "PREREG_STUDY3.md",
+  "tasks_study3.json": "18a5efcc749becdf1dc8606bf45e13646b0786cec73cfcd9e14cf63898238aa5",
+  "harness_study3.py": "6273390e9d842ff89dfdaff2c9cd9f8e314a01254825719a455722c6bbf551cb",
+  "repair_prompts.py": "9b693b805333503174e2eabf8ddb3f6c3434fefac5a27ca204934b12499b4ade",
+  "recompute_study3.py": "da50443ae2d3ece154f9359e3414560a38079ccb4142b44ebfda3566a72e42f5",
+  "checks_study2.py": "67129c53f3d3647c65d5912df05512061b56e81649d80939f702ae7cbaadffba",
+  "checks_study2_strict.py": "2116a908413edd92b07bb0dae20032faa469416bc6270820eb5ac5abc2bc11fb",
+  "stop_generation_taipei": "2026-11-29 10:45",
+  "seed": 271,
+  "n_holdout": 120
+}

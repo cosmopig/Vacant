@@ -1,0 +1,4 @@
+# Blinded during primary run — commit summary JSON only after stop.
+data/holdout/rows.jsonl
+data/holdout_unanswerable/rows.jsonl
+exploratory_ablation/data/rows.jsonl

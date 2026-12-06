@@ -1,0 +1,5 @@
+usage: harness_study2.py [-h] [--bank BANK]
+                         [--split {dev_ids,holdout_answerable_ids}]
+                         [--arms ARMS] --out OUT [--limit LIMIT]
+harness_study2.py: error: argument --split: invalid choice: 'holdout_unanswerable_ids' (choose from 'dev_ids', 'holdout_answerable_ids')
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 48981.12it/s]
