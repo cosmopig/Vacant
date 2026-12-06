@@ -249,6 +249,8 @@ def build(use_speed: bool = True) -> str:
                                       f"P 撞上限 {_fmt(None if sp['p_cap_rate'] is None else round(sp['p_cap_rate'] * 100), '%')}；"
                                       f"A 中位 {_fmt(sp['a_median_wall'], 's')}、逾時 {sp['a_timeouts']}/{sp['a_cells']}")
             flag = "（harness 中途變更）" if rep.get("harness_changed_mid_run") else ""
+            if e.get("void_audit"):          # 2026-12-06 void 判定回溯稽核（ops/redo/audit/confirm5_20261204/ADDENDUM_05）
+                flag += f"<br>void 稽核：{e['void_audit']}"
             voids = rep.get("pairs_infra_void") or []
             vnote = f"（{len(voids)} 對 infra_void 不計）" if voids else ""
             closed.append(f"| {e['name']} | {facts['bank']} {facts['n']} | {facts['arms']} | {facts['model']}／{facts['backend']} | "

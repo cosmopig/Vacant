@@ -20,7 +20,7 @@
 - **證據：**
   - 例：`~/dev/ops/redo_runs/confirm5_confirm_1003/cells/lcb_2872/r1/P/void_{1..4}_attempt_1/`（每次約 540 秒，內層 3 個 session 都有呼叫 gemma）。
   - 查證員的腳本保存在 `confirm5_meta/verify_review/`（`SHA256SUMS`）。
-- **兩臂不對稱：** 這個缺陷只出現在 P，因為只有 P 會有「跑滿、工作區沒變、尾端有那一句」的情況。
+- **兩臂不對稱：** 在**主批**，這個缺陷只出現在 P，因為只有 P 會有「跑滿、工作區沒變、尾端有那一句」的情況。（9B 附錄有 1 個 A 臂被誤判：lcb_2916/A，`ENOTFOUND`＋`re.I` 命中模型自己 bash 輸出裡的 `FileNotFoundError`，usage.calls＝12。修正後的 redo.py 不會再這樣判，回歸測試已涵蓋 `FileNotFoundError`。——2026-12-06 追加）
   - 7 對被整對排除，其中 3 對 A 是過的。
   - 另外 13 對 P 得到最多 4 次整次重跑，其中 9 對重跑後變成通過：1003 的 lcb_3203、3292、3354、3687；1004 的 lcb_2919、3224、3298、3551、3674。
   - A 沒有這個機會。
