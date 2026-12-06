@@ -352,12 +352,12 @@ def recompute_r532(root):
         offc = delivery["OFF"]
         conf = delivery["CONFORM"]
         result["headline_crosscheck"] = {
-            "OFF_delivered_correct_625": {"recomputed": offc["delivered_correct"], "expected": 625, "matches": offc["delivered_correct"] == 625},
-            "OFF_delivered_wrong_211": {"recomputed": offc["delivered_wrong"], "expected": 211, "matches": offc["delivered_wrong"] == 211},
-            "CONFORM_delivered_correct_691": {"recomputed": conf["delivered_correct"], "expected": 691, "matches": conf["delivered_correct"] == 691},
-            "CONFORM_delivered_wrong_120": {"recomputed": conf["delivered_wrong"], "expected": 120, "matches": conf["delivered_wrong"] == 120},
-            "CONFORM_accepted_811": {"recomputed": conf["delivered_correct"] + conf["delivered_wrong"], "expected": 811, "matches": conf["delivered_correct"] + conf["delivered_wrong"] == 811},
-            "CONFORM_calls_1122": {"recomputed": conf["logical_model_calls"], "expected": 1122, "matches": conf["logical_model_calls"] == 1122},
+            "OFF_delivered_correct_625": {"recomputed": offc["delivered_correct"], "expected": 625, "expected_source": "README.md:812 的 211/836 反推（836−211）", "matches": offc["delivered_correct"] == 625},
+            "OFF_delivered_wrong_211": {"recomputed": offc["delivered_wrong"], "expected": 211, "expected_source": "README.md:812", "matches": offc["delivered_wrong"] == 211},
+            "CONFORM_delivered_correct_691": {"recomputed": conf["delivered_correct"], "expected": 691, "expected_source": "README.md:562/811-812 的 811 件接受、120 件錯誤反推（811−120）", "matches": conf["delivered_correct"] == 691},
+            "CONFORM_delivered_wrong_120": {"recomputed": conf["delivered_wrong"], "expected": 120, "expected_source": "README.md:562/811-812", "matches": conf["delivered_wrong"] == 120},
+            "CONFORM_accepted_811": {"recomputed": conf["delivered_correct"] + conf["delivered_wrong"], "expected": 811, "expected_source": "README.md:562/811-812", "matches": conf["delivered_correct"] + conf["delivered_wrong"] == 811},
+            "CONFORM_calls_1122": {"recomputed": conf["logical_model_calls"], "expected": 1122, "expected_source": "README.md:786", "matches": conf["logical_model_calls"] == 1122},
         }
         per_set_comparison = {}
         for set_name, recomputed_set in result["per_set"].items():
@@ -545,8 +545,37 @@ def main():
             ("b", "paired.control_only_b"),
             ("c", "paired.treatment_only_c"),
         ]
+        rep_field = {
+            "control_pass": "ctrl_pass",
+            "treatment_pass": "treat_pass",
+            "b": "b",
+            "c": "c",
+        }
         for field, path in fields:
-            entries.append(entry("paired_batches", f"{batch}.{field}", r[field], r[field], f"{src}:{path}"))
+            if field in rep_field:
+                recomputed = r["per_rep_crosscheck"][rep_field[field]]
+                matches = recomputed == r[field]
+                if field in ("control_pass", "treatment_pass"):
+                    total_field = "control_total" if field == "control_pass" else "treatment_total"
+                    if r["per_rep_crosscheck"]["pairs"] != r[total_field]:
+                        matches = None
+                entries.append({
+                    "group": "paired_batches",
+                    "name": f"{batch}.{field}",
+                    "recomputed": recomputed,
+                    "recorded": r[field],
+                    "source": f"{src}:{path}（記載）；sum(per_rep.*.{rep_field[field]})（重算，仍非逐對原始資料）",
+                    "matches": matches,
+                })
+            else:
+                entries.append({
+                    "group": "paired_batches",
+                    "name": f"{batch}.{field}",
+                    "recomputed": r[field],
+                    "recorded": r[field],
+                    "source": f"{src}:{path}；repo 內無獨立逐格資料可核對分母",
+                    "matches": None,
+                })
         entries.append(entry("paired_batches", f"{batch}.mcnemar_exact_p_two_sided", r["mcnemar_recomputed"], r["mcnemar_recorded"], f"{src}:paired.mcnemar_exact_p_two_sided", r["mcnemar_report_matches"]))
     for arm, vals in r532["delivery"].items():
         for field in ("delivered_correct", "delivered_wrong", "rejected", "logical_model_calls"):
@@ -554,15 +583,17 @@ def main():
             key = f"{arm}_{field}"
             cross = r532.get("headline_crosscheck", {})
             # 點名數字用 README 的公開數字；其餘對 results_r532 的逐題組欄位在 results_r532_comparison。
+            expected_source = None
             for ck, cv in cross.items():
                 if ck.startswith(key) or (field == "logical_model_calls" and ck == f"{arm}_calls_1122"):
                     expected = cv["expected"]
+                    expected_source = cv.get("expected_source")
             entries.append({
                 "group": "r532_delivery",
                 "name": f"{arm}.{field}",
                 "recomputed": vals[field],
                 "recorded": expected,
-                "source": "README.md 點名數字；明細對照見 results_r532_comparison",
+                "source": expected_source or "runs/g_r532_*/rows.jsonl；repo 文件未直接記載此彙總數；明細對照見 results_r532_comparison",
                 "matches": None if expected is None else vals[field] == expected,
             })
     for metric in ("TP", "FN", "FP", "TN", "recall", "precision", "accuracy", "f1"):
