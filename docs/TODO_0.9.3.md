@@ -69,3 +69,16 @@ Found by the last independent verification of `fix/uninstall-20261204`; not fixe
   the agent's tool commands: up to 5 orphaned test programs (`python3 -`, `python3 -c "from solution import ..."`, a
   `sh run_tests.sh | head` pipeline) kept running at 100% CPU for 1.5–12 hours after their cells had ended, under the
   runner's systemd unit. Kill the agent's process group (or the cgroup) when an attempt ends.
+
+## redo.py void 判定的後續（2026-12-06，fix/redo-infra-re-20261206 查證時發現；修正前就有，現在不改）
+
+- **已變更（本分支）：** `INFRA_RE_DEFAULT` 改成錯誤碼大小寫敏感、有字邊界，`re.compile` 不再整段 `re.I`。
+  **計畫檔裡自訂的 `agent.infra_re` 現在也是大小寫敏感**（以前一律套 `re.I`）。查證過歷史 166 個 void 目錄：
+  自訂樣式拿掉 `re.I` 之後沒有漏判任何真的 void。
+- (1) A 臂逾時被判成 void：有 usage、`timed_out=True`、`final_error="terminated"` 時，`\bterminated\b` 讓它被當成
+  連線錯誤 ⇒ void、重跑。P 臂逾時永遠不會被判 void ⇒ 對 A 有利的不對稱（ctl34_g12 與 redo1 共 34 個，confirm5 是 0）。
+  修法：`timed_out` 時不把 `terminated` 當成連線錯誤。涉及口徑，交決策方。
+- (2) P 臂（`vacant do`）拿不到 usage，只能看輸出尾端，也就永遠判不到 `model_died_mid_run`；尾端還可能吃到題目文字裡的
+  「503 Bad Gateway」「model … not found」或 agent 自己 curl 印的 ECONNREFUSED。修法：讓 vacant 輸出 usage，或解析內層 pi 的
+  JSON；只看 pi 的 `errorMessage` 欄位。
+- (3) 正規式補上 `Request timed out`；50x 的 reason phrase 改回局部不分大小寫。
