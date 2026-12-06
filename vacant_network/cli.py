@@ -11,6 +11,7 @@
     vacant demo                                               # 跑 §11 對照實驗（原樣保留，預設 kind=eco）
     vacant selftest                                           # 端到端冒煙測試（暫存目錄）
     vacant gc [--dry-run] [--aggressive]                      # 清理工作區副本與冗餘物件（保留簽章鏈可驗）
+    vacant watch [--port 7791] [--open]                       # 即時看 agent／子 agent 在做什麼（只讀、只在本機）
     vacant dashboard [--port 7790] [--open]                   # 裝完之後看每一個狀態（只讀、只在本機；
                                                               # vacant_network/statusboard.py）
 
@@ -802,6 +803,7 @@ def build_parser() -> argparse.ArgumentParser:
     _flag_main = lambda raw: _lazy(".trace.cli", "flag_main")(raw)  # noqa: E731
     _retention_main = lambda raw: _lazy(".retention", "main")(raw)  # noqa: E731
     _board_main = lambda raw: _lazy(".statusboard", "main")(raw)  # noqa: E731
+    _watch_main = lambda raw: _lazy(".watch", "main")(raw[1:])  # noqa: E731
     _possess_main = lambda raw: _lazy(".vrun.possess", "main")(raw)  # noqa: E731
 
     # 收件口（任務合約流；擁有者/評審者用，不是做事的 session 用）
@@ -853,6 +855,8 @@ def build_parser() -> argparse.ArgumentParser:
     # 狀態 / 常駐 / 選單
     spd = sub.add_parser("dashboard", help="本機狀態頁（只讀、只開 127.0.0.1；--json 免起伺服器）")
     spd.set_defaults(func=_fwd(_board_main))
+    spw = sub.add_parser("watch", help="即時看 agent／子 agent 正在做什麼（只讀、只開 127.0.0.1）")
+    spw.set_defaults(func=_fwd(_watch_main))
     spp = sub.add_parser("possess", help="模型通道常駐（install / uninstall / status / detect）")
     spp.set_defaults(func=_fwd(_possess_main))
     spo = sub.add_parser("on", help="主選單：選一個本機 agent，在 Vacant 底下開（＝裸 vacant）")
@@ -1262,7 +1266,8 @@ _INTAKE_TOP: tuple[str, ...] = ("contract", "check", "submit", "review", "reveri
 _ADAPTER_TOP: tuple[str, ...] = ("do", "hook", "adapters", "install", "uninstall")
 #: 可究責追緝（`vacant_network/trace/`，2026-09-24）：看病歷、人指出錯處。
 _TRACE_TOP: tuple[str, ...] = ("trace", "flag")
-_TRACE_SUB: tuple[str, ...] = ("show", "verify", "report", "blame", "sources", "actors", "rescan", "egress", "anchor")
+_TRACE_SUB: tuple[str, ...] = ("show", "verify", "report", "blame", "sources", "actors", "rescan", "egress", "anchor",
+                               "export")
 #: 跨專案正規化稽核紀錄（`vacant_network/audit_export.py`，schema vacant-audit-record/1）。
 #: `vacant [--root DIR] audit <name>`（單體 logbook 驗章）仍走下面的舊指令。
 _AUDIT_SUB: tuple[str, ...] = ("list", "show", "export")
@@ -1302,6 +1307,9 @@ def main(argv: list[str] | None = None) -> int:
     if raw[:1] in (["gc"], ["clean"], ["usage"]):
         from .retention import main as retention_main
         return retention_main(raw)
+    if raw[:1] == ["watch"]:
+        from .watch import main as watch_main
+        return watch_main(raw[1:])
     if raw[:1] == ["dashboard"]:
         from .statusboard import main as board_main
         return board_main(raw[1:])
