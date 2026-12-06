@@ -58,3 +58,10 @@ Found by the last independent verification of `fix/uninstall-20261204`; not fixe
 - when the overwritten target is read-only, the uninstall error has no reinstall hint;
 - `vacant possess install` with a relative `VACANT_POSSESS_HOME` ends with a traceback (the `vacant install` / `vacant uninstall`
   paths refuse it cleanly).
+
+## 1.0.0 backlog
+
+- (2026-12-06, from the confirm5 disk-full incident) Neither c5box nor `vacant do` isolates `/tmp` or caps the size of a
+  tool's output: an agent's infinite print loop went through pi's bash spill file (`/tmp/pi-bash-*.log`) and filled the
+  host's root disk (7.9 GB), stopping every run on the machine. Users can hit this too. Consider a private tmpfs `/tmp`
+  with a size limit for the agent, and/or a per-run file-size or output cap.
