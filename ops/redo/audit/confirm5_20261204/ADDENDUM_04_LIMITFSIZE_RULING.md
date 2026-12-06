@@ -36,3 +36,12 @@
 
 - c5box 和 vacant 都沒有隔離 `/tmp`，也沒有限制工具輸出的大小。這次 agent 的無窮輸出經由 pi 的 bash 暫存檔把宿主機磁碟灌滿，這是使用者也會碰到的缺陷。
 - 列入 1.0.0 的 backlog（`docs/TODO_0.9.3.md` 的「1.0.0 backlog」一節）。
+
+## 4a. 追記（2026-12-06，review 抽查後）
+
+- **更正：** 第 4 節說六個半成品目錄全部「依 runner 語意被清除」不正確。實際被 runner 清除、未保留的只有兩格：
+  - 1003 的 `lcb_3025/r1/P`
+  - 9B 的 `lcb_3264/r1/A`
+- **其餘 5 個目錄已在 runner 清除前歸檔：** 9B 的 `lcb_3264/r1/P`、`lcb_3461/r1/{A,P}`、`lcb_3438/r1/P`（目錄建立時間都是 12/4 15:31:23Z，沒有 `cell.json`）。
+  - 歸檔檔是 `confirm5_meta/interrupt_20261204/partial_cells_q9.tar`，sha256 `6bebd4889977bf3db1e7b662ec1ccf654c4e599cb752d23c58d32319cb4d9419`，共 12 個項目。
+  - 只複製、不刪；runner 之後照常 rmtree。
