@@ -154,6 +154,9 @@ def main():
            "P_first_attempt_vs_A_none_as_fail": mc(pairs, "A_hidden", "P_first_hidden"),
            "P_first_unknown": sum(1 for p in pairs if not p["P_first_known"]),
            "A_mean_calls": statistics.mean(p["A_calls"] for p in pairs if p["A_calls"] is not None),
+           "by_layer_descriptive": ca._layers(pairs, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                                                              "audit", "confirm5_20261204", "tasklists.json")),
+           "per_host": {h: mc([p for p in pairs if p["host"] == h]) for h in sorted({p["host"] for p in pairs})},
            "void_log": voidlog}
     json.dump(res, open(a.out, "w"), ensure_ascii=False, indent=1, default=str)
     print(json.dumps({k: res[k] for k in ("verdict_corrected", "hidden", "visible", "sens_a_keep_harness_retries",
@@ -162,7 +165,7 @@ def main():
                                           "void_dirs_with_strict_marker", "visible_pass_hidden_fail",
                                           "P_mean_calls_incl_void", "A_mean_calls",
                                           "P_inner_attempts_first_vacant_do", "P_first_attempt_vs_A_none_as_fail",
-                                          "P_first_unknown")}, ensure_ascii=False, default=str))
+                                          "P_first_unknown", "by_layer_descriptive", "per_host")}, ensure_ascii=False, default=str))
 
 
 if __name__ == "__main__":
