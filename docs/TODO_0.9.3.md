@@ -65,3 +65,7 @@ Found by the last independent verification of `fix/uninstall-20261204`; not fixe
   tool's output: an agent's infinite print loop went through pi's bash spill file (`/tmp/pi-bash-*.log`) and filled the
   host's root disk (7.9 GB), stopping every run on the machine. Users can hit this too. Consider a private tmpfs `/tmp`
   with a size limit for the agent, and/or a per-run file-size or output cap.
+- (2026-12-06, confirm5 9B appendix) When an attempt times out, neither `vacant do` nor pi kills the whole process group of
+  the agent's tool commands: up to 5 orphaned test programs (`python3 -`, `python3 -c "from solution import ..."`, a
+  `sh run_tests.sh | head` pipeline) kept running at 100% CPU for 1.5–12 hours after their cells had ended, under the
+  runner's systemd unit. Kill the agent's process group (or the cgroup) when an attempt ends.
