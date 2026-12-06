@@ -80,10 +80,32 @@ ARCHIVE_FILE_CAP = 2 * 1024 * 1024       # 歸檔時單檔上限（解答檔都�
 LOG_CAP = 16 * 1024 * 1024               # 一次嘗試的 agent 輸出上限
 VOID_RETRIES = 4                         # 鐵律 3：retry×4
 VOID_BACKOFF_S = (30, 60, 120, 240)
-INFRA_RE_DEFAULT = (r"ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed|socket hang up|"
-                    r"Connection error|connection refused|Premature close|\bterminated\b|"
-                    r"model[^\n]{0,40}(?:not (?:found|loaded)|crashed|unloaded)|"
+# ⚠ 2026-12-06（confirm5 補充 05）：以前整段用 re.I 比對，`ENOTFOUND` 命中 vacant 摘要裡的
+#   「ModuleNotFoundError: No module named 'solution'」（…Module NotFound…），P 臂真的有跑的嘗試被判成 void、
+#   被 harness 整次重跑（只偏向 P）。現在錯誤碼大小寫敏感、有字邊界；只有幾個片語用局部的 (?i:…)。
+INFRA_RE_DEFAULT = (r"\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN)\b|(?i:fetch failed|socket hang up|"
+                    r"connection error|connection refused|premature close)|\bterminated\b|"
+                    r"(?i:\bmodel\b)[^\n]{0,40}(?:not (?:found|loaded)|crashed|unloaded)|"
                     r"\b50[234]\b[^\n]{0,40}(?:Bad Gateway|Service Unavailable|Gateway Timeout)")
+
+
+def infra_void_reason(r: dict, changed: bool, usage: dict | None, tail: str, infra_re: "re.Pattern") -> str | None:
+    """這一次嘗試是不是基礎設施失敗（不算嘗試）。照預註冊的定義：
+    a. agent 起不來；b. 工作區沒動，而且一次成功的模型回應都沒有；c. 做到一半，最後一則 assistant 訊息是連線類錯誤。
+    拿不到用量紀錄（`usage is None`，例如 P 臂的 `vacant do`）時才退回去看輸出尾端的連線標記，而且只在工作區沒動時。
+    ⚠ 有模型呼叫、工作區沒動、尾端剛好有某個字串，**不算** void：那是 agent＋模型自己的失敗（2026-12-06 修正前
+      這種情況會被判成 infra_marker）。"""
+    if r.get("spawn_error"):
+        return r["spawn_error"]
+    died = bool(usage and usage.get("final_error") and infra_re.search(usage["final_error"]))
+    if died:
+        return "model_died_mid_run" if changed else "infra_marker"
+    if not changed:
+        if usage is not None and usage.get("calls") == 0:
+            return "no_model_calls"
+        if usage is None and infra_re.search(tail):
+            return "infra_marker"
+    return None
 HINT_CAP = 400                           # 與 v5 的 fresh_hint 同一個上限
 HINT_HEAD = ("An earlier attempt at this task ended with the tests in this directory not passing. "
              "First failing test output from that attempt:\n")
@@ -1090,7 +1112,7 @@ def one_attempt(plan: dict, arm: dict, tdir: pathlib.Path, provider: dict, adir:
             tail = (adir / "agent.log").read_bytes()[-20000:].decode("utf-8", "replace")
         except OSError:
             tail = ""
-        infra_re = re.compile(agent.get("infra_re", INFRA_RE_DEFAULT), re.I)
+        infra_re = re.compile(agent.get("infra_re", INFRA_RE_DEFAULT))   # 不再整段 re.I（見 INFRA_RE_DEFAULT）
         meta = {"started": started, "argv0": argv[0], "provider": provider["name"], "timeout_s": timeout_s,
                 "workspace_changed": changed, "usage": usage, "hint_bytes": len(hint.encode()) if hint else 0,
                 "hint_text": hint, **r}
@@ -1099,11 +1121,8 @@ def one_attempt(plan: dict, arm: dict, tdir: pathlib.Path, provider: dict, adir:
         #  c. 做到一半模型死掉：最後一則 assistant 訊息是連線類錯誤（工作區可能已經動過）。
         # 不是連線類的最後錯誤（例如超過上下文長度）算這個 agent＋模型自己的失敗，照常驗收、計入分母，
         # 原文記在 usage.final_error，報告會列出來給人判斷。
-        died = bool(usage and usage.get("final_error") and infra_re.search(usage["final_error"]))
-        if r.get("spawn_error") or died or (not changed and ((usage is not None and usage["calls"] == 0)
-                                                             or infra_re.search(tail))):
-            why = r.get("spawn_error") or ("model_died_mid_run" if died and changed else
-                                           "no_model_calls" if usage is not None and usage["calls"] == 0 else "infra_marker")
+        why = infra_void_reason(r, changed, usage, tail, infra_re)
+        if why:
             write_json(adir / "attempt.json", {**meta, "void": why})
             return {**meta, "void": why}
         arm_source = arm.get("acceptance_source")
